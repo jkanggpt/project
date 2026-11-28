@@ -1498,7 +1498,7 @@ void game_render_world(GameApp *a) {
         if (!snow)
             game_sound(&a->assets, SND_RAIN, a->settings.sfx_volume * .12f);
         /* GPU 경로에서는 구름 단계가 깊이가 다른 빗줄기·눈송이를 그리므로 예전 선 그리기는 생략합니다. */
-        for (i = 0; !gpu && i < (a->settings.low_effects ? 25 : 100); i++) {
+        for (i = 0; !gpu && a->settings.gfx_weather && i < (a->settings.low_effects ? 25 : 100); i++) {
             float x = fmodf(i * 131.7f + time * 17, (float)(int)canvas.x);
             float y = fmodf(i * 83.3f + time * (snow ? 30 : 280), (float)(int)canvas.y);
             if (snow)
@@ -1510,7 +1510,7 @@ void game_render_world(GameApp *a) {
     CoreEventLayers layers = {0};
     (void)core_expansion_events(a->session.world, &layers);
     int effect = a->session.summary.nature_event;
-    if (!a->settings.low_effects && effect == CORE_NATURE_STORM && fmodf(time, 7) < .16f) {
+    if (!a->settings.low_effects && a->settings.gfx_weather && effect == CORE_NATURE_STORM && fmodf(time, 7) < .16f) {
         game_sound(&a->assets, SND_THUNDER, a->settings.sfx_volume * .3f);
         float x = (int)canvas.x * .68f;
         Vector2 last = {x, 0};

@@ -2,6 +2,7 @@
 layout(std430,binding=3) readonly buffer TerrainCells { uint terrainCells[]; };
 layout(std430,binding=4) readonly buffer TerrainPages { uint terrainPages[]; };
 uniform ivec2 uMapCells,uFieldChunks;
+uniform int uPageSide;
 uniform sampler2D uTerrainFields;
 uint terrainAt(ivec2 cell) {
     if(any(lessThan(cell,ivec2(0)))||any(greaterThanEqual(cell,uMapCells)))return 0u;
@@ -107,10 +108,10 @@ vec4 terrainField(vec2 world) {
         uint page=terrainPages[chunk.y*uFieldChunks.x+chunk.x];
         if(page!=0u){
             int slot=int(page)-1;
-            ivec2 at=ivec2(slot%8,slot/8)*192+ivec2(floor(world))-chunk*128+32;
+            ivec2 at=ivec2(slot%uPageSide,slot/uPageSide)*128+ivec2(floor(world))-chunk*128;
             return texelFetch(uTerrainFields,at,0);
         }
     }
-    /* 한 화면에 64청크보다 많이 보이면 같은 식으로 계산하며 자료를 버리지 않습니다. */
+    /* 아틀라스 한도(32×32청크)보다 많이 보이면 같은 식으로 직접 계산하며 자료를 버리지 않습니다. */
     return terrainRaw(floor(world)+.5);
 }

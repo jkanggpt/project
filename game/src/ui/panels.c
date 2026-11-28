@@ -696,9 +696,50 @@ static void settings(GameApp *a) {
         a->settings.ui_scale = a->settings.ui_scale == 2 ? 1 : 2;
     if (a->assets.audio_ready)
         SetMasterVolume(a->settings.master_volume);
-    (void)snprintf(label, sizeof(label), u8"화면 효과: %s", a->settings.low_effects ? u8"낮음" : u8"기본");
+    static const char *const levels[] = {u8"낮음", u8"보통", u8"높음"};
+    int level = game_settings_graphics_level(&a->settings);
+    (void)snprintf(label, sizeof(label), u8"그래픽 설정 (%s) ›", level >= 0 ? levels[level] : u8"사용자 지정");
     if (row_button(a, b, &y, label, 1))
-        a->settings.low_effects = !a->settings.low_effects;
+        game_app_open(a, PANEL_GRAPHICS);
+}
+/* 그래픽 설정: 사전 설정과 효과별 켜기·끄기. 바로 적용되고 창을 닫을 때 저장합니다. */
+static void graphics(GameApp *a) {
+    Rectangle b = modal(a, u8"그래픽 설정", 820, 540);
+    GameSettings *g = &a->settings;
+    float x = b.x + 32, y = b.y + 74, w = b.width - 64, gap = 12;
+    static const char *const levels[] = {u8"낮음", u8"보통", u8"높음"};
+    int level = game_settings_graphics_level(g);
+    ui_small(&a->ui, x, y, UI_MUTED, u8"사전 설정 · 지금: %s", level >= 0 ? levels[level] : u8"사용자 지정");
+    y += 28;
+    float cell = (w - 2 * gap) / 3;
+    for (int i = 0; i < 3; i++)
+        if (ui_button(&a->ui, rect(x + i * (cell + gap), y, cell, 40), levels[i], 1, level == i, NULL))
+            game_settings_graphics_preset(g, i);
+    y += 58;
+    struct {
+        const char *name;
+        int *value;
+    } items[] = {{u8"지역 불빛 (등불·창·불)", &g->gfx_lights}, {u8"그림자", &g->gfx_shadows},
+                 {u8"물 효과 (물결·반짝임)", &g->gfx_water},  {u8"구름 세부 (위층·선명도)", &g->gfx_clouds},
+                 {u8"비·눈", &g->gfx_weather},                 {u8"굴뚝 연기", &g->gfx_smoke},
+                 {u8"움직이는 풀", &g->gfx_grass},             {u8"나무 흔들림", &g->gfx_foliage},
+                 {u8"커서 불빛", &g->gfx_cursor_light},        {u8"FPS 표시", &g->show_fps}};
+    float column = (w - gap) / 2;
+    for (int i = 0; i < (int)(sizeof(items) / sizeof(items[0])); i++) {
+        char label[96];
+        int shadows = items[i].value == &g->gfx_shadows;
+        static const char *const shadow_levels[] = {u8"꺼짐", u8"간단", u8"자세히"};
+        (void)snprintf(label, sizeof(label), u8"%s: %s", items[i].name,
+                       shadows ? shadow_levels[*items[i].value % 3] : *items[i].value ? u8"켜짐" : u8"꺼짐");
+        if (ui_button(&a->ui, rect(x + (i % 2) * (column + gap), y + (i / 2) * 50.0f, column, 42), label, 1,
+                      *items[i].value, NULL))
+            *items[i].value = shadows ? (*items[i].value + 1) % 3 : !*items[i].value;
+    }
+    y += 5 * 50.0f + 10;
+    ui_wrap(&a->ui, rect(x, y, w, b.y + b.height - y - 16), UI_MUTED,
+            u8"느릴 때는 그림자를 간단·꺼짐으로, 그다음 구름 세부 → 물 효과 → 움직이는 풀 순서로 끄면 효과가 "
+            u8"큽니다. 그림자 간단은 건물·지형의 고정 그림자만 미리 계산해 씁니다. 지역 불빛을 끄면 밤이 조금 "
+            u8"밝아집니다.");
 }
 static float scroll_start(GameApp *a, Rectangle b, int rows, float height) {
     int max = (int)fmaxf(0, rows * height - (b.height - 150));
@@ -1266,6 +1307,9 @@ void game_render_interface(GameApp *a) {
     case PANEL_SETTINGS:
         settings(a);
         break;
+    case PANEL_GRAPHICS:
+        graphics(a);
+        break;
     case PANEL_RESEARCH:
         research(a);
         break;
@@ -1375,5 +1419,8 @@ void game_render_interface(GameApp *a) {
     }
     if (a->panel != PANEL_TEST_TOOLS)
         game_raid_alert(a);
+    /* 그래픽 설정의 FPS 표시: 화면 오른쪽 위, HUD 바로 아래. */
+    if (a->settings.show_fps && !a->stress)
+        ui_small(&a->ui, GetScreenWidth() - 110.0f, a->in_game ? 138.0f : 8.0f, UI_GOLD, u8"FPS %d", GetFPS());
     ui_tooltip(&a->ui);
 }

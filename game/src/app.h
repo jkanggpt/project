@@ -27,7 +27,8 @@ typedef enum GamePanel {
     PANEL_ASSIGN,
     PANEL_OUTCOME,
     PANEL_CONFIRM,
-    PANEL_TEST_TOOLS
+    PANEL_TEST_TOOLS,
+    PANEL_GRAPHICS
 } GamePanel;
 typedef struct GameNotice {
     char text[256];
