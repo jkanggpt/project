@@ -91,7 +91,7 @@ static void keep_material(GameAssets *a, const char *id, Texture2D texture) {
             return;
         }
         a->materials[a->material_count++] =
-            (GameMaterialBinding){texture.id, m->albedo, m->normal, m->mode, m->divisor};
+            (GameMaterialBinding){texture.id, m->albedo, m->normal, m->surface, m->mode, m->divisor};
         return;
     }
 }
@@ -190,6 +190,8 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
     SetTextureFilter(a->font.texture, TEXTURE_FILTER_POINT);
     a->ui_paper = texture(a, dir, "ui.paper");
     SetTextureWrap(a->ui_paper, TEXTURE_WRAP_REPEAT);
+    a->carried_lights = texture(a, dir, "lighting.carried");
+    a->stationary_fires = texture(a, dir, "lighting.stationary");
     a->terrain = texture(a, dir, "terrain.terrain");
     a->roads = texture(a, dir, "roads.base");
     a->snow = texture(a, dir, "terrain.snow");
@@ -306,6 +308,10 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
 void game_assets_free(GameAssets *a) {
     if (a->ui_paper.id)
         UnloadTexture(a->ui_paper);
+    if (a->carried_lights.id)
+        UnloadTexture(a->carried_lights);
+    if (a->stationary_fires.id)
+        UnloadTexture(a->stationary_fires);
     UnloadTexture(a->irrigated_previews);
     for (int m = 0; m < a->alpha_count; m++)
         free(a->alpha[m].bits);
