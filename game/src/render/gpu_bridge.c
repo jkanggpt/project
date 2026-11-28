@@ -382,7 +382,7 @@ int game_gpu_begin(GameApp *app) {
         sky.direction[1] = sinf(azimuth) * cosf(elevation);
         sky.direction[2] = sinf(elevation);
         sky.elevation = elevation / DEG2RAD;
-        sky.intensity = night ? 0 : 1;
+        sky.intensity = night ? 0.0f : 1.0f;
         int low = sky.elevation < 25;
         sky.color[0] = low ? .72f : .70f;
         sky.color[1] = low ? .49f : .67f;
