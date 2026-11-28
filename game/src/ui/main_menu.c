@@ -76,6 +76,7 @@ void game_main_menu_enter(GameApp *a) {
     a->menu.preview_ready = 0;
     a->menu.pending_action = 0;
     a->ui.focus = 0;
+    a->ui.nav_focus = a->ui.nav_keyboard = a->ui.edit_id = 0;
     if (!a->automated)
         ui_transition(&a->ui);
 }
@@ -161,8 +162,9 @@ void game_main_menu_update(GameApp *a, float delta) {
         if (a->session.summary.day >= 4)
             m->background_ready = 0;
     }
-    a->camera.target = (Vector2){a->session.summary.keep_x * 16.0f + sinf(m->time * .035f) * 40,
-                                 a->session.summary.keep_y * 16.0f + cosf(m->time * .028f) * 28};
+    float camera_time = a->settings.reduced_motion ? 0 : m->time;
+    a->camera.target = (Vector2){a->session.summary.keep_x * 16.0f + sinf(camera_time * .035f) * 40,
+                                 a->session.summary.keep_y * 16.0f + cosf(camera_time * .028f) * 28};
     a->camera.zoom = floorf(fmaxf(1.7f, fminf(3, GetScreenHeight() / 300.0f)) + .5f);
 }
 
@@ -177,37 +179,36 @@ static Rectangle menu_modal(GameApp *a, const char *title, float width, float he
     return b;
 }
 
-static void crest(GameApp *a, float x, float y, float size) {
-    Texture2D manor = a->assets.manors[3];
-    DrawCircle((int)(x + size / 2), (int)(y + size / 2), size / 2, (Color){24, 33, 39, 240});
-    DrawCircleLines((int)(x + size / 2), (int)(y + size / 2), size / 2, UI_GOLD);
-    DrawTexturePro(manor, area(0, 0, (float)manor.width, (float)manor.height),
-                   area(x + 5, y + 5, size - 10, size - 10), (Vector2){0, 0}, 0, WHITE);
-    DrawTriangle((Vector2){x + size / 2 - 6, y + size + 1}, (Vector2){x + size / 2, y + size + 8},
-                 (Vector2){x + size / 2 + 6, y + size + 1}, UI_GOLD);
-}
-
 static void credits(GameApp *a) {
-    Rectangle b = menu_modal(a, u8"함께 만든 사람들", 790, 525);
-    float x = b.x + 28, y = b.y + 82, width = b.width - 56;
-    static const char *const names[] = {u8"게임 제작", u8"그림",       u8"효과음",
+    Rectangle b = menu_modal(a, u8"함께 만든 사람들", 790, 650);
+    GameUi *u = &a->ui;
+    static const char *const names[] = {u8"게임 제작", u8"그림",       u8"양피지 UI", u8"효과음",
                                         u8"글꼴",      u8"라이브러리", u8"주민 이름"};
     static const char *const details[] = {u8"C11 · raylib 5.5 / Claude Code · Codex",
                                           u8"image_gen 원화와 프로젝트 파생 그림 · 보유 권리 CC0 1.0",
-                                          u8"Kenney · UI와 전투 효과음 8개 · CC0",
+                                          u8"프로젝트의 고정 씨앗·7색 절차형 종이결 · CC0 1.0",
+                                          u8"Kenney · UI와 전투 효과음 · CC0",
                                           u8"Galmuri11 · Lee Minseo (quiple) · SIL OFL 1.1",
                                           u8"raylib · Ramon Santamaria 및 기여자 / GLFW · zlib/libpng 계열",
                                           u8"학생이 제공한 이름 324개"};
-    float old_size = a->ui.font_size;
-    a->ui.font_size = 18;
-    for (int i = 0; i < 6; i++) {
-        ui_small(&a->ui, x, y, UI_GOLD, "%s", names[i]);
-        ui_wrap(&a->ui, area(x + 110, y, width - 110, 46), UI_TEXT, details[i]);
-        y += 53;
+    Rectangle list = area(b.x + 28, b.y + 82, b.width - 56, b.height - 166);
+    if (!u->input_blocked && CheckCollisionPointRec(GetMousePosition(), list))
+        a->scroll -= (int)(GetMouseWheelMove() * 48);
+    if (a->scroll < 0)
+        a->scroll = 0;
+    float y = list.y - a->scroll;
+    ui_clip_begin((int)list.x, (int)list.y, (int)list.width, (int)list.height);
+    for (int i = 0; i < 7; i++) {
+        y = ui_paragraph(u, list.x, y, list.width, UI_GOLD, "%s", names[i]);
+        y = ui_paragraph(u, list.x, y, list.width, UI_TEXT, "%s", details[i]) + 16;
     }
-    a->ui.font_size = old_size;
-    if (ui_button(&a->ui, area(x, b.y + b.height - 64, width, 40), u8"메뉴로 돌아가기", 1, 0, NULL) ||
-        IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_ENTER)) {
+    ui_clip_end();
+    int maximum = (int)fmaxf(0, y + a->scroll - list.y - list.height);
+    if (a->scroll > maximum)
+        a->scroll = maximum;
+    ui_scrollbar(u, list, &a->scroll, maximum);
+    if (ui_button(u, area(list.x, b.y + b.height - 64, list.width, 42), u8"메뉴로 돌아가기", 1, 0, NULL) ||
+        IsKeyPressed(KEY_ESCAPE)) {
         a->menu.credits = 0;
         a->ui.consumed = 1;
     }
@@ -237,6 +238,7 @@ static void menu_action(GameApp *a, int item) {
         break;
     case 6:
         a->menu.credits = 1;
+        a->scroll = 0;
         break;
     case 7:
         a->quit = 1;
@@ -284,80 +286,57 @@ void game_main_menu_title(GameApp *a) {
     GameUi *u = &a->ui;
     m->preview_ready = 0;
     m->preview_delay = 0;
-    float w = (float)GetScreenWidth(), h = (float)GetScreenHeight();
-    float x = fmaxf(32, w * .06f), width = fminf(360, w * .39f);
-    float top = fmaxf(32, h * .10f), row = fminf(48, h * .06f), gap = 6;
-    float y = top + 112;
-    Vector2 mouse = GetMousePosition();
-    int moved = mouse.x != m->mouse_x || mouse.y != m->mouse_y;
-    int action = -1;
-    m->mouse_x = mouse.x;
-    m->mouse_y = mouse.y;
-    DrawRectangleGradientH(0, 0, (int)(w * .70f), (int)h, (Color){12, 19, 25, 250}, (Color){12, 19, 25, 0});
-    DrawRectangleGradientV(0, (int)(h * .65f), (int)w, (int)(h * .35f), BLANK, (Color){8, 15, 21, 220});
-    crest(a, x, top, 56);
-    float logo_size = fminf(32, (width - 72) / 7.5f);
-    Vector2 logo = {x + 72, top + 12};
-    DrawTextEx(a->assets.font, u8"마법성채 키우기", (Vector2){logo.x + 2, logo.y + 3}, logo_size, 0, BLACK);
-    DrawTextEx(a->assets.font, u8"마법성채 키우기", logo, logo_size, 0, UI_GOLD);
-    ui_small(u, x, top + 78, UI_TEXT, u8"작은 개척지에서, 당신의 왕성까지.");
-    DrawLine((int)x, (int)(top + 101), (int)(x + width), (int)(top + 101), Fade(UI_GOLD, .45f));
     if (!m->saves_checked)
         refresh_save(a);
-    if (m->selected == 0 && m->latest_slot < 0)
-        m->selected = 1;
     if (m->credits) {
         credits(a);
         return;
     }
+    float w = (float)GetScreenWidth(), h = (float)GetScreenHeight();
+    float x = fmaxf(20, w * .04f), width = fminf(416, w * .46f), top = 20;
+    float row = fminf(52, (h - 248) / 7), gap = 8, y = top + 112;
+    Rectangle board = area(x, top, width, h - 40);
+    DrawRectangle(0, 0, (int)w, (int)h, (Color){23, 22, 17, 80});
+    ui_box(board, UI_PANEL);
+    ui_text(u, x + 24, top + 22, UI_TEXT, u8"마법성채 키우기");
+    ui_text(u, x + 24, top + 60, UI_MUTED, u8"당신의 영지");
+    if (m->selected == 0 && m->latest_slot < 0)
+        m->selected = 1;
     if (IsKeyPressed(KEY_DOWN) || IsKeyPressedRepeat(KEY_DOWN))
         m->selected = (m->selected + 1) % 9;
     if (IsKeyPressed(KEY_UP) || IsKeyPressedRepeat(KEY_UP))
         m->selected = (m->selected + 8) % 9;
     if (!m->selected && m->latest_slot < 0)
-        m->selected = IsKeyPressed(KEY_UP) || IsKeyPressedRepeat(KEY_UP) ? 8 : 1;
+        m->selected = IsKeyPressed(KEY_UP) ? 8 : 1;
+    int action = -1;
     for (int i = 0; i < 9; i++) {
-        Rectangle r = area(x, y + i * (row + gap), width, row);
+        Rectangle r = i < 5 ? area(x + 20, y + i * (row + gap), width - 40, row)
+                            : area(x + 20 + (i - 5) % 2 * (width - 34) / 2,
+                                   y + 5 * (row + gap) + (i - 5) / 2 * (row + gap), (width - 48) / 2, row);
         int enabled = i != 0 || m->latest_slot >= 0;
-        int hover = CheckCollisionPointRec(mouse, r);
-        if (moved && hover && enabled)
-            m->selected = i;
-        int selected = m->selected == i;
-        DrawRectangleRec(r, selected ? (Color){105, 82, 49, 224} : (Color){18, 28, 35, 205});
-        DrawRectangleLinesEx(r, 1, selected ? UI_GOLD : (Color){69, 78, 77, 180});
-        ui_text(u, r.x + 20, r.y + (r.height - u->font_size) / 2, enabled ? UI_TEXT : UI_MUTED, "%s",
-                labels[i]);
-        if (selected)
-            ui_small(u, r.x + r.width - 32, r.y + (r.height - u->font_size + 3) / 2, UI_GOLD, ">");
-        if (enabled && hover && !u->consumed && IsMouseButtonReleased(MOUSE_BUTTON_LEFT))
+        if (ui_button(u, r, labels[i], enabled, m->selected == i, NULL))
             action = i;
+        if (CheckCollisionPointRec(GetMousePosition(), r) && enabled &&
+            (GetMouseDelta().x || GetMouseDelta().y))
+            m->selected = i;
     }
     if (!u->consumed && (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)))
         action = m->selected;
-    if (action >= 0 && !m->pending_action) {
-        u->consumed = 1;
-        game_sound(&a->assets, SND_CLICK, u->volume);
+    if (action >= 0 && !m->pending_action)
         request_action(a, actions[action]);
+    float card_x = x + width + 28, card_width = w - card_x - 24;
+    if (card_width >= 248) {
+        Rectangle card = area(card_x, h - 208, card_width, 168);
+        ui_box(card, UI_PANEL);
+        ui_text(u, card.x + 16, card.y + 14, UI_MUTED, u8"최근 영지%s", m->latest_backup ? u8" · 예비" : "");
+        if (m->latest_slot >= 0) {
+            ui_wrap(u, area(card.x + 16, card.y + 54, card.width - 32, 56), UI_TEXT, m->latest.castle_name);
+            ui_text(u, card.x + 16, card.y + 118, UI_TEXT, u8"%d일 · 주민 %d명", m->latest.day,
+                    m->latest.population);
+        } else
+            ui_wrap(u, area(card.x + 16, card.y + 58, card.width - 32, 96), UI_TEXT,
+                    u8"새 게임이나 튜토리얼로 첫 영지를 시작하세요.");
     }
-    Rectangle card =
-        area(fmaxf(x + width + 38, w - 410), h - 175, fminf(362, w - (x + width + 38) - 32), 118);
-    ui_box(card, UI_PANEL);
-    ui_small(u, card.x + 16, card.y + 12, UI_GOLD, u8"가장 최근의 영지%s",
-             m->latest_backup ? u8" · 예비 저장" : "");
-    if (m->latest_slot >= 0) {
-        float old_size = u->font_size;
-        u->font_size = 18;
-        ui_wrap(u, area(card.x + 16, card.y + 38, card.width - 32, 24), UI_TEXT, m->latest.castle_name);
-        ui_small(u, card.x + 16, card.y + 72, UI_TEXT, u8"%d년 %s · %d일 · %s", m->latest.year,
-                 fmt_season_name(m->latest.season), m->latest.day, core_expansion_rank_name(m->latest.rank));
-        ui_small(u, card.x + 16, card.y + 94, UI_MUTED, u8"주민 %d명", m->latest.population);
-        u->font_size = old_size;
-    } else {
-        ui_small(u, card.x + 16, card.y + 45, UI_TEXT, u8"아직 저장된 영지가 없습니다.");
-        ui_small(u, card.x + 16, card.y + 79, UI_MUTED, u8"새 게임이나 튜토리얼로 시작하세요.");
-    }
-    ui_small(u, x, h - 29, UI_MUTED, u8"위/아래 선택 · Enter 시작");
-    ui_small(u, w - 114, h - 29, UI_TEXT, u8"버전 1.2.4");
 }
 
 static void update_preview(GameApp *a) {
@@ -387,33 +366,33 @@ void game_main_menu_new_game(GameApp *a) {
                                            {137, 139, 142, 255},
                                            {68, 116, 157, 255},
                                            {105, 73, 145, 255}};
-    static const char *const descriptions[] = {u8"습격 없이 여유롭게.\n넉넉한 자원으로 시작.",
-                                               u8"살림과 방어를 함께.\n첫 영지에 권합니다.",
-                                               u8"강한 습격과 적은 자원.\n익숙한 영주의 도전."};
+    static const char *const descriptions[] = {u8"습격 없음", u8"살림과 방어", u8"강한 습격"};
     GameMenuState *m = &a->menu;
     GameUi *u = &a->ui;
     Rectangle b = menu_modal(a, u8"새로운 영지", 1000, 690);
+    int large = a->settings.ui_scale == 2;
     float x = b.x + 28, width = b.width - 56, left = width * .49f, right = x + left + 26;
     float cards_y = b.y + b.height - 190,
           map_size = fminf(260, fminf(width - left - 26, cards_y - b.y - 135));
     float map_x = right + (width - left - 26 - map_size) / 2, map_y = b.y + 86;
-    if (ui_button(u, area(b.x + b.width - 88, b.y + 19, 60, 34), u8"닫기", 1, 0, NULL)) {
+    if (ui_button(u, area(b.x + b.width - 108, b.y + 19, 80, 38), u8"닫기", 1, 0, NULL)) {
         game_app_close(a);
         return;
     }
-    if (IsKeyPressed(KEY_TAB))
-        u->focus = u->focus % 3 + 1;
-    ui_small(u, x, b.y + 86, UI_MUTED, u8"성채 이름");
-    ui_textbox(u, area(x, b.y + 112, left, 42), 1, a->castle_name, sizeof(a->castle_name), 0);
-    ui_small(u, x, b.y + 178, UI_MUTED, u8"지도 시드");
-    ui_textbox(u, area(x, b.y + 204, left - 102, 42), 2, a->seed_text, sizeof(a->seed_text), 1);
-    if (ui_button(u, area(x + left - 94, b.y + 204, 94, 42), u8"새 시드", 1, 0, NULL)) {
+    ui_small(u, x, b.y + (large ? 80 : 86), UI_MUTED, u8"성채 이름");
+    ui_textbox(u, area(x, b.y + (large ? 124 : 112), left, large ? 50.0f : 42.0f), 1, a->castle_name,
+               sizeof(a->castle_name), 0);
+    ui_small(u, x, b.y + (large ? 184 : 178), UI_MUTED, u8"지도 시드");
+    ui_textbox(u, area(x, b.y + (large ? 228 : 204), left - 112, large ? 50.0f : 42.0f), 2, a->seed_text,
+               sizeof(a->seed_text), 1);
+    if (ui_button(u, area(x + left - 104, b.y + (large ? 228 : 204), 104, large ? 50.0f : 42.0f), u8"변경", 1,
+                  0, NULL)) {
         (void)snprintf(a->seed_text, sizeof(a->seed_text), "%d", GetRandomValue(0, INT_MAX - 1));
         m->preview_ready = 0;
         u->focus = 0;
     }
-    ui_wrap(u, area(x, b.y + 266, left, 76), UI_MUTED,
-            u8"같은 시드, 같은 지형.\n한글 이름은 붙여넣기도 됩니다.");
+    if (!large)
+        ui_wrap(u, area(x, b.y + 266, left, 76), UI_MUTED, u8"같은 시드, 같은 땅");
     ui_box(area(map_x - 4, map_y - 4, map_size + 8, map_size + 8), UI_EDGE);
     if (m->preview_ready == 1) {
         for (int y = 0; y < 64; y++)
@@ -424,13 +403,13 @@ void game_main_menu_new_game(GameApp *a) {
                          ceilf(map_size / 64)),
                     terrain_colors[type < sizeof(terrain_colors) / sizeof(terrain_colors[0]) ? type : 0]);
             }
-        ui_small(u, map_x, map_y + map_size + 13, UI_TEXT, u8"%d×%d 지도 · 시드 %d", m->map_width,
-                 m->map_height, m->preview_seed);
+        ui_small(u, map_x, map_y + map_size + (large ? 4 : 13), UI_TEXT, u8"%d×%d 지도", m->map_width,
+                 m->map_height);
     } else
         ui_wrap(u, area(map_x + 12, map_y + 24, map_size - 24, map_size - 48), UI_TEXT,
                 m->preview_ready < 0 ? u8"지도 시드는 0~2147483647의 정수로 입력하세요."
                                      : u8"지도를 살펴보고 있습니다.");
-    ui_small(u, x, cards_y - 28, UI_GOLD, u8"어떤 영주가 되시겠어요?");
+    ui_small(u, x, cards_y - (large ? 50 : 28), UI_GOLD, u8"난이도");
     if (u->focus == 3) {
         if (IsKeyPressed(KEY_LEFT))
             a->difficulty = (a->difficulty + CORE_DIFF_COUNT - 1) % CORE_DIFF_COUNT;
@@ -448,7 +427,8 @@ void game_main_menu_new_game(GameApp *a) {
         }
         ui_text(u, card.x + 12, card.y + 10, a->difficulty == i ? UI_GOLD : UI_TEXT, "%s",
                 fmt_difficulty_name(i));
-        ui_wrap(u, area(card.x + 12, card.y + 38, card.width - 24, 53), UI_TEXT, descriptions[i]);
+        ui_wrap(u, area(card.x + 12, card.y + (large ? 52 : 38), card.width - 24, large ? 42.0f : 53.0f),
+                UI_TEXT, descriptions[i]);
         if (CheckCollisionPointRec(GetMousePosition(), card) &&
             core_get_difficulty(i, &difficulty) == CORE_OK)
             (void)snprintf(
@@ -463,12 +443,15 @@ void game_main_menu_new_game(GameApp *a) {
     int valid_name = core_check_castle_name(a->castle_name) == CORE_OK;
     int valid_seed = read_seed(a->seed_text, &seed);
     int current = m->preview_ready == 1 && m->preview_seed == seed && m->preview_delay <= 0;
-    ui_small(u, x, b.y + b.height - 82, valid_name && valid_seed ? UI_MUTED : UI_BAD,
-             !valid_name   ? u8"이름은 올바른 한글·영문 등 1~47바이트여야 합니다."
-             : !valid_seed ? u8"지도 시드는 0~2147483647의 정수여야 합니다."
-                           : u8"Tab 입력칸 이동 · 좌우 난이도 선택 · Enter 시작");
-    int start = ui_button(u, area(x, b.y + b.height - 54, width, 36), u8"이 영지에서 시작하기",
-                          valid_name && valid_seed && current, 1, NULL);
+    if (!large)
+        ui_small(u, x, b.y + b.height - 82, valid_name && valid_seed ? UI_MUTED : UI_BAD,
+                 !valid_name   ? u8"성채 이름을 확인하세요"
+                 : !valid_seed ? u8"지도 시드는 0~2147483647의 정수여야 합니다."
+                               : u8"Tab 이동 · Enter 선택");
+    else if (!valid_name)
+        ui_text(u, x, b.y + 300, UI_BAD, u8"성채 이름을 확인하세요");
+    int start = ui_button(u, area(x, b.y + b.height - (large ? 68 : 54), width, large ? 48.0f : 36.0f),
+                          u8"이 영지에서 시작하기", valid_name && valid_seed && current, 1, NULL);
     if (valid_name && valid_seed && current && !u->consumed && IsKeyPressed(KEY_ENTER)) {
         game_sound(&a->assets, SND_CLICK, u->volume);
         start = 1;

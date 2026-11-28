@@ -9,6 +9,7 @@
 #include "ui/main_menu.h"
 #include "ui/tutorial.h"
 #include "ui/test_tools.h"
+#include "ui/play.h"
 typedef enum GamePanel {
     PANEL_NONE,
     PANEL_TITLE,
@@ -66,6 +67,7 @@ typedef struct GameApp {
     GameMenuState menu;         /* 메인 화면: ui/main_menu.h */
     GameTutorialState tutorial; /* 튜토리얼: ui/tutorial.h */
     GameTestTools test_tools;   /* 실행 중 검사 도구: ui/test_tools.h */
+    GamePlayUi play;            /* 공용 화면 배치와 접힘 상태 */
 } GameApp;
 int game_hover_building(GameApp *app, Vector2 screen);
 float game_ui_facility_details(GameApp *app, const CoreBuildingView *building, float x, float y, float width);

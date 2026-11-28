@@ -88,9 +88,9 @@ int game_review_start(GameApp *a, int seed, int crowd) {
         if (i % 3 == 2)
             t->rock_variant = 1 + i % 2, t->tree_kind = 0, t->tree_logs_milli = 0;
     }
-    static const int row1[] = {CORE_BLD_HOUSE, CORE_BLD_HOUSE,    CORE_BLD_HOUSE,     CORE_BLD_HOUSE,
-                               CORE_BLD_TAVERN, CORE_BLD_KILN,    CORE_BLD_SMELTER,   CORE_BLD_MAGE_TOWER};
-    static const int row2[] = {CORE_BLD_MARKET,  CORE_BLD_BARRACKS, CORE_BLD_COTTAGE, CORE_BLD_MANSION,
+    static const int row1[] = {CORE_BLD_HOUSE,  CORE_BLD_HOUSE, CORE_BLD_HOUSE,   CORE_BLD_HOUSE,
+                               CORE_BLD_TAVERN, CORE_BLD_KILN,  CORE_BLD_SMELTER, CORE_BLD_MAGE_TOWER};
+    static const int row2[] = {CORE_BLD_MARKET,   CORE_BLD_BARRACKS,    CORE_BLD_COTTAGE,  CORE_BLD_MANSION,
                                CORE_BLD_WINDMILL, CORE_BLD_HUNTER_CAMP, CORE_BLD_GATHERER, CORE_BLD_TOWER};
     static const int row3[] = {CORE_BLD_FARM, CORE_BLD_CROPLAND, CORE_BLD_ORCHARD, CORE_BLD_GARDEN};
     int x = kx - 22;
@@ -133,7 +133,8 @@ int game_review_start(GameApp *a, int seed, int crowd) {
     /* 배 선원의 등불을 보도록 항구에 일꾼을 직접 배치합니다(등대는 일꾼 자리 없이 가동). */
     Building *staffed[2] = {lighthouse, port};
     for (int k = 0, next = 0; k < 2; k++)
-        for (int n = 0; staffed[k] && n < expansion_spec(staffed[k]->type)->workers && next < w->villager_count;
+        for (int n = 0;
+             staffed[k] && n < expansion_spec(staffed[k]->type)->workers && next < w->villager_count;
              next++) {
             Villager *v = w->villagers[next];
             if (v->workplace)
@@ -172,28 +173,38 @@ void game_review_update(GameApp *a) {
     game_gpu_review_input();
 }
 void game_review_draw_help(GameApp *a) {
-    static const char *const views[] = {u8"최종 조명", u8"알베도(명암 완화)", u8"법선",  u8"태양 그림자",
-                                        u8"지역광 차폐",  u8"물 반사",          u8"재료(높이·발광·거칠기)",
-                                        u8"칸별 광원 수"};
+    static const char *const views[] = {
+        u8"최종 조명", u8"알베도(명암 완화)",      u8"법선",        u8"태양 그림자", u8"지역광 차폐",
+        u8"물 반사",   u8"재료(높이·발광·거칠기)", u8"칸별 광원 수"};
+    static int scroll;
     GameReviewStatus st = game_gpu_review_status();
-    Rectangle box = {12, 12, 430, review_help ? 236.0f : 40.0f};
-    DrawRectangleRec(box, (Color){18, 22, 28, 214});
-    DrawRectangleLinesEx(box, 1, (Color){120, 132, 140, 255});
-    ui_text(&a->ui, 24, 20, (Color){236, 226, 196, 255}, u8"조명 검수 · %s · %s", st.phase_name,
-            views[st.view & 7]);
-    if (!review_help && review_clean)
-        return;
-    if (!review_help)
-        return;
-    const Color text = {214, 220, 222, 255};
-    ui_small(&a->ui, 24, 52, text, u8"F7  밤 → 새벽 → 낮 → 해질녘");
-    ui_small(&a->ui, 24, 74, text, u8"F8  진단 보기 바꾸기 (%d/8)", (st.view & 7) + 1);
-    ui_small(&a->ui, 24, 96, text, u8"방향키  태양 방위 %.0f° · 고도 %.0f°", st.azimuth, st.elevation);
-    ui_small(&a->ui, 24, 118, text, u8"오른쪽 마우스  누르는 동안 시험 횃불");
-    ui_small(&a->ui, 24, 140, text, u8"가운데 마우스·휠  이동·확대, H 도움말, U 게임 UI 숨기기");
-    ui_small(&a->ui, 24, 166, (Color){190, 200, 170, 255}, u8"광원 %d · 등불 %d · 그림자 체적 %d",
-             st.lights, st.carried, st.casters);
-    ui_small(&a->ui, 24, 188, (Color){190, 200, 170, 255}, u8"주민 %d · 건물 %d · 배 %d",
-             a->session.villager_count, a->session.building_count, a->session.boat_count);
-    ui_small(&a->ui, 24, 210, (Color){170, 176, 180, 255}, u8"저장하지 않는 검수 장면입니다.");
+    GameUi *u = &a->ui;
+    char lines[8][256];
+    snprintf(lines[0], sizeof(lines[0]), u8"조명 검수 · %s · %s", st.phase_name, views[st.view & 7]);
+    snprintf(lines[1], sizeof(lines[1]), u8"F7: 낮밤 변경 · F8: 진단 보기 (%d/8)", (st.view & 7) + 1);
+    snprintf(lines[2], sizeof(lines[2]), u8"방향키: 태양 방위 %.0f° · 고도 %.0f°", st.azimuth, st.elevation);
+    snprintf(lines[3], sizeof(lines[3]), u8"오른쪽 버튼: 시험 횃불 · 가운데 버튼/휠: 이동·확대");
+    snprintf(lines[4], sizeof(lines[4]), u8"H: 도움말 · U: 게임 UI 표시");
+    snprintf(lines[5], sizeof(lines[5]), u8"광원 %d · 등불 %d · 그림자 체적 %d", st.lights, st.carried,
+             st.casters);
+    snprintf(lines[6], sizeof(lines[6]), u8"주민 %d · 건물 %d · 배 %d", a->session.villager_count,
+             a->session.building_count, a->session.boat_count);
+    snprintf(lines[7], sizeof(lines[7]), u8"저장하지 않는 검수 장면입니다.");
+    int count = review_help ? 8 : 1;
+    float width = fminf(640, GetScreenWidth() - 24.0f), content = 0;
+    for (int i = 0; i < count; i++)
+        content += ui_wrap_height(u, width - 24, lines[i]) + 8;
+    Rectangle box = {12, 12, width, fminf(content + 24, GetScreenHeight() - 24.0f)};
+    Rectangle view = {24, 24, width - 24, box.height - 24};
+    int maximum = (int)fmaxf(0, content - view.height);
+    if (CheckCollisionPointRec(GetMousePosition(), view))
+        scroll -= (int)(GetMouseWheelMove() * 48);
+    scroll = scroll < 0 ? 0 : scroll > maximum ? maximum : scroll;
+    ui_box(box, UI_PANEL);
+    ui_clip_begin((int)view.x, (int)view.y, (int)view.width, (int)view.height);
+    float y = view.y - scroll;
+    for (int i = 0; i < count; i++)
+        y = ui_paragraph(u, view.x, y, view.width, i == 0 ? UI_GOLD : UI_TEXT, "%s", lines[i]);
+    ui_clip_end();
+    ui_scrollbar(u, view, &scroll, maximum);
 }

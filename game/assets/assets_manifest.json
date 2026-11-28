@@ -36490,6 +36490,28 @@
       "sha256": "cae608a646e3af2f52e5c61a9104243866d00fcd6536375b36ac16824436ab0c",
       "stage_file": "settlement/stationary_fires.png",
       "crc32": 1101277628
+    },
+    {
+      "id": "ui.paper",
+      "path": "ui/paper.png",
+      "kind": "texture",
+      "required": true,
+      "width": 64,
+      "height": 64,
+      "columns": 1,
+      "rows": 1,
+      "frames": 1,
+      "content_keys": [
+        "ui.paper"
+      ],
+      "source": "art/art_manifest.json#ui.paper",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;repeat;integer-pixel-density",
+      "sha256": "54e952b7920bf4f4e0bf101d6530cddf32b0ebe1505a93289356510db402535c",
+      "stage_file": "settlement/ui_paper.png",
+      "crc32": 455364590
     }
   ]
 }

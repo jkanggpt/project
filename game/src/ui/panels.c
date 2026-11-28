@@ -10,541 +10,8 @@
 
 static Rectangle rect(float x, float y, float w, float h) { return (Rectangle){x, y, w, h}; }
 static void command(GameApp *a, int rc, int reason) { game_app_result(a, rc, reason, 0); }
-static void cost_text(const CoreBuildingDefView *d, char *text, size_t size) {
-    size_t used = 0;
-    int i;
-    text[0] = '\0';
-    for (int display = 0; display < CORE_RES_COUNT; display++) {
-        i = core_expansion_display_resource(display);
-        if (d->cost[i] > 0 && used < size) {
-            int n = snprintf(text + used, size - used, "%s%s %d", used ? " / " : "", fmt_resource_name(i),
-                             d->cost[i]);
-            if (n < 0 || (size_t)n >= size - used)
-                break;
-            used += (size_t)n;
-        }
-    }
-}
-static void hud(GameApp *a) {
-    GameUi *u = &a->ui;
-    CoreSummaryView *s = &a->session.summary;
-    int i;
-    char text[160], hint[512];
-    float width = (float)GetScreenWidth();
-    ui_box(rect(0, 0, width, 132), UI_BG);
-    if (ui_button(u, rect(10, 9, 76, 36), u8"메뉴", 1, 0, u8"Esc: 일시정지 메뉴"))
-        game_app_open(a, PANEL_PAUSE);
-    ui_text(u, 100, 16, UI_GOLD, u8"%s · %s", s->castle_name, core_expansion_rank_name(s->rank));
-    if (width < 1100)
-        DrawTextEx(a->assets.font,
-                   TextFormat(u8"%d년 %s %d일  %02d:%02d", s->year, fmt_season_name(s->season),
-                              s->day_of_season, s->minute_of_day / 60, s->minute_of_day % 60),
-                   (Vector2){100, 45}, 14, 0, UI_MUTED);
-    else
-        ui_small(u, 100, width < 1100 ? 44.0f : 48.0f, UI_MUTED, u8"%d년 %s %d일  %02d:%02d  (시드 %d)",
-                 s->year, fmt_season_name(s->season), s->day_of_season, s->minute_of_day / 60,
-                 s->minute_of_day % 60, s->seed);
-    if (ui_button(u, rect(width < 1100 ? width - 200 : 540, 4, 42, 30), a->speed ? "||" : ">", 1, !a->speed,
-                  u8"스페이스: 일시정지 / 계속"))
-        a->speed = a->speed ? 0 : 1;
-    for (i = 1; i <= 3; i++) {
-        (void)snprintf(text, sizeof(text), "%dx", i * (a->test_tools.active ? a->test_tools.multiplier : 1));
-        if (ui_button(u, rect((width < 1100 ? width - 152 : 590) + (i - 1) * 47.0f, 4, 42, 30), text, 1,
-                      a->speed == i, u8"숫자 1~3: 배속"))
-            a->speed = i;
-    }
-    game_tutorial_anchor(a, GAME_ANCHOR_UI + CORE_GUIDE_UI_SPEED,
-                         rect(width < 1100 ? width - 200 : 540, 4, 186, 30));
-    {
-        static const char *const labels[] = {u8"영지", u8"연구", u8"거래", u8"고용", u8"주민", u8"장부"};
-        static const GamePanel panels[] = {PANEL_RANK,     PANEL_RESEARCH,  PANEL_MARKET,
-                                           PANEL_MERCHANT, PANEL_VILLAGERS, PANEL_LEDGER};
-        float menu_x = width < 1100 ? width - 365 : 740;
-        float button_w = (width - menu_x - 8) / 6;
-        if (button_w > 90)
-            button_w = 90;
-        for (i = 0; i < 6; i++) {
-            Rectangle button = rect(menu_x + i * button_w, width < 1100 ? 43.0f : 9.0f, button_w - 5, 36);
-            if (ui_button(u, button, labels[i], 1, 0, NULL))
-                game_app_open(a, panels[i]);
-            if (panels[i] == PANEL_RANK)
-                game_tutorial_anchor(a, GAME_ANCHOR_UI + CORE_GUIDE_UI_RANK, button);
-            else if (panels[i] == PANEL_LEDGER)
-                game_tutorial_anchor(a, GAME_ANCHOR_UI + CORE_GUIDE_UI_LEDGER, button);
-        }
-    }
-    float hud_font = u->font_size;
-    if (width < 1100)
-        u->font_size = 14;
-    int32_t daily[CORE_RES_COUNT] = {0};
-    core_expansion_daily_requirements(a->session.world, daily);
-    for (int display = 0; display < CORE_RES_COUNT; display++) {
-        i = core_expansion_display_resource(display);
-        Texture2D icon = a->assets.resources[i];
-        float x = 10 + display % 8 * (width - 20) / 8, ry = 75 + display / 8 * 27.0f;
-        if (icon.id)
-            DrawTexturePro(icon, (Rectangle){0, 0, (float)icon.width, (float)icon.height},
-                           rect(x, ry, 20, 20), (Vector2){0, 0}, 0, WHITE);
-        const char *name = fmt_resource_name(i);
-        float label_width = MeasureTextEx(a->assets.font, name, u->font_size - 3, 0).x;
-        ui_small(u, x + 24, ry + 1, UI_TEXT, "%s", name);
-        Color amount_color = daily[i] > 0 && (int64_t)s->resources[i] * 1000 <= daily[i] ? UI_BAD : UI_TEXT;
-        ui_small(u, x + 30 + label_width, ry + 1, amount_color, "%d", s->resources[i]);
-        (void)snprintf(hint, sizeof(hint),
-                       u8"%s\n어제 변화 %+d / 저장 한도 %d (0은 제한 없음)\n하루 필수 소비 %.2f 이하이면 "
-                       u8"재고 숫자가 빨강입니다.\n주민 식사·가축 사료·급여·유지비·겨울 난방 기준입니다.",
-                       fmt_resource_name(i), s->resource_delta[i], s->resource_capacity[i],
-                       daily[i] / 1000.0);
-        if (CheckCollisionPointRec(GetMousePosition(), rect(x, ry, (width - 20) / 8, 25)))
-            (void)snprintf(u->tooltip, sizeof(u->tooltip), "%s", hint);
-    }
-    ui_small(u, 10 + 7 * (width - 20) / 8, 96, UI_TEXT, u8"인구%d · 행복%d", s->population,
-             s->average_happiness);
-    game_tutorial_anchor(a, GAME_ANCHOR_UI + CORE_GUIDE_UI_RESOURCES, rect(6, 72, width - 12, 56));
-    {
-        CoreImmigrationView status;
-        core_expansion_immigration(a->session.world, &status);
-        static const char *const labels[] = {u8"재이주 대기",    u8"이주 조건 부족", u8"다음 06시 검사",
-                                             u8"이주단 이동 중", u8"특별 이주 대기", u8"개척지 보충"};
-        char next[96];
-        int remaining = status.next_day > s->day ? status.next_day - s->day : 0;
-        if (status.status == 0)
-            snprintf(next, sizeof(next), u8"이주 대기 %d일", remaining);
-        else if (status.status == 4)
-            snprintf(next, sizeof(next), u8"특별이주 D-%d", remaining);
-        else if (status.status == 5 && status.permanent >= 8)
-            snprintf(next, sizeof(next), u8"보충 인원 충족");
-        else if (status.status == 5)
-            snprintf(next, sizeof(next), u8"보충이주 D-%d", remaining);
-        else
-            snprintf(next, sizeof(next), "%s", labels[status.status]);
-        ui_small(u, 10 + 7 * (width - 20) / 8, 115, UI_MUTED, "%s", next);
-        if (CheckCollisionPointRec(GetMousePosition(),
-                                   rect(10 + 7 * (width - 20) / 8, 96, (width - 20) / 8, 36))) {
-            snprintf(u->tooltip, sizeof(u->tooltip),
-                     u8"%s · 최근 도착 %d일 / 다음 검사 %d일 06시\n행복도 %d/%d · 빈집 %d · 우물 %d/%d · "
-                     u8"\n식량 %.1f/%.1f · 특별 이주 %d/2 · 보충 예정 %d일\n부족: %s%s%s%s%s%s",
-                     labels[status.status], status.last_day, status.next_day, status.happiness,
-                     status.required_happiness, status.vacant, status.water_served, status.permanent,
-                     status.food_available / 1000.0, status.food_needed / 1000.0, status.special_waves,
-                     status.refill_day, status.reasons & 1 ? u8"대기 기간 " : "",
-                     status.reasons & 2 ? u8"주거 " : "", status.reasons & 4 ? u8"우물 " : "",
-                     status.reasons & 16 ? u8"식량 " : "", status.reasons & 32 ? u8"역병·재난 " : "",
-                     status.reasons & 64 ? u8"행복도" : "");
-        }
-    }
-    u->font_size = hud_font;
-    char lines[6][180];
-    Color colors[6];
-    int count = 0;
-    CoreEventLayers layers = {0};
-    core_expansion_events(a->session.world, &layers);
-    if (s->nature_event) {
-        snprintf(lines[count], 180, u8"%s · %d일 남음", fmt_nature_name(s->nature_event),
-                 s->nature_days_left);
-        colors[count++] = UI_GOLD;
-    }
-    if (layers.plague_days) {
-        snprintf(lines[count], 180, u8"역병 · %d일 남음", layers.plague_days);
-        colors[count++] = UI_BAD;
-    }
-    if (layers.economic_days) {
-        snprintf(lines[count], 180, u8"%s · %d일 남음", fmt_nature_name(layers.economic_event),
-                 layers.economic_days);
-        colors[count++] = UI_GOLD;
-    }
-    if (s->raid_id) {
-        if (a->session.raid.phase == CORE_RAID_RETREAT)
-            snprintf(lines[count], 180, u8"%s 철수 중 · 시야 밖으로 모두 사라지면 종료",
-                     game_faction_name(a->session.raid.type - 1));
-        else
-            snprintf(lines[count], 180, u8"%s 습격 %d명 · 남은 공격 %.1f시간",
-                     game_faction_name(a->session.raid.type - 1), s->raid_enemies_left,
-                     fmaxf(0, (a->session.raid.assault_end_tick - s->tick) / 6.0f));
-        colors[count++] = UI_BAD;
-    } else if (s->threat_type) {
-        snprintf(lines[count], 180, u8"위협: %s · %d일 %d시간 후", fmt_threat_name(s->threat_type),
-                 s->threat_ticks_left / 144, s->threat_ticks_left % 144 / 6);
-        colors[count++] = UI_GOLD;
-    }
-    if (s->season == CORE_SEASON_AUTUMN || s->season == CORE_SEASON_WINTER) {
-        int days = s->season == CORE_SEASON_WINTER ? 13 - s->day_of_season : 12, need = s->population * days;
-        snprintf(lines[count], 180, u8"겨울 %d일분 식량 %d/%d", days, s->resources[CORE_RES_FOOD], need);
-        colors[count++] = s->resources[CORE_RES_FOOD] < need ? UI_BAD : UI_GOOD;
-    }
-    float status_y = 141;
-    for (int row = 0; row < count; row++) {
-        float height = ui_wrap_height(u, 370, lines[row]) + 14;
-        ui_box(rect(12, status_y, 390, height), UI_PANEL);
-        ui_wrap(u, rect(22, status_y + 7, 370, height - 10), colors[row], lines[row]);
-        status_y += height + 5;
-    }
-    a->status_height = (int)(status_y - 141);
-}
-static void build_bar(GameApp *a) {
-    static const int groups[] = {1, 7, 9, 10, 11, 15, 8, 12, 3, 5, 13, 14, 17, 16, 4, 6};
-    static const char *const names[] = {u8"특수",      u8"주거",   u8"자원", u8"저장·거래", u8"성벽·성문",
-                                        u8"의료·위생", u8"도로",   u8"농업", u8"축산",      u8"임업",
-                                        u8"광업",      u8"어업",   u8"가공", u8"문화·교육", u8"마법",
-                                        u8"수렵",      u8"방어탑", u8"군사"};
-    static const Color colors[6] = {{133, 127, 121, 255}, {117, 164, 95, 255}, {63, 157, 175, 255},
-                                    {89, 116, 212, 255},  {161, 75, 199, 255}, {229, 184, 66, 255}};
-    GameUi *u = &a->ui;
-    float y = GetScreenHeight() - 248.0f, width = (float)GetScreenWidth(), tab = (width - 126) / 8;
-    ui_box(rect(0, y, width, 248), UI_BG);
-    for (int i = 0; i < 16; i++) {
-        Rectangle r = rect(8 + i % 8 * tab, y + 5 + i / 8 * 29, tab - 4, 26);
-        if (ui_button(u, r, names[groups[i]], 1, a->category == groups[i], NULL)) {
-            a->category = groups[i];
-            a->build_scroll = 0;
-        }
-        game_tutorial_anchor(a, GAME_ANCHOR_TAB + groups[i], r);
-    }
-    if (ui_button(u, rect(width - 112, y + 5, 104, 26), u8"철거 X", 1, a->demolish,
-                  u8"도로 연결을 보존하는 철거")) {
-        a->demolish = !a->demolish;
-        a->build_type = -1;
-    }
-    CoreBuildingView *selected = game_building(&a->session, a->selected_building);
-    int rotate = a->build_type >= 0 ? a->build_type : selected ? selected->type : -1;
-    CoreExpansionBuildingInfo info = {0};
-    if (rotate >= 0)
-        core_expansion_building_info(rotate, &info);
-    int can_rotate =
-        rotate >= 0 && rotate != CORE_BLD_KEEP && !(info.flags & (CORE_EXP_WALL | CORE_EXP_ROAD));
-    if (ui_button(u, rect(width - 112, y + 34, 104, 26), u8"회전 R", can_rotate, 0, NULL)) {
-        if (a->build_type >= 0)
-            a->rotation = (a->rotation + 1) % 4;
-        else if (selected) {
-            int32_t reason = 0;
-            game_app_result(
-                a,
-                core_rotate_building(a->session.world, selected->id, (selected->rotation + 1) % 4, &reason),
-                reason, 1);
-        }
-    }
-    int list[CORE_BLD_COUNT], count = 0;
-    for (int order = 0; order < CORE_BLD_COUNT - 1; order++) {
-        int type = core_expansion_display_building(order);
-        if (type > 0 && a->session.building_defs[type].category == a->category)
-            list[count++] = type;
-    }
-    int columns = (int)((width - 16 + 8) / 168);
-    if (columns < 1)
-        columns = 1;
-    float card = fminf(192, (width - 16 - (columns - 1) * 8) / columns);
-    int max = count - columns;
-    if (max < 0)
-        max = 0;
-    if (a->build_scroll > max)
-        a->build_scroll = max;
-    float old_font = u->font_size;
-    u->font_size = 15;
-    for (int column = 0; column < columns && a->build_scroll + column < count; column++) {
-        int type = list[a->build_scroll + column];
-        CoreBuildingDefView *d = &a->session.building_defs[type];
-        core_expansion_building_info(type, &info);
-        int group = d->required_rank, missing = 0;
-        char cost[700], tip[1800];
-        cost_text(d, cost, sizeof(cost));
-        for (int r = 0; r < CORE_RES_COUNT; r++)
-            missing |= a->session.summary.resources[r] < d->cost[r];
-        if (a->test_tools.flags & CORE_TEST_FREE_BUILD)
-            missing = 0;
-        int unlocked =
-                a->session.summary.rank >= d->required_rank || (a->test_tools.flags & CORE_TEST_UNLOCK_BUILD),
-            locked = core_expansion_build_locked(a->session.world) &&
-                     !(a->test_tools.flags & CORE_TEST_FREE_BUILD);
-        snprintf(tip, sizeof(tip),
-                 u8"%s 해금%s\n%s · %d×%d칸\n%s\n직원 %d · 공사 %d시간 · 유지 %d금/일\n비용: %s\n%s",
-                 core_expansion_rank_name(d->required_rank), unlocked ? u8" · 충족" : u8" · 등급 부족",
-                 info.name, d->w, d->h, info.description, d->worker_slots, info.build_hours, d->upkeep, cost,
-                 locked    ? u8"습격 중 건설 불가"
-                 : missing ? u8"건설 재료 부족"
-                           : u8"배치 시 지형·도로·시야를 다시 검사합니다.");
-        Rectangle r = rect(8 + column * (card + 8), y + 66, card, 148);
-        game_tutorial_anchor(a, GAME_ANCHOR_CARD + type, r);
-        Color fill = colors[group < 0 ? 0 : group];
-        DrawRectangleRounded(r, .08f, 4, Fade(fill, .18f));
-
-        Rectangle source = {0};
-        Texture2D texture = game_building_preview(a, type, &source);
-        float scale = fminf((r.width - 22) / source.width, 67 / source.height);
-        DrawTexturePro(texture, source,
-                       rect(r.x + (r.width - source.width * scale) / 2, r.y + 5, source.width * scale,
-                            source.height * scale),
-                       (Vector2){0, 0}, 0, WHITE);
-        ui_wrap(u, rect(r.x + 7, r.y + 74, r.width - 14, 23), UI_TEXT, info.name);
-        float cx = r.x + 8, cy = r.y + 92;
-        for (int order = 0; order < CORE_RES_COUNT; order++) {
-            int resource = core_expansion_display_resource(order);
-            if (!d->cost[resource])
-                continue;
-            char amount[24];
-            snprintf(amount, sizeof(amount), "%d", d->cost[resource]);
-            float need = 20 + MeasureTextEx(a->assets.font, amount, 12, 0).x + 8;
-            if (cx + need > r.x + r.width - 5) {
-                cx = r.x + 8;
-                cy += 18;
-            }
-            Texture2D icon = a->assets.resources[resource];
-            DrawTexturePro(icon, rect(0, 0, (float)icon.width, (float)icon.height), rect(cx, cy, 16, 16),
-                           (Vector2){0, 0}, 0, WHITE);
-            DrawTextEx(a->assets.font, amount, (Vector2){cx + 19, cy + 2}, 12, 0,
-                       a->session.summary.resources[resource] < d->cost[resource] ? UI_BAD : UI_TEXT);
-            cx += need;
-        }
-        if (!unlocked)
-            DrawRectangleRounded(r, .08f, 4, (Color){19, 25, 35, 115});
-        DrawRectangleLinesEx(r, a->build_type == type ? 3.0f : 1.5f, fill);
-
-        if (CheckCollisionPointRec(GetMousePosition(), r)) {
-            snprintf(u->tooltip, sizeof(u->tooltip), "%s", tip);
-            u->tooltip_bad = !unlocked;
-            if (!u->input_blocked && !u->consumed && IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
-                u->consumed = 1;
-                if (unlocked && !missing && !locked) {
-                    a->build_type = type;
-                    a->demolish = 0;
-                } else
-                    game_app_notice(a, locked    ? u8"습격 중 건설 불가"
-                                       : missing ? u8"건설 자원 부족"
-                                                 : u8"해금 등급 부족");
-            }
-        }
-    }
-    u->font_size = old_font;
-    if (ui_button(u, rect(width - 84, y + 218, 34, 25), "<", a->build_scroll > 0, 0, NULL))
-        a->build_scroll--;
-    if (ui_button(u, rect(width - 44, y + 218, 34, 25), ">", a->build_scroll < max, 0, NULL))
-        a->build_scroll++;
-    if (a->build_type >= 0)
-        ui_small(u, 12, y + 224, UI_GOLD, u8"%s · R 회전 · 좌클릭 배치 · 우클릭 취소",
-                 core_expansion_building_name(a->build_type));
-    else
-        ui_small(u, 12, y + 224, UI_MUTED, u8"WASD 이동 · 휠 확대 · V 주민 · F1 도움말");
-}
-static void inspector(GameApp *a) {
-    float x = GetScreenWidth() - 340.0f, y = 145, width = 326;
-    GameUi *u = &a->ui;
-    GameSession *s = &a->session;
-    CoreBuildingView *b = game_building(s, a->selected_building);
-    CoreVillagerView *v = game_villager(s, a->selected_villager);
-    int blocked = u->input_blocked;
-    Rectangle viewport = rect(x - 6, 135, 346, GetScreenHeight() - 388.0f);
-    ui_box(rect(x - 6, 135, 346, GetScreenHeight() - 388.0f), UI_PANEL);
-    if (CheckCollisionPointRec(GetMousePosition(), viewport)) {
-        a->inspector_scroll -= (int)(GetMouseWheelMove() * 50);
-        if (a->inspector_scroll < 0)
-            a->inspector_scroll = 0;
-
-    } else
-        u->input_blocked = 1;
-    y -= a->inspector_scroll;
-    ui_clip_begin((int)viewport.x, (int)viewport.y, (int)viewport.width, (int)viewport.height);
-    if (a->build_type >= 0 && !a->demolish) {
-        CoreExpansionBuildingInfo info;
-        core_expansion_building_info(a->build_type, &info);
-        CoreBuildingView candidate = {0};
-        candidate.type = a->build_type;
-        candidate.x = a->build_preview_x;
-        candidate.y = a->build_preview_y;
-        candidate.rotation = a->rotation;
-        candidate.w = (a->rotation & 1) ? info.h : info.w;
-        candidate.h = (a->rotation & 1) ? info.w : info.h;
-        candidate.state = CORE_BSTATE_ACTIVE;
-        candidate.worker_slots = info.workers;
-        candidate.job_field = info.job_field;
-        ui_text(u, x + 8, y, UI_GOLD, u8"%s · 건설 후보", info.name);
-        y += 40;
-        y = game_facility_details(a, &candidate, x + 8, y, width - 24);
-    } else if (game_ui_merchant_details(a, x + 8, &y, width - 24)) {
-    } else if (game_unit_details(a, x + 8, &y, width - 24)) {
-    } else if (b) {
-        ui_text(u, x + 8, y, UI_GOLD, "%s #%d", core_expansion_building_name(b->type), b->type_serial);
-        y += 40;
-        ui_small(u, x + 8, y, UI_TEXT, u8"체력 %d/%d · 거주 %d/%d", b->hp, b->max_hp, b->residents,
-                 b->resident_slots);
-        y += 30;
-        y = game_ui_services_details(a, b, x + 8, y, width - 24);
-        y = game_facility_details(a, b, x + 8, y, width - 24);
-        {
-            CoreExpansionBuildingInfo info;
-            (void)core_expansion_building_info(b->type, &info);
-            ui_wrap(u, rect(x + 8, y, width - 24, 115), UI_MUTED, info.description);
-            y += 120;
-            if (b->type == CORE_BLD_KEEP)
-                ui_small(u, x + 8, y, UI_TEXT, u8"정면 고정 · 유지비 %d금/일", b->upkeep);
-            else if (b->kind_flags & CORE_EXP_WALL)
-                ui_small(u, x + 8, y, UI_TEXT, u8"주변 벽 자동 연결 · 유지비 %d금/일", b->upkeep);
-            else
-                ui_small(u, x + 8, y, UI_TEXT, u8"회전 %d° · 유지비 %d금/일", b->rotation * 90, b->upkeep);
-            y += 32;
-            if (b->type == CORE_BLD_SMELTER) {
-                int mode;
-                for (mode = 0; mode < 2; mode++)
-                    if (ui_button(u, rect(x + 8 + mode * 150, y, 145, 34),
-                                  mode ? u8"금괴 모드" : u8"철괴 모드", 1, b->mode == mode,
-                                  u8"하루 한 번 변경합니다."))
-                        command(a, core_expansion_set_smelter(s->world, b->id, mode), 0);
-                y += 42;
-            }
-            if (b->type == CORE_BLD_RANCH || b->type == CORE_BLD_PASTURE) {
-                static const int kinds[7] = {7, 9, 8, 10, 32, 33, 34};
-                int counts[7] = {0}, total = 0;
-                for (int n = 0; n < s->animal_count; n++)
-                    if (s->animals[n].alive && s->animals[n].owner == b->id)
-                        for (int k = 0; k < 7; k++)
-                            if (s->animals[n].kind == kinds[k]) {
-                                counts[k]++;
-                                total++;
-                            }
-                ui_small(u, x + 8, y, UI_TEXT, u8"실제 가축 %d/%d", total,
-                         b->type == CORE_BLD_RANCH ? 6 : 16);
-                y += 28;
-                for (int k = 0; k < 7; k++) {
-                    CoreLivestockInfo data;
-                    CoreAnimalInfo species;
-                    core_expansion_livestock_info(kinds[k], b->type, &data);
-                    core_expansion_animal_info(kinds[k], &species);
-                    if (counts[k]) {
-                        int young = 0, age = 0;
-                        for (int n = 0; n < s->animal_count; n++)
-                            if (s->animals[n].alive && s->animals[n].owner == b->id &&
-                                s->animals[n].kind == kinds[k]) {
-                                young += s->animals[n].age < data.mature_days;
-                                if (s->animals[n].age > age)
-                                    age = s->animals[n].age;
-                            }
-                        ui_small(u, x + 8, y, UI_MUTED, u8"%s 새끼%d/성체%d · %d/%d일", species.name, young,
-                                 counts[k] - young, age, data.life_days);
-                        y += 23;
-                        ui_small(u, x + 8, y, UI_MUTED, u8"번식 %.2f/%d일 · 다음%d마리%s",
-                                 b->breeding_progress[data.slot] / 1000.0, data.period_days, data.babies,
-                                 data.allowed ? "" : u8" (기존 보유분만 유지)");
-                        y += 23;
-                    }
-                }
-                ui_small(u, x + 8, y, UI_MUTED, u8"지급 사료 %.3f · 실제 효율 %.2f", b->feed_milli / 1000.0,
-                         b->labor_milli / 1000.0);
-                y += 28;
-                int button = 0;
-                for (int k = 0; k < 7; k++) {
-                    CoreLivestockInfo data;
-                    CoreAnimalInfo species;
-                    core_expansion_livestock_info(kinds[k], b->type, &data);
-                    if (!data.allowed)
-                        continue;
-                    core_expansion_animal_info(kinds[k], &species);
-                    char label[80];
-                    snprintf(label, sizeof(label), u8"%s %d금", species.name, data.price);
-                    if (ui_button(
-                            u, rect(x + 8 + button % 2 * 150, y + button / 2 * 40, 145, 34), label,
-                            s->summary.resources[CORE_RES_GOLD] >= data.price &&
-                                total < (b->type == CORE_BLD_RANCH ? 6 : 16),
-                            0,
-                            u8"새끼를 구매합니다. 사료를 먼저 지불하며 종별 성숙/번식/노화 규칙을 따릅니다."))
-                        command(a, core_expansion_buy_animal(s->world, b->id, kinds[k]), 0);
-                    button++;
-                }
-                y += ((button + 1) / 2) * 40 + 8;
-            }
-        }
-        if (b->state == CORE_BSTATE_CONSTRUCTING) {
-            ui_bar(rect(x + 8, y, width - 24, 12), b->build_progress / (float)b->build_total, UI_GOLD);
-            y += 30;
-        }
-        if (b->worker_slots) {
-            if (ui_button(u, rect(x + 8, y, width - 24, 36),
-                          b->auto_assign ? u8"자동 배치: 켜짐" : u8"자동 배치: 꺼짐", 1, 0, NULL))
-                command(a, core_set_auto_assign(s->world, b->id, !b->auto_assign), 0);
-            y += 44;
-            if (ui_button(u, rect(x + 8, y, width - 24, 36), u8"일꾼 직접 배치", 1, 0, NULL))
-                game_app_open(a, PANEL_ASSIGN);
-            y += 44;
-        }
-        if (b->hp < b->max_hp) {
-            int32_t reason = 0;
-            if (ui_button(u, rect(x + 8, y, width - 24, 36), u8"수리", !s->summary.raid_id, 0,
-                          u8"수리 비용은 필요한 자재에 비례합니다.")) {
-                int rc = core_repair(s->world, b->id, &reason);
-                command(a, rc, reason);
-            }
-            y += 44;
-        }
-        if (b->type != CORE_BLD_KEEP &&
-            ui_button(u, rect(x + 8, y, width - 24, 36), u8"철거 (비용 절반 환불)", 1, 0, NULL))
-            command(a, core_demolish(s->world, b->id), 0);
-    } else if (v) {
-        if (a->profile_home) {
-            if (ui_button(u, rect(x + 8, y, width - 24, 32), u8"거주 건물로 돌아가기", 1, 0, NULL)) {
-                int home = a->profile_home;
-                a->profile_home = 0;
-                game_select(a, 1, home);
-            }
-            y += 42;
-        }
-        y = game_person_details(a, v, x + 8, y, width - 24);
-        if (ui_button(u, rect(x + 8, y, width - 24, 36), u8"일터 직접 선택", 1, 0, NULL))
-            game_app_open(a, PANEL_ASSIGN);
-        y += 44;
-        if (ui_button(u, rect(x + 8, y, width - 24, 36), u8"일터에서 빼기", v->workplace_id != 0, 0, NULL))
-            command(a, core_unassign_worker(s->world, v->id), 0);
-        y += 44;
-        if (ui_button(u, rect(x + 8, y, width - 24, 36), u8"자동 배치에 맡기기", 1, 0, NULL))
-            command(a, core_release_worker(s->world, v->id), 0);
-        y += 44;
-        CoreExileView check;
-        core_expansion_can_expel(s->world, v->id, &check);
-        const char *why = check.reason == CORE_EXILE_FLOOR8
-                              ? u8"영구 주민은 떠날 예정인 인원을 제외해도 8명 이상이어야 합니다."
-                          : check.reason == CORE_EXILE_NO_PATH ? u8"지도 경계까지 걸어갈 경로가 없습니다."
-                          : check.reason ? u8"이미 떠나는 주민이거나 추방할 수 없습니다."
-                                         : u8"일터와 주거를 해제하고 실제로 영지를 떠납니다.";
-        if (CheckCollisionPointRec(GetMousePosition(), rect(x + 8, y, width - 24, 36)))
-            snprintf(u->tooltip, sizeof(u->tooltip), "%s", why);
-        if (ui_color_button(u, rect(x + 8, y, width - 24, 36), u8"추방", !check.reason, 0, UI_BAD)) {
-            a->confirm_action = 5;
-            a->confirm_entity = v->id;
-            snprintf(
-                a->confirm_text, sizeof(a->confirm_text),
-                u8"%s 주민을 추방하시겠습니까? 승인 후 일터와 주거가 해제되며 영지 경계까지 걸어서 떠납니다.",
-                v->name);
-            game_app_open(a, PANEL_CONFIRM);
-        }
-        DrawRectangleLinesEx(rect(x + 8, y, width - 24, 36), 1, UI_BAD);
-    } else {
-        ui_text(u, x + 8, y, UI_GOLD, u8"성채 안내");
-        y += 40;
-        if (a->tutorial.active && !a->tutorial.view.finished)
-            ui_wrap(u, rect(x + 8, y, width - 24, 220), UI_TEXT,
-                    u8"튜토리얼 중입니다. 왼쪽 아래 안내를 따라 하세요. 할 일이 있는 단추와 지도 자리는 "
-                    u8"금색 테두리로 깜빡입니다.\n\n아래 처음 목표는 튜토리얼과 함께 채워집니다.");
-        else
-            ui_wrap(u, rect(x + 8, y, width - 24, 220), UI_TEXT,
-                    u8"벌목지·채집장·텃밭으로 시작하고 막사와 우물을 마련하세요. 원목과 가공 목재는 "
-                    u8"다릅니다.\n\n촌락부터 제재소·경작지·저장고를 도로로 연결해 확장하세요. 주민이 일터에 "
-                    u8"도착해야 생산합니다.");
-        y += 230;
-        ui_text(u, x + 8, y, UI_GOLD, u8"처음 목표");
-        y += 38;
-        {
-            int i;
-            for (i = 0; i < CORE_TUTORIAL_COUNT; i++) {
-                ui_small(u, x + 8, y, s->summary.tutorial_done & (1 << i) ? UI_GOOD : UI_MUTED, "[%s] %s",
-                         s->summary.tutorial_done & (1 << i) ? u8"완료" : " ", core_expansion_goal_name(i));
-                y += 32;
-            }
-        }
-    }
-    int max_scroll = (int)fmaxf(0, y + a->inspector_scroll - viewport.y - viewport.height + 24);
-    if (a->inspector_scroll > max_scroll)
-        a->inspector_scroll = max_scroll;
-    ui_clip_end();
-    u->input_blocked = blocked;
-}
 static void notices(GameApp *a) {
-    float bottom = fminf(GetScreenHeight() - 104.0f, GetScreenHeight() - 248.0f - 12);
+    float bottom = (a->play.build_open ? a->play.drawer.y : a->play.dock.y) - 12;
     float y = bottom;
     int shown = 0;
     a->notice_top = a->notice_bottom = (int)bottom;
@@ -554,7 +21,7 @@ static void notices(GameApp *a) {
             continue;
         float height = 44;
         y -= height;
-        if (y < 136 + a->status_height)
+        if (y < a->play.top.height + 12)
             break;
         Rectangle area = rect(12, y, 390, height);
         if (a->toast_area_count < 8)
@@ -585,7 +52,7 @@ static Rectangle modal(GameApp *a, const char *title, float wanted_width, float 
     ui_box(box, UI_PANEL);
     ui_text(&a->ui, box.x + 28, box.y + 20, UI_GOLD, "%s", title);
     if (a->panel != PANEL_TITLE &&
-        ui_button(&a->ui, rect(box.x + box.width - 68, box.y + 12, 48, 34), u8"닫기", 1, 0, NULL))
+        ui_button(&a->ui, rect(box.x + box.width - 100, box.y + 12, 80, 38), u8"닫기", 1, 0, NULL))
         game_app_close(a);
     return box;
 }
@@ -649,7 +116,7 @@ static void slots(GameApp *a, int saving) {
         }
         (void)snprintf(label, sizeof(label), u8"%s%d · %s%s", slot ? u8"슬롯 " : u8"자동 저장 ", slot,
                        summary, backup ? u8" (예비 파일 있음)" : "");
-        if (ui_button(&a->ui, rect(b.x + 28, y, b.width - 56, 80), label, saving || ok || backup, 0, NULL)) {
+        if (ui_button(&a->ui, rect(b.x + 28, y, b.width - 56, 80), "", saving || ok || backup, 0, NULL)) {
             if (saving) {
                 game_app_slot_path(a, slot, 0, path);
                 if (platform_file_exists(path)) {
@@ -664,121 +131,203 @@ static void slots(GameApp *a, int saving) {
             } else
                 (void)game_app_load(a, slot, !ok && backup);
         }
+        ui_text(&a->ui, b.x + 44, y + 10, UI_TEXT, slot ? u8"슬롯 %d" : u8"자동 저장", slot);
+        ui_clip_begin((int)b.x + 170, (int)y, (int)b.width - 210, 80);
+        ui_text(&a->ui, b.x + 176, y + 10, UI_TEXT, "%s", ok ? info.castle_name : summary);
+        if (ok)
+            ui_text(&a->ui, b.x + 176, y + 44, UI_MUTED, u8"%d일 · %s · 주민 %d명", info.day,
+                    core_expansion_rank_name(info.rank), info.population);
+        else if (backup)
+            ui_text(&a->ui, b.x + 176, y + 44, UI_GOLD, u8"예비 저장으로 복구할 수 있어요");
+        ui_clip_end();
+        if (CheckCollisionPointRec(GetMousePosition(), rect(b.x + 28, y, b.width - 56, 80)))
+            snprintf(a->ui.tooltip, sizeof(a->ui.tooltip), "%s", label);
         y += 96;
     }
     ui_small(&a->ui, b.x + 28, b.y + b.height - 50, UI_MUTED,
-             u8"전투 중 상태도 저장합니다. 현재 저장 스키마 %d", CORE_SAVE_VERSION);
+             u8"매일 자동 저장 · 손상된 파일은 예비 저장으로 복구할 수 있어요.");
 }
 static void settings(GameApp *a) {
-    Rectangle b = modal(a, u8"설정", 760, 610);
+    Rectangle b = modal(a, u8"설정", 760, 650);
     GameUi *u = &a->ui;
-    float x = b.x + 32, y = b.y + 86;
-    char label[120];
-    ui_text(u, x, y, UI_TEXT, u8"전체 음량 %d%%", (int)(a->settings.master_volume * 100));
-    y += 36;
-    ui_slider(u, rect(x, y, b.width - 64, 34), &a->settings.master_volume);
-    y += 58;
-    ui_text(u, x, y, UI_TEXT, u8"효과음 %d%%", (int)(a->settings.sfx_volume * 100));
-    y += 36;
-    ui_slider(u, rect(x, y, b.width - 64, 34), &a->settings.sfx_volume);
-    y += 56;
-    (void)snprintf(label, sizeof(label), u8"전체 화면: %s", a->settings.fullscreen ? u8"켜짐" : u8"꺼짐");
-    if (row_button(a, b, &y, label, 1)) {
-        ToggleFullscreen();
-        a->settings.fullscreen = IsWindowFullscreen();
+    float x = b.x + 28, y = b.y + 76, width = b.width - 56, row = fmaxf(48, ui_font_size(u) + 16);
+    static const char *const tabs[3] = {u8"화면", u8"조작·정보", u8"음량"};
+    for (int i = 0; i < 3; i++)
+        if (ui_button(u, rect(x + i * width / 3, y, width / 3 - 6, row), tabs[i], 1,
+                      a->play.settings_tab == i, NULL)) {
+            a->play.settings_tab = i;
+            a->scroll = 0;
+        }
+    y += row + 20;
+    Rectangle view = rect(x, y, width, b.y + b.height - y - 24);
+    float content = a->play.settings_tab == 0   ? row * 6 + 60
+                    : a->play.settings_tab == 1 ? row * 5 + 44
+                                                : row * 4 + 56;
+    int maximum = (int)fmaxf(0, content - view.height);
+    if (!a->ui.input_blocked && CheckCollisionPointRec(GetMousePosition(), view))
+        a->scroll -= (int)(GetMouseWheelMove() * row);
+    a->scroll = a->scroll < 0 ? 0 : a->scroll > maximum ? maximum : a->scroll;
+    y -= a->scroll;
+    ui_clip_begin((int)view.x, (int)view.y, (int)view.width, (int)view.height);
+    if (a->play.settings_tab == 0) {
+        ui_text(u, x, y, UI_TEXT, u8"글자 크기");
+        if (ui_button(u, rect(x + width - 230, y - 6, 110, row - 8), u8"기본", 1, a->settings.ui_scale == 1,
+                      NULL))
+            a->settings.ui_scale = 1;
+        if (ui_button(u, rect(x + width - 114, y - 6, 110, row - 8), u8"크게", 1, a->settings.ui_scale == 2,
+                      NULL))
+            a->settings.ui_scale = 2;
+        y += row;
+        int fullscreen = a->settings.fullscreen;
+        ui_checkbox(u, rect(x, y, width, row - 8), u8"전체 화면", &fullscreen, NULL);
+        if (fullscreen != a->settings.fullscreen) {
+            ToggleFullscreen();
+            a->settings.fullscreen = IsWindowFullscreen();
+        }
+        y += row;
+        ui_checkbox(u, rect(x, y, width, row - 8), u8"종이결 약하게", &a->settings.quiet_paper, NULL);
+        y += row;
+        ui_checkbox(u, rect(x, y, width, row - 8), u8"테두리 대비 높이기", &a->settings.high_contrast, NULL);
+        y += row;
+        ui_checkbox(u, rect(x, y, width, row - 8), u8"화면 움직임 줄이기", &a->settings.reduced_motion, NULL);
+        y += row;
+        ui_checkbox(u, rect(x, y, width, row - 8), u8"풍경 효과 낮게", &a->settings.low_effects, NULL);
+    } else if (a->play.settings_tab == 1) {
+        ui_checkbox(u, rect(x, y, width, row - 8), u8"가장자리에서 지도 이동", &a->settings.edge_scroll,
+                    NULL);
+        y += row;
+        ui_checkbox(u, rect(x, y, width, row - 8), u8"상단 큰 수량 줄여 쓰기", &a->settings.compact_numbers,
+                    u8"비용·거래·승급 조건은 항상 정확한 수량입니다.");
+        y += row + 8;
+        ui_text(u, x, y, UI_TEXT, u8"지도 상태 표시");
+        y += row;
+        static const char *const modes[3] = {u8"위험 위주", u8"선택 대상", u8"전체"};
+        for (int i = 0; i < 3; i++)
+            if (ui_button(u, rect(x + i * width / 3, y, width / 3 - 6, row - 8), modes[i], 1,
+                          a->settings.status_mode == i, NULL))
+                a->settings.status_mode = i;
+        y += row + 12;
+        ui_wrap(u, rect(x, y, width, row * 2), UI_MUTED,
+                u8"자원 고정은 게임 상단의 '자원'에서 바꿉니다. Tab으로 이동하고 Enter로 선택합니다.");
+    } else {
+        ui_text(u, x, y, UI_TEXT, u8"전체 음량 %d%%", (int)(a->settings.master_volume * 100));
+        y += row;
+        ui_slider(u, rect(x, y, width - 8, row - 8), &a->settings.master_volume);
+        y += row + 16;
+        ui_text(u, x, y, UI_TEXT, u8"효과음 %d%%", (int)(a->settings.sfx_volume * 100));
+        y += row;
+        ui_slider(u, rect(x, y, width - 8, row - 8), &a->settings.sfx_volume);
     }
-    (void)snprintf(label, sizeof(label), u8"가장자리 스크롤: %s",
-                   a->settings.edge_scroll ? u8"켜짐" : u8"꺼짐");
-    if (row_button(a, b, &y, label, 1))
-        a->settings.edge_scroll = !a->settings.edge_scroll;
-    (void)snprintf(label, sizeof(label), u8"글자 크기: %s", a->settings.ui_scale == 2 ? u8"크게" : u8"기본");
-    if (row_button(a, b, &y, label, 1))
-        a->settings.ui_scale = a->settings.ui_scale == 2 ? 1 : 2;
+    ui_clip_end();
+    ui_scrollbar(u, view, &a->scroll, maximum);
     if (a->assets.audio_ready)
         SetMasterVolume(a->settings.master_volume);
-    (void)snprintf(label, sizeof(label), u8"화면 효과: %s", a->settings.low_effects ? u8"낮음" : u8"기본");
-    if (row_button(a, b, &y, label, 1))
-        a->settings.low_effects = !a->settings.low_effects;
-}
-static float scroll_start(GameApp *a, Rectangle b, int rows, float height) {
-    int max = (int)fmaxf(0, rows * height - (b.height - 150));
-    a->scroll -= (int)(GetMouseWheelMove() * height);
-    if (a->scroll < 0)
-        a->scroll = 0;
-    if (a->scroll > max)
-        a->scroll = max;
-    if (max > 0)
-        ui_bar(rect(b.x + b.width - 16, b.y + 70, 5, b.height - 100), a->scroll / (float)max, UI_GOLD);
-    return b.y + 76 - a->scroll;
 }
 static void research(GameApp *a) {
-    Rectangle b = modal(a, u8"연구 · 경제 / 방어 / 마법", 1050, 760);
-    GameSession *s = &a->session;
-    CoreResearchView r;
-    int count = 0, i;
-    float y;
-    while (count < CORE_MAX_RESEARCH && core_get_research(s->world, count, &r) == CORE_OK)
-        count++;
-    y = scroll_start(a, b, count, 100);
-    for (i = 0; i < count; i++, y += 100) {
-        int32_t reason = 0;
-        char effect[200], label[180];
-        if (y < b.y + 70 || y + 90 > b.y + b.height - 48)
-            continue;
-        if (core_get_research(s->world, i, &r) != CORE_OK)
-            continue;
-        (void)snprintf(effect, sizeof(effect), "%s", core_expansion_research_effect(i));
-        ui_text(&a->ui, b.x + 30, y, UI_GOLD, u8"%s · %s", fmt_branch_name(r.branch),
-                core_expansion_research_name(i));
-        ui_small(&a->ui, b.x + 30, y + 32, UI_TEXT, u8"%s / 금화 %d · 마정석 %d / %s", effect, r.cost_gold,
-                 r.cost_mana, fmt_research_state(r.state));
-        if (r.state == CORE_RSTATE_ACTIVE)
-            ui_bar(rect(b.x + 30, y + 63, b.width - 240, 10), r.progress / (float)r.points, UI_GOOD);
-        if (r.state == CORE_RSTATE_ACTIVE)
-            (void)snprintf(label, sizeof(label), "%d / %d", r.progress, r.points);
-        else
-            (void)snprintf(label, sizeof(label), "%s",
-                           r.state == CORE_RSTATE_DONE ? u8"완료" : u8"연구 시작");
-        if (ui_button(&a->ui, rect(b.x + b.width - 190, y + 8, 155, 44), label,
-                      r.state == CORE_RSTATE_AVAILABLE, 0, NULL)) {
-            int rc = core_start_research(s->world, i, &reason);
-            command(a, rc, reason);
+    Rectangle b = modal(a, u8"연구", 1050, 760);
+    GameUi *u = &a->ui;
+    float width = b.width - 48, x = b.x + 24, y = b.y + 72;
+    for (int branch = 0; branch < CORE_BRANCH_COUNT; branch++)
+        if (ui_button(u, rect(x + branch * width / 3, y, width / 3 - 6, 40), fmt_branch_name(branch), 1,
+                      a->play.research_branch == branch, NULL)) {
+            a->play.research_branch = branch;
+            a->scroll = 0;
         }
+    y += 54;
+    Rectangle list = rect(x, y, width, b.y + b.height - y - 24);
+    if (!a->ui.input_blocked && CheckCollisionPointRec(GetMousePosition(), list))
+        a->scroll -= (int)(GetMouseWheelMove() * 72);
+    if (a->scroll < 0)
+        a->scroll = 0;
+    float at = y - a->scroll;
+    ui_clip_begin((int)list.x, (int)list.y, (int)list.width, (int)list.height);
+    for (int i = 0; i < CORE_MAX_RESEARCH; i++) {
+        CoreResearchView r;
+        if (core_get_research(a->session.world, i, &r) != CORE_OK)
+            break;
+        if (r.branch != a->play.research_branch)
+            continue;
+        const char *effect = core_expansion_research_effect(i);
+        float title_h = ui_wrap_height(u, width - 188, core_expansion_research_name(i));
+        float effect_h = ui_wrap_height(u, width - 28, effect);
+        float height = title_h + effect_h + 132;
+        if (at + height >= list.y && at < list.y + list.height) {
+            ui_box(rect(x, at, width - 8, height - 10), UI_BG);
+            ui_wrap(u, rect(x + 12, at + 10, width - 188, title_h + 4), UI_TEXT,
+                    core_expansion_research_name(i));
+            const char *state = r.state == CORE_RSTATE_DONE        ? u8"완료"
+                                : r.state == CORE_RSTATE_ACTIVE    ? u8"연구 중"
+                                : r.state == CORE_RSTATE_AVAILABLE ? u8"시작"
+                                                                   : u8"잠김";
+            char tip[256];
+            snprintf(tip, sizeof(tip), u8"%s 필요%s%s", core_expansion_rank_name(r.required_rank),
+                     r.requires >= 0 ? u8" · 선행 연구: " : "",
+                     r.requires >= 0 ? core_expansion_research_name(r.requires) : "");
+            if (ui_button(u, rect(x + width - 162, at + 8, 142, 40), state, r.state == CORE_RSTATE_AVAILABLE,
+                          r.state == CORE_RSTATE_ACTIVE, tip)) {
+                int32_t reason = 0;
+                int rc = core_start_research(a->session.world, i, &reason);
+                command(a, rc, reason);
+            }
+            float yy = at + title_h + 24;
+            ui_wrap(u, rect(x + 12, yy, width - 28, effect_h + 4), UI_TEXT, effect);
+            yy += effect_h + 12;
+            ui_item(u, a->assets.resources[CORE_RES_GOLD], rect(x + 12, yy, 190, 38), u8"금화", r.cost_gold,
+                    UI_TEXT);
+            ui_item(u, a->assets.resources[CORE_RES_MANA], rect(x + 230, yy, 200, 38), u8"마정석",
+                    r.cost_mana, UI_TEXT);
+            yy += 44;
+            if (r.state == CORE_RSTATE_ACTIVE || r.state == CORE_RSTATE_DONE)
+                ui_meter(u, rect(x + 12, yy, width - 36, 40), u8"진행",
+                         r.state == CORE_RSTATE_DONE ? r.points : r.progress, r.points, UI_GOOD);
+            else
+                ui_wrap(u, rect(x + 12, yy, width - 36, 36), UI_MUTED, tip);
+        }
+        at += height;
     }
+    int maximum = (int)fmaxf(0, at + a->scroll - list.y - list.height);
+    if (a->scroll > maximum)
+        a->scroll = maximum;
+    ui_clip_end();
+    ui_scrollbar(u, list, &a->scroll, maximum);
 }
 static void rank_panel(GameApp *a) {
-    Rectangle b = modal(a, u8"영지 승급 · 세금", 940, 740);
+    Rectangle b = modal(a, u8"영지 · 승급과 세금", 940, 740);
     CoreExpansionRankView r;
     CoreSummaryView *s = &a->session.summary;
     GameUi *u = &a->ui;
-    float x = b.x + 32, y = b.y + 80;
-    int32_t reason = 0;
-    int i;
     if (core_expansion_rank(a->session.world, &r) != CORE_OK)
         return;
-    DrawTexturePro(a->assets.territory_icon, (Rectangle){0, 0, 64, 64},
-                   rect(b.x + b.width - 80, y - 6, 38, 38), (Vector2){0, 0}, 0, WHITE);
-    ui_text(u, x, y, UI_GOLD, u8"현재 %s · 다음 %s", core_expansion_rank_name(s->rank), r.name);
-    y += 45;
+    float x = b.x + 28, width = b.width - 56, y = b.y + 76, line = ui_font_size(u) + 16;
+    ui_text(u, x, y, UI_TEXT, "%s", core_expansion_rank_name(s->rank));
+    ui_pips(u, rect(x + width - 232, y + 6, 224, 18), s->rank + 1, 6, UI_GOLD);
+    y += line;
+    Rectangle list = rect(x, y, width, b.y + b.height - y - line * 2 - 38);
+    if (!a->ui.input_blocked && CheckCollisionPointRec(GetMousePosition(), list))
+        a->scroll -= (int)(GetMouseWheelMove() * line);
+    if (a->scroll < 0)
+        a->scroll = 0;
+    float at = y - a->scroll;
+    ui_clip_begin((int)list.x, (int)list.y, (int)list.width, (int)list.height);
     if (s->promotion_state) {
-        ui_small(u, x, y, UI_GOLD, u8"영주관 승급 공사 %d%% · 남은 %.1f시간",
-                 (144 - s->promotion_remaining) * 100 / 144, s->promotion_remaining / 6.0);
-        y += 32;
+        ui_meter(u, rect(x + 8, at, width - 16, line), u8"승급 공사", 144 - s->promotion_remaining, 144,
+                 UI_GOLD);
+        at += line + 8;
+        ui_text(u, x + 8, at, UI_MUTED, u8"남은 시간 %.1f시간", s->promotion_remaining / 6.0);
+        at += line;
     }
     if (s->rank < 5) {
+        ui_text(u, x + 8, at, UI_TEXT, u8"다음 · %s", r.name);
+        at += line;
         CoreRankRequirementView rows[18];
         int count = core_expansion_rank_requirements(a->session.world, rows, 18);
-        float row_width = (b.width - 76) / 2;
-        for (int k = 0; k < count; k++) {
-            CoreRankRequirementView *row = &rows[k];
-            float xx = x + (k % 2) * (row_width + 12), yy = y + (k / 2) * 30;
-            Color color = row->satisfied ? UI_GOOD : UI_BAD;
-            ui_small(u, xx, yy, color, u8"%s %d / %d", row->label, row->current, row->required);
-            Rectangle hit = rect(xx, yy - 3, row_width, 28);
-            if (row->type_count && CheckCollisionPointRec(GetMousePosition(), hit)) {
-                snprintf(u->tooltip, sizeof(u->tooltip), u8"%s\n%s", row->label,
-                         row->building_id ? u8"완공 시설로 이동" : u8"해당 건설 카드 열기");
-                if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+        for (int i = 0; i < count; i++) {
+            CoreRankRequirementView *row = &rows[i];
+            float label_h = ui_wrap_height(u, width - 230, row->label);
+            float height = fmaxf(line, label_h + 16);
+            if (at + height >= list.y && at < list.y + list.height) {
+                if (ui_button(u, rect(x, at, width - 8, height - 6), "", row->type_count != 0, row->satisfied,
+                              row->type_count ? u8"필요한 시설 보기" : NULL)) {
                     if (row->building_id) {
                         CoreBuildingView *target = game_building(&a->session, row->building_id);
                         if (target) {
@@ -789,31 +338,49 @@ static void rank_panel(GameApp *a) {
                     } else {
                         a->build_type = row->types[0];
                         a->category = a->session.building_defs[a->build_type].category;
+                        a->play.build_open = 1;
                         a->build_scroll = 0;
                     }
                     game_app_close(a);
                     return;
                 }
+                ui_text(u, x + 10, at + 8, row->satisfied ? UI_GOOD : UI_BAD, row->satisfied ? "+" : "!");
+                ui_wrap(u, rect(x + 40, at + 8, width - 230, label_h + 4), UI_TEXT, row->label);
+                if (row->required > 0)
+                    ui_text(u, x + width - 184, at + 8, row->satisfied ? UI_GOOD : UI_BAD, "%d / %d",
+                            row->current, row->required);
+                else
+                    ui_text(u, x + width - 184, at + 8, UI_MUTED, u8"해당 없음");
             }
+            at += height;
         }
-        y += ((count + 1) / 2) * 30 + 12;
-        if (row_button(a, b, &y, u8"승급하기", r.ready)) {
+        if (ui_button(u, rect(x, at + 10, width - 8, line), u8"승급하기", r.ready, 1,
+                      r.ready ? NULL : u8"부족한 조건을 먼저 채우세요.")) {
+            int32_t reason = 0;
             int rc = core_rank_up(a->session.world, &reason);
             command(a, rc, reason);
         }
+        at += line + 24;
     } else {
-        ui_text(u, x, y, UI_GOOD, u8"왕성입니다. 모든 건물을 사용하며 계속 다스릴 수 있습니다.");
-        y += 80;
+        float height =
+            ui_wrap_height(u, width - 24, u8"왕성입니다. 모든 건물을 사용하며 계속 다스릴 수 있습니다.");
+        ui_wrap(u, rect(x + 8, at, width - 24, height + 4), UI_GOOD,
+                u8"왕성입니다. 모든 건물을 사용하며 계속 다스릴 수 있습니다.");
+        at += height + 24;
     }
-    ui_small(u, x, y, UI_MUTED, u8"세금: 거주 중인 영구 주민만 납부 · 하루 한 번 변경 · 다음 정산에 반영");
-    y += 30;
-    for (i = 1; i <= 4; i++) {
-        char label[48];
-        (void)snprintf(label, sizeof(label), u8"%d금 / 주민 / 일", i);
-        if (ui_button(u, rect(x + (i - 1) * (b.width - 64) / 4, y, (b.width - 80) / 4, 36), label, 1,
-                      s->tax == i, NULL))
-            command(a, core_expansion_set_tax(a->session.world, i), 0);
-    }
+    int maximum = (int)fmaxf(0, at + a->scroll - list.y - list.height);
+    if (a->scroll > maximum)
+        a->scroll = maximum;
+    ui_clip_end();
+    ui_scrollbar(u, list, &a->scroll, maximum);
+    y = b.y + b.height - line * 2 - 24;
+    ui_text(u, x, y, UI_TEXT, u8"세금 · 정착 주민 한 명당 / 일");
+    y += line;
+    for (int tax = 1; tax <= 4; tax++)
+        if (ui_button(u, rect(x + (tax - 1) * width / 4, y, width / 4 - 6, line - 6),
+                      TextFormat(u8"%d금", tax), 1, s->tax == tax,
+                      u8"하루 한 번 변경하며 다음 정산에 반영합니다. 계약 일꾼은 제외합니다."))
+            command(a, core_expansion_set_tax(a->session.world, tax), 0);
 }
 static void market(GameApp *a, int contracts) {
     Rectangle b = modal(a, contracts ? u8"계약 주민 · 12일 선불 고용" : u8"거래 · 개별 자원 거래", 1080, 760);
@@ -821,188 +388,224 @@ static void market(GameApp *a, int contracts) {
     float y;
     int i;
     if (contracts) {
+        GameUi *u = &a->ui;
         static const char *const fields[] = {u8"농업", u8"임업", u8"광업", u8"축산", u8"어업", u8"수렵",
                                              u8"가공", u8"경비", u8"의료", u8"교역", u8"학술", u8"마법"};
+        static const char *const abilities[] = {u8"힘", u8"민첩", u8"체력", u8"손재주", u8"지능"};
         CoreCandidateView candidates[15];
         int32_t count = 0;
-        (void)core_expansion_copy_candidates(s->world, candidates, 15, &count);
-        ui_small(&a->ui, b.x + 30, b.y + 74, UI_MUTED,
-                 u8"이동 시간 포함 12일 · 세금/추가 임금 없음 · 후보는 1·4·7…일 갱신");
-        if (!count) {
-            ui_text(&a->ui, b.x + 30, b.y + 130, UI_BAD, u8"일꾼이 배치된 가판대·시장·교역소가 필요합니다.");
-            return;
-        }
-        y = scroll_start(a, b, count, 112) + 45;
-        for (i = 0; i < count; i++, y += 112) {
+        core_expansion_copy_candidates(s->world, candidates, 15, &count);
+        float x = b.x + 24, width = b.width - 48, line = ui_font_size(u) + 12;
+        y = ui_paragraph(u, x, b.y + 76, width, UI_MUTED,
+                         u8"12일 선불 · 이동 시간 포함 · 추가 임금과 세금 없음");
+        Rectangle list = rect(x, y + 6, width, b.y + b.height - y - 30);
+        float row = 3 * line + 86;
+        int maximum = (int)fmaxf(0, count * row - list.height);
+        if (!u->input_blocked && CheckCollisionPointRec(GetMousePosition(), list))
+            a->scroll -= (int)(GetMouseWheelMove() * 72);
+        a->scroll = a->scroll < 0 ? 0 : a->scroll > maximum ? maximum : a->scroll;
+        y = list.y - a->scroll;
+        ui_clip_begin((int)list.x, (int)list.y, (int)list.width, (int)list.height);
+        if (!count)
+            ui_wrap(u, rect(x + 8, y + 12, width - 16, 160), UI_TEXT,
+                    u8"직원이 있는 가판대·시장·교역소에서 계약 일꾼을 고용할 수 있어요. 후보는 1·4·7…일에 "
+                    u8"바뀝니다.");
+        for (i = 0; i < count; i++, y += row) {
             CoreCandidateView *c = &candidates[i];
-            char label[100];
-            if (y < b.y + 120 || y + 100 > b.y + b.height - 45)
+            if (y + row < list.y || y > list.y + list.height)
                 continue;
-            game_portrait(a, c->appearance, rect(b.x + 30, y, 64, 64));
-            ui_text(&a->ui, b.x + 108, y, UI_GOLD, u8"%s · %s · %d세", c->name, fields[c->field], c->age);
-            game_stat_numbers(a, c->stats, b.x + 108, y + 32, 48);
-            ui_small(&a->ui, b.x + 108, y + 60, UI_MUTED, u8"주 분야 근무 %.1f일 · 개인 번호 %d",
-                     c->skills[c->field] / 540.0, c->person_id);
-            (void)snprintf(label, sizeof(label), c->hired ? u8"고용 완료" : u8"고용 %d금", c->fee);
-            if (ui_button(&a->ui, rect(b.x + b.width - 195, y + 10, 160, 44), label,
-                          !c->hired && s->summary.resources[CORE_RES_GOLD] >= c->fee, 0,
-                          u8"가판대 1명 / 시장 3명 / 교역소 8명 상한, 합산하지 않습니다.")) {
+            ui_box(rect(x, y, width - 8, row - 12), UI_BG);
+            game_portrait(a, c->appearance, rect(x + 8, y + 8, 64, 64));
+            ui_text(u, x + 86, y + 10, UI_TEXT, "%s", c->name);
+            ui_text(u, x + 86, y + 12 + line, UI_MUTED, u8"%s · %d세", fields[c->field], c->age);
+            char label[96];
+            snprintf(label, sizeof(label), c->hired ? u8"고용 완료" : u8"고용 %d금", c->fee);
+            if (ui_button(
+                    u, rect(x + width - 200, y + 14, 180, line), label,
+                    !c->hired && s->summary.resources[CORE_RES_GOLD] >= c->fee, c->hired,
+                    u8"후보는 1·4·7…일 갱신. 가판대 1명·시장 3명·교역소 8명 상한이며 합산하지 않습니다.")) {
                 int32_t id = 0;
                 command(a, core_expansion_hire(s->world, c->person_id, &id), 0);
             }
+            float cell = (width - 28) / 5, stat_y = y + line + 80;
+            for (int stat = 0; stat < 5; stat++) {
+                float xx = x + 12 + stat * cell;
+                ui_text(u, xx, stat_y, UI_TEXT, u8"%s %d", abilities[stat], c->stats[stat]);
+                ui_pips(u, rect(xx, stat_y + line, cell - 8, 8), c->stats[stat], 10,
+                        game_stat_color(c->stats[stat]));
+            }
+            ui_text(u, x + 12, y + row - line - 10, UI_MUTED, u8"주 분야 근무 %.1f일",
+                    c->skills[c->field] / 540.0);
         }
+        ui_clip_end();
+        ui_scrollbar(u, list, &a->scroll, maximum);
     } else {
+        GameUi *u = &a->ui;
         CoreMarketView m;
-        (void)core_get_market(s->world, &m);
+        core_get_market(s->world, &m);
+        float x = b.x + 24, width = b.width - 48;
         if (!m.open) {
-            ui_wrap(&a->ui, rect(b.x + 30, b.y + 85, b.width - 60, 100), UI_BAD,
-                    u8"가판대·시장·교역소를 짓고 일꾼을 배치하면 거래할 수 있습니다.");
+            ui_wrap(u, rect(x, b.y + 86, width, 120), UI_TEXT,
+                    u8"거래 시설과 직원이 필요해요. 가판대·시장·교역소를 짓고 일꾼을 배치하세요.");
+            if (ui_button(u, rect(x, b.y + 242, width, 44), u8"거래 시설 건설", 1, 0, NULL)) {
+                game_app_close(a);
+                a->play.build_open = 1;
+                a->play.family = 3;
+                a->category = 3;
+            }
             return;
         }
-        CoreFacilityView trade = {0};
-        for (int n = 0; n < s->building_count; n++)
-            if (s->buildings[n].type == CORE_BLD_STALL || s->buildings[n].type == CORE_BLD_MARKET ||
-                s->buildings[n].type == CORE_BLD_TRADING_POST) {
-                CoreBuildingView *shop = &s->buildings[n];
-                core_expansion_facility(s->world, shop->id, shop->type, shop->x, shop->y, shop->rotation,
-                                        &trade);
-                break;
-            }
-        ui_small(&a->ui, b.x + 30, b.y + 74, UI_TEXT, u8"거래 %d / %d개 · 기준 %d · 직원 E %.2f · 보정 %+d개",
-                 trade.trade_used, trade.trade_limit, trade.trade_base, trade.trade_efficiency / 100.0,
-                 trade.trade_limit - trade.trade_base);
-        ui_small(&a->ui, b.x + 30, b.y + 101, trade.present ? UI_MUTED : UI_BAD,
-                 u8"현장 %d명 · 다음 재입고 %d일 · %s", trade.present, trade.trade_next_day,
-                 trade.present ? u8"직원 변경은 한도에 즉시 반영 · 사용량 유지"
-                               : u8"현재 근무 직원 없음 · 08~17시 근무");
-        int goods = 0;
-        for (int resource = 1; resource < 15; resource++)
-            goods += core_expansion_tradable(s->world, resource);
-        y = scroll_start(a, b, goods, 64) + 72;
-        for (int display = 1; display < 15; display++) {
-            i = core_expansion_display_resource(display);
-            if (!core_expansion_tradable(s->world, i))
-                continue;
-            float row = y;
-            y += 64;
-            CoreTradeQuote q1, q10, qs;
-            core_expansion_quote(s->world, i, 1, &q1);
-            core_expansion_quote(s->world, i, 10, &q10);
-            core_expansion_quote(s->world, i, -10, &qs);
-            int32_t reason = 0, gold = 0;
-            char label[96];
-            int enabled = m.open && q1.reason != CORE_DENY_NOT_TRADABLE,
-                stock = core_expansion_market_stock(s->world, i);
-            if (row < b.y + 148 || row + 54 > b.y + b.height - 45)
-                continue;
-            ui_small(&a->ui, b.x + 30, row + 8, UI_TEXT, u8"%s · 보유 %d", fmt_resource_name(i),
-                     s->summary.resources[i]);
-            ui_small(&a->ui, b.x + 210, row + 8, stock == 0 ? UI_BAD : UI_TEXT, u8"재고 %d", stock);
-            ui_small(&a->ui, b.x + 30, row + 31, UI_MUTED, u8"매수 %.2f금/개 · %+.2f%%",
-                     q1.unit_cents / 100.0, q1.rate_bp / 100.0);
-            char quote_tip[512];
-            snprintf(quote_tip, sizeof(quote_tip),
-                     u8"매수 %.2f금/개 · 시세 %+.2f%%\n계절 %+.2f%% / 사건 %+.2f%% / 거래 압력 %+.2f%%\n매도 "
-                     u8"%.2f금/개 · 일일 잔여 %d개\n주문별 실제 총액은 반올림 잔액을 포함합니다.",
-                     q1.unit_cents / 100.0, q1.rate_bp / 100.0, q1.season_bp / 100.0, q1.event_bp / 100.0,
-                     q1.pressure_bp / 100.0, qs.unit_cents / 100.0, q1.remaining);
-            if (CheckCollisionPointRec(GetMousePosition(), rect(b.x + 25, row, b.width - 50, 58)))
-                snprintf(a->ui.tooltip, sizeof(a->ui.tooltip), "%s", quote_tip);
-            (void)snprintf(label, sizeof(label), u8"1개 구매 %d금", q1.total_gold);
-            if (ui_button(&a->ui, rect(b.x + b.width - 610, row, 180, 38), label, enabled && !q1.reason, 0,
-                          quote_tip)) {
-                int rc = core_trade(s->world, i, 1, &gold, &reason);
-                command(a, rc, reason);
-            }
-            (void)snprintf(label, sizeof(label), u8"10개 구매 %d금", q10.total_gold);
-            if (ui_button(&a->ui, rect(b.x + b.width - 420, row, 180, 38), label, enabled && !q10.reason, 0,
-                          quote_tip)) {
-                int rc = core_trade(s->world, i, 10, &gold, &reason);
-                command(a, rc, reason);
-            }
-            (void)snprintf(label, sizeof(label), u8"10개 판매 %d금", qs.total_gold);
-            if (ui_button(&a->ui, rect(b.x + b.width - 230, row, 190, 38), label, enabled && !qs.reason, 0,
-                          quote_tip)) {
-                int rc = core_trade(s->world, i, -10, &gold, &reason);
-                command(a, rc, reason);
-            }
+        int chosen = a->play.market_resource;
+        if (chosen <= 0 || chosen >= CORE_RES_COUNT || !core_expansion_tradable(s->world, chosen)) {
+            for (int resource = 1; resource < CORE_RES_COUNT; resource++)
+                if (core_expansion_tradable(s->world, resource)) {
+                    chosen = a->play.market_resource = resource;
+                    break;
+                }
         }
+        float left = fminf(240, width * .31f);
+        Rectangle list = rect(x, b.y + 80, left, b.height - 108);
+        int goods = 0;
+        for (int resource = 1; resource < CORE_RES_COUNT; resource++)
+            goods += core_expansion_tradable(s->world, resource);
+        float row = fmaxf(46, ui_font_size(u) + 14);
+        int maximum = (int)fmaxf(0, goods * row - list.height);
+        if (!a->ui.input_blocked && CheckCollisionPointRec(GetMousePosition(), list))
+            a->scroll -= (int)(GetMouseWheelMove() * row);
+        a->scroll = a->scroll < 0 ? 0 : a->scroll > maximum ? maximum : a->scroll;
+        float yy = list.y - a->scroll;
+        ui_clip_begin((int)list.x, (int)list.y, (int)list.width, (int)list.height);
+        for (int display = 1; display < CORE_RES_COUNT; display++) {
+            int resource = core_expansion_display_resource(display);
+            if (!core_expansion_tradable(s->world, resource))
+                continue;
+            if (yy + row >= list.y && yy < list.y + list.height) {
+                if (ui_button(u, rect(x, yy, left - 8, row - 6), "", 1, resource == chosen,
+                              fmt_resource_name(resource)))
+                    a->play.market_resource = resource;
+                Texture2D t = a->assets.resources[resource];
+                DrawTexturePro(t, rect(0, 0, (float)t.width, (float)t.height), rect(x + 6, yy + 4, 32, 32),
+                               (Vector2){0, 0}, 0, WHITE);
+                ui_text(u, x + 46, yy + 8, UI_TEXT, "%s", fmt_resource_name(resource));
+            }
+            yy += row;
+        }
+        ui_clip_end();
+        ui_scrollbar(u, list, &a->scroll, maximum);
+        x += left + 12;
+        width -= left + 12;
+        Rectangle order = rect(x, b.y + 80, width, b.height - 108);
+        if (!u->input_blocked && CheckCollisionPointRec(GetMousePosition(), order))
+            a->play.market_scroll -= (int)(GetMouseWheelMove() * row);
+        if (a->play.market_scroll < 0)
+            a->play.market_scroll = 0;
+        y = order.y - a->play.market_scroll;
+        ui_clip_begin((int)order.x, (int)order.y, (int)order.width, (int)order.height);
+        y = ui_paragraph(u, x, y, width, UI_TEXT, "%s", fmt_resource_name(chosen));
+        y = ui_paragraph(u, x, y, width, UI_MUTED, u8"보유 %d · 시장 재고 %d", s->summary.resources[chosen],
+                         core_expansion_market_stock(s->world, chosen));
+        for (int sell = 0; sell < 2; sell++)
+            if (ui_button(u, rect(x + sell * width / 2, y, width / 2 - 6, row - 6),
+                          sell ? u8"팔기" : u8"사기", 1, a->play.trade_sell == sell, NULL))
+                a->play.trade_sell = sell;
+        y += row + 12;
+        ui_text(u, x, y, UI_TEXT, u8"수량");
+        ui_textbox(u, rect(x + 88, y - 4, width - 88, row - 4), 420, a->play.trade_quantity,
+                   sizeof(a->play.trade_quantity), 1);
+        char *end;
+        long quantity = strtol(a->play.trade_quantity, &end, 10);
+        int valid = *a->play.trade_quantity && !*end && quantity > 0 && quantity <= 1000000000;
+        CoreTradeQuote q = {0};
+        if (valid)
+            core_expansion_quote(s->world, chosen, a->play.trade_sell ? -(int)quantity : (int)quantity, &q);
+        y += row + 12;
+        if (valid) {
+            ui_item(u, a->assets.resources[CORE_RES_GOLD], rect(x, y, width, row),
+                    a->play.trade_sell ? u8"받을 금화" : u8"지불 금화", q.total_gold, UI_TEXT);
+            y += row;
+            y = ui_paragraph(u, x, y, width, UI_MUTED, u8"오늘 더 거래할 수량 %d", q.remaining) + 12;
+            if (ui_button(u, rect(x, y, width, row), a->play.trade_sell ? u8"팔기 확정" : u8"사기 확정",
+                          !q.reason, 1,
+                          u8"현재 시세와 반올림 잔액을 포함한 코어의 실제 견적입니다. 적용할 때 다시 "
+                          u8"검사합니다.")) {
+                int32_t reason = 0, gold = 0;
+                int rc = core_trade(s->world, chosen, a->play.trade_sell ? -(int)quantity : (int)quantity,
+                                    &gold, &reason);
+                command(a, rc, reason);
+            }
+            y += row + 12;
+            y = ui_paragraph(u, x, y, width, q.reason ? UI_BAD : UI_MUTED, "%s",
+                             q.reason ? fmt_deny_reason(q.reason) : u8"주문 전에 실제 총액을 확인하세요.");
+        } else
+            y = ui_paragraph(u, x, y, width, UI_BAD, u8"1~1,000,000,000 사이의 정수를 입력하세요.");
+        ui_clip_end();
+        int order_maximum = (int)fmaxf(0, y + a->play.market_scroll - order.y - order.height);
+        ui_scrollbar(u, order, &a->play.market_scroll, order_maximum);
     }
 }
-static int sort_column = 0, sort_reverse = 0;
+
+static const GameSession *roster_session;
+static int roster_column, roster_reverse;
 static int villager_compare(const void *left, const void *right) {
-    const CoreVillagerView *a = (const CoreVillagerView *)left, *b = (const CoreVillagerView *)right;
+    const CoreVillagerView *a = &roster_session->villagers[*(const int *)left];
+    const CoreVillagerView *b = &roster_session->villagers[*(const int *)right];
     int result;
-    if (sort_column == 0)
+    if (roster_column == 0)
         result = (a->personal_id > b->personal_id) - (a->personal_id < b->personal_id);
-    else if (sort_column == 1)
+    else if (roster_column == 1)
         result = strcmp(a->name, b->name);
-    else if (sort_column == 2)
+    else if (roster_column == 2)
         result = (a->job > b->job) - (a->job < b->job);
     else
         result = (a->happiness > b->happiness) - (a->happiness < b->happiness);
     if (!result)
-        return (a->id > b->id) - (a->id < b->id);
-    return sort_reverse ? -result : result;
+        result = (a->id > b->id) - (a->id < b->id);
+    return roster_reverse ? -result : result;
 }
-
 static void villagers(GameApp *a) {
-    Rectangle b = modal(a, u8"주민 목록 · 제목을 눌러 정렬", 1120, 760);
+    Rectangle b = modal(a, u8"주민", 1120, 760);
     GameSession *s = &a->session;
-    float y;
-    int i;
+    GameUi *u = &a->ui;
+    float x = b.x + 24, width = b.width - 48, y = b.y + 74, row = fmaxf(82, ui_font_size(u) * 2 + 30);
     CoreImmigrationView imm;
     core_expansion_immigration(s->world, &imm);
-    const char *status = imm.status == CORE_IMM_ARRIVING  ? u8"이주단 이동 중"
-                         : imm.status == CORE_IMM_WAIT    ? u8"재이주 대기"
-                         : imm.status == CORE_IMM_BLOCKED ? u8"재심사 가능 · 조건 부족"
-                         : imm.status == CORE_IMM_SPECIAL ? u8"특별 이주 예정"
-                         : imm.status == CORE_IMM_REFILL  ? u8"개척지 보충"
-                                                          : u8"조건 충족 · 다음 06시 심사";
-    static const char *const causes[] = {u8"대기 기간", u8"집 부족",   u8"물 부족",    u8"도로 미연결",
-                                         u8"식량 부족", u8"역병/재난", u8"행복도 부족"};
-    const char *cause = u8"충족";
-    char details[512];
-    snprintf(details, sizeof(details),
-             u8"전체 거절 사유: %s%s%s%s%s%s%s\n보충 이주는 일반 조건과 무관합니다.",
-             imm.reasons & 1 ? u8"대기 기간 / " : "", imm.reasons & 2 ? u8"집 부족 / " : "",
-             imm.reasons & 4 ? u8"물 부족 / " : "", imm.reasons & 8 ? u8"도로 미연결 / " : "",
-             imm.reasons & 16 ? u8"식량 부족 / " : "", imm.reasons & 32 ? u8"역병·재난 / " : "",
-             imm.reasons & 64 ? u8"행복도 부족" : "");
-    for (i = 0; i < 7; i++)
-        if (imm.reasons & (1 << i)) {
-            cause = causes[i];
-            break;
-        }
-    Rectangle summary = rect(b.x + 28, b.y + 63, b.width - 56, 106);
-    ui_box(summary, UI_BG);
-    ui_small(&a->ui, b.x + 38, b.y + 71, UI_GOLD, u8"영구 이주 · %s · 영구 주민 %d명", status, imm.permanent);
-    int check_day = s->summary.day + (s->summary.minute_of_day >= 360);
-    if (check_day < imm.next_day)
-        check_day = imm.next_day;
-    if (!s->summary.rank) {
-        ui_small(&a->ui, b.x + 38, b.y + 95, UI_TEXT,
-                 u8"특별 이주 %d/2회 도착 · 인구 %d/8 · 다음 예정 %d일 · 마지막 합류 %d일", imm.special_waves,
-                 imm.permanent, imm.next_day, imm.last_day);
-        ui_small(&a->ui, b.x + 38, b.y + 120, UI_MUTED,
-                 u8"특별 이주는 2명씩 · 두 번째 합류 뒤 3일마다 1명 보충 · 일반 조건 제한 없음");
-    } else {
-        ui_small(&a->ui, b.x + 38, b.y + 95, UI_TEXT,
-                 u8"최근 합류 %d일 · 대기 해제 %d일 · 다음 심사 %d일 06:00 · 우선 사유: %s", imm.last_day,
-                 imm.next_day, check_day, cause);
-        ui_small(&a->ui, b.x + 38, b.y + 120, UI_TEXT,
-                 u8"행복 %d/%d · 빈집 %d · 우물 %d/%d · 식량 %.0f/%.0f · 예상 %d~%d명", imm.happiness,
-                 imm.required_happiness, imm.vacant, imm.water_served, imm.permanent,
-                 imm.food_available / 1000.0, imm.food_needed / 1000.0, imm.minimum, imm.maximum);
+    char immigration[512];
+    snprintf(immigration, sizeof(immigration),
+             u8"정착 주민 %d · 다음 검사 %d일 06시\n행복 %d/%d · 빈집 %d · 급수 %d/%d · 식량 %.1f/%.1f\n특별 "
+             u8"이주 %d/2회 · 최근 도착 %d일 · 부족 조건: %s%s%s%s%s%s%s",
+             imm.permanent, imm.next_day, imm.happiness, imm.required_happiness, imm.vacant, imm.water_served,
+             imm.permanent, imm.food_available / 1000.0, imm.food_needed / 1000.0, imm.special_waves,
+             imm.last_day, imm.reasons & 1 ? u8"대기 기간 " : "", imm.reasons & 2 ? u8"집 " : "",
+             imm.reasons & 4 ? u8"우물 " : "", imm.reasons & 8 ? u8"도로 " : "",
+             imm.reasons & 16 ? u8"식량 " : "", imm.reasons & 32 ? u8"재난 " : "",
+             imm.reasons & 64 ? u8"행복 " : "");
+    float label_width = a->settings.ui_scale == 2 ? 196.0f : 136.0f;
+    ui_text(u, x, y + 6, UI_TEXT, u8"이름 찾기");
+    ui_textbox(u, rect(x + label_width, y, width - label_width - 180, 40), 410, a->play.search,
+               sizeof(a->play.search), 0);
+    if (ui_button(u, rect(x + width - 164, y, 164, 40), a->play.immigration_open ? u8"목록" : u8"이주", 1,
+                  a->play.immigration_open, immigration)) {
+        a->play.immigration_open = !a->play.immigration_open;
+        a->scroll = 0;
     }
-    ui_small(&a->ui, b.x + 38, b.y + 145, UI_MUTED,
-             u8"조건·규모는 심사 때 다시 계산합니다. 전체 사유는 마우스를 올려 확인하세요.");
-    if (CheckCollisionPointRec(GetMousePosition(), summary))
-        snprintf(a->ui.tooltip, sizeof(a->ui.tooltip), "%s", details);
-    static const char *const labels[] = {u8"번호", u8"이름", u8"일터", u8"행복도"};
-    for (i = 0; i < 4; i++)
-        if (ui_button(&a->ui, rect(b.x + 28 + i * (b.width - 56) / 4, b.y + 179, (b.width - 64) / 4, 36),
-                      labels[i], 1, a->sort_column == i, NULL)) {
+    y += 52;
+    if (a->play.immigration_open) {
+        Rectangle view = rect(x + 8, y, width - 16, b.y + b.height - y - 24);
+        float height = ui_wrap_height(u, view.width, immigration);
+        int maximum = (int)fmaxf(0, height - view.height);
+        if (!u->input_blocked && CheckCollisionPointRec(GetMousePosition(), view))
+            a->scroll -= (int)(GetMouseWheelMove() * 48);
+        a->scroll = a->scroll < 0 ? 0 : a->scroll > maximum ? maximum : a->scroll;
+        ui_clip_begin((int)view.x, (int)view.y, (int)view.width, (int)view.height);
+        ui_wrap(u, rect(view.x, view.y - a->scroll, view.width, height + 4), UI_TEXT, immigration);
+        ui_clip_end();
+        ui_scrollbar(u, view, &a->scroll, maximum);
+        return;
+    }
+    static const char *const labels[] = {u8"번호", u8"이름", u8"일터", u8"행복"};
+    for (int i = 0; i < 4; i++)
+        if (ui_button(u, rect(x + i * width / 4, y, width / 4 - 6, 40), labels[i], 1, a->sort_column == i,
+                      u8"다시 누르면 반대 순서로 정렬합니다.")) {
             if (a->sort_column == i)
                 a->sort_reverse = !a->sort_reverse;
             else {
@@ -1010,46 +613,58 @@ static void villagers(GameApp *a) {
                 a->sort_reverse = 0;
             }
         }
-    sort_column = a->sort_column;
-    sort_reverse = a->sort_reverse;
-    qsort(s->villagers, (size_t)s->villager_count, sizeof(*s->villagers), villager_compare);
-    Rectangle list = rect(b.x + 28, b.y + 230, b.width - 56, b.height - 263);
-    int maximum = (int)fmaxf(0, s->villager_count * 72.0f - list.height);
-    if (CheckCollisionPointRec(GetMousePosition(), list))
-        a->scroll -= (int)(GetMouseWheelMove() * 72);
-    if (a->scroll < 0)
-        a->scroll = 0;
-    if (a->scroll > maximum)
-        a->scroll = maximum;
+    if (s->villager_count > a->play.resident_capacity) {
+        int *order = realloc(a->play.resident_order, (size_t)s->villager_count * sizeof(int));
+        if (!order) {
+            ui_text(u, x, y + 64, UI_BAD, u8"목록 메모리를 마련하지 못했어요.");
+            return;
+        }
+        a->play.resident_order = order;
+        a->play.resident_capacity = s->villager_count;
+    }
+    int count = 0;
+    for (int i = 0; i < s->villager_count; i++)
+        if (!a->play.search[0] || strstr(s->villagers[i].name, a->play.search))
+            a->play.resident_order[count++] = i;
+    roster_session = s;
+    roster_column = a->sort_column;
+    roster_reverse = a->sort_reverse;
+    if (count > 1)
+        qsort(a->play.resident_order, (size_t)count, sizeof(int), villager_compare);
+    Rectangle list = rect(x, y + 54, width, b.y + b.height - y - 78);
+    int maximum = (int)fmaxf(0, count * row - list.height);
+    if (!a->ui.input_blocked && CheckCollisionPointRec(GetMousePosition(), list))
+        a->scroll -= (int)(GetMouseWheelMove() * row);
+    a->scroll = a->scroll < 0 ? 0 : a->scroll > maximum ? maximum : a->scroll;
     y = list.y - a->scroll;
     ui_clip_begin((int)list.x, (int)list.y, (int)list.width, (int)list.height);
-    for (i = 0; i < s->villager_count; i++, y += 72) {
-        CoreVillagerView *v = &s->villagers[i];
-        char label[300], workplace[120];
-        game_building_label(s, v->workplace_id, workplace, sizeof(workplace));
-        if (y + 66 < list.y || y > list.y + list.height)
+    if (!count)
+        ui_text(u, x + 12, y + 16, UI_MUTED, u8"이 이름의 주민이 없어요.");
+    for (int i = 0; i < count; i++, y += row) {
+        CoreVillagerView *v = &s->villagers[a->play.resident_order[i]];
+        if (y + row < list.y || y > list.y + list.height)
             continue;
-        (void)snprintf(label, sizeof(label), u8"#%d %s | %s | 행복 %d · 기분 %+d | 체력 %d | %s",
-                       v->personal_id, v->name, workplace, v->happiness, v->mood, v->health,
-                       fmt_villager_state(v->state));
-        if (ui_button(&a->ui, rect(list.x, y, list.width, 66), "", 1, a->selected_villager == v->id, label)) {
+        char workplace[120], tip[400];
+        game_building_label(s, v->workplace_id, workplace, sizeof(workplace));
+        snprintf(tip, sizeof(tip), u8"%s · %s\n건강 %d/100 · 행복 %d/100 · 기분 %+d\n%s", v->name, workplace,
+                 v->health, v->happiness, v->mood, fmt_villager_state(v->state));
+        if (ui_button(u, rect(x, y, width - 6, row - 8), "", 1, a->selected_villager == v->id, tip)) {
             GameActor *actor = game_actor(s, v->id);
             game_select(a, 2, v->id);
-            a->inspector_scroll = 0;
             if (actor)
                 a->camera.target = (Vector2){actor->position.x * 16, actor->position.y * 16};
             game_app_close(a);
         }
-        game_portrait(a, v->appearance, rect(list.x + 6, y + 5, 56, 56));
-        ui_small(&a->ui, list.x + 74, y + 7, UI_TEXT, u8"#%d %s · %s", v->personal_id, v->name, workplace);
-        ui_small(&a->ui, list.x + 74, y + 34, UI_MUTED, u8"행복%d · 기분%+d · %s", v->happiness, v->mood,
-                 fmt_villager_state(v->state));
-        int values[5] = {v->strength, v->agility, v->vitality, v->dexterity, v->intellect};
-        game_stat_numbers(a, values, list.x + list.width - 196, y + 22, 37);
+        game_portrait(a, v->appearance, rect(x + 8, y + 8, 56, 56));
+        ui_text(u, x + 76, y + 8, UI_TEXT, "%s", v->name);
+        ui_text(u, x + 76, y + 10 + ui_font_size(u), UI_MUTED, "%s", workplace);
+        float state_x = x + width * .58f;
+        ui_wrap(u, rect(state_x, y + 8, width * .4f - 18, row - 26), UI_TEXT, fmt_villager_state(v->state));
+        ui_bar(rect(state_x, y + row - 22, width * .4f - 18, 8), v->health / 100.0f,
+               v->health < 40 ? UI_BAD : UI_GOOD);
     }
     ui_clip_end();
-    if (maximum > 0)
-        ui_bar(rect(b.x + b.width - 18, list.y, 4, list.height), a->scroll / (float)maximum, UI_GOLD);
+    ui_scrollbar(u, list, &a->scroll, maximum);
 }
 static int shift_occupied(GameApp *a, int building, int shift, int resident) {
     for (int i = 0; i < a->session.villager_count; i++) {
@@ -1094,7 +709,7 @@ static void assign(GameApp *a) {
     }
     Rectangle list = rect(b.x + 28, b.y + 119, b.width - 56, b.height - 151);
     int maximum = (int)fmaxf(0, valid * 80.0f - list.height);
-    if (CheckCollisionPointRec(GetMousePosition(), list))
+    if (!a->ui.input_blocked && CheckCollisionPointRec(GetMousePosition(), list))
         a->scroll -= (int)(GetMouseWheelMove() * 80);
     if (a->scroll < 0)
         a->scroll = 0;
@@ -1155,26 +770,53 @@ static void assign(GameApp *a) {
 static void ledger(GameApp *a) {
     Rectangle b = modal(a, u8"자원 장부", 920, 710);
     CoreLedgerView l;
-    int i, r = a->category % CORE_RES_COUNT;
-    float y = b.y + 84;
     GameUi *u = &a->ui;
-    (void)core_get_ledger(a->session.world, &l);
-    for (i = 0; i < CORE_RES_COUNT; i++) {
+    core_get_ledger(a->session.world, &l);
+    float x = b.x + 24, width = b.width - 48, y = b.y + 72;
+    int r = a->play.ledger_resource;
+    if (r < 0 || r >= CORE_RES_COUNT)
+        r = 0;
+    for (int i = 0; i < CORE_RES_COUNT; i++) {
         int resource = core_expansion_display_resource(i);
-        if (ui_button(u, rect(b.x + 24 + i % 5 * (b.width - 48) / 5, y + i / 5 * 35, (b.width - 60) / 5, 31),
-                      fmt_resource_name(resource), 1, r == resource, NULL))
-            a->category = resource;
+        Rectangle button = rect(x + i % 8 * width / 8, y + i / 8 * 42, width / 8 - 4, 38);
+        if (ui_button(u, button, "", 1, r == resource, fmt_resource_name(resource)))
+            a->play.ledger_resource = resource;
+        Texture2D icon = a->assets.resources[resource];
+        DrawTexturePro(icon, rect(0, 0, (float)icon.width, (float)icon.height),
+                       rect(button.x + (button.width - 32) / 2, button.y + 2, 32, 32), (Vector2){0, 0}, 0,
+                       WHITE);
     }
-    y += 120;
-    ui_text(u, b.x + 32, y, UI_GOLD, u8"항목                         오늘          어제");
-    y += 42;
-    for (i = 0; i < CORE_LEDGER_COUNT; i++, y += 28) {
-        if (y + 30 > b.y + b.height - 35)
-            break;
-        ui_text(u, b.x + 32, y, UI_TEXT, "%s", fmt_ledger_name(i));
-        ui_text(u, b.x + b.width - 290, y, l.today[r][i] >= 0 ? UI_GOOD : UI_BAD, "%+d", l.today[r][i]);
-        ui_text(u, b.x + b.width - 140, y, UI_MUTED, "%+d", l.yesterday[r][i]);
+    y += 94;
+    ui_text(u, x + 8, y, UI_TEXT, "%s", fmt_resource_name(r));
+    if (a->settings.ui_scale == 1) {
+        ui_text(u, x + width - 258, y, UI_MUTED, u8"오늘");
+        ui_text(u, x + width - 118, y, UI_MUTED, u8"어제");
     }
+    y += 40;
+    Rectangle list = rect(x, y, width, b.y + b.height - y - 28);
+    float row = a->settings.ui_scale == 2 ? 100.0f : 40.0f;
+    int maximum = (int)fmaxf(0, CORE_LEDGER_COUNT * row - list.height);
+    if (!a->ui.input_blocked && CheckCollisionPointRec(GetMousePosition(), list))
+        a->scroll -= (int)(GetMouseWheelMove() * row);
+    a->scroll = a->scroll < 0 ? 0 : a->scroll > maximum ? maximum : a->scroll;
+    ui_clip_begin((int)list.x, (int)list.y, (int)list.width, (int)list.height);
+    for (int i = 0; i < CORE_LEDGER_COUNT; i++) {
+        float yy = y + i * row - a->scroll;
+        if (yy + row < list.y || yy > list.y + list.height)
+            continue;
+        if (i % 2 == 0)
+            DrawRectangleRec(rect(x, yy, width, row), Fade(UI_EDGE, .07f));
+        ui_text(u, x + 8, yy + 6, UI_TEXT, "%s", fmt_ledger_name(i));
+        if (a->settings.ui_scale == 2) {
+            ui_text(u, x + 8, yy + 50, l.today[r][i] < 0 ? UI_BAD : UI_GOOD, u8"오늘 %+d", l.today[r][i]);
+            ui_text(u, x + width / 2, yy + 50, UI_MUTED, u8"어제 %+d", l.yesterday[r][i]);
+        } else {
+            ui_text(u, x + width - 258, yy + 6, l.today[r][i] < 0 ? UI_BAD : UI_GOOD, "%+d", l.today[r][i]);
+            ui_text(u, x + width - 118, yy + 6, UI_MUTED, "%+d", l.yesterday[r][i]);
+        }
+    }
+    ui_clip_end();
+    ui_scrollbar(u, list, &a->scroll, maximum);
 }
 static void outcome(GameApp *a) {
     Rectangle b = modal(
@@ -1209,7 +851,12 @@ static void confirm(GameApp *a) {
     Rectangle b = modal(a, u8"확인", 760, 410);
     float y = b.y + 260;
     ui_wrap(&a->ui, rect(b.x + 32, b.y + 86, b.width - 64, 150), UI_TEXT, a->confirm_text);
-    if (ui_button(&a->ui, rect(b.x + 32, y, (b.width - 80) / 2, 44), u8"예", 1, 0, NULL)) {
+    if (ui_button(&a->ui, rect(b.x + 32, y, (b.width - 80) / 2, 44),
+                  a->confirm_action == 5   ? u8"추방"
+                  : a->confirm_action == 4 ? u8"덮어쓰기"
+                  : a->confirm_action == 3 ? u8"복구해서 열기"
+                                           : u8"진행",
+                  1, 0, NULL)) {
         int action = a->confirm_action;
         if (action == 1) {
             a->in_game = 0;
@@ -1228,18 +875,16 @@ static void confirm(GameApp *a) {
             game_app_close(a);
         }
     }
-    if (ui_button(&a->ui, rect(b.x + b.width / 2 + 8, y, (b.width - 80) / 2, 44), u8"아니오", 1, 0, NULL))
+    if (ui_button(&a->ui, rect(b.x + b.width / 2 + 8, y, (b.width - 80) / 2, 44), u8"취소", 1, 0, NULL))
         game_app_close(a);
 }
 void game_render_interface(GameApp *a) {
     a->toast_area_count = 0;
     if (a->in_game) {
         a->ui.input_blocked = a->panel != PANEL_NONE || a->raid_alert_id;
-        hud(a);
-        a->ui.input_blocked = a->panel != PANEL_NONE || a->raid_alert_id;
-        build_bar(a);
-        inspector(a);
-        notices(a);
+        game_ui_play(a);
+        if (!a->play.resources && !a->play.notice_open)
+            notices(a);
         game_tutorial_draw(a); /* 튜토리얼 안내: HUD 위, 창 아래 */
         game_test_tools_badge(a);
         a->ui.input_blocked = a->raid_alert_id != 0 && a->panel != PANEL_TEST_TOOLS;
@@ -1294,34 +939,79 @@ void game_render_interface(GameApp *a) {
         confirm(a);
         break;
     case PANEL_HELP: {
+        static const char *const topics[] = {u8"조작", u8"시작", u8"건설", u8"주민", u8"전투", u8"목표"};
+        static const char *const bodies[] = {
+            u8"지도 이동 · WASD 또는 화살표\n가운데 버튼으로 끌어도 됩니다. 휠로 확대합니다.\n\n시간 · "
+            u8"스페이스로 정지·재개, 1·2·3으로 배속을 바꿉니다.\n\n건설 · B로 작업대를 열고, 건물을 고른 뒤 "
+            u8"지도에 놓습니다. R은 회전, 우클릭은 취소입니다. 도로와 성벽은 끌어서 잇습니다.\n\n선택 · "
+            u8"지도에서 주민이나 시설을 누르면 요약이 열립니다. 상세에서 모든 계산과 관리 행동을 볼 수 "
+            u8"있습니다.\n\nTab은 조작 이동, Enter는 선택입니다. 입력칸에서는 Ctrl+A·C·V·X와 "
+            u8"방향키·Home·End·Delete를 쓸 수 있습니다. Esc는 닫기 또는 메뉴입니다.",
+            u8"처음에는 벌목지·채집장·텃밭으로 생산을 시작하세요. 막사와 우물도 필요합니다. 원목과 가공 "
+            u8"목재는 다른 재료입니다.\n\n개척지에서는 5~8일과 10~13일에 각각 두 명이 조건 없이 이주합니다. "
+            u8"이후 이주는 주거·급수·식량·행복과 재난 상태를 살펴보세요. 주민 창의 이주 조건에서 현재 값을 "
+            u8"확인합니다.\n\n우물은 반경 8칸, 최대 18명에게 공급합니다. 주민이 실제로 일터에 도착해야 "
+            u8"생산합니다.\n\n처음이라면 제목 화면의 튜토리얼로 기본 조작을 배울 수 있습니다.",
+            u8"건설 작업대는 생활·식량·생산·도로·문화·방어로 나뉩니다. 각 묶음 안에 원래의 세부 분류가 "
+            u8"있습니다. 건물을 고르면 정확한 비용과 부족 수량을 보여 줍니다.\n\n촌락부터는 건물 입구를 "
+            u8"성채의 도로망과 연결하세요. 도로와 성문을 지워 연결이 끊기면 철거가 "
+            u8"거절됩니다.\n\n경작지·농장·관개농장은 봄·여름의 실제 노동을 모아 25일 08시에 한 번 "
+            u8"수확합니다. 텃밭은 매일 생산하며 겨울에는 절반입니다.\n\n선택한 시설의 상세에서 "
+            u8"생산식·범위·직원·실제 작업·연간 수확과 분배 대기를 구분해 확인합니다.",
+            u8"주민은 초상과 이름으로 찾습니다. 이름 검색과 번호·이름·일터·행복 순 정렬을 쓸 수 "
+            u8"있습니다.\n\n요약은 건강·포만·식수·휴식·위생·안전·행복·주거를 보여 줍니다. 현재 기분은 "
+            u8"-200~200의 별도 값이며 가운데가 0인 미터로 표시합니다.\n\n직원이 배치되어 있어도 출근 "
+            u8"중·비번·식사 등으로 현장 작업 인원은 다를 수 있습니다.\n\n고용은 이동 시간을 포함한 12일 선불 "
+            u8"계약입니다. 계약 일꾼은 승급 인구와 세금에서 제외됩니다.\n\n능력치·직종 숙련·효율의 자세한 "
+            u8"값과 추방은 상세에서 확인합니다.",
+            u8"적을 실제로 발견하면 경보가 울리고 시간이 멈춥니다. 확인하면 경보 전의 속도로 돌아갑니다. "
+            u8"병영은 자동으로 출동합니다.\n\n주민은 가까운 보호구역으로 피하며 그 안에서 안전 욕구를 "
+            u8"회복합니다. 방어탑은 주간과 야간 근무를 따로 배치할 수 있습니다.\n\n습격과 재난은 상단 아래의 "
+            u8"알림에서 확인하세요. 기록에는 현재 진행 중인 사건과 최근 소식이 남습니다.\n\n매일 자동 "
+            u8"저장하며 메뉴에서 직접 저장할 수도 있습니다. 불러오기에는 빈 슬롯과 손상 파일·예비 복구 "
+            u8"상태를 구분해서 표시합니다.",
+            u8"처음 목표는 일반 게임에서도 진행됩니다. 시설을 짓고 인원을 배치하며 성채를 키워 보세요. 다음 "
+            u8"승급의 정확한 조건은 '영지'에서 확인합니다."};
         Rectangle b = modal(a, u8"도움말", 1000, 730);
-        ui_wrap(&a->ui, rect(b.x + 32, b.y + 80, b.width - 64, b.height - 120), UI_TEXT,
-                u8"WASD / 화살표: 이동 · 가운데 버튼 끌기: 카메라 이동 · 휠: 확대\n스페이스: 일시정지 · "
-                u8"1/2/3: 배속 · V: 주민 · X: 철거 · R: 건물/미리보기 회전\n왼쪽: 건설/선택 · 도로·성벽: "
-                u8"드래그 · 오른쪽: 취소 · Esc: 닫기/메뉴\n\n"
-                u8"개척지에서는 벌목지·채집장·텃밭·막사와 우물로 시작합니다. 우물은 반경8칸, 최대18명을 "
-                u8"공급합니다. 5~8일·10~13일에 각각2명이 조건 없이 이주합니다.\n"
-                u8"경작지·농장·관개농장은 봄·여름의 실제 노동을 모아 25일 08시에 한 번 수확합니다. 텃밭은 "
-                u8"매일 생산하며 겨울에는 절반입니다. 연료는 석탄→원목→목재 순입니다.\n"
-                u8"촌락 이후 건물 입구를 성채 도로망에 연결하세요. 도로·성문을 지워 연결이 끊기면 철거가 "
-                u8"거절됩니다. 무인 건물은 빨간 느낌표, 작업·주민 상태는 아이콘으로 표시합니다.\n"
-                u8"적을 실제 발견한 순간 경보가 울리고 병영이 자동 출동합니다. 연구 24종과 여섯 등급을 "
-                u8"진행합니다. 가까운 보호구역으로 피신하며 내부에서는 안전 욕구가 회복됩니다.\n"
-                u8"고용 계약은 이동시간 포함 정확히12일 선불이며 승급 인구·세금에는 제외합니다. 매일 자동 "
-                u8"저장하며 한글 이름은 Ctrl+V로 붙여넣을 수 있습니다.\n"
-                u8"처음이라면 메인 화면의 '튜토리얼'로 기본 조작을 단계별로 배울 수 있습니다.");
+        GameUi *u = &a->ui;
+        float x = b.x + 24, width = b.width - 48, y = b.y + 74;
+        for (int i = 0; i < 6; i++)
+            if (ui_button(u, rect(x + i * width / 6, y, width / 6 - 4, 40), topics[i], 1,
+                          a->play.help_topic == i, NULL)) {
+                a->play.help_topic = i;
+                a->scroll = 0;
+            }
+        int topic = a->play.help_topic >= 0 && a->play.help_topic < 6 ? a->play.help_topic : 0;
+        Rectangle view = rect(x + 8, y + 56, width - 16, b.height - 156);
+        float content = ui_wrap_height(u, view.width, bodies[topic]) +
+                        (topic == 5 ? CORE_TUTORIAL_COUNT * 48.0f + 32 : 0);
+        int maximum = (int)fmaxf(0, content - view.height);
+        if (!a->ui.input_blocked && CheckCollisionPointRec(GetMousePosition(), view))
+            a->scroll -= (int)(GetMouseWheelMove() * 48);
+        a->scroll = a->scroll < 0 ? 0 : a->scroll > maximum ? maximum : a->scroll;
+        ui_clip_begin((int)view.x, (int)view.y, (int)view.width, (int)view.height);
+        ui_wrap(u, rect(view.x, view.y - a->scroll, view.width, content + 4), UI_TEXT, bodies[topic]);
+        if (topic == 5) {
+            float yy = view.y - a->scroll + ui_wrap_height(u, view.width, bodies[topic]) + 24;
+            for (int i = 0; i < CORE_TUTORIAL_COUNT; i++, yy += 48)
+                ui_text(u, view.x, yy, a->session.summary.tutorial_done & (1 << i) ? UI_GOOD : UI_MUTED,
+                        u8"%s %s", a->session.summary.tutorial_done & (1 << i) ? "+" : "-",
+                        core_expansion_goal_name(i));
+        }
+        ui_clip_end();
+        ui_scrollbar(u, view, &a->scroll, maximum);
         break;
     }
     case PANEL_NONE:
         break;
     }
-    if (a->message[0] && a->panel != PANEL_TEST_TOOLS) {
-        float toast_y = fminf(GetScreenHeight() - 104.0f, GetScreenHeight() - 248.0f - 12) - 44;
+    if (a->message[0] && a->panel != PANEL_TEST_TOOLS && !a->play.resources && !a->play.notice_open) {
+        float toast_y = (a->play.build_open ? a->play.drawer.y : a->play.dock.y) - 56;
         if (a->notice_top < a->notice_bottom)
             toast_y = (float)a->notice_top - 44;
-        ui_box(rect(12, toast_y, fminf(GetScreenWidth() - 370.0f, 1000), 38), (Color){23, 20, 30, 245});
+        ui_box(rect(12, toast_y, fminf(GetScreenWidth() - 32.0f, 620), 38), (Color){23, 20, 30, 245});
         ui_small(&a->ui, 22, toast_y + 8, UI_GOLD, "%s", a->message);
-        Rectangle feedback = rect(12, toast_y, fminf(GetScreenWidth() - 370.0f, 1000), 38);
+        Rectangle feedback = rect(12, toast_y, fminf(GetScreenWidth() - 32.0f, 620), 38);
         if (a->toast_area_count < 8)
             a->toast_areas[a->toast_area_count++] = feedback;
         if (CheckCollisionPointRec(GetMousePosition(), feedback))
@@ -1337,8 +1027,8 @@ void game_render_interface(GameApp *a) {
         GameSession *s = &a->session;
         static const char *const biomes[] = {u8"초원", u8"숲",   u8"타이가", u8"산악", u8"습지",
                                              u8"설원", u8"사막", u8"호수",   u8"늪",   u8"사바나"};
-        if (screen.y > 132 && screen.y < GetScreenHeight() - 248 && screen.x < GetScreenWidth() - 350 &&
-            x >= 0 && y >= 0 && x < s->summary.map_width && y < s->summary.map_height && s->exp_tiles) {
+        if (!game_ui_covers(a, screen) && x >= 0 && y >= 0 && x < s->summary.map_width &&
+            y < s->summary.map_height && s->exp_tiles) {
             CoreExpansionTileView *tile = &s->exp_tiles[y * s->summary.map_width + x];
             if (tile->explored) {
                 if (tile->water_id) {

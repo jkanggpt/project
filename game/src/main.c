@@ -17,7 +17,7 @@
 typedef struct Options {
     const char *data, *assets, *save_dir, *screenshot, *screen;
     int seed, difficulty, days, smoke, stress, probe, frames, no_audio, width, height, autoplay, wildlife;
-    int gpu_transitions, test_tools_checks;
+    int gpu_transitions, test_tools_checks, ui_scale;
     int review, review_phase, review_view, review_azimuth, review_elevation, crowd, review_zoom, review_clean;
     int review_benchmark;
 } Options;
@@ -42,6 +42,7 @@ static void help(void) {
          "title|tutorial|tutorial_build|game|villagers|uniforms|farms|population|rotations|connections|"
          "research|rank|market|load]\n"
          "  --frames N --autoplay --no-audio --width 1440 --height 900\n"
+         u8"  --ui-scale 1|2                        글자 크기: 기본 / 크게\n"
          u8"  --gpu-transitions N                  GPU 화면·자원 반복 검사\n"
          u8"  --test-tools-check N                 창작 도구·저장 격리 반복 검사\n"
          "  --difficulty peaceful|normal|harsh (or 0|1|2)");
@@ -62,6 +63,15 @@ static int capture_scene_known(const char *name) {
                                          "rank_requirements", "alerts",    "cards_high", "gates"};
     for (size_t i = 0; i < sizeof(scenes) / sizeof(scenes[0]); i++)
         if (!strcmp(name, scenes[i]))
+            return 1;
+    return 0;
+}
+static int capture_ui_known(const char *name) {
+    static const char *const screens[] = {"ui_new",       "ui_settings",       "ui_help",    "ui_credits",
+                                          "ui_resources", "ui_history",        "ui_build",   "ui_ledger",
+                                          "ui_person",    "ui_person_details", "ui_minimap", "ui_pause"};
+    for (size_t i = 0; i < sizeof(screens) / sizeof(screens[0]); i++)
+        if (!strcmp(name, screens[i]))
             return 1;
     return 0;
 }
@@ -169,6 +179,9 @@ static int options(int argc, char **argv, Options *o) {
         } else if (!strcmp(arg, "--height")) {
             if (!number(argv[++i], 576, 2160, &o->height))
                 return 0;
+        } else if (!strcmp(arg, "--ui-scale")) {
+            if (!number(argv[++i], 1, 2, &o->ui_scale))
+                return 0;
         } else if (!strcmp(arg, "--difficulty")) {
             const char *d = argv[++i];
             if (!strcmp(d, "peaceful"))
@@ -189,9 +202,9 @@ static int options(int argc, char **argv, Options *o) {
             return 0;
         o->frames = (o->gpu_transitions + o->test_tools_checks) * 24;
     }
-    if (!capture_scene_known(o->screen) && strcmp(o->screen, "title") && strcmp(o->screen, "tutorial") &&
-        strcmp(o->screen, "tutorial_build") && strcmp(o->screen, "game") && strcmp(o->screen, "villagers") &&
-        strcmp(o->screen, "population") && strcmp(o->screen, "rotations") &&
+    if (!capture_scene_known(o->screen) && !capture_ui_known(o->screen) && strcmp(o->screen, "title") &&
+        strcmp(o->screen, "tutorial") && strcmp(o->screen, "tutorial_build") && strcmp(o->screen, "game") &&
+        strcmp(o->screen, "villagers") && strcmp(o->screen, "population") && strcmp(o->screen, "rotations") &&
         strcmp(o->screen, "connections") && strcmp(o->screen, "research") && strcmp(o->screen, "rank") &&
         strcmp(o->screen, "market") && strcmp(o->screen, "load") && strcmp(o->screen, "uniforms") &&
         strcmp(o->screen, "farms") && strcmp(o->screen, "raid") && strcmp(o->screen, "alerts") &&
@@ -219,6 +232,10 @@ void game_app_notice(GameApp *a, const char *text) {
             length--;
     }
     memcpy(n->text, text, length);
+    memcpy(a->play.history[a->play.history_head], n->text, sizeof(n->text));
+    a->play.history_head = (a->play.history_head + 1) % 64;
+    if (a->play.history_count < 64)
+        a->play.history_count++;
 }
 void game_app_result(GameApp *a, int result, int reason, int placement) {
     const char *message = result == CORE_ERR_REJECTED
@@ -238,6 +255,9 @@ void game_app_open(GameApp *a, GamePanel panel) {
     a->speed = 0;
     a->scroll = 0;
     a->ui.focus = 0;
+    a->ui.nav_focus = 0;
+    a->ui.nav_keyboard = 0;
+    a->ui.edit_id = 0;
     a->dragging = 0;
 }
 void game_app_close(GameApp *a) {
@@ -252,9 +272,13 @@ void game_app_close(GameApp *a) {
         a->speed = a->saved_speed;
     a->scroll = 0;
     a->ui.focus = 0;
+    a->ui.nav_focus = 0;
+    a->ui.nav_keyboard = 0;
+    a->ui.edit_id = 0;
 }
 static void enter_game(GameApp *a) {
     game_gpu_new_world();
+    game_ui_reset(a);
     game_main_menu_enter(a);
     a->in_game = 1;
     a->panel = PANEL_NONE;
@@ -334,8 +358,8 @@ static int test_tools_transition(GameApp *a, int stage) {
     case 3: {
         int badge_blocks = 0;
         for (int i = 0; i < a->toast_area_count; i++)
-            badge_blocks |=
-                CheckCollisionPointRec((Vector2){20, a->status_height + 12.0f}, a->toast_areas[i]);
+            badge_blocks |= CheckCollisionPointRec(
+                (Vector2){a->play.tools_badge.x + 8, a->play.tools_badge.y + 8}, a->toast_areas[i]);
         if (!badge_blocks)
             return 0;
         game_test_tools_open(a);
@@ -922,6 +946,44 @@ static void screenshot_screen(GameApp *a, const Options *o) {
     }
     (void)game_session_new(&a->session, u8"바람언덕", o->seed, o->difficulty);
     enter_game(a);
+    if (capture_ui_known(o->screen)) {
+        a->speed = 0;
+        if (!strcmp(o->screen, "ui_new")) {
+            a->in_game = 0;
+            a->panel = PANEL_NEW;
+        } else if (!strcmp(o->screen, "ui_credits")) {
+            a->in_game = 0;
+            a->panel = PANEL_TITLE;
+            a->menu.credits = 1;
+        } else if (!strcmp(o->screen, "ui_settings"))
+            a->panel = PANEL_SETTINGS;
+        else if (!strcmp(o->screen, "ui_help"))
+            a->panel = PANEL_HELP;
+        else if (!strcmp(o->screen, "ui_pause"))
+            a->panel = PANEL_PAUSE;
+        else if (!strcmp(o->screen, "ui_ledger"))
+            a->panel = PANEL_LEDGER;
+        else if (!strcmp(o->screen, "ui_resources"))
+            a->play.resources = 1;
+        else if (!strcmp(o->screen, "ui_minimap"))
+            a->play.minimap_open = 1;
+        else if (!strcmp(o->screen, "ui_history")) {
+            a->play.notice_open = 1;
+            game_app_notice(a, u8"벌목지 공사가 끝났어요. 직원을 배치해 원목을 모으세요.");
+            game_app_notice(a, u8"새 주민이 도착했어요. 집과 우물의 빈자리를 확인하세요.");
+        } else if (!strcmp(o->screen, "ui_build")) {
+            a->play.build_open = 1;
+            a->play.family = 0;
+            a->category = 1;
+            a->build_type = CORE_BLD_HOUSE;
+            a->build_preview_x = a->session.summary.keep_x + 4;
+            a->build_preview_y = a->session.summary.keep_y + 3;
+        } else if (a->session.villager_count) {
+            game_select(a, 2, a->session.villagers[0].id);
+            a->play.details = !strcmp(o->screen, "ui_person_details");
+        }
+        return;
+    }
     if (capture_scene_known(o->screen)) {
         game_capture_scenario(a, o);
         return;
@@ -1190,6 +1252,8 @@ static int run(int argc, char **argv) {
     }
     if (!a->automated)
         (void)game_settings_load(&a->settings, a->settings_path);
+    if (o.ui_scale)
+        a->settings.ui_scale = o.ui_scale;
     SetTraceLogLevel(LOG_WARNING);
     int unlocked = o.probe || o.review_benchmark;
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | (unlocked ? 0 : FLAG_VSYNC_HINT));
@@ -1263,7 +1327,8 @@ static int run(int argc, char **argv) {
         }
         a->in_game = 1;
         a->panel = PANEL_NONE;
-        game_gpu_review_set(o.review_phase, o.review_view, (float)o.review_azimuth, (float)o.review_elevation);
+        game_gpu_review_set(o.review_phase, o.review_view, (float)o.review_azimuth,
+                            (float)o.review_elevation);
         game_review_set_clean(o.review_clean);
         if (o.review_zoom)
             a->camera.zoom = (float)o.review_zoom;
@@ -1286,12 +1351,19 @@ static int run(int argc, char **argv) {
             status = 1;
             break;
         }
+        if (o.gpu_transitions && a->in_game) {
+            if ((frame - 2) % 6 == 0)
+                game_app_open(a, PANEL_VILLAGERS);
+            else if ((frame - 3) % 6 == 0 && a->panel == PANEL_VILLAGERS)
+                game_app_close(a);
+        }
         if (o.test_tools_checks && (frame - 1) % 3 == 0 && !test_tools_transition(a, ((frame - 1) / 3) % 8)) {
             fprintf(stderr, u8"창작 도구 반복 검사 실패: %d단계\n", ((frame - 1) / 3) % 8);
             status = 1;
             break;
         }
-        a->camera.offset = (Vector2){(GetScreenWidth() - 350) * 0.5f, GetScreenHeight() * 0.5f};
+        a->camera.offset = (Vector2){GetScreenWidth() * 0.5f, GetScreenHeight() * 0.5f};
+        game_ui_layout(a);
         for (i = 0; i < a->notice_count; i++)
             a->notices[i].age += delta;
         if (a->test_tools.active && IsKeyPressed(KEY_F10) &&
@@ -1350,7 +1422,10 @@ static int run(int argc, char **argv) {
             a->shown_outcome = a->session.summary.outcome;
             game_app_open(a, PANEL_OUTCOME);
         }
-        ui_begin(&a->ui, &a->assets, a->settings.ui_scale == 2 ? 24.0f : 20.0f, a->settings.sfx_volume);
+        a->ui.quiet_paper = a->settings.quiet_paper;
+        a->ui.high_contrast = a->settings.high_contrast;
+        a->ui.reduced_motion = a->settings.reduced_motion;
+        ui_begin(&a->ui, &a->assets, a->settings.ui_scale == 2 ? 36.0f : 24.0f, a->settings.sfx_volume);
         render_started = GetTime();
         BeginDrawing();
         ClearBackground(UI_BG);
@@ -1447,11 +1522,12 @@ static int run(int argc, char **argv) {
                "\"lights\":%d,\"carried\":%d,\"casters\":%d,\"villagers\":%d,\"texture_bytes\":%zu,"
                "\"buffer_bytes\":%zu}\n",
                g.renderer, g.software, GetScreenWidth(), GetScreenHeight(), o.review_phase, bench_count,
-               bench_count ? sum / bench_count : 0, bench_count ? bench_frames[(bench_count - 1) * 95 / 100] : 0,
+               bench_count ? sum / bench_count : 0,
+               bench_count ? bench_frames[(bench_count - 1) * 95 / 100] : 0,
                bench_count ? bench_frames[(bench_count - 1) * 99 / 100] : 0, bench_gpu_count,
                bench_gpu_count ? gpu_sum / bench_gpu_count : 0,
-               bench_gpu_count ? bench_gpu[(bench_gpu_count - 1) * 95 / 100] : 0, st.lights, st.carried, st.casters,
-               a->session.villager_count, g.texture_bytes, g.buffer_bytes);
+               bench_gpu_count ? bench_gpu[(bench_gpu_count - 1) * 95 / 100] : 0, st.lights, st.carried,
+               st.casters, a->session.villager_count, g.texture_bytes, g.buffer_bytes);
         if (bench_count < o.review_benchmark || bench_gpu_count == 0)
             status = 1;
         free(bench_frames);
@@ -1482,6 +1558,7 @@ static int run(int argc, char **argv) {
     if (o.gpu_transitions || o.test_tools_checks)
         status |= game_gpu_validate();
     game_render_free(a);
+    game_ui_reset(a);
     if (o.gpu_transitions || o.test_tools_checks) {
         unsigned int remaining = game_gpu_live_resources();
         printf("GPU TRANSITIONS: cycles=%d frames=%d remaining=%u errors=%d\n",

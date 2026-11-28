@@ -2805,6 +2805,14 @@
       "license": "game/assets/licenses/generated-art.txt",
       "consumer": "castle_art_pipeline",
       "verification": "원장 SHA256·정수 재현성·기준점 검사"
+    },
+    {
+      "path": "art/sources/ui/paper.txt",
+      "sha256": "eca25f6d22eebcdc0ee5e156b08fdceba6fbebad31d0d6a0262ac22df6152c62",
+      "producer": "Codex가 작성한 정수 잡음 씨앗과 양피지 팔레트",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline / art_ui_paper",
+      "verification": "64×64 RGBA 최근접 재료; 전체 재생성 SHA256 일치"
     }
   ],
   "resources": [
@@ -16809,6 +16817,15 @@
       "implementation": "tools/art/carried_lights.c",
       "layout": "game/src/render/fire_atlas.h",
       "generation": "인계 원본 8×4 시트에서 받침 고정·후광/불씨 정리·정수 표본 평균으로 24화소 칸 제작"
+    },
+    {
+      "id": "ui.paper",
+      "output": "game/assets/ui/paper.png",
+      "stage_file": "settlement/ui_paper.png",
+      "sha256": "54e952b7920bf4f4e0bf101d6530cddf32b0ebe1505a93289356510db402535c",
+      "source_group": "art/sources/ui",
+      "generation": "고정 씨앗 정수 잡음과 7색 팔레트로 절차 생성; 문자·장식 없음",
+      "recipe": "art/recipes/ui_skin.json"
     }
   ]
 }

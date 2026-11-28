@@ -4,7 +4,6 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-static float clamp01(float n) { return fminf(1, fmaxf(0, n)); }
 static Rectangle area(float x, float y, float w, float h) { return (Rectangle){x, y, w, h}; }
 const char *game_faction_name(int faction) {
     static const char *const names[] = {u8"도적", u8"마물", u8"언데드", u8"숲", u8"북방", u8"광신도"};
@@ -28,8 +27,8 @@ void game_stat_numbers(GameApp *a, const int *values, float x, float y, float ga
     }
 }
 Color game_stat_color(int value) {
-    static const unsigned colors[10] = {0xF5F5F5FF, 0xFFF59DFF, 0xFDE047FF, 0xA3E635FF, 0x22C55EFF,
-                                        0x38BDF8FF, 0x3B82F6FF, 0x9B5DE5FF, 0xF032B0FF, 0xEF4444FF};
+    static const unsigned colors[10] = {0x765C45FF, 0x765C45FF, 0x765C45FF, 0x456334FF, 0x456334FF,
+                                        0x246048FF, 0x2C4C70FF, 0x53446AFF, 0x794433FF, 0x8A3A29FF};
     return GetColor(colors[value < 1 ? 0 : value > 10 ? 9 : value - 1]);
 }
 void game_select(GameApp *a, int kind, int id) {
@@ -38,6 +37,10 @@ void game_select(GameApp *a, int kind, int id) {
     a->selected_building = kind == 1 ? id : 0;
     a->selected_villager = kind == 2 ? id : 0;
     a->inspector_scroll = 0;
+    a->play.details = 0;
+    if (!id) {
+        a->ui.focus = a->ui.nav_focus = a->ui.nav_keyboard = 0;
+    }
 }
 void game_building_label(const GameSession *s, int id, char *out, size_t capacity) {
     const CoreBuildingView *b = NULL;
@@ -55,35 +58,11 @@ void game_building_label(const GameSession *s, int id, char *out, size_t capacit
     else
         snprintf(out, capacity, "%s#%d", core_expansion_building_name(b->type), b->type_serial);
 }
-static void life_icons(GameApp *a, float x, float y, int icon, int count, float proportion) {
-    Texture2D t = a->assets.life_icons;
-    int quarters = (int)roundf(clamp01(proportion) * count * 4);
-    for (int i = 0; i < count; i++) {
-        Rectangle dest = {x + i * 27, y, 23, 23}, source = {icon * 64.0f, 0, 64, 64};
-        if (t.id) {
-            DrawTexturePro(t, source, dest, (Vector2){0, 0}, 0, (Color){80, 80, 85, 255});
-            int q = quarters - i * 4;
-            if (q < 0)
-                q = 0;
-            if (q > 4)
-                q = 4;
-            if (q) {
-                source.width *= q / 4.0f;
-                dest.width *= q / 4.0f;
-                DrawTexturePro(t, source, dest, (Vector2){0, 0}, 0, WHITE);
-            }
-        } else {
-            DrawRectangleLinesEx(dest, 1, UI_MUTED);
-            DrawRectangleRec(
-                area(dest.x, dest.y, dest.width * clamp01((quarters - i * 4) / 4.0f), dest.height), UI_GOLD);
-        }
-    }
-}
 static const char *const fields[12] = {u8"농업", u8"임업", u8"광업", u8"축산", u8"어업", u8"수렵",
                                        u8"가공", u8"경비", u8"의료", u8"교역", u8"학술", u8"마법"};
 static const char *const skill_names[4] = {u8"초보", u8"도제", u8"직인", u8"장인"};
 static Color skill_color(int level) {
-    return GetColor((unsigned[]){0x9CA3AFFF, 0x6366F1FF, 0xE11D48FF, 0xFACC15FF}[level]);
+    return GetColor((unsigned[]){0x695B49FF, 0x3F5576FF, 0x7D3E58FF, 0x885D20FF}[level]);
 }
 static int skill_level(int minutes) {
     return minutes >= core_expansion_skill_threshold(3)   ? 3
@@ -99,21 +78,19 @@ float game_person_details(GameApp *a, const CoreVillagerView *v, float x, float 
     ui_small(u, x + 74, y + 2, UI_GOLD, u8"%s #%d", v->name, v->personal_id);
     ui_small(u, x + 74, y + 31, UI_MUTED, "%s", fmt_villager_state(v->state));
     y += 74;
-    ui_small(u, x, y, UI_TEXT, u8"일터: %s", job);
-    y += 27;
+    y = ui_paragraph(u, x, y, width, UI_TEXT, u8"일터: %s", job);
     CoreWorkSchedule schedule;
     core_expansion_schedule(a->session.world, v->id, &schedule);
-    ui_small(u, x, y, UI_MUTED, u8"근무 %02d:%02d~%02d:%02d %s", schedule.start / 60, schedule.start % 60,
-             schedule.end / 60, schedule.end % 60, schedule.on_duty ? u8"근무조" : u8"비번");
-    y += 26;
+    y = ui_paragraph(u, x, y, width, UI_MUTED, u8"근무 %02d:%02d~%02d:%02d %s", schedule.start / 60,
+                     schedule.start % 60, schedule.end / 60, schedule.end % 60,
+                     schedule.on_duty ? u8"근무조" : u8"비번");
     if (schedule.second_end) {
-        ui_small(u, x, y, UI_MUTED, u8"후반 %02d:%02d~%02d:%02d", schedule.second_start / 60,
-                 schedule.second_start % 60, schedule.second_end / 60, schedule.second_end % 60);
-        y += 25;
+        y = ui_paragraph(u, x, y, width, UI_MUTED, u8"후반 %02d:%02d~%02d:%02d", schedule.second_start / 60,
+                         schedule.second_start % 60, schedule.second_end / 60, schedule.second_end % 60);
     }
     if (v->workplace_id && a->session.building_defs[v->job].category == CORE_CAT_TOWERS) {
         for (int shift = 0; shift < 2; shift++)
-            if (ui_button(u, area(x + shift * width / 2, y, width / 2 - 3, 28),
+            if (ui_button(u, area(x + shift * width / 2, y, width / 2 - 3, ui_font_size(u) + 8),
                           shift ? u8"야간조" : u8"주간조", 1, schedule.shift == shift,
                           u8"동료와 교대 · 하루 1회 변경")) {
                 int rc = core_expansion_set_shift(a->session.world, v->id, shift);
@@ -121,77 +98,75 @@ float game_person_details(GameApp *a, const CoreVillagerView *v, float x, float 
                     snprintf(a->message, sizeof(a->message), u8"오늘 이미 변경했거나 전투 중입니다.");
                 (void)game_session_refresh(&a->session);
             }
-        y += 35;
+        y += ui_font_size(u) + 18;
     }
-    if (v->workplace_id && ui_button(u, area(x, y, width, 30), u8"일터 선택·범위 보기", 1, 0, job))
+    if (v->workplace_id &&
+        ui_button(u, area(x, y, width, ui_font_size(u) + 8), u8"일터 선택·범위 보기", 1, 0, job))
         game_select(a, 1, v->workplace_id);
     if (v->workplace_id)
-        y += 38;
+        y += ui_font_size(u) + 18;
     const int values[5] = {v->strength, v->agility, v->vitality, v->dexterity, v->intellect};
     static const char *const names[5] = {u8"힘", u8"민첩", u8"체력", u8"손재주", u8"지능"};
     static const int thresholds[9] = {12, 24, 40, 66, 90, 124, 172, 236, 300};
     for (int i = 0; i < 5; i++) {
         int value = values[i], maximum = value >= 10 || value >= v->initial_stats[i] + 3;
         Color color = game_stat_color(value);
-        ui_small(u, x, y, color, u8"%s %d/10", names[i], value);
+        ui_text(u, x, y, UI_TEXT, u8"%s %d / 10", names[i], value);
+        y += ui_font_size(u) + 8;
+        ui_pips(u, area(x, y, width, 12), value, 10, color);
+        y += 22;
         if (maximum)
-            ui_small(u, x + 150, y, UI_MUTED, "MAX");
+            ui_text(u, x, y, UI_MUTED, u8"성장 한도");
         else
-            ui_small(u, x + 116, y, UI_MUTED, "%.1f/%d XP", v->stat_xp[i] / 1000.0, thresholds[value - 1]);
-        y += 24;
-        for (int n = 0; n < 10; n++)
-            DrawRectangleRec(area(x + n * width / 10, y, width / 10 - 2, 7), n < value ? color : UI_BG);
-        y += 10;
-        ui_bar(area(x, y, width, 3), maximum ? 1 : v->stat_xp[i] / (thresholds[value - 1] * 1000.0f),
-               maximum ? UI_MUTED : color);
-        y += 14;
+            ui_text(u, x, y, UI_MUTED, u8"성장 %.1f / %d XP", v->stat_xp[i] / 1000.0, thresholds[value - 1]);
+        y += ui_font_size(u) + 6;
+        ui_bar(area(x, y, width, 6), maximum ? 1 : v->stat_xp[i] / (thresholds[value - 1] * 1000.0f), color);
+        y += 18;
     }
     int skill = a->skill_tab;
     if (skill < 0 || skill >= 12)
         skill = 0;
     for (int i = 0; i < 12; i++) {
         int level = skill_level(v->skill_minutes[i]);
-        if (ui_button(u, area(x + i % 3 * width / 3, y + i / 3 * 30, width / 3 - 3, 27), fields[i], 1,
-                      skill == i, skill_names[level]))
+        if (ui_button(u,
+                      area(x + i % 3 * width / 3, y + i / 3 * (ui_font_size(u) + 14), width / 3 - 3,
+                           ui_font_size(u) + 8),
+                      fields[i], 1, skill == i, skill_names[level]))
             a->skill_tab = i;
-        DrawRectangleLinesEx(area(x + i % 3 * width / 3, y + i / 3 * 30, width / 3 - 3, 27), 1,
-                             skill_color(level));
+        DrawRectangleLinesEx(area(x + i % 3 * width / 3, y + i / 3 * (ui_font_size(u) + 14), width / 3 - 3,
+                                  ui_font_size(u) + 8),
+                             1, skill_color(level));
     }
-    y += 127;
+    y += 4 * (ui_font_size(u) + 14) + 8;
     int level = skill_level(v->skill_minutes[skill]);
     float days = v->skill_minutes[skill] / 540.0f;
-    ui_small(u, x, y, skill_color(level), u8"%s · %s · %.1f/120일", fields[skill], skill_names[level], days);
-    y += 26;
-    ui_bar(area(x, y, width, 9), days / 120.0f, skill_color(level));
+    y = ui_paragraph(u, x, y, width, skill_color(level), u8"%s · %s · %.1f/120일", fields[skill],
+                     skill_names[level], days);
+    int current = v->skill_minutes[skill];
+    int base = core_expansion_skill_threshold(level);
+    int next = level < 3 ? core_expansion_skill_threshold(level + 1) : base;
+    ui_bar(area(x, y, width, 9), level == 3 ? 1 : (current - base) / (float)(next - base),
+           skill_color(level));
     y += 17;
     if (level == 3)
-        ui_small(u, x, y, skill_color(level), u8"MAX · 장인");
+        y = ui_paragraph(u, x, y, width, skill_color(level), u8"최고 단계 · 장인");
     else
-        ui_small(u, x, y, UI_MUTED, u8"다음 단계까지 %.1f일",
-                 core_expansion_skill_threshold(level + 1) / 540.0 - days);
-    y += 30;
+        y = ui_paragraph(u, x, y, width, UI_MUTED, u8"다음 단계까지 %.1f일",
+                         core_expansion_skill_threshold(level + 1) / 540.0 - days);
     int32_t efficiency = 100;
     core_expansion_profession_efficiency(a->session.world, v->id, skill, &efficiency);
-    ui_small(u, x, y, UI_GOLD, u8"%s 능률 E %.2f", fields[skill], efficiency / 100.0);
-    y += 28;
+    y = ui_paragraph(u, x, y, width, UI_GOLD, u8"%s 능률 E %.2f", fields[skill], efficiency / 100.0);
     if (skill == 7) {
         int32_t ranged = 100;
         core_expansion_efficiency(a->session.world, v->id, CORE_BLD_TOWER, &ranged);
-        ui_small(u, x, y, UI_MUTED, u8"방어탑 능률 E %.2f", ranged / 100.0);
-        y += 26;
+        y = ui_paragraph(u, x, y, width, UI_MUTED, u8"방어탑 능률 E %.2f", ranged / 100.0);
     }
-    const char *const life_names[] = {u8"행복도", u8"기분", u8"포만", u8"휴식", u8"안전"};
-    float proportions[] = {v->happiness / 100.0f, (v->mood + 200) / 400.0f, v->hunger / 100.0f,
-                           v->rest / 100.0f, v->safety / 100.0f};
-    for (int i = 0; i < 5; i++) {
-        int value = (int[]){v->happiness, v->mood, v->hunger, v->rest, v->safety}[i];
-        snprintf(label, sizeof(label), i == 1 ? u8"%s %+d/200" : u8"%s %d/100", life_names[i], value);
-        ui_small(u, x, y, UI_TEXT, "%s", label);
-        life_icons(a, x + 122, y, i, i == 0 ? 5 : 4, proportions[i]);
-        y += 31;
-    }
-    ui_small(u, x, y, UI_TEXT, "HP %d/%d", v->health * v->combat_max_hp / 100, v->combat_max_hp);
-    y += 25;
+    ui_text(u, x, y, UI_TEXT, u8"현재 기분 %+d", v->mood);
+    y += ui_font_size(u) + 8;
+    ui_signed_meter(u, area(x, y, width, 12), v->mood, 200);
+    y += 28;
+    y = ui_paragraph(u, x, y, width, UI_TEXT, "HP %d/%d", v->health * v->combat_max_hp / 100,
+                     v->combat_max_hp);
     ui_bar(area(x, y, width, 12), v->health / 100.0f, UI_GOOD);
     y += 25;
     static const char *const causes[29] = {
@@ -204,12 +179,11 @@ float game_person_details(GameApp *a, const CoreVillagerView *v, float x, float 
         u8"습격 목격",   u8"대피",      u8"수면 방해",   u8"공동체 사망 충격",
         u8"미술관 관람"};
     if (v->mood_cause >= 32 && v->mood_cause < 61)
-        ui_small(u, x, y, UI_MUTED, u8"%s %+d · %d일 %02d:%02d", causes[v->mood_cause - 32],
-                 v->mood_event_amount, v->mood_event_tick / 144 + 1, (v->mood_event_tick % 144) * 10 / 60,
-                 (v->mood_event_tick % 6) * 10);
+        y = ui_paragraph(u, x, y, width, UI_MUTED, u8"%s %+d · %d일 %02d:%02d", causes[v->mood_cause - 32],
+                         v->mood_event_amount, v->mood_event_tick / 144 + 1,
+                         (v->mood_event_tick % 144) * 10 / 60, (v->mood_event_tick % 6) * 10);
     else
-        ui_small(u, x, y, UI_MUTED, u8"기분 변화: 생활·문화·부상 사건");
-    y += 30;
+        y = ui_paragraph(u, x, y, width, UI_MUTED, u8"기분 변화: 생활·문화·부상 사건");
     if (v->mood_event_source) {
         const char *source = NULL;
         CoreRaiderInfo enemy;
@@ -225,8 +199,7 @@ float game_person_details(GameApp *a, const CoreVillagerView *v, float x, float 
             source = label;
         }
         if (source) {
-            ui_small(u, x, y, UI_MUTED, u8"원인: %s #%d", source, v->mood_event_source);
-            y += 27;
+            y = ui_paragraph(u, x, y, width, UI_MUTED, u8"원인: %s #%d", source, v->mood_event_source);
         }
     }
     return y;
@@ -237,17 +210,15 @@ float game_facility_details(GameApp *a, const CoreBuildingView *b, float x, floa
     if (core_expansion_facility(a->session.world, b->id, b->type, b->x, b->y, b->rotation, &f) != CORE_OK)
         return y;
     if (b->id)
-        ui_small(u, x, y, UI_TEXT, u8"배치 %d/%d · 현장 %d · 일일 환산 %.2f", f.assigned, b->worker_slots,
-                 f.present, f.labor_milli / 1000.0);
+        y = ui_paragraph(u, x, y, width, UI_TEXT, u8"배치 %d/%d · 현장 %d · 일일 환산 %.2f", f.assigned,
+                         b->worker_slots, f.present, f.labor_milli / 1000.0);
     else
-        ui_small(u, x, y, UI_MUTED, u8"건설 후보 · 기준 F=1 · 근무 전");
-    y += 28;
+        y = ui_paragraph(u, x, y, width, UI_MUTED, u8"건설 후보 · 기준 F=1 · 근무 전");
     int32_t weights[5];
     if (core_expansion_weights(b->type, weights) == CORE_OK) {
-        ui_small(u, x, y, UI_MUTED, u8"힘%d%% · 민첩%d%% · 체력%d%%", weights[0], weights[1], weights[2]);
-        y += 24;
-        ui_small(u, x, y, UI_MUTED, u8"손재주%d%% · 지능%d%%", weights[3], weights[4]);
-        y += 26;
+        y = ui_paragraph(u, x, y, width, UI_MUTED, u8"힘%d%% · 민첩%d%% · 체력%d%%", weights[0], weights[1],
+                         weights[2]);
+        y = ui_paragraph(u, x, y, width, UI_MUTED, u8"손재주%d%% · 지능%d%%", weights[3], weights[4]);
         int sum = 0;
         for (int i = 0; i < a->session.villager_count; i++) {
             const CoreVillagerView *worker = &a->session.villagers[i];
@@ -257,82 +228,73 @@ float game_facility_details(GameApp *a, const CoreBuildingView *b, float x, floa
             core_expansion_efficiency(a->session.world, worker->id, b->type, &efficiency);
             sum += efficiency;
         }
-        ui_small(u, x, y, UI_GOLD, u8"총 능률 F %.2f (E의 합)", sum / 100.0);
-        y += 29;
+        y = ui_paragraph(u, x, y, width, UI_GOLD, u8"일꾼 능률 합계 %.2f", sum / 100.0);
     }
     if (b->state == CORE_BSTATE_CONSTRUCTING) {
-        ui_wrap(u, area(x, y, width, 55), UI_GOLD,
-                core_expansion_build_locked(a->session.world) ? u8"습격 중 공사 중단 · 적 철수 완료 후 재개"
-                                                              : u8"공사 중 · 생산 시작 전");
-        y += 58;
+        y = ui_paragraph(u, x, y, width, UI_GOLD, "%s",
+                         core_expansion_build_locked(a->session.world)
+                             ? u8"습격 중 공사 중단 · 적 철수 완료 후 재개"
+                             : u8"공사 중 · 생산 시작 전");
     }
     if (f.radius) {
-        ui_small(u, x, y, UI_MUTED, u8"작업 반경 %d · 명목 %.1f/일", f.radius, f.nominal_milli / 1000.0);
-        y += 27;
+        y = ui_paragraph(u, x, y, width, UI_MUTED, u8"작업 반경 %d · 명목 %.1f/일", f.radius,
+                         f.nominal_milli / 1000.0);
     }
     if (f.range) {
-        ui_small(u, x, y, SKYBLUE, u8"공격 %d · 사거리 %d · 주기 %d분", f.attack, f.range, f.cooldown);
-        y += 27;
+        y = ui_paragraph(u, x, y, width, UI_TEXT, u8"공격 %d · 사거리 %d · 주기 %d분", f.attack, f.range,
+                         f.cooldown);
     }
     if (b->job_field == 1) {
-        ui_wrap(u, area(x, y, width, 66), UI_TEXT,
-                TextFormat(u8"성목 %d그루\n일반 원목 %.1f · 마력수 원목 %.1f", f.mature_trees,
-                           f.logs_milli / 1000.0, f.magic_logs_milli / 1000.0));
-        y += 70;
+        y = ui_paragraph(u, x, y, width, UI_TEXT, "%s",
+                         TextFormat(u8"성목 %d그루\n일반 원목 %.1f · 마력수 원목 %.1f", f.mature_trees,
+                                    f.logs_milli / 1000.0, f.magic_logs_milli / 1000.0));
     }
     if (b->job_field == 2)
         for (int i = 0; i < CORE_RES_COUNT; i++) {
             int resource = core_expansion_display_resource(i);
             if (!f.deposits[resource] || (b->type == CORE_BLD_CLAY_PIT && resource != CORE_RES_CLAY))
                 continue;
-            ui_small(u, x, y, UI_TEXT, u8"%s 재고 %.1f", fmt_resource_name(resource),
-                     f.deposits[resource] / 1000.0);
-            y += 25;
+            y = ui_paragraph(u, x, y, width, UI_TEXT, u8"%s 재고 %.1f", fmt_resource_name(resource),
+                             f.deposits[resource] / 1000.0);
         }
     if (f.annual_yield) {
-        ui_small(u, x, y, UI_TEXT, u8"연간 기준 수확 %d · 실제 작기 노동 반영", f.annual_yield);
-        y += 28;
+        y = ui_paragraph(u, x, y, width, UI_TEXT, u8"연간 기준 수확 %d · 실제 작기 노동 반영",
+                         f.annual_yield);
     }
     for (int i = 0; i < CORE_RES_COUNT; i++) {
         int r = core_expansion_display_resource(i);
         if (f.nominal_input[r]) {
-            ui_small(u, x, y, UI_MUTED, u8"소비 %s · 기준 %.1f / 계산 %.1f", fmt_resource_name(r),
-                     f.nominal_input[r] / 1000.0, f.actual_input[r] / 1000.0);
-            y += 25;
+            y = ui_paragraph(u, x, y, width, UI_MUTED, u8"소비 %s · 기준 %.1f / 계산 %.1f",
+                             fmt_resource_name(r), f.nominal_input[r] / 1000.0, f.actual_input[r] / 1000.0);
         }
         if (f.nominal_output[r]) {
-            ui_small(u, x, y, UI_TEXT, u8"생산 %s · 기준 %.1f / 계산 %.1f", fmt_resource_name(r),
-                     f.nominal_output[r] / 1000.0, f.actual_output[r] / 1000.0);
-            y += 25;
+            y = ui_paragraph(u, x, y, width, UI_TEXT, u8"생산 %s · 기준 %.1f / 계산 %.1f",
+                             fmt_resource_name(r), f.nominal_output[r] / 1000.0, f.actual_output[r] / 1000.0);
         }
     }
     if (f.fuel_milli) {
-        ui_small(u, x, y, UI_MUTED, u8"계산 연료 %.2f/일", f.fuel_milli / 1000.0);
-        y += 25;
+        y = ui_paragraph(u, x, y, width, UI_MUTED, u8"계산 연료 %.2f/일", f.fuel_milli / 1000.0);
     }
     if (f.stopped_reason) {
-        ui_small(u, x, y, UI_BAD, "%s", fmt_deny_reason(f.stopped_reason));
-        y += 27;
+        y = ui_paragraph(u, x, y, width, UI_BAD, "%s", fmt_deny_reason(f.stopped_reason));
     }
     if (f.trade_base) {
-        ui_small(u, x, y, UI_TEXT, u8"거래 %d/%d · 기준 %d", f.trade_used, f.trade_limit, f.trade_base);
-        y += 25;
-        ui_small(u, x, y, UI_MUTED, u8"직원 E %.2f · 다음 재입고 %d일", f.trade_efficiency / 100.0,
-                 f.trade_next_day);
-        y += 27;
+        y = ui_paragraph(u, x, y, width, UI_TEXT, u8"거래 %d/%d · 기준 %d", f.trade_used, f.trade_limit,
+                         f.trade_base);
+        y = ui_paragraph(u, x, y, width, UI_MUTED, u8"직원 E %.2f · 다음 재입고 %d일",
+                         f.trade_efficiency / 100.0, f.trade_next_day);
     }
     if (!b->id)
         return y;
     if (b->worker_slots && !f.present) {
-        ui_small(u, x, y, UI_BAD, u8"현장 직원 없음 · 근무·이동 상태 확인");
-        y += 28;
+        y = ui_paragraph(u, x, y, width, UI_BAD, u8"현장 직원 없음 · 근무·이동 상태 확인");
     }
     int tower = a->session.building_defs[b->type].category == CORE_CAT_TOWERS;
     for (int group = 0; group < (tower ? 2 : 1); group++) {
         int members = 0;
         if (tower) {
-            ui_small(u, x, y, UI_GOLD, "%s", group ? u8"야간 · 18:00~06:00" : u8"주간 · 06:00~18:00");
-            y += 30;
+            y = ui_paragraph(u, x, y, width, UI_GOLD, "%s",
+                             group ? u8"야간 · 18:00~06:00" : u8"주간 · 06:00~18:00");
         }
         for (int i = 0; i < a->session.villager_count; i++) {
             const CoreVillagerView *v = &a->session.villagers[i];
@@ -363,12 +325,11 @@ float game_facility_details(GameApp *a, const CoreBuildingView *b, float x, floa
             y += 99;
         }
         if (tower && !members) {
-            ui_small(u, x, y, UI_BAD, u8"미배치");
-            y += 29;
+            y = ui_paragraph(u, x, y, width, UI_BAD, u8"미배치");
         }
         if (tower && !members &&
-            ui_button(u, area(x, y, width, 30), group ? u8"야간 일꾼 선택" : u8"주간 일꾼 선택", 1, 0,
-                      NULL)) {
+            ui_button(u, area(x, y, width, ui_font_size(u) + 8),
+                      group ? u8"야간 일꾼 선택" : u8"주간 일꾼 선택", 1, 0, NULL)) {
             a->assign_shift = group;
             game_app_open(a, PANEL_ASSIGN);
         }
@@ -468,8 +429,7 @@ int game_unit_details(GameApp *a, float x, float *yp, float width) {
                                                                         : u8"접근",
                  enemy->summoner_id, fmaxf(0, (s->raid.assault_end_tick - s->summary.tick) / 6.0f));
     }
-    ui_wrap(&a->ui, area(x, y, width, 350), UI_TEXT, text);
-    y += 355;
+    y = ui_paragraph(&a->ui, x, y, width, UI_TEXT, "%s", text);
     ui_small(&a->ui, x, y, UI_GOOD, "HP %d/%d", hp, maximum);
     y += 28;
     ui_bar(area(x, y, width, 14), hp / (float)maximum, UI_GOOD);

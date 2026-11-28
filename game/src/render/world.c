@@ -12,6 +12,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* 지도 표시는 종이 위 잉크와 분리해 어두운 지형에서도 읽히게 합니다. */
+static const Color WORLD_FOCUS = {249, 208, 110, 255};
+static const Color WORLD_GOOD = {108, 207, 125, 255};
+static const Color WORLD_BAD = {231, 89, 86, 255};
+
 static Vector2 pixel(GamePoint p) { return (Vector2){p.x * 16, p.y * 16}; }
 void game_render_connection_preview(GameApp *a) {
     static const char *const walls[4] = {u8"목책", u8"방벽", u8"성벽", u8"철성벽"};
@@ -1244,8 +1249,7 @@ static int world_mouse(GameApp *a, int *x, int *y) {
             return 0;
     if (game_tutorial_covers(a, mouse)) /* 튜토리얼 안내 창 위의 클릭 */
         return 0;
-    return a->panel == PANEL_NONE && mouse.y > 135 && mouse.y < GetScreenHeight() - 253 &&
-           mouse.x < GetScreenWidth() - 350;
+    return a->panel == PANEL_NONE && !game_ui_covers(a, mouse);
 }
 static void overlay(GameApp *a) {
     int x, y;
@@ -1256,7 +1260,7 @@ static void overlay(GameApp *a) {
     if (outline)
         DrawRectangleLinesEx(
             (Rectangle){outline->x * 16.0f, outline->y * 16.0f, outline->w * 16.0f, outline->h * 16.0f}, .7f,
-            UI_GOLD);
+            WORLD_FOCUS);
     if (a->demolish && mouse_on_map) {
         Rectangle tile = {x * 16.0f, y * 16.0f, 16, 16};
         DrawRectangleRec(tile, (Color){230, 40, 46, 100});
@@ -1317,7 +1321,7 @@ static void overlay(GameApp *a) {
             return;
 
         DrawRectangle(x * 16, y * 16, bw * 16, bh * 16,
-                      Fade(preview.result == CORE_PLACE_OK ? UI_GOOD : UI_BAD, 0.4f));
+                      Fade(preview.result == CORE_PLACE_OK ? WORLD_GOOD : WORLD_BAD, 0.4f));
         if (a->build_type != CORE_BLD_ROAD) {
             Texture2D t = a->assets.turns[a->build_type][a->rotation];
             CoreBuildingView temporary = {0};
@@ -1334,14 +1338,14 @@ static void overlay(GameApp *a) {
             t = building_texture(a, &temporary);
             ghost = building_rect(a, &temporary, t);
             sprite(t, building_source(a, &temporary, t), ghost,
-                   Fade(preview.result == CORE_PLACE_OK ? WHITE : UI_BAD, 0.65f));
+                   Fade(preview.result == CORE_PLACE_OK ? WHITE : WORLD_BAD, 0.65f));
         }
         DrawRectangleLines(x * 16, y * 16, bw * 16, bh * 16,
-                           preview.result == CORE_PLACE_OK ? UI_GOOD : UI_BAD);
+                           preview.result == CORE_PLACE_OK ? WORLD_GOOD : WORLD_BAD);
         if (preview.door_x >= 0)
             DrawRectangle(preview.door_x * 16, preview.door_y * 16, 16, 16, Fade(SKYBLUE, 0.6f));
         if (a->dragging)
-            DrawLine(a->drag_x * 16 + 8, a->drag_y * 16 + 8, x * 16 + 8, y * 16 + 8, UI_GOLD);
+            DrawLine(a->drag_x * 16 + 8, a->drag_y * 16 + 8, x * 16 + 8, y * 16 + 8, WORLD_FOCUS);
     }
 }
 static void bubble(GameApp *a, Vector2 anchor, int icon, int warning) {
@@ -1349,11 +1353,12 @@ static void bubble(GameApp *a, Vector2 anchor, int icon, int warning) {
     Rectangle box = {p.x - 17, p.y - 37, 34, 30};
     if (p.x < 0 || p.y < 0 || p.x > GetScreenWidth() || p.y > GetScreenHeight())
         return;
-    DrawRectangleRounded(box, 0.25f, 4, (Color){255, 249, 225, 245});
-    DrawRectangleRoundedLinesEx(box, 0.25f, 4, warning ? 3.0f : 1.0f,
-                                warning ? RED : (Color){75, 52, 36, 255});
-    DrawTriangle((Vector2){p.x - 4, p.y - 8}, (Vector2){p.x, p.y - 1}, (Vector2){p.x + 4, p.y - 8},
-                 (Color){255, 249, 225, 245});
+    box.x = floorf(box.x / 2) * 2;
+    box.y = floorf(box.y / 2) * 2;
+    ui_box(box, UI_PANEL);
+    if (warning)
+        DrawRectangleLinesEx(box, 2, UI_BAD);
+    DrawRectangle((int)p.x - 2, (int)p.y - 8, 4, 6, UI_EDGE);
     sprite(a->assets.status_icons, (Rectangle){icon % 6 * 64.0f, icon / 6 * 64.0f, 64, 64},
            (Rectangle){box.x + 4, box.y + 2, 26, 26}, WHITE);
 }
@@ -1370,7 +1375,9 @@ static void status_bubbles(GameApp *a) {
             continue;
         if (b->worker_slots && (!b->workers || b->blocked_reason == CORE_DENY_REQUIREMENTS))
             bubble(a, anchor, 20, 1);
-        else if (b->working_now && b->job_field >= 0)
+        else if (b->working_now && b->job_field >= 0 &&
+                 (a->settings.status_mode == 2 ||
+                  (a->settings.status_mode == 1 && a->selected_building == b->id)))
             bubble(a, anchor, b->job_field, 0);
     }
     for (i = 0; i < s->villager_count; i++) {
@@ -1404,7 +1411,8 @@ static void status_bubbles(GameApp *a) {
             icon = 17;
         else if (v->rest < 25)
             icon = 13;
-        if (icon < 0)
+        if (icon < 0 || (a->settings.status_mode == 1 && a->selected_villager != v->id &&
+                         v->state != CORE_VS_FLEE && v->hunger >= 30 && !(v->flags & CORE_VF_SICK)))
             continue;
         if (v->inside_building) {
             CoreBuildingView *b = game_building(s, v->inside_building);
@@ -1545,7 +1553,7 @@ void game_world_input(GameApp *a, float delta) {
     GameSession *s = &a->session;
     if (a->panel != PANEL_NONE || !a->in_game)
         return;
-    if (IsKeyPressed(KEY_SPACE))
+    if (IsKeyPressed(KEY_SPACE) && !a->ui.nav_keyboard && !a->ui.focus)
         a->speed = a->speed ? 0 : 1;
     if (IsKeyPressed(KEY_ONE))
         a->speed = 1;
@@ -1553,6 +1561,8 @@ void game_world_input(GameApp *a, float delta) {
         a->speed = 2;
     if (IsKeyPressed(KEY_THREE))
         a->speed = 3;
+    if (IsKeyPressed(KEY_B))
+        a->play.build_open = !a->play.build_open;
     if (IsKeyPressed(KEY_V))
         game_app_open(a, PANEL_VILLAGERS);
     if (IsKeyPressed(KEY_R)) {
@@ -1573,12 +1583,16 @@ void game_world_input(GameApp *a, float delta) {
         a->build_type = -1;
     }
     if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+        a->ui.focus = a->ui.nav_focus = a->ui.nav_keyboard = 0;
         a->build_type = -1;
         a->demolish = 0;
         a->dragging = 0;
     }
     if (IsKeyPressed(KEY_ESCAPE)) {
-        if (a->build_type >= 0 || a->demolish || a->dragging) {
+        if (a->play.resources || a->play.notice_open) {
+            a->play.resources = a->play.notice_open = 0;
+            a->ui.focus = a->ui.nav_focus = a->ui.nav_keyboard = 0;
+        } else if (a->build_type >= 0 || a->demolish || a->dragging) {
             a->build_type = -1;
             a->demolish = 0;
             a->dragging = 0;
@@ -1592,22 +1606,26 @@ void game_world_input(GameApp *a, float delta) {
     {
         float zoom = game_gpu_screen_camera(a).zoom;
         float amount = 230 * delta / zoom;
-        if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT))
+        if (!a->ui.focus && !a->play.resources && !a->play.notice_open &&
+            (IsKeyDown(KEY_A) || (!a->ui.nav_keyboard && IsKeyDown(KEY_LEFT))))
             a->camera.target.x -= amount;
-        if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT))
+        if (!a->ui.focus && !a->play.resources && !a->play.notice_open &&
+            (IsKeyDown(KEY_D) || (!a->ui.nav_keyboard && IsKeyDown(KEY_RIGHT))))
             a->camera.target.x += amount;
-        if (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP))
+        if (!a->ui.focus && !a->play.resources && !a->play.notice_open &&
+            (IsKeyDown(KEY_W) || (!a->ui.nav_keyboard && IsKeyDown(KEY_UP))))
             a->camera.target.y -= amount;
-        if (IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN))
+        if (!a->ui.focus && !a->play.resources && !a->play.notice_open &&
+            (IsKeyDown(KEY_S) || (!a->ui.nav_keyboard && IsKeyDown(KEY_DOWN))))
             a->camera.target.y += amount;
         if (a->settings.edge_scroll && IsWindowFocused() && inside) {
             if (GetMouseX() < 8)
                 a->camera.target.x -= amount;
-            if (GetMouseX() > GetScreenWidth() - 358)
+            if (GetMouseX() > GetScreenWidth() - 8)
                 a->camera.target.x += amount;
-            if (GetMouseY() < 122)
+            if (GetMouseY() < a->play.map.y + 8)
                 a->camera.target.y -= amount;
-            if (GetMouseY() > GetScreenHeight() - 248)
+            if (GetMouseY() > a->play.map.y + a->play.map.height - 8)
                 a->camera.target.y += amount;
         }
         if (IsMouseButtonDown(MOUSE_BUTTON_MIDDLE)) {

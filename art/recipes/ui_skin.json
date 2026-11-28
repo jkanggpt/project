@@ -1,0 +1,13 @@
+{
+  "source": "art/sources/ui/paper.txt",
+  "implementation": "tools/art/ui_paper.c",
+  "output": "game/assets/ui/paper.png",
+  "seed": 193867,
+  "size": [
+    64,
+    64
+  ],
+  "sampling": "최근접 반복; 표준 2배 / 큰 글자 3배 논리 픽셀",
+  "assembly": "고정 계단 모서리·가는 갈색 윤곽·1~2논리 픽셀 그림자·반복 종이결; 글자와 아이콘 분리",
+  "rights": "game/assets/licenses/generated-art.txt"
+}

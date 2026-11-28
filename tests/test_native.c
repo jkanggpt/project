@@ -55,13 +55,25 @@ static void settings(void) {
     a.sfx_volume = 0.25f;
     a.fullscreen = 1;
     a.ui_scale = 2;
+    a.quiet_paper = a.high_contrast = a.reduced_motion = 1;
+    a.status_mode = 2;
+    a.compact_numbers = 1;
+    a.pinned_resources[3] = CORE_RES_IRON;
     EXPECT(game_settings_save(&a, path));
     EXPECT(game_settings_load(&b, path));
     EXPECT(fabsf(b.sfx_volume - 0.25f) < 0.001f && b.fullscreen == 1 && b.ui_scale == 2);
+    EXPECT(b.quiet_paper && b.high_contrast && b.reduced_motion && b.compact_numbers && b.status_mode == 2);
+    EXPECT(b.pinned_resources[3] == CORE_RES_IRON);
     EXPECT(game_write_bytes(path, "master=nan\nsfx=4\nui_scale=999\n",
                             strlen("master=nan\nsfx=4\nui_scale=999\n")));
     EXPECT(game_settings_load(&b, path));
     EXPECT(b.master_volume == 0.8f && b.sfx_volume == 0.8f && b.ui_scale == 1);
+    EXPECT(!b.quiet_paper && !b.high_contrast && !b.reduced_motion && b.status_mode == 0);
+    EXPECT(game_write_bytes(path, "master=0.5\npinned_2=14\npinned_3=-1\npinned_4=99\nstatus_mode=8\n",
+                            strlen("master=0.5\npinned_2=14\npinned_3=-1\npinned_4=99\nstatus_mode=8\n")));
+    EXPECT(game_settings_load(&b, path));
+    EXPECT(b.master_volume == 0.5f && b.pinned_resources[2] == 14 && b.pinned_resources[3] == 3 &&
+           b.pinned_resources[4] == 4 && b.status_mode == 0);
     (void)platform_remove_file(path);
 }
 static void session(const char *data) {
