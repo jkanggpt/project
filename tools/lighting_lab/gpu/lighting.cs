@@ -15,7 +15,10 @@ float visible(vec3 world,vec2 screen,int index,uint owner,float dither){
         ivec2 at=ivec2(floor(world.xy));
         if(any(lessThan(at,ivec2(0)))||any(greaterThanEqual(at,ivec2(uMap))))return 1.0;
         if(index<0)return texelFetch(uSunCache,at,0).r;
-        if(index<4&&(lights[index].tags.z&1u)==0u)return texelFetch(uPointCache,at,0)[index];
+        /* NVIDIA 컴파일러는 태양 호출(index=-1)을 펼친 뒤 닿지 않는 코드의 상수 첨자도 범위 오류로
+           거부하므로, 배열·성분 첨자는 항상 0~3으로 묶어 둡니다. */
+        int slot=clamp(index,0,3);
+        if(index<4&&(lights[slot].tags.z&1u)==0u)return texelFetch(uPointCache,at,0)[slot];
         return 1.0;
     }
     if(index>=0&&((lights[index].tags.z&1u)!=0u||index>=16))
@@ -26,7 +29,7 @@ float visible(vec3 world,vec2 screen,int index,uint owner,float dither){
     ivec2 at=ivec2(floor(world.xy));
     if(all(greaterThanEqual(at,ivec2(0)))&&all(lessThan(at,ivec2(uMap)))){
         if(index<0)fixedVisibility=texelFetch(uSunCache,at,0).r;
-        else if(index<4)fixedVisibility=texelFetch(uPointCache,at,0)[index];
+        else if(index<4)fixedVisibility=texelFetch(uPointCache,at,0)[clamp(index,0,3)];
         else fixedVisibility=shadowVisibility(world,screen,index,0,0u,dither);
     }
     return min(fixedVisibility,shadowVisibility(world,screen,index,1,0u,dither));
