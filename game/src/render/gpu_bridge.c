@@ -4,6 +4,7 @@
 #include "gpu.h"
 #include "carried_lights.h"
 #include "scene_profiles.h"
+#include "sky.h"
 #include "rlgl.h"
 #include <math.h>
 #include <stdio.h>
@@ -34,6 +35,8 @@ typedef struct Bridge {
     size_t material_bytes, checkpoint_material_bytes;
     int material_count, checkpoint_material_count;
     uint64_t baked_sprites, calibrated_sprites, estimated_sprites;
+    double begin_time, submit_ms, render_ms, clouds_ms;
+    Rectangle cull;
 } Bridge;
 static Bridge bridge;
 /* 밤 주변광과 게임 지역광 배율입니다. 어두운 밤에서 불빛이 분명히 보이도록 함께 조정합니다. */
@@ -43,26 +46,81 @@ static Bridge bridge;
 static int review_enabled, review_phase, review_view, review_carried;
 static float review_azimuth = 200, review_elevation = 42;
 static const int review_minutes[4] = {1320, 400, 720, 1110};
-static const char *const review_phase_names[4] = {u8"밤", u8"새벽", u8"낮", u8"해질녘"};
+static const char *const review_phase_names[5] = {u8"밤", u8"새벽", u8"낮", u8"해질녘", u8"날짜 시각"};
+/* 검수 단계 4(날짜 시각)는 게임 규칙과 무관한 화면용 시계로 해·달의 계절 변화를 넘겨 봅니다. */
+static int review_day = 6;
+static float review_clock = 1080;
+#define REVIEW_YEAR_DAYS 48
 void game_gpu_review_enable(int enabled) {
     review_enabled = enabled;
     review_phase = 0;
     review_view = 0;
 }
 void game_gpu_review_set(int phase, int view, float azimuth, float elevation) {
-    review_phase = phase & 3;
+    review_phase = phase >= 0 && phase <= 4 ? phase : 0;
     review_view = view & 7;
     review_azimuth = azimuth;
     review_elevation = fminf(85, fmaxf(8, elevation));
 }
 int game_gpu_review_view(void) { return review_view; }
+void game_gpu_review_clock(int day_of_year, float minute) {
+    review_day = ((day_of_year % REVIEW_YEAR_DAYS) + REVIEW_YEAR_DAYS) % REVIEW_YEAR_DAYS;
+    review_clock = fminf(1439, fmaxf(0, minute));
+}
+static int review_fixed(void) { return review_enabled && review_phase < 4; }
+static GameSky review_sky(void) { return game_sky(review_day, REVIEW_YEAR_DAYS, review_day, review_clock); }
 int game_gpu_visual_minute(GameApp *app) {
-    return review_enabled ? review_minutes[review_phase] : app->session.summary.minute_of_day;
+    if (review_enabled)
+        return review_phase < 4 ? review_minutes[review_phase] : (int)review_clock;
+    return app->session.summary.minute_of_day;
+}
+/* 현재 날짜·시각(틱 사이 분까지)의 하늘입니다. 계절마다 해의 높이와 낮 길이가 달라집니다. */
+static GameSky session_sky(GameApp *app) {
+    GameSession *s = &app->session;
+    int per_season = s->config.days_per_season > 0 ? s->config.days_per_season : 12;
+    int seasons = s->config.seasons_per_year > 0 ? s->config.seasons_per_year : 4;
+    int day_of_year = s->summary.season * per_season + s->summary.day_of_season - 1;
+    float minute = (float)s->summary.minute_of_day + fminf(fmaxf(s->tick_minutes, 0), 10);
+    return game_sky(day_of_year, per_season * seasons, s->summary.day - 1, minute);
+}
+/* 주민 수백 명이 매 프레임 묻기 때문에 같은 시각이면 계산을 다시 하지 않습니다. */
+float game_gpu_darkness(GameApp *app) {
+    static int last_tick = -1, last_review = -1;
+    static float last_minutes = -1, last_value;
+    int review = review_enabled ? review_phase : -1;
+    int tick = review == 4 ? review_day : app->session.summary.tick;
+    float minutes = review == 4 ? review_clock : app->session.tick_minutes;
+    if (tick != last_tick || minutes != last_minutes || review != last_review) {
+        last_tick = tick;
+        last_minutes = minutes;
+        last_review = review;
+        last_value = review_fixed()  ? game_carried_strength(review_minutes[review_phase])
+                     : review == 4 ? review_sky().darkness
+                                   : session_sky(app).darkness;
+    }
+    return last_value;
 }
 GameReviewStatus game_gpu_review_status(void) {
     CastleGpuStats s = castle_gpu_stats(bridge.gpu);
-    return (GameReviewStatus){review_phase_names[review_phase], review_view, s.lights, review_carried, s.casters,
-                              review_azimuth, review_elevation};
+    GameReviewStatus out = {.phase_name = review_phase_names[review_phase],
+                            .view = review_view,
+                            .lights = s.lights,
+                            .carried = review_carried,
+                            .casters = s.casters,
+                            .azimuth = review_azimuth,
+                            .elevation = review_elevation};
+    if (review_phase == 4) {
+        GameSky sky = review_sky();
+        out.clock = 1;
+        out.day_of_year = review_day;
+        out.minute = review_clock;
+        /* 화면에는 북쪽 0°·동쪽 90° 나침반 방위로 보여 줍니다. */
+        out.azimuth = fmodf((sky.moon_primary ? sky.moon_azimuth : sky.sun_azimuth) + 540.0f, 360.0f);
+        out.elevation = sky.moon_primary ? sky.moon_elevation : sky.sun_elevation;
+        out.moon = sky.moon_primary;
+        out.moon_illumination = sky.moon_illumination;
+    }
+    return out;
 }
 GameGpuSample game_gpu_sample(void) {
     GameGpuSample out = {0};
@@ -76,6 +134,10 @@ GameGpuSample game_gpu_sample(void) {
     out.buffer_bytes = s.buffer_bytes;
     out.lights = s.lights;
     out.casters = s.casters;
+    out.sprites = s.sprites;
+    out.submit_ms = bridge.submit_ms;
+    out.render_ms = bridge.render_ms;
+    out.clouds_ms = bridge.clouds_ms;
     out.software = d.software;
     snprintf(out.renderer, sizeof(out.renderer), "%s", d.renderer);
     return out;
@@ -84,7 +146,27 @@ void game_gpu_review_input(void) {
     if (!review_enabled)
         return;
     if (IsKeyPressed(KEY_F7))
-        review_phase = (review_phase + 1) % 4;
+        review_phase = (review_phase + 1) % 5;
+    if (review_phase == 4) {
+        /* [ ] 시각을 앞뒤로(누르는 동안 1초에 2시간, Shift는 8시간), - = 날짜를 하루씩 바꿉니다. */
+        float step = fminf(.05f, GetFrameTime()) * (IsKeyDown(KEY_LEFT_SHIFT) ? 480.0f : 120.0f);
+        if (IsKeyDown(KEY_RIGHT_BRACKET))
+            review_clock += step;
+        if (IsKeyDown(KEY_LEFT_BRACKET))
+            review_clock -= step;
+        if (review_clock >= 1440) {
+            review_clock -= 1440;
+            review_day = (review_day + 1) % REVIEW_YEAR_DAYS;
+        }
+        if (review_clock < 0) {
+            review_clock += 1440;
+            review_day = (review_day + REVIEW_YEAR_DAYS - 1) % REVIEW_YEAR_DAYS;
+        }
+        if (IsKeyPressed(KEY_EQUAL) || IsKeyPressedRepeat(KEY_EQUAL))
+            review_day = (review_day + 1) % REVIEW_YEAR_DAYS;
+        if (IsKeyPressed(KEY_MINUS) || IsKeyPressedRepeat(KEY_MINUS))
+            review_day = (review_day + REVIEW_YEAR_DAYS - 1) % REVIEW_YEAR_DAYS;
+    }
     if (IsKeyPressed(KEY_F8))
         review_view = (review_view + 1) % 8;
     float speed = fminf(.05f, GetFrameTime()) * 45;
@@ -139,6 +221,11 @@ void game_gpu_new_world(void) {
     bridge.time = 0;
 }
 int game_gpu_failed(void) { return bridge.error; }
+Rectangle game_gpu_cull_rect(void) { return bridge.cull; }
+static int culled(Rectangle r) {
+    return r.x + r.width < bridge.cull.x || r.y + r.height < bridge.cull.y ||
+           r.x > bridge.cull.x + bridge.cull.width || r.y > bridge.cull.y + bridge.cull.height;
+}
 void game_gpu_shutdown(void) {
     if (bridge.active) {
         EndBlendMode();
@@ -283,16 +370,34 @@ int game_gpu_begin(GameApp *app) {
         bridge.time += delta;
     else
         delta = 0;
-    float phase = fminf(1, fmaxf(0, (game_gpu_visual_minute(app) - 360) / 840.0f));
-    float azimuth = floorf(135 + phase * 90), elevation = floorf(18 + 44 * sinf(phase * PI));
-    /* 해질녘·새벽에는 등불이 켜지는 정도에 맞춰 주변광을 천천히 낮춥니다. */
-    float dusk = game_carried_strength(game_gpu_visual_minute(app));
-    int night = s->summary.is_night;
-    if (review_enabled) {
-        azimuth = review_azimuth;
-        elevation = review_phase == 2 ? review_elevation : fminf(review_elevation, 14);
-        night = dusk >= .5f;
+    /* 해·달은 날짜와 틱 사이 분까지 이어서 계산하므로 해질녘·새벽 밝기가 한 번에 바뀌지 않습니다.
+       검수 장면은 고정 시각과 방향키로 정한 해 방향을 씁니다. */
+    GameSky sky = review_enabled && review_phase == 4 ? review_sky() : session_sky(app);
+    if (review_fixed()) {
+        float dusk = game_carried_strength(review_minutes[review_phase]);
+        float azimuth = review_azimuth * DEG2RAD;
+        float elevation = (review_phase == 2 ? review_elevation : fminf(review_elevation, 14)) * DEG2RAD;
+        int night = dusk >= .5f;
+        sky.direction[0] = cosf(azimuth) * cosf(elevation);
+        sky.direction[1] = sinf(azimuth) * cosf(elevation);
+        sky.direction[2] = sinf(elevation);
+        sky.elevation = elevation / DEG2RAD;
+        sky.intensity = night ? 0 : 1;
+        int low = sky.elevation < 25;
+        sky.color[0] = low ? .72f : .70f;
+        sky.color[1] = low ? .49f : .67f;
+        sky.color[2] = low ? .30f : .59f;
+        sky.ambient = night ? GAME_NIGHT_AMBIENT : .50f - (.50f - GAME_NIGHT_AMBIENT) * .85f * dusk;
+        sky.darkness = dusk;
     }
+    /* 흐린 날·비·폭풍에는 햇빛(그림자)을 줄이고 하늘빛을 조금 낮춥니다. */
+    float overcast = s->summary.weather == CORE_WEATHER_STORM  ? .85f
+                     : s->summary.weather == CORE_WEATHER_RAIN ? .60f
+                     : s->summary.weather == CORE_WEATHER_SNOW ? .45f
+                                                               : 0;
+    sky.intensity *= 1 - .72f * overcast;
+    sky.ambient *= 1 - .18f * overcast;
+    int sun_enabled = sky.intensity > .002f;
     review_carried = 0;
     bridge.config = (CastleGpuFrame){.width = width,
                                      .height = height,
@@ -307,15 +412,16 @@ int game_gpu_begin(GameApp *app) {
                                      .scale = 1,
                                      .time = bridge.time,
                                      .delta = delta,
-                                     .sun = {cosf(azimuth * DEG2RAD) * cosf(elevation * DEG2RAD),
-                                             sinf(azimuth * DEG2RAD) * cosf(elevation * DEG2RAD),
-                                             sinf(elevation * DEG2RAD), elevation},
-                                     /* 밤은 훨씬 어둡게(달빛 정도) 두고 해질녘·새벽은 등불 세기에 맞춰 이어 줍니다. */
-                                     .ambient = night ? GAME_NIGHT_AMBIENT
-                                                      : .50f - (.50f - GAME_NIGHT_AMBIENT) * .85f * dusk,
+                                     .sun = {sky.direction[0], sky.direction[1], sky.direction[2], sky.elevation},
+                                     .sun_color = {sky.color[0], sky.color[1], sky.color[2]},
+                                     .sun_intensity = sun_enabled ? sky.intensity : 0,
+                                     /* 밤 주변광은 달빛 정도(0.065)이고 해 고도에 따라 연속으로 이어집니다. */
+                                     .ambient = sky.ambient,
+                                     /* 해가 움직여 고정 그림자를 새로 구울 때 한 프레임에 6조각씩만 갱신합니다. */
+                                     .cache_budget = 6,
                                      .view = review_view,
                                      .detail = 1.25f,
-                                     .sun_enabled = !night,
+                                     .sun_enabled = sun_enabled,
                                      .shadows = 1,
                                      .foliage = !app->settings.low_effects,
                                      /* 상세 단계: 가장 멀리 본 1배율에서는 움직이는 풀 대신 정지한 풀을
@@ -325,10 +431,11 @@ int game_gpu_begin(GameApp *app) {
                                      .grass_limit = camera.pixel_scale == 2 ? 6000 : 0,
                                      .low_detail = camera.pixel_scale <= 1,
                                      .water = 1,
-                                     .overcast = s->summary.weather == CORE_WEATHER_STORM  ? .85f
-                                                 : s->summary.weather == CORE_WEATHER_RAIN ? .60f
-                                                 : s->summary.weather == CORE_WEATHER_SNOW ? .45f
-                                                                                           : 0,
+                                     .rain = s->summary.weather == CORE_WEATHER_STORM  ? 1.0f
+                                             : s->summary.weather == CORE_WEATHER_RAIN ? .75f
+                                                                                       : 0,
+                                     .snow = s->summary.weather == CORE_WEATHER_SNOW ? .85f : 0,
+                                     .overcast = overcast,
                                      .smoke = !app->settings.low_effects};
     if (!castle_gpu_begin(bridge.gpu, &bridge.config)) {
         bridge.error = 1;
@@ -342,6 +449,14 @@ int game_gpu_begin(GameApp *app) {
     bridge.foot = 0;
     bridge.emission_gate = 1;
     bridge.active = 1;
+    bridge.begin_time = GetTime();
+    {
+        /* 화면이 조금 움직여도 차폐체 집합(정적 그림자 캐시 키)이 바뀌지 않도록 격자에 맞춥니다. */
+        float x0 = floorf((viewport.origin.x - 256) / 512) * 512, y0 = floorf((viewport.origin.y - 256) / 512) * 512;
+        float x1 = ceilf((viewport.origin.x + viewport.width + 256) / 512) * 512,
+              y1 = ceilf((viewport.origin.y + viewport.height + 256) / 512) * 512;
+        bridge.cull = (Rectangle){x0, y0, x1 - x0, y1 - y0};
+    }
     bridge.frame++;
     game_gpu_overlay_begin();
     return 1;
@@ -568,8 +683,10 @@ int game_gpu_lamp(Texture2D atlas, Rectangle source, Rectangle destination, Colo
 Texture2D game_gpu_clouds(GameApp *app) {
     if (!bridge.gpu || bridge.error || !app->in_game)
         return (Texture2D){0};
+    double started = GetTime();
     Texture2D result = castle_gpu_clouds(bridge.gpu, app->session.visibility, app->session.summary.map_width,
                                          app->session.summary.map_height);
+    bridge.clouds_ms = (GetTime() - started) * 1000;
     if (!result.id)
         bridge.error = 1;
     return result;
@@ -587,7 +704,11 @@ void game_gpu_building(GameApp *app, const CoreBuildingView *b, Rectangle pictur
             }
     if (!known)
         return;
+    if (culled((Rectangle){fminf(picture.x, b->x * 16.0f), fminf(picture.y, b->y * 16.0f),
+                           fmaxf(picture.width, b->w * 16.0f), fmaxf(picture.height, b->h * 16.0f) + 16}))
+        return;
     GameSceneProfile p;
+    float darkness = game_gpu_darkness(app);
     int profiled = game_scene_profile(b, picture, bridge.time, &p);
     /* 받침 흙: 밭은 정돈된 이랑을 그대로 두고 바깥 가장자리만 풀어 주며, 건물은 원화 받침과 문 앞만 닳게 합니다. */
     CastleGpuFootprint footprint = {{b->x * 16.0f, b->y * 16.0f, b->w * 16.0f, b->h * 16.0f},
@@ -642,8 +763,7 @@ void game_gpu_building(GameApp *app, const CoreBuildingView *b, Rectangle pictur
     }
     for (int i = 0; i < p.light_count && seen; i++) {
         GameSceneLight *e = &p.lights[i];
-        float night = game_carried_strength(game_gpu_visual_minute(app));
-        float power = e->strength * (e->kind == GAME_SCENE_FURNACE ? 1.0f : night);
+        float power = e->strength * (e->kind == GAME_SCENE_FURNACE ? 1.0f : darkness);
         if (power < .001f)
             continue;
         CastleGpuLight light = {{e->position.x, e->position.y, e->position.z, e->radius},
@@ -682,17 +802,41 @@ void game_gpu_actor(uint32_t owner, float x, float foot, float width, float heig
     if (bridge.active)
         add_caster(owner, 1, 1, x, foot, height * .36f, width * .16f, width * .11f, height * .36f, .84f, 1);
 }
+/* 어두울 때 마우스 커서가 은은한 등불처럼 땅을 비춥니다. 화면 위·아래 패널이나 창 위에서는
+   서서히 꺼지고, 해가 뜨면 어둠 정도에 맞춰 함께 사라집니다. 커서 높이 20화소에 떠 있는 빛입니다. */
+static void cursor_light(GameApp *app) {
+    static float glow;
+    Vector2 mouse = GetMousePosition();
+    int screen_w = GetScreenWidth(), screen_h = GetScreenHeight();
+    int world = IsCursorOnScreen() && !app->automated && mouse.x >= 0 && mouse.y >= 0 && mouse.x < screen_w &&
+                mouse.y < screen_h;
+    if (!review_enabled)
+        world = world && app->in_game && app->panel == PANEL_NONE && mouse.y >= 132 &&
+                mouse.y < screen_h - 248 && mouse.x < screen_w - 350;
+    float delta = fminf(.05f, GetFrameTime());
+    glow += ((world ? 1.0f : 0.0f) - glow) * fminf(1, delta * 8);
+    float strength = glow * game_gpu_darkness(app);
+    if (strength < .01f)
+        return;
+    Vector2 p = GetScreenToWorld2D(mouse, game_gpu_screen_camera(app));
+    CastleGpuLight light = {{p.x, p.y + 18, 20, 96}, {1.0f, .82f, .58f, 1.05f * strength}, {0, 0, 1, 0xfffff0}};
+    (void)castle_gpu_light(bridge.gpu, &light);
+}
 int game_gpu_finish(void) {
     if (!bridge.active)
         return 0;
+    double finish_started = GetTime();
+    bridge.submit_ms = (finish_started - bridge.begin_time) * 1000;
     EndBlendMode();
     EndTextureMode();
     bridge.active = 0;
     if (review_enabled && IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
         Vector2 p = GetScreenToWorld2D(GetMousePosition(), game_gpu_screen_camera(bridge.app));
-        CastleGpuLight light = {{p.x, p.y + 18, 20, 72}, {1.1f, .65f, .25f, 1.1f}, {0, 0, 0, 0}};
+        /* 움직이는 빛(tags[2]=1)이어야 고정 그림자 캐시를 매 프레임 무효화하지 않습니다. */
+        CastleGpuLight light = {{p.x, p.y + 18, 20, 72}, {1.1f, .65f, .25f, 1.1f}, {0, 0, 1, 0xfffff1}};
         (void)castle_gpu_light(bridge.gpu, &light);
-    }
+    } else
+        cursor_light(bridge.app);
     castle_gpu_terrain_layers(bridge.gpu, bridge.terrain, bridge.terrain_extra, bridge.config.map_width,
                               bridge.config.map_height);
     if (!castle_gpu_render(bridge.gpu)) {
@@ -701,6 +845,7 @@ int game_gpu_finish(void) {
     }
     castle_gpu_present(bridge.gpu, (Rectangle){0, 0, (float)GetScreenWidth(), (float)GetScreenHeight()});
     overlay_present();
+    bridge.render_ms = (GetTime() - finish_started) * 1000;
     return 1;
 }
 void game_gpu_report(void) {

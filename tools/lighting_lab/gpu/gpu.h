@@ -67,6 +67,13 @@ typedef struct CastleGpuFrame {
     int static_grass;
     /* 1이면 가장 멀리 본 상세 단계: 그림자 캐시만 쓰고 구름은 2×2 화소로 계산합니다. */
     int low_detail;
+    /* 비·눈 세기(0~1). 구름 단계가 화면 위에 빗줄기·눈송이를 그립니다. */
+    float rain, snow;
+    /* 방향광(해 또는 달)의 색과 세기. 세기가 0이면 예전 규칙(고도에 따른 해 색, 세기 1)을 씁니다. */
+    float sun_color[3], sun_intensity;
+    /* 해가 움직일 때 한 프레임에 다시 계산할 정적 그림자 청크의 최소 수(보이는 청크의 1/8보다 작으면 늘림).
+       0이면 제한 없음(검사·실험실). */
+    int cache_budget;
 } CastleGpuFrame;
 typedef struct CastleGpuViewport {
     int width, height, scale;

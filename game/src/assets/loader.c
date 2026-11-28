@@ -74,6 +74,8 @@ static const CastleAssetRecord *asset_record(const char *name) {
     return NULL;
 }
 const GameMaterialBinding *game_assets_material(const GameAssets *a, Texture2D texture) {
+    if (texture.id < 4096)
+        return a->material_by_texture[texture.id] ? &a->materials[a->material_by_texture[texture.id] - 1] : NULL;
     for (int i = 0; i < a->material_count; i++)
         if (a->materials[i].texture_id == texture.id)
             return &a->materials[i];
@@ -92,6 +94,8 @@ static void keep_material(GameAssets *a, const char *id, Texture2D texture) {
         }
         a->materials[a->material_count++] =
             (GameMaterialBinding){texture.id, m->albedo, m->normal, m->surface, m->mode, m->divisor};
+        if (texture.id < 4096)
+            a->material_by_texture[texture.id] = (unsigned short)a->material_count;
         return;
     }
 }

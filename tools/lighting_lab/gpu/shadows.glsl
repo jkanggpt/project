@@ -164,7 +164,6 @@ float localLightVisibility(vec3 p,vec2 screenWorld,int lightIndex,uint receiver,
         if(c.tags.y!=0u||c.tags.x==receiver||c.tags.x==light.tags.x||c.tags.x==light.tags.y)continue;
         if(distance(c.center.xy,p.xy)>light.position.w+length(c.extent.xy))continue;
         covered=max(covered,casterCover(c,p,ray,dither));
-        if(covered>.94)break;
     }
     return 1.0-covered;
 }

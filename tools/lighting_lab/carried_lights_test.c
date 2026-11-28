@@ -14,6 +14,7 @@ static Rectangle last_destination;
 static Rectangle last_source;
 static Vector2 last_light;
 int game_gpu_visual_minute(GameApp *app) { return app->session.summary.minute_of_day; }
+float game_gpu_darkness(GameApp *app) { return game_carried_strength(app->session.summary.minute_of_day); }
 int game_gpu_lamp(Texture2D atlas, Rectangle source, Rectangle destination, Color tint, float foot,
                   float height, uint32_t owner) {
     errors += !atlas.id || source.x < 0 || source.x >= GAME_CARRIED_CELL * 8 || source.y < 0 ||

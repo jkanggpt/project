@@ -6,6 +6,8 @@ uniform float uScale,uAmbient,uElevation;
 uniform int uShadows,uView,uLightTileStride;
 uniform float uTime,uOvercast;
 uniform int uWater,uLowDetail;
+uniform vec3 uSunColor;
+uniform float uSunIntensity;
 layout(std430,binding=3) readonly buffer LightTiles {uint lightWords[];};
 uint ownerAt(ivec2 p){uvec4 b=uvec4(round(texelFetch(uOwner,p,0)*255.0));return b.x|(b.y<<8)|(b.z<<16)|(b.w<<24);}
 float visible(vec3 world,vec2 screen,int index,uint owner,float dither){
@@ -59,8 +61,7 @@ void main(){
     float sunVisibility=1.0;
     if(uSunEnabled!=0){
         sunVisibility=ndl>0.0?visible(world,screen,-1,owner,dither):1.0;
-        vec3 color=uElevation<25.0?vec3(.72,.49,.30):vec3(.70,.67,.59);
-        radiance+=color*ndl*sunVisibility;
+        radiance+=uSunColor*uSunIntensity*ndl*sunVisibility;
     }
     float specular=0.0,localVisibility=1.0;
     ivec2 tile=ivec2(floor((screen-uTileOrigin)/16.0));
@@ -118,8 +119,8 @@ void main(){
         float elevation=smoothstep(4.0,18.0,uElevation);
         float strength=elevation*(1.0-.9*clamp(uOvercast,0.0,1.0))*sunVisibility;
         float level=floor(clamp(max(glint,streak)*strength,0.0,1.0)*4.0+dither*.35)/4.0;
-        vec3 sunColor=uElevation<25.0?vec3(1.0,.74,.46):vec3(.95,.97,.90);
-        sunReflection=sunColor*level*.38;
+        vec3 sunColor=uSunColor/max(.05,max(uSunColor.r,max(uSunColor.g,uSunColor.b)))*.96;
+        sunReflection=sunColor*level*.38*clamp(uSunIntensity,0.0,1.0);
         color+=sunReflection;
     }
     if(uView==5)color=sunReflection;

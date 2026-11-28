@@ -60,7 +60,7 @@ int game_carried_light(GameApp *app, uint32_t owner, uint32_t identity, int torc
         return 0;
     GameCarriedPose p =
         game_carried_pose(identity, torch, facing, pose, actor, foot, indoor,
-                          game_carried_strength(game_gpu_visual_minute(app)), app->session.visual_time);
+                          game_gpu_darkness(app), app->session.visual_time);
     if (p.strength <= .001f || p.behind != behind)
         return 0;
     /* 해질녘에는 손에 든 등불이 함께 나타나고, 실내에 들어가면 인물과 같이 사라집니다. */
