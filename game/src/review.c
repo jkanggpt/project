@@ -4,6 +4,7 @@
 #include "review.h"
 #include "app.h"
 #include "expansion.h"
+#include "format.h"
 #include "population.h"
 #include "render/gpu_bridge.h"
 #include <math.h>
@@ -176,7 +177,7 @@ void game_review_draw_help(GameApp *a) {
                                         u8"지역광 차폐",  u8"물 반사",          u8"재료(높이·발광·거칠기)",
                                         u8"칸별 광원 수"};
     GameReviewStatus st = game_gpu_review_status();
-    Rectangle box = {12, 12, 430, review_help ? 236.0f : 40.0f};
+    Rectangle box = {12, 12, st.clock && review_help ? 560.0f : 430.0f, review_help ? 236.0f : 40.0f};
     DrawRectangleRec(box, (Color){18, 22, 28, 214});
     DrawRectangleLinesEx(box, 1, (Color){120, 132, 140, 255});
     ui_text(&a->ui, 24, 20, (Color){236, 226, 196, 255}, u8"조명 검수 · %s · %s", st.phase_name,
@@ -186,9 +187,15 @@ void game_review_draw_help(GameApp *a) {
     if (!review_help)
         return;
     const Color text = {214, 220, 222, 255};
-    ui_small(&a->ui, 24, 52, text, u8"F7  밤 → 새벽 → 낮 → 해질녘");
+    ui_small(&a->ui, 24, 52, text, u8"F7  밤 → 새벽 → 낮 → 해질녘 → 날짜 시각");
     ui_small(&a->ui, 24, 74, text, u8"F8  진단 보기 바꾸기 (%d/8)", (st.view & 7) + 1);
-    ui_small(&a->ui, 24, 96, text, u8"방향키  태양 방위 %.0f° · 고도 %.0f°", st.azimuth, st.elevation);
+    if (st.clock)
+        ui_small(&a->ui, 24, 96, text, u8"[ ] 시각 · - = 날짜  %s %d일 %02d:%02d · %s %.0f° 고도 %.0f° · 달 %.0f%%",
+                 fmt_season_name(st.day_of_year / 12), st.day_of_year % 12 + 1, (int)st.minute / 60,
+                 (int)st.minute % 60, st.moon ? u8"달" : u8"해", st.azimuth, st.elevation,
+                 st.moon_illumination * 100);
+    else
+        ui_small(&a->ui, 24, 96, text, u8"방향키  태양 방위 %.0f° · 고도 %.0f°", st.azimuth, st.elevation);
     ui_small(&a->ui, 24, 118, text, u8"오른쪽 마우스  누르는 동안 시험 횃불");
     ui_small(&a->ui, 24, 140, text, u8"가운데 마우스·휠  이동·확대, H 도움말, U 게임 UI 숨기기");
     ui_small(&a->ui, 24, 166, (Color){190, 200, 170, 255}, u8"광원 %d · 등불 %d · 그림자 체적 %d",

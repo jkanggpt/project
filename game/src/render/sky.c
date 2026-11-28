@@ -1,0 +1,75 @@
+/* 위도 40°의 간단한 천문 모형입니다. 1년(48일)에 맞춰 적위가 바뀌어 여름 해는 높고 길게,
+   겨울 해는 낮고 짧게 뜹니다. 달은 8일 주기로 날마다 늦게 뜨고 위상에 따라 밝기가 바뀝니다.
+   해가 지는 동안 해의 세기는 0으로 줄고 그 뒤에 달빛이 0에서 올라오므로 주 방향광이 바뀌는 순간에
+   밝기가 튀지 않습니다. */
+#include "sky.h"
+#include <math.h>
+
+#define SKY_LATITUDE 40.0f
+#define SKY_TILT 23.44f
+#define SKY_LUNAR_DAYS 8.0f
+#define SKY_PI 3.14159265f
+#define SKY_RAD (SKY_PI / 180.0f)
+
+static float smooth(float edge0, float edge1, float x) {
+    float t = fminf(1, fmaxf(0, (x - edge0) / (edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+}
+/* hour: 시간각(도, 정오 0), declination: 적위(도) → 방위·고도(도). */
+static void place(float hour, float declination, float *azimuth, float *elevation) {
+    float phi = SKY_LATITUDE * SKY_RAD, delta = declination * SKY_RAD, h = hour * SKY_RAD;
+    float sine = sinf(phi) * sinf(delta) + cosf(phi) * cosf(delta) * cosf(h);
+    *elevation = asinf(fminf(1, fmaxf(-1, sine))) / SKY_RAD;
+    *azimuth = atan2f(sinf(h), cosf(h) * sinf(phi) - tanf(delta) * cosf(phi)) / SKY_RAD;
+}
+/* 그림자 캐시가 매 프레임 무효화되지 않도록 방향을 묶습니다. 고도는 각도가 아니라 그림자 길이(높이당
+   0.05) 단위로 묶어 해가 낮을 때도 그림자 끝이 한 번에 크게 뛰지 않게 하고, 방위는 1° 단위입니다.
+   지평선 가까이에서는 그림자가 화면 밖까지 늘어나 비용만 커지므로 그림자 방향 고도는 14° 아래로
+   내리지 않습니다(그때 빛 세기는 이미 많이 줄어 있습니다). */
+static void aim(float azimuth, float elevation, float out[3]) {
+    azimuth = roundf(azimuth) * SKY_RAD;
+    float length = 1.0f / tanf(fminf(89.0f, fmaxf(elevation, 14.0f)) * SKY_RAD);
+    elevation = atanf(1.0f / fmaxf(.05f, roundf(length / .05f) * .05f));
+    out[0] = -sinf(azimuth) * cosf(elevation);
+    out[1] = cosf(azimuth) * cosf(elevation);
+    out[2] = sinf(elevation);
+}
+GameSky game_sky(int day_of_year, int year_days, int absolute_day, float minute) {
+    GameSky sky = {0};
+    if (year_days < 1)
+        year_days = 48;
+    float day = (float)day_of_year + minute / 1440.0f;
+    /* 봄 중간(6일째)이 춘분, 여름 중간이 하지입니다. */
+    float season = 2.0f * SKY_PI * (day - year_days / 8.0f) / (float)year_days;
+    float declination = SKY_TILT * sinf(season);
+    float hour = minute / 1440.0f * 360.0f - 180.0f;
+    place(hour, declination, &sky.sun_azimuth, &sky.sun_elevation);
+    sky.moon_phase = fmodf(((float)absolute_day + minute / 1440.0f) / SKY_LUNAR_DAYS, 1.0f);
+    sky.moon_illumination = (1.0f - cosf(2.0f * SKY_PI * sky.moon_phase)) * .5f;
+    place(hour - sky.moon_phase * 360.0f, SKY_TILT * sinf(season + 2.0f * SKY_PI * sky.moon_phase),
+          &sky.moon_azimuth, &sky.moon_elevation);
+    float sun = smooth(-4.0f, 8.0f, sky.sun_elevation);
+    float night = 1.0f - smooth(-10.0f, -2.0f, sky.sun_elevation);
+    float moon = sky.moon_illumination * smooth(-2.0f, 10.0f, sky.moon_elevation) * night * .14f;
+    if (sun >= moon) {
+        float high = smooth(4.0f, 30.0f, sky.sun_elevation);
+        sky.color[0] = .95f + (.74f - .95f) * high;
+        sky.color[1] = .55f + (.71f - .55f) * high;
+        sky.color[2] = .32f + (.63f - .32f) * high;
+        sky.intensity = sun;
+        sky.elevation = sky.sun_elevation;
+        aim(sky.sun_azimuth, sky.sun_elevation, sky.direction);
+    } else {
+        sky.moon_primary = 1;
+        sky.color[0] = .55f;
+        sky.color[1] = .63f;
+        sky.color[2] = .88f;
+        sky.intensity = moon;
+        sky.elevation = sky.moon_elevation;
+        aim(sky.moon_azimuth, sky.moon_elevation, sky.direction);
+    }
+    sky.ambient = .065f + (.50f - .065f) * smooth(-10.0f, 12.0f, sky.sun_elevation) +
+                  .03f * sky.moon_illumination * smooth(-2.0f, 10.0f, sky.moon_elevation) * night;
+    sky.darkness = 1.0f - smooth(-6.0f, 6.0f, sky.sun_elevation);
+    return sky;
+}

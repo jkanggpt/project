@@ -9,7 +9,7 @@ uniform vec3 uSunDirection;
 flat in vec4 puffData;
 uniform sampler2D uNormalHeight,uPuffs;
 uniform vec2 uViewport;
-uniform float uAmbient;
+uniform float uAmbient,uSunIntensity;
 uniform int uNatural;
 out vec4 finalColor;
 void main(){
@@ -37,7 +37,7 @@ void main(){
     opacity=floor(opacity*16.0+(uNatural!=0?.5:0.0))/16.0;
     vec3 normal=normalize(vec3((puffUv.x-.5)*.65,.32,1.0));
     vec3 radiance=vec3(.44+clamp(uAmbient,0.0,1.0)*.60);
-    if(uSunEnabled!=0)radiance+=vec3(.34,.32,.27)*max(0.0,dot(normal,uSunDirection));
+    if(uSunEnabled!=0)radiance+=vec3(.34,.32,.27)*uSunIntensity*max(0.0,dot(normal,uSunDirection));
     vec2 projected=vec2(puffWorld.x,puffWorld.y-puffWorld.z*.9);
     ivec2 tile=ivec2(floor((projected-uTileOrigin)/16.0));
     if(all(greaterThanEqual(tile,ivec2(0)))&&all(lessThan(tile,uTileSize))){

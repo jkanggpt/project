@@ -1,15 +1,21 @@
-/* 시야 경계 구름(층 잡음 지도).
+/* 시야 경계 구름과 비·눈(층 잡음 지도).
    - 미탐험 칸(시야 0)과 그 둘레에 그린 여유 지면 한 칸은 바닥 구름층이 항상 불투명하게 덮습니다.
+     가림 범위는 세계 좌표에 고정하고, 바닥층 무늬만 약한 시차로 움직여 땅에 붙어 보이지 않게 합니다.
    - 탐험했지만 지금 보이지 않는 칸(시야 1)은 옅은 안개만 덮어 기억한 땅이 보입니다.
-   - 바닥층은 세계 좌표에 고정된 왜곡 다중 옥타브 잡음이고, 위의 두 층은 다른 크기·바람으로 흐르며
-     카메라 중심 기준 시차로 움직입니다. 위층은 가림만 더하므로 숨은 내용이 드러나지 않습니다. */
+   - 위의 두 층은 크기·바람이 다르고 더 큰 시차로 흐르며, 보이는 땅 위에서도 반투명하게 이어집니다.
+     위층은 가림만 더하므로 숨은 내용이 드러나지 않습니다.
+   - 무늬는 시작할 때 한 번 만든 이음매 없는 잡음 지도(uCloudNoise)를 서로 다른 크기로 겹쳐 읽습니다.
+   - 비·눈은 깊이가 다른 층의 반투명 빗줄기·눈송이를 화면 화소에 그리고 구름 위에 합칩니다. */
 layout(local_size_x=8,local_size_y=8) in;
 layout(std430,binding=3) readonly buffer FogVisibility { uint fogVisibility[]; };
 layout(rgba8,binding=0) writeonly uniform image2D outputImage;
 uniform ivec2 uMapCells;
 uniform vec2 uViewport,uOrigin;
-uniform float uScale,uTime,uAmbient,uElevation;
+uniform float uScale,uTime,uAmbient,uWarm;
 uniform int uSunEnabled,uBlock;
+uniform sampler2D uCloudNoise;
+uniform vec2 uSeedOffset;
+uniform float uRain,uSnow;
 
 uint fogState(ivec2 cell){
     if(any(lessThan(cell,ivec2(0)))||any(greaterThanEqual(cell,uMapCells)))return 0u;
@@ -41,44 +47,22 @@ float memoryBlend(vec2 world){
         if(fogState(cell+ivec2(x-1,y-1))<2u)hidden+=wx[x]*wy[y];
     return hidden;
 }
-/* 격자 방향 줄무늬가 없는 기울기(펄린) 잡음과 옥타브마다 회전한 다중 옥타브 합입니다. */
-vec2 gradientAt(ivec2 c){
-    float angle=float(hashCell(c)&1023u)*(6.2831853/1024.0);
-    return vec2(cos(angle),sin(angle));
-}
-float perlin(vec2 p){
-    ivec2 i=ivec2(floor(p));vec2 f=fract(p);
-    vec2 u=f*f*f*(f*(f*6.0-15.0)+10.0);
-    float a=dot(gradientAt(i),f),b=dot(gradientAt(i+ivec2(1,0)),f-vec2(1,0));
-    float c=dot(gradientAt(i+ivec2(0,1)),f-vec2(0,1)),d=dot(gradientAt(i+ivec2(1,1)),f-vec2(1,1));
-    return mix(mix(a,b,u.x),mix(c,d,u.x),u.y)*.72+.5;
-}
-float fbm(vec2 p,int octaves){
-    const mat2 turn=mat2(.80,-.60,.60,.80);
-    float sum=0.0,amplitude=.5,total=0.0;
-    for(int i=0;i<6;i++){
-        if(i>=octaves)break;
-        sum+=amplitude*perlin(p);total+=amplitude;
-        p=turn*p*2.02+vec2(17.13,-9.31);amplitude*=.52;
-    }
-    return sum/total;
-}
-/* 한 구름층: 바람에 흐르는 좌표를 부드럽게 휜 뒤 높이(밀도)를 만듭니다. */
-vec2 layerCoord(vec2 q,float scale,vec2 drift,float t,float salt){
-    vec2 warp=vec2(fbm(q/(scale*2.4)+vec2(salt,t*.0019),2),fbm(q/(scale*2.2)+vec2(t*.0015,salt+5.2),2))-.5;
-    return (q+warp*scale*.55+drift*t)/scale+vec2(salt*1.7,salt*.3);
-}
-float heightAt(vec2 r,int octaves){return clamp((fbm(r,octaves)-.38)*2.3,0.0,1.0);}
-/* 큰 덩이의 기울기로 왼쪽 위 햇빛 명암을, 골짜기의 낮은 높이로 그늘을 만듭니다. */
-void layerSample(vec2 q,float scale,vec2 drift,float t,int octaves,float salt,out float density,out float light){
-    vec2 r=layerCoord(q,scale,drift,t,salt);
-    density=heightAt(r,octaves);
-    float delta=.045;
-    float h0=heightAt(r,3),hx=heightAt(r+vec2(delta,0),3),hy=heightAt(r+vec2(0,delta),3);
-    vec3 normal=normalize(vec3(-(hx-h0)/delta,-(hy-h0)/delta,1.6));
+/* 한 구름층: 넓은 휘는 장으로 좌표를 흔든 뒤 세 크기의 잡음을 겹칩니다. 큰 덩이의 기울기로
+   왼쪽 위 햇빛, 덩이 높이로 골짜기 그늘을 칠합니다. */
+float layerSample(vec2 q,float scale,vec2 drift,float t,float salt,out float light){
+    /* 잡음 지도 한 장에 큰 덩이가 네 개 들어 있으므로 층 크기(scale)가 덩이 크기가 되도록 네 배로 늘립니다. */
+    vec2 base=q/(scale*4.0)+uSeedOffset+vec2(salt*.37,salt*.61);
+    vec4 warp=texture(uCloudNoise,base*.43+vec2(t*.0009,-t*.0006));
+    vec2 r=base+(warp.ab-.5)*.13+drift*(t/(scale*4.0));
+    float n1=texture(uCloudNoise,r).r,n2=texture(uCloudNoise,r*2.31+vec2(.37,.11)).g,
+          n3=texture(uCloudNoise,r*5.13+vec2(.71,.29)).b;
+    float density=clamp((n1*.62+n2*.28+n3*.10-.40)*2.8,0.0,1.0);
+    float e=.009;
+    float hx=texture(uCloudNoise,r+vec2(e,0)).r,hy=texture(uCloudNoise,r+vec2(0,e)).r;
+    vec3 normal=normalize(vec3(-(hx-n1)/e*.20,-(hy-n1)/e*.20,1.0));
     float diffuse=clamp(dot(normal,normalize(vec3(-.55,-.62,.56))),0.0,1.0);
-    float grain=(perlin(q/5.5+vec2(salt,0))-.5)*.08;
-    light=clamp(diffuse*.62+smoothstep(.05,.85,h0)*.38+grain,0.0,1.0);
+    light=clamp(diffuse*.60+smoothstep(.05,.85,density)*.34+(n3-.5)*.12,0.0,1.0);
+    return density;
 }
 /* 시차: 카메라 중심을 기준으로 높은 층일수록 화면을 더 빨리 지나갑니다. */
 vec2 parallax(vec2 world,vec2 center,float k){return center+(world-center)/(1.0+k);}
@@ -92,6 +76,32 @@ void shade(float density,float lit,out vec3 color,float day,float warm,float dit
     vec3 highColor=mix(mix(lightNight,lightDay,day),lightWarm,warm*day);
     color=mix(lowColor,highColor,tone);
 }
+/* 빗줄기 한 층: 비스듬한 격자 칸마다 하나의 짧은 반투명 줄기가 아래로 떨어집니다. */
+float rainLayer(vec2 pixel,vec2 shift,vec2 cell,float speed,float slant,float density,float t,uint salt){
+    vec2 p=pixel+shift;
+    p.x-=p.y*slant;
+    p.y-=t*speed;
+    ivec2 index=ivec2(floor(p/cell));
+    uint h=hashWord(uint(index.x)*0x9e3779b9u^uint(index.y)*0x85ebca6bu^salt^uWorldSeed);
+    if(randomUnit(h)>density)return 0.0;
+    vec2 local=p-vec2(index)*cell;
+    float column=floor(randomUnit(h+1u)*(cell.x-1.0));
+    float span=cell.y*(.30+randomUnit(h+2u)*.45);
+    float start=randomUnit(h+3u)*(cell.y-span);
+    if(abs(local.x-column-.5)>.5||local.y<start||local.y>start+span)return 0.0;
+    return .45+.55*(local.y-start)/span;
+}
+float snowLayer(vec2 pixel,vec2 shift,float cell,float speed,float size,float density,float t,uint salt){
+    vec2 p=pixel+shift;
+    p.y-=t*speed;
+    ivec2 index=ivec2(floor(p/cell));
+    uint h=hashWord(uint(index.x)*0x9e3779b9u^uint(index.y)*0x85ebca6bu^salt^uWorldSeed);
+    if(randomUnit(h)>density)return 0.0;
+    vec2 local=p-vec2(index)*cell;
+    vec2 flake=vec2(1.0+randomUnit(h+1u)*(cell-3.0),1.0+randomUnit(h+2u)*(cell-3.0));
+    flake.x+=sin(t*(1.1+randomUnit(h+3u))+randomUnit(h+4u)*6.28)*2.0;
+    return all(lessThan(abs(local-flake),vec2(size*.5)))?1.0:0.0;
+}
 void main(){
     ivec2 block=ivec2(gl_GlobalInvocationID.xy);
     ivec2 first=block*uBlock;
@@ -100,59 +110,79 @@ void main(){
     vec2 world=floor(uOrigin+vec2(float(first.x)+.5,uViewport.y-float(first.y)-.5)/max(uScale,.001))+.5;
     float distance=hiddenDistance(world);
     float memory=memoryBlend(world);
-    vec4 result=vec4(0);
-    vec3 cover=vec3(.5);
-    if(distance<47.0||memory>0.0){
-        float t=uTime;
-        int octaves=uBlock>1?3:5;
-        vec2 center=uOrigin+uViewport*.5/max(uScale,.001);
-        vec2 toLight=vec2(-.60,-.80);
-        float dither=bayerValue(ivec2(world));
-        float day=clamp((uAmbient-.065)/.435,0.0,1.0);
-        float warm=uSunEnabled!=0?1.0-smoothstep(12.0,26.0,uElevation):0.0;
-        /* 바닥층(세계 고정) */
-        float base,baseLit;
-        layerSample(world,160.0,vec2(.16,-.05),t,octaves,0.0,base,baseLit);
-        /* 위층 두 개(시차·다른 바람) */
-        vec2 middleAt=parallax(world,center,.22),topAt=parallax(world,center,.48);
-        float middle,middleLit,shadowDensity,unused;
-        layerSample(middleAt,112.0,vec2(.42,-.11),t,octaves,11.0,middle,middleLit);
-        layerSample(middleAt-toLight*12.0,112.0,vec2(.42,-.11),t,3,11.0,shadowDensity,unused);
-        float middleCover=smoothstep(.30,.62,middle);
-        float middleShadow=smoothstep(.30,.62,shadowDensity);
-        float top=0.0,topLit=.7;
-        if(uBlock==1)layerSample(topAt,70.0,vec2(.71,-.24),t,4,23.0,top,topLit);
-        float topCover=smoothstep(.50,.78,top)*.50;
-        vec3 baseColor,middleColor,topColor;
-        shade(base,baseLit,baseColor,day,warm,dither,-.10-middleShadow*.16);
-        shade(middle,middleLit,middleColor,day,warm,dither,.06);
-        shade(top,topLit,topColor,day,warm,dither,.12);
-        vec3 color=mix(baseColor,middleColor,middleCover*.9);
-        color=mix(color,topColor,topCover);
-        /* 바닥층은 미탐험 칸을 완전히 덮고, 보이는 칸 안쪽 가장자리에서만 덩이 모양으로 풀립니다. */
-        /* 독립된 다중 옥타브 잡음으로 가장자리를 1~29화소 들쭉날쭉하게 밀어 칸 경계의 직선을 숨깁니다. */
-        float bay=fbm(world/36.0+vec2(t*.004,4.0),4);
-        float intrusion=1.0+28.0*smoothstep(.32,.74,bay);
-        float width=3.0+9.0*perlin(world/17.0+vec2(t*.005,0));
-        float alpha=distance<=0.0?1.0:1.0-smoothstep(intrusion,intrusion+width,distance);
-        /* 위층 구름 자락은 가장자리 근처에서 땅 위로 반투명하게 흘러 들어옵니다. */
-        float edge=1.0-smoothstep(0.0,30.0,distance);
-        alpha=max(alpha,max(middleCover*.55,topCover*.8)*edge);
-        /* 기억한 땅(시야 1)은 옅은 안개만 둡니다. */
-        float haze=memory*(.26+.16*base);
-        alpha=max(alpha,haze);
-        alpha=floor(alpha*6.0+dither*.95)/6.0;
-        if(distance<=0.0)alpha=1.0;
-        cover=color;
-        color*=mix(.86,1.0,alpha);
-        result=alpha>0.0?vec4(color,alpha):vec4(0);
+    float t=uTime;
+    vec2 center=uOrigin+uViewport*.5/max(uScale,.001);
+    vec2 toLight=vec2(-.60,-.80);
+    float dither=bayerValue(ivec2(world));
+    float day=clamp((uAmbient-.065)/.435,0.0,1.0);
+    float warm=uWarm;
+    /* 바닥층: 가림은 세계에 고정하고 무늬만 약한 시차로 움직입니다. */
+    float baseLit,base=layerSample(parallax(world,center,.07),170.0,vec2(.16,-.05),t,0.0,baseLit);
+    /* 위층 두 개(더 큰 시차·다른 바람) */
+    vec2 middleAt=parallax(world,center,.24),topAt=parallax(world,center,.50);
+    float middleLit,unused;
+    float middle=layerSample(middleAt,118.0,vec2(.42,-.11),t,11.0,middleLit);
+    float middleShadow=smoothstep(.36,.66,layerSample(middleAt-toLight*12.0,118.0,vec2(.42,-.11),t,11.0,unused));
+    float topLit=.7,top=uBlock>1?0.0:layerSample(topAt,72.0,vec2(.71,-.24),t,23.0,topLit);
+    vec3 baseColor,middleColor,topColor;
+    shade(base,baseLit,baseColor,day,warm,dither,-.10-middleShadow*.16);
+    shade(middle,middleLit,middleColor,day,warm,dither,.06);
+    shade(top,topLit,topColor,day,warm,dither,.12);
+    float middleCover=smoothstep(.36,.66,middle),topCover=smoothstep(.50,.78,top)*.50;
+    /* 바닥층 가장자리: 독립된 다중 옥타브 잡음으로 1~29화소 들쭉날쭉하게 밀려 들어옵니다. */
+    float bay=texture(uCloudNoise,world/560.0+uSeedOffset+vec2(t*.0004,.3)).g;
+    float intrusion=1.0+28.0*smoothstep(.40,.62,bay);
+    float width=3.0+9.0*texture(uCloudNoise,world/300.0+vec2(.5,t*.0005)).b;
+    float baseAlpha=distance<=0.0?1.0:1.0-smoothstep(intrusion,intrusion+width,distance);
+    baseAlpha=max(baseAlpha,memory*(.26+.16*base));
+    /* 위층은 경계 안팎 모두에서 이어집니다. 보이는 땅 위에서는 두꺼운 덩이만 반투명하게 지나갑니다. */
+    float overLand=1.0-baseAlpha;
+    float upperAlpha=max(middleCover*mix(.30,.90,1.0-overLand)*smoothstep(.42,.70,middle),topCover*mix(.55,1.0,1.0-overLand));
+    vec3 color=baseColor;
+    float alpha=baseAlpha;
+    /* 위층을 바닥층(또는 땅) 위에 덮어 칠합니다. */
+    vec3 upperColor=mix(middleColor,topColor,topCover>middleCover*.9?.7:.0);
+    float combined=upperAlpha+alpha*(1.0-upperAlpha);
+    color=combined>0.0?(upperColor*upperAlpha+color*alpha*(1.0-upperAlpha))/combined:color;
+    alpha=combined;
+    alpha=floor(alpha*6.0+dither*.95)/6.0;
+    if(distance<=0.0)alpha=1.0;
+    vec3 cover=color;
+    color*=mix(.86,1.0,alpha);
+    vec4 result=alpha>0.0?vec4(color,alpha):vec4(0);
+    /* 비·눈: 깊이가 다른 세 층(먼 층은 작고 느리고 옅음)과 바닥의 짧은 물튀김, 전체를 살짝 흐리게 합니다. */
+    vec4 weather=vec4(0);
+    if(uRain>.01){
+        vec2 pixel=vec2(first);
+        float drops=max(rainLayer(pixel,center*.15,vec2(5,22),150.0,.16,.42*uRain,t,0x1u)*.24,
+                    max(rainLayer(pixel,center*.35,vec2(7,30),230.0,.18,.36*uRain,t,0x2u)*.34,
+                        rainLayer(pixel,center*.70,vec2(11,44),330.0,.20,.28*uRain,t,0x3u)*.46));
+        ivec2 splashCell=ivec2(floor(world/vec2(11,9)));
+        uint sh=hashCell(splashCell+ivec2(77,-31));
+        float phase=fract(t*1.6+randomUnit(sh));
+        vec2 splashAt=vec2(splashCell)*vec2(11,9)+vec2(2.0+randomUnit(sh+1u)*7.0,2.0+randomUnit(sh+2u)*5.0);
+        float splash=(phase<.14&&abs(world.y-splashAt.y)<.6&&abs(world.x-splashAt.x)<1.0+phase*8.0&&alpha<.5)?.32*uRain:0.0;
+        float drop=max(drops,splash);
+        vec3 rainColor=mix(vec3(.55,.62,.72),vec3(.80,.86,.92),day);
+        float veil=.10*uRain;
+        weather=vec4(mix(vec3(.30,.34,.40),rainColor,drop>0.0?1.0:0.0),max(drop,veil));
+    }else if(uSnow>.01){
+        vec2 pixel=vec2(first);
+        float flakes=max(snowLayer(pixel,center*.20,9.0,18.0,1.0,.40*uSnow,t,0x4u)*.65,
+                         snowLayer(pixel,center*.55,14.0,32.0,2.0,.30*uSnow,t,0x5u)*.90);
+        weather=vec4(mix(vec3(.70,.74,.80),vec3(.96,.97,1.0),day*.6+.4),max(flakes,.05*uSnow));
     }
+    if(weather.a>0.0){
+        float a=weather.a+result.a*(1.0-weather.a);
+        vec3 c=(weather.rgb*weather.a+result.rgb*result.a*(1.0-weather.a))/max(a,1e-4);
+        result=vec4(c,a);
+    }
+    vec4 hiddenResult=vec4(mix(cover,weather.rgb,weather.a),1);
     /* 묶음 계산에서도 미탐험 칸에 속한 화소는 화소마다 확인해 항상 불투명하게 씁니다. */
     for(int y=0;y<uBlock;y++)for(int x=0;x<uBlock;x++){
         ivec2 pixel=first+ivec2(x,y);
         if(any(greaterThanEqual(pixel,size)))continue;
         vec2 at=floor(uOrigin+vec2(float(pixel.x)+.5,uViewport.y-float(pixel.y)-.5)/max(uScale,.001))+.5;
-        vec4 value=fogState(ivec2(floor(at/16.0)))==0u?vec4(cover,1):result;
-        imageStore(outputImage,pixel,value);
+        imageStore(outputImage,pixel,fogState(ivec2(floor(at/16.0)))==0u?hiddenResult:result);
     }
 }

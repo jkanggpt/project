@@ -19,7 +19,8 @@ typedef struct Options {
     int seed, difficulty, days, smoke, stress, probe, frames, no_audio, width, height, autoplay, wildlife;
     int gpu_transitions, test_tools_checks;
     int review, review_phase, review_view, review_azimuth, review_elevation, crowd, review_zoom, review_clean;
-    int review_benchmark;
+    int review_day, review_minute;
+    int review_benchmark, zoom, review_weather;
 } Options;
 static int number(const char *text, int min, int max, int *out) {
     char *end;
@@ -35,7 +36,8 @@ static void help(void) {
     puts("Magic Castle - C / raylib\ncastle_game [--data dir] [--assets dir] [--save-dir dir]\n"
          "  --smoke-test [--days 20] [--seed 42]  C runtime test without a window\n"
          "  --stress | --stress-probe              150 villagers + 40 enemies\n"
-         "  --lighting-review [--crowd n] [--review-phase 0-3] [--review-view 0-7] [--review-sun az el]\n"
+         "  --lighting-review [--crowd n] [--review-phase 0-4] [--review-clock day minute]\n"
+         "                    [--review-view 0-7] [--review-sun az el]\n"
          "                    [--review-zoom 1-6] [--review-clean] [--review-benchmark frames]\n"
          "                                         조명 검수 장면 (저장하지 않음)\n"
          "  --screenshot file.png [--screen "
@@ -144,6 +146,12 @@ static int options(int argc, char **argv, Options *o) {
         } else if (!strcmp(arg, "--crowd")) {
             if (!number(argv[++i], 0, 300, &o->crowd))
                 return 0;
+        } else if (!strcmp(arg, "--review-weather")) {
+            if (!number(argv[++i], 0, 3, &o->review_weather))
+                return 0;
+        } else if (!strcmp(arg, "--zoom")) {
+            if (!number(argv[++i], 1, 6, &o->zoom))
+                return 0;
         } else if (!strcmp(arg, "--review-benchmark")) {
             if (!number(argv[++i], 60, 100000, &o->review_benchmark))
                 return 0;
@@ -152,8 +160,15 @@ static int options(int argc, char **argv, Options *o) {
             if (!number(argv[++i], 1, 6, &o->review_zoom))
                 return 0;
         } else if (!strcmp(arg, "--review-phase")) {
-            if (!number(argv[++i], 0, 3, &o->review_phase))
+            if (!number(argv[++i], 0, 4, &o->review_phase))
                 return 0;
+        } else if (!strcmp(arg, "--review-clock")) {
+            /* 날짜 시각 단계: 한 해 안의 날 0~47(봄 첫날 0)과 분 0~1439 */
+            if (i + 2 >= argc || !number(argv[i + 1], 0, 47, &o->review_day) ||
+                !number(argv[i + 2], 0, 1439, &o->review_minute))
+                return 0;
+            i += 2;
+            o->review_phase = 4;
         } else if (!strcmp(arg, "--review-view")) {
             if (!number(argv[++i], 0, 7, &o->review_view))
                 return 0;
@@ -1200,6 +1215,7 @@ static int run(int argc, char **argv) {
     /* 실제 게임 조명 검수 장면의 반복 가능한 성능 기록: 준비 120프레임 뒤 CPU 프레임·GPU 단계 시간. */
     double *bench_frames = o.review_benchmark ? calloc((size_t)o.review_benchmark, sizeof(double)) : NULL;
     double *bench_gpu = o.review_benchmark ? calloc((size_t)o.review_benchmark, sizeof(double)) : NULL;
+    double bench_submit = 0, bench_render = 0, bench_world = 0;
     int bench_count = 0, bench_gpu_count = 0;
     unsigned long long bench_timed = 0;
     if (o.review_benchmark && (!bench_frames || !bench_gpu)) {
@@ -1244,7 +1260,7 @@ static int run(int argc, char **argv) {
             if (o.wildlife == 420)
                 (void)core_expansion_debug_wildlife(a->session.world, 420);
             (void)game_session_refresh(&a->session);
-            a->camera.zoom = 2;
+            a->camera.zoom = o.zoom ? (float)o.zoom : 2;
             for (int i = 0; i < a->session.enemy_count; i++) {
                 int x = a->session.summary.keep_x - 14 + (i % 20),
                     y = a->session.summary.keep_y - 12 + (i / 20) * 2;
@@ -1264,7 +1280,13 @@ static int run(int argc, char **argv) {
         a->in_game = 1;
         a->panel = PANEL_NONE;
         game_gpu_review_set(o.review_phase, o.review_view, (float)o.review_azimuth, (float)o.review_elevation);
+        if (o.review_phase == 4)
+            game_gpu_review_clock(o.review_day, (float)o.review_minute);
         game_review_set_clean(o.review_clean);
+        if (o.review_weather) {
+            a->session.world->nature.weather = o.review_weather;
+            (void)game_session_refresh(&a->session);
+        }
         if (o.review_zoom)
             a->camera.zoom = (float)o.review_zoom;
         if (o.screenshot)
@@ -1412,6 +1434,9 @@ static int run(int argc, char **argv) {
         if (o.review_benchmark && frame > 120) {
             GameGpuSample g = game_gpu_sample();
             bench_frames[bench_count++] = (GetTime() - frame_started) * 1000;
+            bench_submit += g.submit_ms;
+            bench_render += g.render_ms;
+            bench_world += render_ms;
             if (g.timed_frame != bench_timed && g.gpu_ms > 0) {
                 bench_timed = g.timed_frame;
                 bench_gpu[bench_gpu_count++] = g.gpu_ms;
@@ -1445,13 +1470,16 @@ static int run(int argc, char **argv) {
                "\"phase\":%d,\"frames\":%d,\"frame_avg_ms\":%.3f,\"frame_p95_ms\":%.3f,"
                "\"frame_p99_ms\":%.3f,\"gpu_samples\":%d,\"gpu_avg_ms\":%.3f,\"gpu_p95_ms\":%.3f,"
                "\"lights\":%d,\"carried\":%d,\"casters\":%d,\"villagers\":%d,\"texture_bytes\":%zu,"
-               "\"buffer_bytes\":%zu}\n",
+               "\"buffer_bytes\":%zu,\"sprites\":%d,\"cpu_submit_ms\":%.3f,\"cpu_gpu_record_ms\":%.3f,"
+               "\"cpu_draw_ms\":%.3f}\n",
                g.renderer, g.software, GetScreenWidth(), GetScreenHeight(), o.review_phase, bench_count,
                bench_count ? sum / bench_count : 0, bench_count ? bench_frames[(bench_count - 1) * 95 / 100] : 0,
                bench_count ? bench_frames[(bench_count - 1) * 99 / 100] : 0, bench_gpu_count,
                bench_gpu_count ? gpu_sum / bench_gpu_count : 0,
                bench_gpu_count ? bench_gpu[(bench_gpu_count - 1) * 95 / 100] : 0, st.lights, st.carried, st.casters,
-               a->session.villager_count, g.texture_bytes, g.buffer_bytes);
+               a->session.villager_count, g.texture_bytes, g.buffer_bytes, g.sprites,
+               bench_count ? bench_submit / bench_count : 0, bench_count ? bench_render / bench_count : 0,
+               bench_count ? bench_world / bench_count : 0);
         if (bench_count < o.review_benchmark || bench_gpu_count == 0)
             status = 1;
         free(bench_frames);
@@ -1465,6 +1493,11 @@ static int run(int argc, char **argv) {
         int conditions = measured == 600 && min_villagers >= 150 && min_enemies >= 40 &&
                          min_wild >= o.wildlife && min_livestock >= 60;
         int passed = conditions && (o.wildlife == 420 || (avg <= 16.67 && p95 <= 20 && p99 <= 33.3));
+        (void)game_gpu_validate();
+        GameGpuSample g = game_gpu_sample();
+        printf("STRESS GPU: renderer=%s gpu_ms=%.3f sprites=%d casters=%d lights=%d cpu_submit_ms=%.3f "
+               "cpu_gpu_record_ms=%.3f cpu_clouds_ms=%.3f\n",
+               g.renderer, g.gpu_ms, g.sprites, g.casters, g.lights, g.submit_ms, g.render_ms, g.clouds_ms);
         printf("STRESS: warmup=120 frames=%d avg_ms=%.3f p95_ms=%.3f p99_ms=%.3f max_ms=%.3f sim_ms=%.3f "
                "render_ms=%.3f min_villagers=%d min_enemies=%d min_wild=%d min_livestock=%d max_enemies=%d "
                "mode=%s "

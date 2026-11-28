@@ -33,6 +33,8 @@ typedef struct GameAssets {
     int alpha_count;
     GameMaterialBinding materials[512];
     int material_count;
+    /* GL 텍스처 번호 → 재료 번호+1. 원화마다 재료 목록을 선형 탐색하지 않습니다. */
+    unsigned short material_by_texture[4096];
     Texture2D carried_lights, stationary_fires;
     Texture2D terrain, roads, snow, props, villagers, enemies, arrow, construction;
     Texture2D buildings[CORE_BLD_COUNT], resources[CORE_RES_COUNT];

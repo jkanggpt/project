@@ -510,7 +510,7 @@ static void building(GameApp *a, int index) {
     if (game_scene_profile(b, dest, a->session.visual_time, &illumination))
         for (int light = 0; light < illumination.light_count; light++) {
             GameSceneLight *source = &illumination.lights[light];
-            float night = game_carried_strength(game_gpu_visual_minute(a));
+            float night = game_gpu_darkness(a);
             uint32_t owner = 0x10000000u | (uint32_t)b->id;
             float front = (b->y + b->h) * 16.0f;
             /* 가마·용광로 입구는 작업 중에만, 야영·검문·모임 불은 밤에만 움직이는 불꽃을 그립니다.
@@ -754,13 +754,19 @@ static int draw_queue(GameApp *a) {
                 if (x >= 0 && x < w && y >= 0 && y < h)
                     a->decor_blocked[y * w + x] = 1;
     }
-    if (game_gpu_active())
-        for (y = 0; y < h; y++)
-            for (x = 0; x < w; x++) {
+    if (game_gpu_active()) {
+        /* 지도 전체가 아니라 화면과 그림자 여유 안의 나무·바위만 차폐체로 제출합니다. */
+        Rectangle cull = game_gpu_cull_rect();
+        int cx0 = (int)fmaxf(0, floorf(cull.x / 16)), cy0 = (int)fmaxf(0, floorf(cull.y / 16));
+        int cx1 = (int)fminf((float)w, ceilf((cull.x + cull.width) / 16)),
+            cy1 = (int)fminf((float)h, ceilf((cull.y + cull.height) / 16));
+        for (y = cy0; y < cy1; y++)
+            for (x = cx0; x < cx1; x++) {
                 int type = prop_type(a, x, y);
                 if (type >= 0)
                     game_gpu_prop(a, y * w + x, type);
             }
+    }
     if (needed > a->draw_capacity) {
         GameDrawItem *items = (GameDrawItem *)realloc(a->draw_items, (size_t)needed * sizeof(*items));
         if (!items) {
@@ -1482,14 +1488,17 @@ void game_render_world(GameApp *a) {
             game_gpu_overlay_end();
         return;
     }
-    if (a->session.summary.is_night && !gpu)
-        DrawRectangle(0, 0, (int)canvas.x, (int)canvas.y, (Color){22, 28, 65, 85});
+    /* GPU가 없을 때의 밤 덮개도 해 고도에 따라 서서히 짙어집니다. */
+    if (!gpu && game_gpu_darkness(a) > .01f)
+        DrawRectangle(0, 0, (int)canvas.x, (int)canvas.y,
+                      (Color){22, 28, 65, (unsigned char)(85 * game_gpu_darkness(a))});
     if (a->session.summary.weather == CORE_WEATHER_RAIN || a->session.summary.weather == CORE_WEATHER_SNOW ||
         a->session.summary.weather == CORE_WEATHER_STORM) {
         int snow = a->session.summary.weather == CORE_WEATHER_SNOW;
         if (!snow)
             game_sound(&a->assets, SND_RAIN, a->settings.sfx_volume * .12f);
-        for (i = 0; i < (a->settings.low_effects ? 25 : 100); i++) {
+        /* GPU 경로에서는 구름 단계가 깊이가 다른 빗줄기·눈송이를 그리므로 예전 선 그리기는 생략합니다. */
+        for (i = 0; !gpu && i < (a->settings.low_effects ? 25 : 100); i++) {
             float x = fmodf(i * 131.7f + time * 17, (float)(int)canvas.x);
             float y = fmodf(i * 83.3f + time * (snow ? 30 : 280), (float)(int)canvas.y);
             if (snow)
