@@ -63,6 +63,10 @@ typedef struct CastleGpuFrame {
     int reset_motion;
     /* 0은 맑음, 1은 짙은 구름·비입니다. 물의 햇빛 반짝임을 줄입니다. */
     float overcast;
+    /* 1이면 움직이는 풀 묶음 대신 지면에 정지한 풀을 그립니다(멀리 본 상세 단계). */
+    int static_grass;
+    /* 1이면 가장 멀리 본 상세 단계: 그림자 캐시만 쓰고 구름은 2×2 화소로 계산합니다. */
+    int low_detail;
 } CastleGpuFrame;
 typedef struct CastleGpuViewport {
     int width, height, scale;
@@ -102,6 +106,8 @@ int castle_gpu_light(CastleGpu *gpu, const CastleGpuLight *light);
 int castle_gpu_emitter(CastleGpu *gpu, const CastleGpuEmitter *emitter);
 int castle_gpu_footprint(CastleGpu *gpu, const CastleGpuFootprint *footprint);
 void castle_gpu_terrain(CastleGpu *gpu, const unsigned char *cells, int width, int height);
+void castle_gpu_terrain_layers(CastleGpu *gpu, const unsigned char *cells, const unsigned char *extra, int width,
+                               int height);
 int castle_gpu_render(CastleGpu *gpu);
 Texture2D castle_gpu_clouds(CastleGpu *gpu, const unsigned char *visibility, int width, int height);
 void castle_gpu_present(CastleGpu *gpu, Rectangle destination);

@@ -18,7 +18,7 @@ typedef struct Bridge {
     CastleGpu *gpu;
     Texture2D albedo, normal, surface, scenery, contact_policy;
     RenderTexture2D overlay;
-    unsigned char *terrain;
+    unsigned char *terrain, *terrain_extra;
     size_t terrain_capacity;
     int active, material, error, reset_pending;
     uint32_t owner;
@@ -36,6 +36,9 @@ typedef struct Bridge {
     uint64_t baked_sprites, calibrated_sprites, estimated_sprites;
 } Bridge;
 static Bridge bridge;
+/* 밤 주변광과 게임 지역광 배율입니다. 어두운 밤에서 불빛이 분명히 보이도록 함께 조정합니다. */
+#define GAME_NIGHT_AMBIENT .065f
+#define GAME_LIGHT_GAIN 2.0f
 /* 검수 장면 전용 상태입니다. 일반 게임은 실제 게임 시각만 사용합니다. */
 static int review_enabled, review_phase, review_view, review_carried;
 static float review_azimuth = 200, review_elevation = 42;
@@ -164,6 +167,7 @@ void game_gpu_shutdown(void) {
     }
     castle_gpu_destroy(bridge.gpu);
     free(bridge.terrain);
+    free(bridge.terrain_extra);
     memset(&bridge, 0, sizeof(bridge));
 }
 int game_gpu_active(void) { return bridge.active; }
@@ -236,13 +240,18 @@ int game_gpu_begin(GameApp *app) {
     size_t cells = (size_t)s->cells;
     if (cells > bridge.terrain_capacity) {
         unsigned char *replacement = realloc(bridge.terrain, cells);
-        if (!replacement) {
+        if (replacement)
+            bridge.terrain = replacement;
+        unsigned char *extra = realloc(bridge.terrain_extra, cells);
+        if (extra)
+            bridge.terrain_extra = extra;
+        if (!replacement || !extra) {
             bridge.error = 1;
             return 0;
         }
-        bridge.terrain = replacement;
         bridge.terrain_capacity = cells;
     }
+    memset(bridge.terrain_extra, 0, cells);
     for (size_t i = 0; i < cells; i++) {
         int water = s->terrain[i] == CORE_TERRAIN_WATER;
         bridge.terrain[i] = (unsigned char)(water                                ? 2
@@ -255,13 +264,14 @@ int game_gpu_begin(GameApp *app) {
             bridge.terrain[i] |= 64u;
         if (s->summary.season == CORE_SEASON_WINTER && !water)
             bridge.terrain[i] = (unsigned char)((bridge.terrain[i] & ~1u) | 32u);
-        if (s->visibility && s->visibility[i] < 2) {
+        /* 미탐험 칸만 숨기고, 탐험한 땅과 맞닿은 한 칸은 구름 밑 여유 지면으로 남깁니다. */
+        if (s->visibility && !s->visibility[i]) {
             int cx = (int)i % s->summary.map_width, cy = (int)i / s->summary.map_width, fringe = 0;
             for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++) {
                     int x = cx + dx, y = cy + dy;
                     if (x >= 0 && y >= 0 && x < s->summary.map_width && y < s->summary.map_height &&
-                        s->visibility[y * s->summary.map_width + x] >= 2)
+                        s->visibility[y * s->summary.map_width + x] >= 1)
                         fringe = 1;
                 }
             if (!fringe)
@@ -300,13 +310,20 @@ int game_gpu_begin(GameApp *app) {
                                      .sun = {cosf(azimuth * DEG2RAD) * cosf(elevation * DEG2RAD),
                                              sinf(azimuth * DEG2RAD) * cosf(elevation * DEG2RAD),
                                              sinf(elevation * DEG2RAD), elevation},
-                                     .ambient = night ? .20f : .50f - .22f * dusk,
+                                     /* 밤은 훨씬 어둡게(달빛 정도) 두고 해질녘·새벽은 등불 세기에 맞춰 이어 줍니다. */
+                                     .ambient = night ? GAME_NIGHT_AMBIENT
+                                                      : .50f - (.50f - GAME_NIGHT_AMBIENT) * .85f * dusk,
                                      .view = review_view,
                                      .detail = 1.25f,
                                      .sun_enabled = !night,
                                      .shadows = 1,
                                      .foliage = !app->settings.low_effects,
-                                     .grass = !app->settings.low_effects,
+                                     /* 상세 단계: 가장 멀리 본 1배율에서는 움직이는 풀 대신 정지한 풀을
+                                        지면에 그려 풀 생성·인스턴스 비용을 없앱니다. */
+                                     .grass = !app->settings.low_effects && camera.pixel_scale >= 2,
+                                     .static_grass = app->settings.low_effects || camera.pixel_scale < 2,
+                                     .grass_limit = camera.pixel_scale == 2 ? 6000 : 0,
+                                     .low_detail = camera.pixel_scale <= 1,
                                      .water = 1,
                                      .overcast = s->summary.weather == CORE_WEATHER_STORM  ? .85f
                                                  : s->summary.weather == CORE_WEATHER_RAIN ? .60f
@@ -505,6 +522,7 @@ static void add_caster(uint32_t owner, int dynamic, int kind, float x, float y, 
     (void)castle_gpu_caster(bridge.gpu, &c);
 }
 static void candidate(CastleGpuLight light) {
+    light.color[3] *= GAME_LIGHT_GAIN;
     CastleGpuViewport v = castle_gpu_viewport(&bridge.config);
     float x = light.position[0], y = light.position[1] - light.position[2] * .9f, r = light.position[3];
     if (x + r < bridge.config.origin[0] || y + r < bridge.config.origin[1] ||
@@ -565,16 +583,10 @@ void game_gpu_building(GameApp *app, const CoreBuildingView *b, Rectangle pictur
             if (x >= 0 && y >= 0 && x < w && y < bridge.config.map_height) {
                 int v = app->session.visibility ? app->session.visibility[y * w + x] : 2;
                 known |= v > 0;
-                seen |= v >= 2;
+                seen |= v >= 1;
             }
     if (!known)
         return;
-    /* 바닥 재료·길·눈·시야는 보존하고 풀이 건물 안에서 자라는 것만 막습니다. */
-    for (int y = b->y; y < b->y + b->h; y++)
-        for (int x = b->x; x < b->x + b->w; x++)
-            if (x >= 0 && y >= 0 && x < w && y < bridge.config.map_height &&
-                bridge.terrain[y * w + x] != 128 && !(bridge.terrain[y * w + x] & 4u))
-                bridge.terrain[y * w + x] |= 16u;
     GameSceneProfile p;
     int profiled = game_scene_profile(b, picture, bridge.time, &p);
     /* 받침 흙: 밭은 정돈된 이랑을 그대로 두고 바깥 가장자리만 풀어 주며, 건물은 원화 받침과 문 앞만 닳게 합니다. */
@@ -592,6 +604,20 @@ void game_gpu_building(GameApp *app, const CoreBuildingView *b, Rectangle pictur
     }
     if (b->kind_flags & (CORE_EXP_WALL | CORE_EXP_GATE))
         footprint.settings[0] *= .6f;
+    /* 풀 묶음은 점유 사각형이 아니라 실제 받침 안의 칸에서만 막아, 건물 둘레에 풀 없는 초록 상자가
+       생기지 않습니다. 바닥 재료·길·눈·시야 자료는 그대로 둡니다. */
+    for (int y = b->y; y < b->y + b->h; y++)
+        for (int x = b->x; x < b->x + b->w; x++) {
+            float cx = (x + .5f) * 16, cy = (y + .5f) * 16;
+            if (x >= 0 && y >= 0 && x < w && y < bridge.config.map_height)
+                bridge.terrain_extra[y * w + x] = 1; /* 받침 흙을 계산할 건물 근처 */
+            int inside = (b->kind_flags & CORE_EXP_PLOT) ||
+                         (cx > footprint.rect[0] + 2 && cx < footprint.rect[0] + footprint.rect[2] - 2 &&
+                          cy > footprint.rect[1] + 2 && cy < footprint.rect[1] + footprint.rect[3] - 2);
+            if (inside && x >= 0 && y >= 0 && x < w && y < bridge.config.map_height &&
+                bridge.terrain[y * w + x] != 128 && !(bridge.terrain[y * w + x] & 4u))
+                bridge.terrain[y * w + x] |= 16u;
+        }
     /* 원화를 그리는 조건(기준 칸 탐험)과 같을 때만 흙을 그려 그림 없는 흙 자국이 남지 않게 합니다. */
     if (!app->session.visibility || app->session.visibility[b->y * w + b->x])
         (void)castle_gpu_footprint(bridge.gpu, &footprint);
@@ -607,7 +633,7 @@ void game_gpu_building(GameApp *app, const CoreBuildingView *b, Rectangle pictur
         GameSceneChimney *c = &p.chimneys[i];
         add_caster(owner, 0, 0, c->position.x, c->position.y, c->position.z, c->extent.x, c->extent.y,
                    c->extent.z, .94f, 0);
-        /* 구름 아래 건물의 연기·불빛이 보이는 땅으로 새어 나와 숨은 정보를 드러내지 않게 합니다. */
+        /* 미탐험(구름 아래) 건물의 연기·불빛이 새어 나와 숨은 정보를 드러내지 않게 합니다. */
         if (c->smoke && seen) {
             CastleGpuEmitter e = {{c->position.x, c->position.y, c->position.z + c->extent.z, 0}, {0}};
             e.settings[0] = (float)b->id;
@@ -667,7 +693,8 @@ int game_gpu_finish(void) {
         CastleGpuLight light = {{p.x, p.y + 18, 20, 72}, {1.1f, .65f, .25f, 1.1f}, {0, 0, 0, 0}};
         (void)castle_gpu_light(bridge.gpu, &light);
     }
-    castle_gpu_terrain(bridge.gpu, bridge.terrain, bridge.config.map_width, bridge.config.map_height);
+    castle_gpu_terrain_layers(bridge.gpu, bridge.terrain, bridge.terrain_extra, bridge.config.map_width,
+                              bridge.config.map_height);
     if (!castle_gpu_render(bridge.gpu)) {
         bridge.error = 1;
         return 0;
@@ -682,10 +709,10 @@ void game_gpu_report(void) {
     CastleGpuStats s = castle_gpu_stats(bridge.gpu);
     printf("GAME GPU: software=%d frames=%llu fields_ms=%.3f geometry_ms=%.3f shadows_ms=%.3f "
            "lighting_ms=%.3f smoke_ms=%.3f textures=%zu buffers=%zu live=%u static_updates=%llu "
-           "logical=%dx%d pixel_scale=%d\n",
+           "logical=%dx%d pixel_scale=%d emitters=%d smoke_particles=%d lights=%d\n",
            s.software, (unsigned long long)s.frames, s.fields_ms, s.geometry_ms, s.shadows_ms, s.lighting_ms,
            s.smoke_ms, s.texture_bytes, s.buffer_bytes, s.live_objects, (unsigned long long)s.static_updates,
-           s.logical_width, s.logical_height, s.pixel_scale);
+           s.logical_width, s.logical_height, s.pixel_scale, s.emitters, s.smoke_particles, s.lights);
     printf("GAME MATERIALS: pairs=%d bytes=%zu baked=%llu calibrated=%llu estimated=%llu\n",
            bridge.material_count, bridge.material_bytes, (unsigned long long)bridge.baked_sprites,
            (unsigned long long)bridge.calibrated_sprites, (unsigned long long)bridge.estimated_sprites);

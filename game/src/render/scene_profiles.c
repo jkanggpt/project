@@ -88,11 +88,33 @@ static int eligible(const CoreBuildingView *b, int policy) {
         return 0;
     }
 }
+/* 창·문 불빛은 지금 누군가 일하거나(일터) 주민이 사는(집) 동안만 켭니다. */
+static int windows_lit(const CoreBuildingView *b, int policy) {
+    if (b->state != CORE_BSTATE_ACTIVE)
+        return 0;
+    switch (policy) {
+    case POLICY_HOME:
+        return b->residents > 0;
+    case POLICY_WORK:
+    case POLICY_SERVICE:
+    case POLICY_GUARD:
+        /* 일꾼 자리가 없는 시설(등대 등)은 가동 여부를 따릅니다. */
+        return b->worker_slots == 0 ? b->operating != 0 : b->workers > 0 && b->working_now > 0 && b->operating;
+    case POLICY_ALWAYS:
+        return 1;
+    case POLICY_MAGIC:
+        return b->operating != 0;
+    default:
+        return 0;
+    }
+}
 int game_scene_lit(const CoreBuildingView *b) {
     if (!b || b->type < 0 || b->type >= CORE_BLD_COUNT)
         return 0;
-    return eligible(b, sources[b->type].policy);
+    return windows_lit(b, sources[b->type].policy);
 }
+/* 가마·용광로는 생산 불이므로 실제 작업 중에만, 그 밖의 불(사냥 야영 모닥불 등)은 늘 켭니다. */
+static int production_fire(int type) { return type == CORE_BLD_KILN || type == CORE_BLD_SMELTER; }
 static void volume(GameSceneProfile *p, int kind, Vector3 center, Vector3 extent, int contact) {
     if (p->volume_count < 8)
         p->volumes[p->volume_count++] = (GameSceneVolume){center, extent, kind, contact};
@@ -161,10 +183,6 @@ static int fire_site(int type) {
     case CORE_BLD_GATHERER:
     case CORE_BLD_LOGGING_SITE:
         return GAME_SCENE_CAMPFIRE;
-    case CORE_BLD_GATE:
-    case CORE_BLD_PALISADE_GATE:
-    case CORE_BLD_STONE_GATE:
-    case CORE_BLD_IRON_GATE:
     case CORE_BLD_TOWER:
     case CORE_BLD_MARKET:
         return GAME_SCENE_BRAZIER;
@@ -233,7 +251,8 @@ int game_scene_profile(const CoreBuildingView *b, Rectangle picture, float time,
     if (chimney.u >= 0) {
         float sy = picture.y + picture.height * chimney.v, cy = front - depth * .60f;
         float z = fmaxf(3, (cy - sy) / .9f);
-        int smoke = eligible(b, s->policy);
+        /* 일터 굴뚝은 일꾼이 배치되어 가동 중이면 근무 교대 사이에도 연기를 냅니다. */
+        int smoke = eligible(b, s->policy == POLICY_WORK ? POLICY_SERVICE : s->policy);
         if (s->policy == POLICY_HOME && (b->flags & CORE_BF_COLD))
             smoke = 0;
         p->chimneys[p->chimney_count++] =
@@ -242,22 +261,28 @@ int game_scene_profile(const CoreBuildingView *b, Rectangle picture, float time,
                                           fmaxf(1.5f, picture.height * .045f)},
                                .smoke = smoke};
     }
-    if (!eligible(b, s->policy))
+    if (b->state != CORE_BSTATE_ACTIVE)
         return 1;
-    float strength = s->light_kind == GAME_SCENE_WINDOW ? .44f : .68f;
-    light(p, picture, s->opening[r], s->light_kind, 0, strength, time, b->id);
-    if ((s->pair_mask & (1u << (unsigned)r)) && fabsf(s->opening[r].u - .5f) > .08f) {
-        Anchor second = {1.0f - s->opening[r].u, s->opening[r].v};
-        light(p, picture, second, s->light_kind, 0, strength, time, b->id + 1);
+    /* 횃불·등불 개구부는 일하지 않는 밤에도 켜 두고, 창·문 불빛만 근무·거주 상태를 따릅니다. */
+    int windows = windows_lit(b, s->policy), lamp = s->light_kind == GAME_SCENE_TORCH;
+    if (lamp || windows) {
+        float strength = s->light_kind == GAME_SCENE_WINDOW ? .44f : .68f;
+        light(p, picture, s->opening[r], s->light_kind, 0, strength, time, b->id);
+        if ((s->pair_mask & (1u << (unsigned)r)) && fabsf(s->opening[r].u - .5f) > .08f) {
+            Anchor second = {1.0f - s->opening[r].u, s->opening[r].v};
+            light(p, picture, second, s->light_kind, 0, strength, time, b->id + 1);
+        }
     }
-    if (s->feature_kind == GAME_SCENE_FURNACE && (b->type == CORE_BLD_KILN || b->type == CORE_BLD_SMELTER) &&
-        !eligible(b, POLICY_WORK))
-        return 1;
-    light(p, picture, s->feature[r], s->feature_kind, s->feature_kind == GAME_SCENE_BEACON ? depth * .50f : 0,
-          s->feature_kind == GAME_SCENE_FURNACE ? .85f
-          : s->feature_kind == GAME_SCENE_MAGIC ? .65f
-                                                : .90f,
-          time, b->id + 2);
+    int feature = s->feature_kind == GAME_SCENE_FURNACE  ? !production_fire(b->type) || eligible(b, POLICY_WORK)
+                  : s->feature_kind == GAME_SCENE_MAGIC  ? windows
+                  : s->feature_kind == GAME_SCENE_BEACON ? b->operating && (b->worker_slots == 0 || b->workers > 0)
+                                                         : 1;
+    if (feature)
+        light(p, picture, s->feature[r], s->feature_kind, s->feature_kind == GAME_SCENE_BEACON ? depth * .50f : 0,
+              s->feature_kind == GAME_SCENE_FURNACE ? .85f
+              : s->feature_kind == GAME_SCENE_MAGIC ? .65f
+                                                    : .90f,
+              time, b->id + 2);
     if (b->type == CORE_BLD_KEEP && r == 0) {
         Anchor second = {1.0f - s->feature[r].u, s->feature[r].v};
         light(p, picture, second, GAME_SCENE_TORCH, 0, .90f, time, b->id + 3);
@@ -272,7 +297,7 @@ int game_scene_profile(const CoreBuildingView *b, Rectangle picture, float time,
     return 1;
 }
 int game_scene_profile_validate(void) {
-    int errors = 0, count = (int)(sizeof(sources) / sizeof(sources[0]));
+    int errors = 0, lamps = 0, count = (int)(sizeof(sources) / sizeof(sources[0]));
     errors += count != CORE_BLD_COUNT;
     for (int type = 0; type < count; type++) {
         const SourceProfile *s = &sources[type];
@@ -314,12 +339,30 @@ int game_scene_profile_validate(void) {
             b.workers = b.working_now = b.residents = 0;
             b.operating = 0;
             (void)game_scene_profile(&b, picture, 2, &p);
-            if (s->policy != POLICY_ALWAYS)
-                errors += p.light_count != 0;
+            /* 일하지 않는 건물: 창·문·마법·생산 불·등대 빛은 꺼지고 횃불·화로·모닥불만 남습니다. */
+            for (int l = 0; l < p.light_count && s->policy != POLICY_ALWAYS; l++) {
+                int kind = p.lights[l].kind;
+                errors += kind == GAME_SCENE_WINDOW || kind == GAME_SCENE_DOOR || kind == GAME_SCENE_MAGIC ||
+                          kind == GAME_SCENE_BEACON || (kind == GAME_SCENE_FURNACE && production_fire(type));
+            }
+            lamps += p.light_count;
             for (int c = 0; c < p.chimney_count; c++)
                 errors += p.chimneys[c].smoke != 0;
         }
     }
-    printf("SCENE PROFILES: types=%d rotations=%d errors=%d\n", count, count * 4, errors);
+    /* 문은 네 방향 모두 양쪽 기둥에 횃불을 둡니다. */
+    static const int gates[4] = {CORE_BLD_GATE, CORE_BLD_PALISADE_GATE, CORE_BLD_STONE_GATE, CORE_BLD_IRON_GATE};
+    for (int g = 0; g < 4; g++)
+        for (int rotation = 0; rotation < 4; rotation++) {
+            CoreBuildingView gate = {.id = 1, .type = gates[g], .w = 3, .h = 1, .state = CORE_BSTATE_ACTIVE,
+                                     .rotation = rotation};
+            GameSceneProfile p;
+            (void)game_scene_profile(&gate, (Rectangle){0, 0, 48, 20}, 0, &p);
+            int torches = 0;
+            for (int l = 0; l < p.light_count; l++)
+                torches += p.lights[l].kind == GAME_SCENE_TORCH;
+            errors += torches < 2;
+        }
+    printf("SCENE PROFILES: types=%d rotations=%d idle_lamps=%d errors=%d\n", count, count * 4, lamps, errors);
     return errors ? 1 : 0;
 }

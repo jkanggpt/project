@@ -727,16 +727,23 @@ int castle_gpu_emitter(CastleGpu *gpu, const CastleGpuEmitter *emitter) {
     return 1;
 }
 void castle_gpu_terrain(CastleGpu *gpu, const unsigned char *cells, int width, int height) {
+    castle_gpu_terrain_layers(gpu, cells, NULL, width, height);
+}
+/* extra는 지형 칸 단어의 8~15비트에 들어가는 보조 표식(예: 건물 근처)입니다. */
+void castle_gpu_terrain_layers(CastleGpu *gpu, const unsigned char *cells, const unsigned char *extra, int width,
+                               int height) {
     if (!gpu || !cells || width < 1 || height < 1)
         return;
     size_t bytes = (size_t)width * height;
     uint64_t key = hash_bytes(UINT64_C(1469598103934665603), cells, bytes);
+    if (extra)
+        key = hash_bytes(key, extra, bytes);
     if (key == gpu->terrain_key && bytes == gpu->terrain_bytes)
         return;
     if (bytes != gpu->terrain_bytes) {
         memset(gpu->page_dirty, 1, sizeof(gpu->page_dirty));
         unsigned char *replacement = malloc(bytes);
-        unsigned int *words = malloc(bytes * sizeof(*words));
+        unsigned int *words = calloc(bytes, sizeof(*words));
         if (!replacement || !words) {
             free(replacement);
             free(words);
@@ -750,7 +757,8 @@ void castle_gpu_terrain(CastleGpu *gpu, const unsigned char *cells, int width, i
         gpu->terrain_bytes = bytes;
     } else if (gpu->page_table) {
         for (size_t i = 0; i < bytes; i++) {
-            if (gpu->terrain[i] == cells[i])
+            unsigned int word = cells[i] | (extra ? (unsigned int)extra[i] << 8 : 0u);
+            if (gpu->terrain_words[i] == word)
                 continue;
             int x = (int)(i % (size_t)width) * 16, y = (int)(i / (size_t)width) * 16;
             for (int page = 0; page < 64; page++) {
@@ -767,7 +775,7 @@ void castle_gpu_terrain(CastleGpu *gpu, const unsigned char *cells, int width, i
     }
     memcpy(gpu->terrain, cells, bytes);
     for (size_t i = 0; i < bytes; i++)
-        gpu->terrain_words[i] = cells[i];
+        gpu->terrain_words[i] = cells[i] | (extra ? (unsigned int)extra[i] << 8 : 0u);
     if (!buffer_reserve(gpu, &gpu->terrain_buffer, bytes * sizeof(unsigned int))) {
         gpu->failed = 1;
         return;
@@ -1311,6 +1319,7 @@ int castle_gpu_render(CastleGpu *gpu) {
         uniform_i(p, "uGroundCasterCount", gpu->caster_count);
         rlBindShaderBuffer(gpu->caster_buffer.id, 6);
         uniform_i(p, "uFootprintCount", gpu->footprint_buffer.id ? gpu->footprint_count : 0);
+        uniform_i(p, "uStaticGrass", gpu->frame.static_grass);
         if (gpu->footprint_buffer.id)
             rlBindShaderBuffer(gpu->footprint_buffer.id, 7);
         sampler(p, "uContacts", gpu->contact_atlas.id ? gpu->contact_atlas : gpu->white, 7);
@@ -1364,6 +1373,7 @@ int castle_gpu_render(CastleGpu *gpu) {
     uniform_f(gpu->lighting, "uTime", gpu->frame.time);
     uniform_f(gpu->lighting, "uOvercast", gpu->frame.overcast);
     uniform_i(gpu->lighting, "uWater", gpu->frame.water);
+    uniform_i(gpu->lighting, "uLowDetail", gpu->frame.low_detail);
     sampler(gpu->lighting, "uAlbedo", gpu->gbuffer[0], 0);
     sampler(gpu->lighting, "uNormalHeight", gpu->gbuffer[1], 1);
     sampler(gpu->lighting, "uMaterial", gpu->gbuffer[2], 2);
@@ -1530,7 +1540,11 @@ Texture2D castle_gpu_clouds(CastleGpu *gpu, const unsigned char *visibility, int
     uniform_f(gpu->fog, "uAmbient", gpu->frame.ambient);
     uniform_f(gpu->fog, "uElevation", gpu->frame.sun[3]);
     uniform_i(gpu->fog, "uSunEnabled", gpu->frame.sun_enabled);
-    rlComputeShaderDispatch((unsigned int)(view.width + 7) / 8, (unsigned int)(view.height + 7) / 8, 1);
+    /* 가장 멀리 본 1배율에서는 2×2 화소를 한 번에 계산합니다. */
+    int block = gpu->frame.low_detail ? 2 : 1;
+    uniform_i(gpu->fog, "uBlock", block);
+    rlComputeShaderDispatch((unsigned int)((view.width + block - 1) / block + 7) / 8,
+                            (unsigned int)((view.height + block - 1) / block + 7) / 8, 1);
     glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT | GL_TEXTURE_FETCH_BARRIER_BIT);
 restore_fog:
     glUseProgram((unsigned int)old_program);

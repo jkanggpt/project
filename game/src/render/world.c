@@ -166,15 +166,15 @@ static void life_bar(GameApp *a, int category, int id, int hp, int max, Rectangl
                      color);
 }
 
-/* 시뮬레이션 시야는 그대로 두고 구름 밑에 지면 한 칸을 여유로 그립니다. */
+/* 시뮬레이션 시야는 그대로 두고, 탐험한 땅 둘레의 구름 밑에 지면 한 칸을 여유로 그립니다. */
 static int terrain_fringe(const GameSession *s, int x, int y) {
-    if (!s->visibility || s->visibility[y * s->summary.map_width + x] >= 2)
+    if (!s->visibility || s->visibility[y * s->summary.map_width + x] >= 1)
         return 1;
     for (int dy = -1; dy <= 1; dy++)
         for (int dx = -1; dx <= 1; dx++) {
             int xx = x + dx, yy = y + dy;
             if (xx >= 0 && yy >= 0 && xx < s->summary.map_width && yy < s->summary.map_height &&
-                s->visibility[yy * s->summary.map_width + xx] >= 2)
+                s->visibility[yy * s->summary.map_width + xx] >= 1)
                 return 1;
         }
     return 0;
@@ -458,6 +458,35 @@ Texture2D game_building_preview(const GameApp *a, int type, Rectangle *source) {
     *source = building_source(a, &b, texture);
     return texture;
 }
+/* 한쪽 감김 방향만 그려지는 삼각형을 두 방향 모두 시도해 정확히 한 번 칠합니다. */
+static void beam_triangle(Vector2 p, Vector2 q, Vector2 r, Color color) {
+    DrawTriangle(p, q, r, color);
+    DrawTriangle(p, r, q, color);
+}
+/* 등대 불빛: 실제 등실 위치에서 마주 보는 두 줄기가 천천히 돕니다. 위에서 본 시점이라 세로로 눌린
+   원을 따라 돌며, 멀어질수록 넓고 옅어집니다. 이전의 등실 그림 겹치기(반투명 복제)를 대신합니다. */
+static void lighthouse_beam(GameApp *a, Vector2 origin, float strength) {
+    if (strength <= .01f)
+        return;
+    float angle = a->session.visual_time * .85f;
+    for (int side = 0; side < 2; side++) {
+        float direction = angle + (float)side * PI;
+        Vector2 d = {cosf(direction), sinf(direction) * .55f}, n = {-d.y, d.x};
+        float length = sqrtf(n.x * n.x + n.y * n.y);
+        n = (Vector2){n.x / length, n.y / length};
+        for (int segment = 0; segment < 4; segment++) {
+            float r0 = 3.0f + segment * 26.0f, r1 = r0 + 26.0f, w0 = 1.5f + r0 * .14f, w1 = 1.5f + r1 * .14f;
+            Color color = {255, 238, 176, (unsigned char)(62.0f * strength * (1.0f - segment * .23f))};
+            Vector2 a0 = {origin.x + d.x * r0 + n.x * w0, origin.y + d.y * r0 + n.y * w0},
+                    b0 = {origin.x + d.x * r0 - n.x * w0, origin.y + d.y * r0 - n.y * w0},
+                    a1 = {origin.x + d.x * r1 + n.x * w1, origin.y + d.y * r1 + n.y * w1},
+                    b1 = {origin.x + d.x * r1 - n.x * w1, origin.y + d.y * r1 - n.y * w1};
+            beam_triangle(a0, b0, b1, color);
+            beam_triangle(a0, b1, a1, color);
+        }
+    }
+    DrawCircleV(origin, 3.0f, (Color){255, 240, 190, (unsigned char)(150.0f * strength)});
+}
 static void building(GameApp *a, int index) {
     CoreBuildingView *b = &a->session.buildings[index];
     Texture2D t = building_texture(a, b);
@@ -494,23 +523,13 @@ static void building(GameApp *a, int index) {
                                      source->kind == GAME_SCENE_BRAZIER ? GAME_STATIONARY_BRAZIER
                                                                         : GAME_STATIONARY_CAMPFIRE,
                                      source->screen, source->position.y, night, 0);
-            else if (source->kind == GAME_SCENE_TORCH && b->type == CORE_BLD_KEEP)
+            else if (source->kind == GAME_SCENE_TORCH &&
+                     (b->type == CORE_BLD_KEEP || (b->kind_flags & CORE_EXP_GATE)))
                 game_stationary_fire(a, owner + (uint32_t)light, GAME_STATIONARY_WALL_TORCH, source->screen,
                                      front, night, source->screen.x > dest.x + dest.width * .5f);
+            else if (source->kind == GAME_SCENE_BEACON)
+                lighthouse_beam(a, source->screen, night);
         }
-    if (b->type == CORE_BLD_LIGHTHOUSE && b->state == CORE_BSTATE_ACTIVE && b->operating &&
-        a->session.summary.is_night) {
-        int frame = (int)(a->session.visual_time * 8) % 8;
-        Rectangle src = {frame * 128.0f, 0, 128, 128};
-        sprite(a->assets.lighthouse_glow[b->rotation], src,
-               (Rectangle){dest.x - dest.width * .5f, dest.y + dest.height * .6f, dest.width * 2,
-                           dest.height * .6f},
-               Fade(WHITE, .35f));
-        sprite(a->assets.lighthouse_lamp[b->rotation], src,
-               (Rectangle){dest.x - dest.width * .5f, dest.y - dest.height * .15f, dest.width * 2,
-                           dest.height * .8f},
-               Fade(WHITE, .45f));
-    }
     if (farm_row(b->type) >= 0 && b->type != CORE_BLD_GARDEN &&
         a->session.summary.season == CORE_SEASON_AUTUMN) {
         CoreHarvestView h;
@@ -585,13 +604,13 @@ static void villager(GameApp *a, int index) {
         clothes = a->assets.uniforms[unit->outfit - 1];
     }
     uint32_t carry_owner = 0x30000000u | ((uint32_t)DRAW_VILLAGER << 24) | (uint32_t)v->id;
-    /* 경비(병영·주둔지 복장)는 횃불, 다른 주민은 랜턴입니다. 구름 아래 칸에서는 빛이 새지 않게 끕니다. */
+    /* 경비(병영·주둔지 복장)는 횃불, 다른 주민은 랜턴입니다. 미탐험(구름 아래) 칸에서는 빛이 새지 않게 끕니다. */
     int carry_torch = unit->outfit >= 3;
     int cx = (int)floorf(unit->position.x), cy = (int)floorf(unit->position.y);
     float carry_hidden = a->session.visibility &&
                                  (cx < 0 || cy < 0 || cx >= a->session.summary.map_width ||
                                   cy >= a->session.summary.map_height ||
-                                  a->session.visibility[cy * a->session.summary.map_width + cx] < 2)
+                                  !a->session.visibility[cy * a->session.summary.map_width + cx])
                              ? 1.0f
                              : unit->indoor;
     game_carried_light(a, carry_owner, (uint32_t)v->id, carry_torch, unit->facing, carry_pose, dest,
@@ -1347,8 +1366,7 @@ static void status_bubbles(GameApp *a) {
         CoreBuildingView *b = &s->buildings[i];
         Rectangle image = building_rect(a, b, building_texture(a, b));
         Vector2 anchor = {image.x + image.width / 2, image.y - 3};
-        if (b->state != CORE_BSTATE_ACTIVE ||
-            (s->visibility && s->visibility[b->y * s->summary.map_width + b->x] < 2))
+        if (b->state != CORE_BSTATE_ACTIVE || (s->visibility && !s->visibility[b->y * s->summary.map_width + b->x]))
             continue;
         if (b->worker_slots && (!b->workers || b->blocked_reason == CORE_DENY_REQUIREMENTS))
             bubble(a, anchor, 20, 1);
@@ -1364,7 +1382,7 @@ static void status_bubbles(GameApp *a) {
             continue;
         int x = (int)floorf(actor->position.x), y = (int)floorf(actor->position.y);
         if (x < 0 || y < 0 || x >= s->summary.map_width || y >= s->summary.map_height ||
-            (s->visibility && s->visibility[y * s->summary.map_width + x] < 2))
+            (s->visibility && !s->visibility[y * s->summary.map_width + x]))
             continue;
         p = pixel(actor->position);
         p.y -= GAME_ACTOR_HEIGHT;

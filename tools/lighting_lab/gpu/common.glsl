@@ -74,7 +74,8 @@ float casterCover(Caster c,vec3 p,vec3 d,float dither) {
         float t=clamp(-dot(q,v)/max(dot(v,v),1e-8),.0001,.9999);
         return roundedCoverAt(c,q,v,t,dither);
     }
-    const float softness=1.25;
+    /* 건물 상자·지붕 그림자는 받침에서 멀어질수록 가장자리가 넓게 풀립니다(반그림자). */
+    float softness=1.25+clamp(length(c.center.xy-p.xy)*.05,0.0,3.5);
     if(!convexHit(c,p,d,softness))return 0.0;
     if(convexHit(c,p,d,-softness))return c.extent.w;
     float lo=-softness,hi=softness;

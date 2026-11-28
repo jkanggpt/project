@@ -32,7 +32,8 @@ void main(){
         puff=vec4(paletteSmoke(.38+shade*.28),1);
     }else puff=texture(uPuffs,vec2((floor(puffData.z*8.0)+uv.x)/8.0,(1.0+uv.y)*.5));
     if(puff.a<.5)discard;
-    float opacity=(1.0-puffData.x)*smoothstep(0.0,.08,puffData.x)*(uNatural!=0?.125:.20);
+    /* 실제 게임(자연 모드)의 연기는 굴뚝 위에서 분명히 보이도록 진하게 시작해 위로 갈수록 옅어집니다. */
+    float opacity=(1.0-puffData.x)*(1.0-puffData.x*.35)*smoothstep(0.0,.08,puffData.x)*(uNatural!=0?.46:.20);
     opacity=floor(opacity*16.0+(uNatural!=0?.5:0.0))/16.0;
     vec3 normal=normalize(vec3((puffUv.x-.5)*.65,.32,1.0));
     vec3 radiance=vec3(.44+clamp(uAmbient,0.0,1.0)*.60);

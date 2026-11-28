@@ -60,9 +60,21 @@ int main(void) {
     Image repeat = gpu ? snapshot(gpu, visibility, 12, 8) : (Image){0};
     errors += byte_difference(hidden, repeat) != 0;
     checks++;
+    /* 탐험했지만 지금 보이지 않는 칸은 옅은 안개만 덮어 기억한 땅이 보입니다. */
     memset(visibility, 1, sizeof(visibility));
     Image remembered = gpu ? snapshot(gpu, visibility, 12, 8) : (Image){0};
-    errors += byte_difference(hidden, remembered) != 0;
+    int hazy = 0;
+    if (!remembered.data)
+        errors++;
+    else
+        /* 지도 밖은 미탐험이므로 가장자리에서 40화소 떨어진 안쪽만 봅니다. */
+        for (int y = 40; y < remembered.height - 40; y++)
+            for (int x = 40; x < remembered.width - 40; x++) {
+                unsigned char a = ((Color *)remembered.data)[y * remembered.width + x].a;
+                hazy += a > 20 && a < 170;
+                errors += a >= 200;
+            }
+    errors += hazy < (remembered.width - 80) * (remembered.height - 80) / 2;
     checks++;
     for (int y = 0; y < 8; y++)
         for (int x = 0; x < 12; x++)
@@ -77,12 +89,13 @@ int main(void) {
                 Color c = ((Color *)edge.data)[y * edge.width + x];
                 if (x >= 96)
                     errors += c.a != 255;
-                if (x >= 80 && x < 96)
+                /* 구름 덩이가 경계에서 최대 약 40화소까지 밀려 들어오며 풀립니다. */
+                if (x >= 48 && x < 96)
                     feather += c.a > 0 && c.a < 255;
-                if (x < 72)
+                if (x < 36)
                     clear += c.a == 0;
             }
-    errors += feather < 100 || clear < 1000;
+    errors += feather < 100 || clear < 600;
     checks++;
     frame.time = 11;
     if (gpu && !prepare(gpu, frame))
@@ -102,15 +115,20 @@ int main(void) {
     frame.origin[0] = frame.origin[1] = 16;
     if (gpu && !prepare(gpu, frame))
         errors++;
+    /* 가림(알파)은 세계에 고정되고, 위층 구름 색은 시차로 다르게 움직입니다. */
     Image shifted = gpu ? snapshot(gpu, visibility, 12, 8) : (Image){0};
+    int parallax = 0;
     if (!shifted.data || !hidden.data)
         errors++;
     else
         for (int y = 0; y < 96; y++)
-            for (int x = 0; x < 160; x++)
-                errors +=
-                    memcmp(&((Color *)shifted.data)[y * shifted.width + x],
-                           &((Color *)hidden.data)[(y + 16) * hidden.width + x + 16], sizeof(Color)) != 0;
+            for (int x = 0; x < 160; x++) {
+                Color s = ((Color *)shifted.data)[y * shifted.width + x],
+                      h = ((Color *)hidden.data)[(y + 16) * hidden.width + x + 16];
+                errors += s.a != h.a;
+                parallax += memcmp(&s, &h, sizeof(Color)) != 0;
+            }
+    errors += parallax < 100;
     checks++;
     frame.origin[0] = frame.origin[1] = 0;
     frame.ambient = .2f;
@@ -138,6 +156,7 @@ int main(void) {
     castle_gpu_destroy(gpu);
     errors += castle_gpu_live_objects() != 0;
     CloseWindow();
-    printf("GPU CLOUDS: checks=%d feather=%d clear=%d errors=%d\n", checks, feather, clear, errors);
+    printf("GPU CLOUDS: checks=%d feather=%d clear=%d haze=%d parallax=%d errors=%d\n", checks, feather, clear,
+           hazy, parallax, errors);
     return errors ? 1 : 0;
 }

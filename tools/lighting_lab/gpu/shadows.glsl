@@ -92,6 +92,10 @@ int tileOffset(vec2 screenWorld){
     return (tile.y*uTileSize.x+tile.x)*TILE_STRIDE;
 }
 float shadowVisibility(vec3 p,vec2 screenWorld,int lightIndex,int mode,uint receiver,float dither){
+    /* 지면에서는 반그림자 띠의 디더를 화소별 잡음으로 바꿔 가장자리가 직선 대신 풀잎처럼 끊기게 합니다.
+       수신 위치는 움직이지 않으므로 받침 앞의 정확한 절단선을 넘지 않습니다. */
+    if(receiver==0u&&p.z<.01)
+        dither=fract(dither+randomUnit(hashCell(ivec2(floor(p.xy))+ivec2(-517,211))));
     int offset=tileOffset(screenWorld);
     bool fallback=offset<0;
     if(!fallback)fallback=tileWords[offset+1]!=0u;
@@ -129,8 +133,12 @@ float contactVisibility(vec2 p,float dither){
             coverage=distance>=3.99*min(c.contact.z,c.contact.w)?0.0:
                 (1.0-smoothstep(0.0,2.5,distance))*.24;
         }else if(c.tags.z==0u){
-            vec2 distance=max(abs(p-c.center.xy)-c.extent.xy,vec2(0));
-            coverage=clamp(1.0-length(distance)/2.5,0.0,1.0)*.24;
+            /* 받침 접촉 음영: 각진 사각형 대신 둥근 상자와 잡음으로 흩은 좁은 띠입니다. */
+            float radius=min(c.extent.x,c.extent.y)*.6;
+            vec2 q=abs(p-c.center.xy)-c.extent.xy+radius;
+            float edge=length(max(q,vec2(0)))+min(max(q.x,q.y),0.0)-radius;
+            edge+=(noiseValue(p/4.0)-.5)*2.4;
+            coverage=clamp(1.0-edge/3.0,0.0,1.0)*.18;
         }else{
             float distance=length((p-c.contact.xy)/max(c.contact.zw,vec2(.1)));
             coverage=clamp((1.22-distance)/.65,0.0,1.0)*.27;

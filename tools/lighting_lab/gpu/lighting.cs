@@ -5,11 +5,19 @@ uniform vec2 uOrigin,uViewport,uMap;
 uniform float uScale,uAmbient,uElevation;
 uniform int uShadows,uView,uLightTileStride;
 uniform float uTime,uOvercast;
-uniform int uWater;
+uniform int uWater,uLowDetail;
 layout(std430,binding=3) readonly buffer LightTiles {uint lightWords[];};
 uint ownerAt(ivec2 p){uvec4 b=uvec4(round(texelFetch(uOwner,p,0)*255.0));return b.x|(b.y<<8)|(b.z<<16)|(b.w<<24);}
 float visible(vec3 world,vec2 screen,int index,uint owner,float dither){
     if(uShadows==0)return 1.0;
+    if(uLowDetail!=0){
+        /* 가장 멀리 본 상세 단계: 지면 그림자 캐시만 쓰고 화소별 차폐 반복을 생략합니다. */
+        ivec2 at=ivec2(floor(world.xy));
+        if(any(lessThan(at,ivec2(0)))||any(greaterThanEqual(at,ivec2(uMap))))return 1.0;
+        if(index<0)return texelFetch(uSunCache,at,0).r;
+        if(index<4&&(lights[index].tags.z&1u)==0u)return texelFetch(uPointCache,at,0)[index];
+        return 1.0;
+    }
     if(index>=0&&((lights[index].tags.z&1u)!=0u||index>=16))
         return localLightVisibility(world,screen,index,owner,dither);
     bool ground=owner==0u&&world.z<.01;
@@ -39,8 +47,11 @@ void main(){
     vec3 world=vec3(screen.x,screen.y+nh.w*.9,nh.w);
     uint owner=ownerAt(pixel);
     float dither=bayerValue(ivec2(floor(screen)));
-    float contact=uShadows!=0&&owner==0u?contactVisibility(world.xy,dither):1.0;
-    vec3 radiance=vec3(.97,1,.97)*uAmbient*contact*clamp(material.w,.30,1.0);
+    float contact=uShadows!=0&&owner==0u&&uLowDetail==0?contactVisibility(world.xy,dither):1.0;
+    /* 어두운 밤의 주변광은 푸른 달빛 색으로 바꿉니다. */
+    float daylight=clamp((uAmbient-.065)/.435,0.0,1.0);
+    vec3 skyColor=mix(vec3(.62,.72,1.08),vec3(.97,1,.97),daylight);
+    vec3 radiance=skyColor*uAmbient*contact*clamp(material.w,.30,1.0);
     float ndl=max(0.0,dot(normal,uSunDirection));ndl=floor(ndl*12.0+dither*.3)/12.0;
     float sunVisibility=1.0;
     if(uSunEnabled!=0){
@@ -72,7 +83,7 @@ void main(){
     }
     /* 군중의 등불이 겹쳐도 하얗게 타지 않도록 지역광 합에 부드러운 무릎을 둡니다. */
     float peak=max(localRadiance.r,max(localRadiance.g,localRadiance.b));
-    radiance+=localRadiance/(1.0+max(0.0,peak-.45)*.75);
+    radiance+=localRadiance/(1.0+max(0.0,peak-.95)*.55);
     if(uView==7){
         float load=float(lightCount)/24.0;
         imageStore(outputImage,pixel,vec4(clamp(vec3(load,load*.55,listed?.15:.9),0.0,1.0),1));
@@ -81,7 +92,7 @@ void main(){
     float lampStrength=clamp((.55-uAmbient)/.4,0.0,1.0);
     vec3 emissionHue=albedo.rgb/max(.08,max(albedo.r,max(albedo.g,albedo.b)));
     vec3 emission=emissionHue*material.g*(material.g>.8?.40:.28)*lampStrength;
-    vec3 color=albedo.rgb*sqrt(clamp(radiance,vec3(.035),vec3(1.55)))+specular*vec3(1,.9,.7)+emission;
+    vec3 color=albedo.rgb*sqrt(clamp(radiance,vec3(.012),vec3(1.75)))+specular*vec3(1,.9,.7)+emission;
     vec3 sunReflection=vec3(0);
     if(kind==7&&uSunEnabled!=0){
         /* 고정 시점·햇빛 방향·물결 법선으로 반짝임을 계산합니다. 미세면은 세계 화소 칸(3×1)에 고정되어

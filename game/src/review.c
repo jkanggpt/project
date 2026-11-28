@@ -108,8 +108,8 @@ int game_review_start(GameApp *a, int seed, int crowd) {
         Building *b = place(w, row3[i], x, ky + 17, 0);
         x += b ? b->w + 1 : 3;
     }
-    (void)place(w, CORE_BLD_PORT, kx + 11, ky + 17, 0);
-    (void)place(w, CORE_BLD_LIGHTHOUSE, kx + 11, ky + 22, 0);
+    Building *port = place(w, CORE_BLD_PORT, kx + 11, ky + 17, 0);
+    Building *lighthouse = place(w, CORE_BLD_LIGHTHOUSE, kx + 11, ky + 22, 0);
     (void)place(w, CORE_BLD_STONE_GATE, kx + 4, ky + 22, 0);
     for (int i = 1; i <= 3; i++) {
         (void)place(w, CORE_BLD_WALL, kx + 4 - i, ky + 22, 0);
@@ -130,6 +130,17 @@ int game_review_start(GameApp *a, int seed, int crowd) {
             break;
     }
     expansion_assign(w);
+    /* 배 선원의 등불을 보도록 항구에 일꾼을 직접 배치합니다(등대는 일꾼 자리 없이 가동). */
+    Building *staffed[2] = {lighthouse, port};
+    for (int k = 0, next = 0; k < 2; k++)
+        for (int n = 0; staffed[k] && n < expansion_spec(staffed[k]->type)->workers && next < w->villager_count;
+             next++) {
+            Villager *v = w->villagers[next];
+            if (v->workplace)
+                continue;
+            entity_link_worker(staffed[k], v, 4);
+            n++;
+        }
     expansion_capacity(w);
     for (int i = 0; i < w->villager_count; i++) {
         Villager *v = w->villagers[i];
