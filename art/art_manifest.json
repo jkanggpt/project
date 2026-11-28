@@ -2792,7 +2792,7 @@
     },
     {
       "path": "art/sources/scene_profiles/buildings.inc",
-      "sha256": "8454dfa546bb59e00aafcaa54862f345e04645f4f99785ac7fbe9fc6eef1f45b",
+      "sha256": "0357ecddc12c4c4d9374e69e50e47cbe1e5c50deb8f91dbf0c7a0d9fbe2fed97",
       "producer": "기존 픽셀 원화를 기준으로 작성한 기술 기준점·표면 지침",
       "license": "game/assets/licenses/generated-art.txt",
       "consumer": "castle_game / scene_profiles.c",
