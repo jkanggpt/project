@@ -100,9 +100,11 @@ float shadowVisibility(vec3 p,vec2 screenWorld,int lightIndex,int mode,uint rece
     bool fallback=offset<0;
     if(!fallback)fallback=tileWords[offset+1]!=0u;
     int count=fallback?uCasterCount:int(tileWords[offset]);
-    vec3 ray=lightIndex<0?uSunDirection*8192.0:lights[lightIndex].position.xyz-p;
-    uint source=lightIndex<0?0u:lights[lightIndex].tags.x;
-    uint interior=lightIndex<0?0u:lights[lightIndex].tags.y;
+    /* 태양(-1)으로 펼쳐진 호출에서도 상수 첨자가 범위를 벗어나지 않게 0 이상으로 묶습니다. */
+    int slot=max(lightIndex,0);
+    vec3 ray=lightIndex<0?uSunDirection*8192.0:lights[slot].position.xyz-p;
+    uint source=lightIndex<0?0u:lights[slot].tags.x;
+    uint interior=lightIndex<0?0u:lights[slot].tags.y;
     float covered=0.0;
     for(int i=0;i<count;i++){
         uint index=fallback?uint(i):tileWords[offset+2+i];

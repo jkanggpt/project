@@ -73,9 +73,9 @@ float heightAt(vec2 r,int octaves){return clamp((fbm(r,octaves)-.38)*2.3,0.0,1.0
 void layerSample(vec2 q,float scale,vec2 drift,float t,int octaves,float salt,out float density,out float light){
     vec2 r=layerCoord(q,scale,drift,t,salt);
     density=heightAt(r,octaves);
-    float step=.045;
-    float h0=heightAt(r,3),hx=heightAt(r+vec2(step,0),3),hy=heightAt(r+vec2(0,step),3);
-    vec3 normal=normalize(vec3(-(hx-h0)/step,-(hy-h0)/step,1.6));
+    float delta=.045;
+    float h0=heightAt(r,3),hx=heightAt(r+vec2(delta,0),3),hy=heightAt(r+vec2(0,delta),3);
+    vec3 normal=normalize(vec3(-(hx-h0)/delta,-(hy-h0)/delta,1.6));
     float diffuse=clamp(dot(normal,normalize(vec3(-.55,-.62,.56))),0.0,1.0);
     float grain=(perlin(q/5.5+vec2(salt,0))-.5)*.08;
     light=clamp(diffuse*.62+smoothstep(.05,.85,h0)*.38+grain,0.0,1.0);
