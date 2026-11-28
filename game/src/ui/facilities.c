@@ -14,11 +14,11 @@ float game_ui_facility_details(GameApp *a, const CoreBuildingView *b, float x, f
         DrawTexturePro(a->assets.clinic_icon, (Rectangle){0, 0, 64, 64},
                        (Rectangle){x + width - 24, y, 22, 22}, (Vector2){0, 0}, 0, WHITE);
         y += 25;
-        ui_wrap(&a->ui, (Rectangle){x, y, width, 72}, UI_TEXT,
-                TextFormat(u8"지능 최고 %d / 필요%d · 합계 %d / 필요%d\n최소 실제 근무 %d명 · 기본 %d명/일",
-                           med.highest, med.required_highest, med.intellect_sum, med.required_sum,
-                           med.required_workers, med.base_patients));
-        y += 76;
+        y = ui_paragraph(
+            &a->ui, x, y, width, UI_TEXT, "%s",
+            TextFormat(u8"지능 최고 %d / 필요%d · 합계 %d / 필요%d\n최소 실제 근무 %d명 · 기본 %d명/일",
+                       med.highest, med.required_highest, med.intellect_sum, med.required_sum,
+                       med.required_workers, med.base_patients));
         ui_small(&a->ui, x, y, UI_TEXT, u8"약초 %d/환자 · 중증+1 · 역병+1", med.herbs);
         y += 25;
         ui_small(&a->ui, x, y, UI_MUTED, u8"오늘 치료 %d명 · 대기 %d명", med.treated, med.waiting);
@@ -26,19 +26,19 @@ float game_ui_facility_details(GameApp *a, const CoreBuildingView *b, float x, f
     }
     CoreHarvestView harvest;
     if (core_expansion_harvest(a->session.world, b->id, &harvest) == CORE_OK) {
-        ui_wrap(&a->ui, (Rectangle){x, y, width, 78}, UI_TEXT,
-                TextFormat(u8"작기 노동 %.1f인시\n%d년 수확 %.3f / 분배 %.3f\n미수령 %.3f · 창고가 비면 수령",
-                           b->crop_labor_milli / 60000.0, harvest.year, harvest.total_milli / 1000.0,
-                           harvest.released_milli / 1000.0, harvest.pending_milli / 1000.0));
-        y += 84;
+        y = ui_paragraph(
+            &a->ui, x, y, width, UI_TEXT, "%s",
+            TextFormat(u8"작기 노동 %.1f인시\n%d년 수확 %.3f / 분배 %.3f\n미수령 %.3f · 창고가 비면 수령",
+                       b->crop_labor_milli / 60000.0, harvest.year, harvest.total_milli / 1000.0,
+                       harvest.released_milli / 1000.0, harvest.pending_milli / 1000.0));
     }
     if (b->type == CORE_BLD_LIGHTHOUSE) {
         int water = core_expansion_adjacent_water(a->session.world, b->type, b->x, b->y, b->rotation);
-        ui_wrap(&a->ui, (Rectangle){x, y, width, 94}, b->operating ? UI_GOOD : UI_BAD,
-                TextFormat(
-                    u8"인접 호수 #%d · 시야12칸\n같은 호수 중심10칸 어업 +15%%\n중첩 없음 · 유지비2금/일\n%s",
-                    water, b->operating ? u8"정상 가동" : u8"유지비 부족/가동 중지"));
-        y += 100;
+        y = ui_paragraph(
+            &a->ui, x, y, width, b->operating ? UI_GOOD : UI_BAD, "%s",
+            TextFormat(
+                u8"인접 호수 #%d · 시야12칸\n같은 호수 중심10칸 어업 +15%%\n중첩 없음 · 유지비2금/일\n%s",
+                water, b->operating ? u8"정상 가동" : u8"유지비 부족/가동 중지"));
     }
     if (b->type == CORE_BLD_FISHING_SPOT || b->type == CORE_BLD_PORT) {
         CoreBoatView boats[CORE_EXP_MAX_BOATS];
@@ -52,12 +52,11 @@ float game_ui_facility_details(GameApp *a, const CoreBuildingView *b, float x, f
                     working += boats[i].fishing_phase > 0;
                     returning += boats[i].returning != 0;
                 }
-        ui_wrap(
-            &a->ui, (Rectangle){x, y, width, 86}, UI_TEXT,
+        y = ui_paragraph(
+            &a->ui, x, y, width, UI_TEXT, "%s",
             TextFormat(
                 u8"%s %d척 · 승무원%d명\n척당 최대2명 · 그물 조업%d / 귀항%d\n유효한 호숫가에서 출항합니다.",
                 b->type == CORE_BLD_PORT ? u8"고급 어선" : u8"소형 어선", owned, crew, working, returning));
-        y += 91;
         if (!owned && b->working_now) {
             ui_small(&a->ui, x, y, UI_MUTED, u8"출항 대기 / 선박 표시 한도 · 생산 유지");
             y += 25;
@@ -69,7 +68,7 @@ void game_ui_building_hover(GameApp *a) {
     if (a->ui.tooltip[0] || a->panel != PANEL_NONE || !a->in_game)
         return;
     Vector2 mouse = GetMousePosition(), world = GetScreenToWorld2D(mouse, game_gpu_screen_camera(a));
-    if (mouse.y < 132 || mouse.y >= GetScreenHeight() - 248 || mouse.x >= GetScreenWidth() - 350)
+    if (game_ui_covers(a, mouse))
         return;
     for (int i = a->session.villager_count - 1; i >= 0; i--) {
         CoreVillagerView *v = &a->session.villagers[i];

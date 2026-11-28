@@ -25,3 +25,7 @@
 자연 풍경의 연속 재료·초지·물결·연기와 알파 접촉 거리장 코드는 Codex가 작성했습니다. `art/sources/gpu_scenery/contacts.txt`의 기술 규약은 같은 아트 파이프라인으로 재생성하며 요청과 제작 범위는 `art/recipes/provenance.json`에 기록합니다. 접촉 거리장은 기존 게임 원화의 실제 알파에서 GPU로 만드는 기술 자료입니다. 참고 그림의 픽셀이나 외부 셰이더 코드는 복제하지 않았으며, 원본 그림의 권리는 그대로 유지합니다.
 
 세계 스프라이트 354개 시트의 알베도·법선 쌍은 기존 생성 원화를 `tools/art/sprite_materials.c`로 자동 처리한 기술 자료입니다. 프레임 목록·표면 규약은 `art/sources/sprite_materials`, 전체 제작 근거는 `art/recipes/sprite_materials.json`과 `provenance.json`에 있습니다. 새 외부 그림이나 생성 요청은 추가하지 않았습니다. 자동 추정 법선과 제한된 원광 명암 완화이며 수작업 법선 원화로 표시하지 않습니다. 이 파생 자료에 대한 프로젝트 보유 권리는 원본과 같은 CC0 1.0 정책을 따릅니다.
+
+## 픽셀 양피지 UI
+
+`game/assets/ui/paper.png`는 Codex가 작성한 고정 씨앗 정수 잡음과 7색 레시피(`art/sources/ui/paper.txt`)로 생성합니다. 외부 원화나 문양을 사용하지 않았습니다. 제작 코드·레시피·출력에 대한 프로젝트 보유 권리는 `game/assets/licenses/generated-art.txt`의 CC0 1.0 정책을 따릅니다. Galmuri11 글꼴의 SIL OFL 1.1 권리는 그대로 유지합니다.

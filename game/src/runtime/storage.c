@@ -4,6 +4,7 @@
 #endif
 #include "storage.h"
 #include "platform.h"
+#include <castle_core.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -113,6 +114,12 @@ void game_settings_default(GameSettings *s) {
     s->edge_scroll = 1;
     s->ui_scale = 1;
     s->low_effects = 0;
+    s->quiet_paper = s->high_contrast = s->reduced_motion = s->compact_numbers = 0;
+    s->status_mode = 0;
+    const int defaults[6] = {CORE_RES_GOLD, CORE_RES_FOOD,  CORE_RES_LOGS,
+                             CORE_RES_WOOD, CORE_RES_STONE, CORE_RES_MANA};
+    for (int i = 0; i < 6; i++)
+        s->pinned_resources[i] = defaults[i];
 }
 int game_settings_load(GameSettings *s, const char *path) {
     char line[128], key[64], extra;
@@ -136,6 +143,22 @@ int game_settings_load(GameSettings *s, const char *path) {
             s->ui_scale = (int)value;
         else if (strcmp(key, "low_effects") == 0 && (value == 0 || value == 1))
             s->low_effects = (int)value;
+        else if (strcmp(key, "quiet_paper") == 0 && (value == 0 || value == 1))
+            s->quiet_paper = (int)value;
+        else if (strcmp(key, "high_contrast") == 0 && (value == 0 || value == 1))
+            s->high_contrast = (int)value;
+        else if (strcmp(key, "reduced_motion") == 0 && (value == 0 || value == 1))
+            s->reduced_motion = (int)value;
+        else if (strcmp(key, "compact_numbers") == 0 && (value == 0 || value == 1))
+            s->compact_numbers = (int)value;
+        else if (strcmp(key, "status_mode") == 0 && value >= 0 && value <= 2)
+            s->status_mode = (int)value;
+        else {
+            int index = -1;
+            if (sscanf(key, "pinned_%d%c", &index, &extra) == 1 && index >= 0 && index < 6 && value >= 0 &&
+                value < 15)
+                s->pinned_resources[index] = (int)value;
+        }
     }
     fclose(file);
     return 1;
@@ -152,6 +175,12 @@ int game_settings_save(const GameSettings *s, const char *path) {
     ok = fprintf(file, "master=%.3f\nsfx=%.3f\nfullscreen=%d\nedge_scroll=%d\nui_scale=%d\nlow_effects=%d\n",
                  (double)s->master_volume, (double)s->sfx_volume, s->fullscreen, s->edge_scroll, s->ui_scale,
                  s->low_effects) > 0;
+    ok = ok &&
+         fprintf(file,
+                 "quiet_paper=%d\nhigh_contrast=%d\nreduced_motion=%d\ncompact_numbers=%d\nstatus_mode=%d\n",
+                 s->quiet_paper, s->high_contrast, s->reduced_motion, s->compact_numbers, s->status_mode) > 0;
+    for (int i = 0; i < 6; i++)
+        ok = ok && fprintf(file, "pinned_%d=%d\n", i, s->pinned_resources[i]) > 0;
     if (fclose(file) != 0)
         ok = 0;
     if (ok && platform_replace_file(tmp, path) == 0)

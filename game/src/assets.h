@@ -37,7 +37,7 @@ typedef struct GameAssets {
     Texture2D buildings[CORE_BLD_COUNT], resources[CORE_RES_COUNT];
     Texture2D turns[CORE_BLD_COUNT][4], status_icons, animals, biomes, animal_walk, wall_links;
     Texture2D gates, farms, greenhouse_turns, raider_attack, animal_babies;
-    Texture2D life_icons, rocks, uniforms[4];
+    Texture2D life_icons, rocks, uniforms[4], ui_paper;
     Texture2D windmill_blades[4], windmill_previews[4], irrigated_wheel[4], irrigated_previews;
     Texture2D lighthouse_lamp[4], lighthouse_glow[4], boats[2][4], nets[2][4], boat_wake[4];
     Texture2D harvest_phases, territory_icon, clinic_icon, fishing_icons;

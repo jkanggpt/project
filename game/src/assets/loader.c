@@ -182,12 +182,14 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
     for (i = 0xAC00; i <= 0xD7A3; i++)
         codepoints[count++] = i;
     /* 한글 완성형 전체를 넣어 주민 이름과 사용자가 붙인 이름도 표시합니다. */
-    a->font = LoadFontFromMemory(".ttf", bytes, n, 24, codepoints, count);
+    a->font = LoadFontFromMemory(".ttf", bytes, n, 14, codepoints, count);
     free(codepoints);
     free(bytes);
     if (!a->font.texture.id)
         return 0;
     SetTextureFilter(a->font.texture, TEXTURE_FILTER_POINT);
+    a->ui_paper = texture(a, dir, "ui.paper");
+    SetTextureWrap(a->ui_paper, TEXTURE_WRAP_REPEAT);
     a->terrain = texture(a, dir, "terrain.terrain");
     a->roads = texture(a, dir, "roads.base");
     a->snow = texture(a, dir, "terrain.snow");
@@ -302,6 +304,8 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
     return a->missing == 0;
 }
 void game_assets_free(GameAssets *a) {
+    if (a->ui_paper.id)
+        UnloadTexture(a->ui_paper);
     UnloadTexture(a->irrigated_previews);
     for (int m = 0; m < a->alpha_count; m++)
         free(a->alpha[m].bits);

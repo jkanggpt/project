@@ -26,9 +26,8 @@ int game_ui_merchant_details(GameApp *a, float x, float *yy, float width) {
         *yy = y + 100;
         return 1;
     }
-    ui_small(u, x, y, UI_TEXT, u8"남은 시간 %.1f시간 · 방문 #%d",
-             (m.expires_tick - a->session.summary.tick) / 6.0, m.visit_id);
-    y += 29;
+    y = ui_paragraph(u, x, y, width, UI_TEXT, u8"남은 시간 %.1f시간 · 방문 #%d",
+                     (m.expires_tick - a->session.summary.tick) / 6.0, m.visit_id);
     for (int i = 0; i < m.offer_count; i++) {
         CoreBarterRecipe r;
         core_expansion_barter_recipe(m.recipe_ids[i], &r);
@@ -37,16 +36,13 @@ int game_ui_merchant_details(GameApp *a, float x, float *yy, float width) {
         int icon = !m.remaining[i] ? 2 : m.last_offer == r.id ? 1 : 0;
         DrawTexturePro(a->assets.soil_markers, (Rectangle){icon * 128.0f, 128, 128, 128},
                        box(x + width - 25, y, 22, 22), (Vector2){0, 0}, 0, WHITE);
-        ui_small(u, x, y, UI_GOLD, u8"%s · 상대혜택 +%.1f%%", r.code, r.benefit_bp / 100.0);
-        y += 24;
+        y = ui_paragraph(u, x, y, width, UI_GOLD, u8"교환 %d · 남은 %d회", i + 1, m.remaining[i]);
         int resources[2] = {r.pay_resource, r.get_resource}, amounts[2] = {r.pay_count, r.get_count};
+        y = ui_paragraph(u, x, y, width, UI_MUTED, u8"내기 → 받기 · 상인 혜택 +%.1f%%", r.benefit_bp / 100.0);
         for (int k = 0; k < 2; k++) {
-            Texture2D t = a->assets.resources[resources[k]];
-            DrawTexturePro(t, box(0, 0, (float)t.width, (float)t.height), box(x, y, 23, 23), (Vector2){0, 0},
-                           0, WHITE);
-            ui_small(u, x + 30, y + 2, UI_TEXT, u8"%s %s %d", k ? u8"받기" : u8"내기",
-                     fmt_resource_name(resources[k]), amounts[k]);
-            y += 28;
+            ui_item(u, a->assets.resources[resources[k]], box(x, y, width, ui_font_size(u) + 14),
+                    fmt_resource_name(resources[k]), amounts[k], UI_TEXT);
+            y += ui_font_size(u) + 18;
         }
         int reason = m.remaining[i] < 1                           ? 1
                      : s->resources[r.pay_resource] < r.pay_count ? 2
@@ -79,47 +75,40 @@ float game_ui_services_details(GameApp *a, const CoreBuildingView *b, float x, f
     if (b->type == CORE_BLD_WELL || b->type == CORE_BLD_WATER_TOWER) {
         int32_t radius, capacity, served;
         core_expansion_water_provider(a->session.world, b->id, &radius, &capacity, &served);
-        ui_small(u, x, y, UI_TEXT, u8"급수 %d/%d명 · 반경 %d", served, capacity, radius);
-        y += 28;
+        y = ui_paragraph(u, x, y, width, UI_TEXT, u8"급수 %d/%d명 · 반경 %d", served, capacity, radius);
         if (b->type == CORE_BLD_WATER_TOWER) {
-            ui_wrap(u, box(x, y, width, 70), UI_GOOD,
-                    u8"급수받는 주민의 위생 +6/일 (자연 감소 포함 +1). 우물과 "
-                    u8"중첩되지 않습니다.");
-            y += 76;
+            y = ui_paragraph(u, x, y, width, UI_GOOD, "%s",
+                             u8"급수받는 주민의 위생 +6/일 (자연 감소 포함 +1). 우물과 "
+                             u8"중첩되지 않습니다.");
         }
     }
     if (b->type == CORE_BLD_OBSERVATORY) {
         CoreForecastView f;
         core_expansion_forecast(a->session.world, b->id, &f);
-        ui_small(u, x, y, UI_GOLD, u8"사건 예보 · 최대 %d일", f.horizon);
-        y += 28;
+        y = ui_paragraph(u, x, y, width, UI_GOLD, u8"사건 예보 · 최대 %d일", f.horizon);
         if (f.reason) {
-            ui_wrap(u, box(x, y, width, 76), UI_BAD,
-                    u8"지능 5 이상 직원이 실제 근무해야 예보합니다. 근무 외 시간에는 "
-                    u8"예보가 중지됩니다.");
-            y += 82;
+            y = ui_paragraph(u, x, y, width, UI_BAD, "%s",
+                             u8"지능 5 이상 직원이 실제 근무해야 예보합니다. 근무 외 시간에는 "
+                             u8"예보가 중지됩니다.");
         }
         {
-            ui_small(u, x, y, UI_MUTED, u8"%d일 갱신%s · 습격 제외", f.last_day,
-                     f.stale ? u8" (과거 기록)" : "");
-            y += 26;
+            y = ui_paragraph(u, x, y, width, UI_MUTED, u8"%d일 갱신%s · 습격 제외", f.last_day,
+                             f.stale ? u8" (과거 기록)" : "");
             for (int i = 0; i < f.count; i++) {
                 CoreForecastEntry *e = &f.entries[i];
-                ui_wrap(u, box(x, y, width, 60), UI_TEXT,
-                        TextFormat(u8"%s · 예상 %d~%d일 · 탐지율 %d%%", fmt_nature_name(e->type),
-                                   e->start_day, e->end_day, e->confidence));
-                y += 52;
-                ui_small(u, x, y, e->status == 2 || e->status == 3 ? UI_BAD : UI_MUTED, u8"%s%s",
-                         e->status == 1   ? u8"발생"
-                         : e->status == 2 ? u8"기간 내 미발생(오보)"
-                         : e->status == 3 ? u8"다른 사건 발생"
-                                          : u8"불확실한 예보",
-                         e->revised ? u8" · 수정됨" : "");
-                y += 26;
+                y = ui_paragraph(u, x, y, width, UI_TEXT, "%s",
+                                 TextFormat(u8"%s · 예상 %d~%d일 · 탐지율 %d%%", fmt_nature_name(e->type),
+                                            e->start_day, e->end_day, e->confidence));
+                y = ui_paragraph(u, x, y, width, e->status == 2 || e->status == 3 ? UI_BAD : UI_MUTED,
+                                 u8"%s%s",
+                                 e->status == 1   ? u8"발생"
+                                 : e->status == 2 ? u8"기간 내 미발생(오보)"
+                                 : e->status == 3 ? u8"다른 사건 발생"
+                                                  : u8"불확실한 예보",
+                                 e->revised ? u8" · 수정됨" : "");
             }
             if (!f.count) {
-                ui_small(u, x, y, UI_MUTED, u8"관측된 예정 사건 없음");
-                y += 28;
+                y = ui_paragraph(u, x, y, width, UI_MUTED, u8"관측된 예정 사건 없음");
             }
         }
     }
@@ -140,11 +129,10 @@ float game_ui_services_details(GameApp *a, const CoreBuildingView *b, float x, f
                 return y + 44;
             }
             y += 41;
-            ui_wrap(u, box(x, y, width, 88), UI_MUTED,
-                    TextFormat(u8"%s · 건강 %d · 행복 %d\n기분 %+d · 위생 %d · 식수 %d",
-                               fmt_villager_state(v->state), v->health, v->happiness, v->mood, v->hygiene,
-                               v->water));
-            y += 92;
+            y = ui_paragraph(u, x, y, width, UI_MUTED, "%s",
+                             TextFormat(u8"%s · 건강 %d · 행복 %d\n기분 %+d · 위생 %d · 식수 %d",
+                                        fmt_villager_state(v->state), v->health, v->happiness, v->mood,
+                                        v->hygiene, v->water));
         }
     }
     return y;

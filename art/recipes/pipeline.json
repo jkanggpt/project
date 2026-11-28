@@ -40,6 +40,13 @@
       "input": "앞선 원화 단계 출력; 실제 프레임 격자와 정수 표면 프로필",
       "output": "materials/albedo 및 materials/normals",
       "publish": "원화와 파생 자료를 같은 원장으로 발행"
+    },
+    {
+      "role": "ui_paper",
+      "implementation": "tools/art/ui_paper.c",
+      "recipe": "art/recipes/ui_skin.json",
+      "input": "art/sources/ui/paper.txt",
+      "output": "settlement/ui_paper.png"
     }
   ],
   "publish_manifest": "game/assets/assets_manifest.json",

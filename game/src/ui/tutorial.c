@@ -11,10 +11,8 @@
 #include <string.h>
 
 #define TUTORIAL_CASTLE_NAME u8"튜토리얼 영지"
-#define TUTORIAL_SEED "42"            /* tests/test_guide.c 가 이 지도로 끝까지 진행해 봅니다 */
-#define TUTORIAL_ADVISOR_PORTRAIT 8   /* 은발의 늙은 조언자 (ui/portraits.png 의 8번 얼굴) */
-#define TUTORIAL_BUILD_BAR_HEIGHT 248 /* ui/panels.c 의 건설 막대 높이 */
-#define TUTORIAL_INSPECTOR_WIDTH 350
+#define TUTORIAL_SEED "42"          /* tests/test_guide.c 가 이 지도로 끝까지 진행해 봅니다 */
+#define TUTORIAL_ADVISOR_PORTRAIT 8 /* 은발의 늙은 조언자 (ui/portraits.png 의 8번 얼굴) */
 
 static Rectangle rect(float x, float y, float w, float h) { return (Rectangle){x, y, w, h}; }
 
@@ -74,7 +72,7 @@ void game_tutorial_update(GameApp *a, float delta) {
     GameTutorialState *t = &a->tutorial;
     CoreGuideView *v = &t->view;
     memset(t->anchor_set, 0, sizeof(t->anchor_set));
-    t->pulse += delta;
+    t->pulse = a->settings.reduced_motion ? 0 : t->pulse + delta;
     if (!a->session.world || core_guide_view(a->session.world, v) != CORE_OK || !v->active) {
         if (t->active)
             apply_pause(a, v); /* 건너뛰었으면 멈춰 둔 시간을 돌려 놓음 */
@@ -96,6 +94,7 @@ void game_tutorial_update(GameApp *a, float delta) {
         }
         t->last_step = v->step;
         t->confirm_skip = 0;
+        t->text_scroll = 0;
         t->camera_start = a->camera.target;
         t->zoom_start = a->camera.zoom;
     }
@@ -111,7 +110,7 @@ void game_tutorial_update(GameApp *a, float delta) {
 
 /* ---- 그리기 -------------------------------------------------------------- */
 
-static float glow(const GameTutorialState *t) { return 0.55f + 0.45f * sinf(t->pulse * 5.0f); }
+static float glow(const GameTutorialState *t) { return 0.75f + 0.25f * sinf(t->pulse * 3.0f); }
 
 static void outline(const GameTutorialState *t, Rectangle r) {
     Color gold = Fade(UI_GOLD, glow(t));
@@ -128,12 +127,12 @@ static int outline_anchor(const GameTutorialState *t, int anchor) {
 /* 지도 칸 (x, y)부터 w×h 칸을 화면에 표시합니다 (지도 영역 밖은 그리지 않음) */
 static void map_mark(GameApp *a, int x, int y, int w, int h, Color color) {
     const GameTutorialState *t = &a->tutorial;
-    int width = GetScreenWidth() - TUTORIAL_INSPECTOR_WIDTH, height = GetScreenHeight();
     Camera2D camera = game_gpu_screen_camera(a);
     Vector2 p = GetWorldToScreen2D((Vector2){x * GAME_TILE_SIZE, y * GAME_TILE_SIZE}, camera);
     float size = GAME_TILE_SIZE * camera.zoom;
     Rectangle r = rect(p.x, p.y, w * size, h * size);
-    ui_clip_begin(0, 132, width, height - 132 - TUTORIAL_BUILD_BAR_HEIGHT);
+    Rectangle map = a->play.map;
+    ui_clip_begin((int)map.x, (int)map.y, (int)map.width, (int)map.height);
     DrawRectangleRec(r, Fade(color, 0.22f * glow(t)));
     DrawRectangleLinesEx(r, 2, Fade(color, glow(t)));
     ui_clip_end();
@@ -164,18 +163,18 @@ static void highlight_target(GameApp *a) {
     case CORE_GUIDE_TARGET_BUILD:
         highlight_build(a, v->target_id);
         if (v->hint_x >= 0)
-            map_mark(a, v->hint_x, v->hint_y, v->hint_w, v->hint_h, UI_GOOD);
+            map_mark(a, v->hint_x, v->hint_y, v->hint_w, v->hint_h, (Color){108, 207, 125, 255});
         break;
     case CORE_GUIDE_TARGET_BUILDING:
         if (v->hint_x >= 0)
-            map_mark(a, v->hint_x, v->hint_y, v->hint_w, v->hint_h, UI_GOLD);
+            map_mark(a, v->hint_x, v->hint_y, v->hint_w, v->hint_h, (Color){249, 208, 110, 255});
         break;
     case CORE_GUIDE_TARGET_LINE:
         highlight_build(a, v->target_id);
         if (v->hint_x >= 0)
-            map_mark(a, v->hint_x, v->hint_y, 1, 1, UI_GOOD);
+            map_mark(a, v->hint_x, v->hint_y, 1, 1, (Color){108, 207, 125, 255});
         if (v->goal_x >= 0)
-            map_mark(a, v->goal_x, v->goal_y, 1, 1, UI_GOLD);
+            map_mark(a, v->goal_x, v->goal_y, 1, 1, (Color){249, 208, 110, 255});
         break;
     default:
         break;
@@ -186,56 +185,59 @@ static void guide_panel(GameApp *a) {
     GameTutorialState *t = &a->tutorial;
     const CoreGuideView *v = &t->view;
     GameUi *u = &a->ui;
-    float old_font = u->font_size, width = fminf(480, GetScreenWidth() * 0.42f), x = 12;
-    float text_x = x + 86, text_w = width - 98, body_h, height, y;
-    char progress[96] = "";
-    u->font_size = old_font > 20 ? 20.0f : 17.0f;
-    body_h = ui_wrap_height(u, text_w, v->body);
-    if (v->progress_need > 0)
-        (void)snprintf(progress, sizeof(progress), u8"%s %d / %d", v->progress_label, (int)v->progress,
-                       (int)v->progress_need);
-    height = 12 + 34 + body_h + 8 + (progress[0] ? 26.0f : 0) + 48;
-    if (height < 140)
-        height = 140;
-    y = GetScreenHeight() - TUTORIAL_BUILD_BAR_HEIGHT - height - 10;
-    if (y < 140)
-        y = 140;
+    float x = 12, width = fminf(440, GetScreenWidth() * .51f), pad = 12;
+    float title_h = ui_wrap_height(u, width - 88, v->title);
+    float bottom = (a->play.build_open ? a->play.drawer.y : a->play.dock.y) - 10;
+    float available = bottom - a->play.top.height - 12;
+    float height = fminf(available, t->expanded ? 340 : 160 + title_h);
+    if (height < 100)
+        height = 100;
+    float y = fmaxf(a->play.top.height + 8, bottom - height);
     t->panel = rect(x, y, width, height);
     ui_box(t->panel, UI_PANEL);
-    DrawRectangleLinesEx(t->panel, 2, Fade(UI_GOLD, 0.8f));
-    if (a->assets.portraits.id) {
-        int face = TUTORIAL_ADVISOR_PORTRAIT;
+    DrawRectangleLinesEx(t->panel, 2, UI_GOLD);
+    int face = TUTORIAL_ADVISOR_PORTRAIT;
+    if (a->assets.portraits.id)
         DrawTexturePro(a->assets.portraits, rect(face % 8 * 64.0f, face / 8 * 64.0f, 64, 64),
-                       rect(x + 12, y + 14, 64, 64), (Vector2){0, 0}, 0, WHITE);
-        DrawRectangleLinesEx(rect(x + 12, y + 14, 64, 64), 1, UI_EDGE);
+                       rect(x + pad, y + pad, 48, 48), (Vector2){0, 0}, 0, WHITE);
+    ui_wrap(u, rect(x + 76, y + 8, width - 88, title_h + 4), UI_TEXT, v->title);
+    float body_y = y + fmaxf(64, title_h + 20), buttons = y + height - 44;
+    if (v->progress_need > 0) {
+        ui_text(u, x + pad, body_y, UI_GOLD, "%d / %d", (int)v->progress, (int)v->progress_need);
+        ui_bar(rect(x + 104, body_y + 8, width - 120, 10), v->progress / (float)v->progress_need, UI_GOOD);
+        body_y += 32;
     }
-    ui_small(u, x + 12, y + 84, UI_MUTED, u8"튜토리얼");
-    ui_small(u, x + 12, y + 104, UI_MUTED, "%d / %d", (int)v->step + 1, (int)v->count);
-    ui_text(u, text_x, y + 12, UI_GOLD, "%s", v->title);
-    ui_wrap(u, rect(text_x, y + 46, text_w, body_h + 4), UI_TEXT, v->body);
-    float row = y + 46 + body_h + 8;
-    if (progress[0]) {
-        ui_small(u, text_x, row, v->progress >= v->progress_need ? UI_GOOD : UI_GOLD, "%s", progress);
-        row += 26;
+    Rectangle body = rect(x + pad, body_y, width - 2 * pad, fmaxf(0, buttons - body_y - 8));
+    float content = ui_wrap_height(u, body.width, v->body);
+    int maximum = (int)fmaxf(0, content - body.height);
+    if (CheckCollisionPointRec(GetMousePosition(), body)) {
+        t->text_scroll -= (int)(GetMouseWheelMove() * 40);
+        snprintf(u->tooltip, sizeof(u->tooltip), "%s", v->body);
     }
-    float buttons = y + height - 44;
-    if (t->confirm_skip) {
-        ui_small(u, text_x, buttons + 8, UI_TEXT, u8"안내를 끄고 자유롭게 할까요?");
-        if (ui_button(u, rect(x + width - 196, buttons, 88, 34), u8"끄기", 1, 0, NULL))
+    t->text_scroll = t->text_scroll < 0 ? 0 : t->text_scroll > maximum ? maximum : t->text_scroll;
+    ui_clip_begin((int)body.x, (int)body.y, (int)body.width, (int)body.height);
+    ui_wrap(u, rect(body.x, body.y - t->text_scroll, body.width, content + 4), UI_TEXT, v->body);
+    ui_clip_end();
+    if (maximum > 0)
+        ui_bar(rect(body.x + body.width - 4, body.y, 4, body.height), t->text_scroll / (float)maximum,
+               UI_GOLD);
+    if (ui_button(u, rect(x + 12, buttons, 120, 36),
+                  t->confirm_skip || u->pixel_size == 3 ? u8"끄기" : u8"건너뛰기", 1, 0, NULL)) {
+        if (t->confirm_skip)
             (void)core_guide_skip(a->session.world);
-        if (ui_button(u, rect(x + width - 100, buttons, 88, 34), u8"계속", 1, 0, NULL))
-            t->confirm_skip = 0;
-    } else {
-        if (ui_button(u, rect(text_x, buttons, 104, 34), u8"건너뛰기", 1, 0, u8"튜토리얼 안내를 끕니다"))
+        else
             t->confirm_skip = 1;
-        if (v->kind == CORE_GUIDE_INFO) {
-            if (ui_button(u, rect(x + width - 112, buttons, 100, 34), u8"다음", 1, 1, NULL))
-                (void)core_guide_next(a->session.world);
-        } else {
-            ui_small(u, text_x + 116, buttons + 8, UI_MUTED, u8"해내면 저절로 넘어갑니다");
-        }
     }
-    u->font_size = old_font;
+    if (ui_button(u, rect(x + 140, buttons, 80, 36), t->expanded ? u8"접기" : u8"설명", 1, 0, NULL))
+        t->expanded = !t->expanded;
+    if (t->confirm_skip) {
+        if (ui_button(u, rect(x + width - 108, buttons, 96, 34), u8"계속", 1, 1, NULL))
+            t->confirm_skip = 0;
+    } else if (v->kind == CORE_GUIDE_INFO) {
+        if (ui_button(u, rect(x + width - 108, buttons, 96, 34), u8"다음", 1, 1, NULL))
+            (void)core_guide_next(a->session.world);
+    } else
+        ui_text(u, x + width - 132, buttons + 6, UI_MUTED, u8"진행 중");
 }
 
 void game_tutorial_draw(GameApp *a) {

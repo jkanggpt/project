@@ -28285,6 +28285,28 @@
       "sha256": "452b0df99215acceada8d29e1a064dc727201c346f3c22cdf51c90014e1d34a6",
       "stage_file": "materials/normals/buildings/paved_road_3.png",
       "crc32": 1013570746
+    },
+    {
+      "id": "ui.paper",
+      "path": "ui/paper.png",
+      "kind": "texture",
+      "required": true,
+      "width": 64,
+      "height": 64,
+      "columns": 1,
+      "rows": 1,
+      "frames": 1,
+      "content_keys": [
+        "ui.paper"
+      ],
+      "source": "art/art_manifest.json#ui.paper",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;repeat;integer-pixel-density",
+      "sha256": "54e952b7920bf4f4e0bf101d6530cddf32b0ebe1505a93289356510db402535c",
+      "stage_file": "settlement/ui_paper.png",
+      "crc32": 455364590
     }
   ]
 }

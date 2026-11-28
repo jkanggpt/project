@@ -27,7 +27,8 @@ typedef struct GameTutorialState {
     int paused_by_guide; /* 정보 단계가 시간을 멈췄으면 1 (resume_speed 로 돌려 놓음) */
     int resume_speed;
     int confirm_skip; /* "건너뛰기"를 한 번 눌러 확인을 묻는 중 */
-    int done_notice;  /* 마친 알림을 보였음 */
+    int expanded, text_scroll;
+    int done_notice; /* 마친 알림을 보였음 */
     Vector2 camera_start;
     float zoom_start, pulse;
     Rectangle panel; /* 안내 창 (지도 클릭을 막음) */
