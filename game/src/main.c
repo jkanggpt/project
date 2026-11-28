@@ -653,6 +653,12 @@ static void event(void *context, const CoreEventView *e) {
             n->has_position = 1;
         }
     }
+    /* 야생 포식자는 같은 밭·일터로 돌아오는 주민을 계속 노립니다. 처음 쓰러졌을 때 막는 방법을 알려 줍니다. */
+    if (e->type == CORE_EVT_VILLAGER_DIED && e->b == CORE_DEATH_WILDLIFE && e->cause_kind == 2 &&
+        e->source_id != a->wildlife_hint_source) {
+        a->wildlife_hint_source = e->source_id;
+        game_app_notice(a, u8"포식자가 마을 근처에 머뭅니다. 사냥꾼 야영지·망루·병영을 일터 가까이 두어 막으세요.");
+    }
     if (sound >= 0)
         game_sound(&a->assets, sound, a->settings.sfx_volume);
 }
