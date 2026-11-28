@@ -579,7 +579,7 @@ static void villagers(GameApp *a) {
              imm.reasons & 4 ? u8"우물 " : "", imm.reasons & 8 ? u8"도로 " : "",
              imm.reasons & 16 ? u8"식량 " : "", imm.reasons & 32 ? u8"재난 " : "",
              imm.reasons & 64 ? u8"행복 " : "");
-    float label_width = a->settings.ui_scale == 2 ? 196 : 136;
+    float label_width = a->settings.ui_scale == 2 ? 196.0f : 136.0f;
     ui_text(u, x, y + 6, UI_TEXT, u8"이름 찾기");
     ui_textbox(u, rect(x + label_width, y, width - label_width - 180, 40), 410, a->play.search,
                sizeof(a->play.search), 0);
@@ -794,7 +794,7 @@ static void ledger(GameApp *a) {
     }
     y += 40;
     Rectangle list = rect(x, y, width, b.y + b.height - y - 28);
-    float row = a->settings.ui_scale == 2 ? 100 : 40;
+    float row = a->settings.ui_scale == 2 ? 100.0f : 40.0f;
     int maximum = (int)fmaxf(0, CORE_LEDGER_COUNT * row - list.height);
     if (!a->ui.input_blocked && CheckCollisionPointRec(GetMousePosition(), list))
         a->scroll -= (int)(GetMouseWheelMove() * row);

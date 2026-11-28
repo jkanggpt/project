@@ -339,7 +339,7 @@ void game_test_tools_draw(GameApp *a) {
         for (int i = 0; i < 5; i++)
             if (ui_button(&a->ui,
                           box(content.x + i * (content.width + 8) / 5, b.y + 66, (content.width - 32) / 5,
-                              a->ui.pixel_size == 3 ? 42 : 32),
+                              a->ui.pixel_size == 3 ? 42.0f : 32.0f),
                           tabs[i], 1, t->tab == i, NULL)) {
                 t->tab = i;
                 a->scroll = 0;

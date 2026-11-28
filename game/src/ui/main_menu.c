@@ -380,13 +380,13 @@ void game_main_menu_new_game(GameApp *a) {
         return;
     }
     ui_small(u, x, b.y + (large ? 80 : 86), UI_MUTED, u8"성채 이름");
-    ui_textbox(u, area(x, b.y + (large ? 124 : 112), left, large ? 50 : 42), 1, a->castle_name,
+    ui_textbox(u, area(x, b.y + (large ? 124 : 112), left, large ? 50.0f : 42.0f), 1, a->castle_name,
                sizeof(a->castle_name), 0);
     ui_small(u, x, b.y + (large ? 184 : 178), UI_MUTED, u8"지도 시드");
-    ui_textbox(u, area(x, b.y + (large ? 228 : 204), left - 112, large ? 50 : 42), 2, a->seed_text,
+    ui_textbox(u, area(x, b.y + (large ? 228 : 204), left - 112, large ? 50.0f : 42.0f), 2, a->seed_text,
                sizeof(a->seed_text), 1);
-    if (ui_button(u, area(x + left - 104, b.y + (large ? 228 : 204), 104, large ? 50 : 42), u8"변경", 1, 0,
-                  NULL)) {
+    if (ui_button(u, area(x + left - 104, b.y + (large ? 228 : 204), 104, large ? 50.0f : 42.0f), u8"변경", 1,
+                  0, NULL)) {
         (void)snprintf(a->seed_text, sizeof(a->seed_text), "%d", GetRandomValue(0, INT_MAX - 1));
         m->preview_ready = 0;
         u->focus = 0;
@@ -427,8 +427,8 @@ void game_main_menu_new_game(GameApp *a) {
         }
         ui_text(u, card.x + 12, card.y + 10, a->difficulty == i ? UI_GOLD : UI_TEXT, "%s",
                 fmt_difficulty_name(i));
-        ui_wrap(u, area(card.x + 12, card.y + (large ? 52 : 38), card.width - 24, large ? 42 : 53), UI_TEXT,
-                descriptions[i]);
+        ui_wrap(u, area(card.x + 12, card.y + (large ? 52 : 38), card.width - 24, large ? 42.0f : 53.0f),
+                UI_TEXT, descriptions[i]);
         if (CheckCollisionPointRec(GetMousePosition(), card) &&
             core_get_difficulty(i, &difficulty) == CORE_OK)
             (void)snprintf(
@@ -450,7 +450,7 @@ void game_main_menu_new_game(GameApp *a) {
                                : u8"Tab 이동 · Enter 선택");
     else if (!valid_name)
         ui_text(u, x, b.y + 300, UI_BAD, u8"성채 이름을 확인하세요");
-    int start = ui_button(u, area(x, b.y + b.height - (large ? 68 : 54), width, large ? 48 : 36),
+    int start = ui_button(u, area(x, b.y + b.height - (large ? 68 : 54), width, large ? 48.0f : 36.0f),
                           u8"이 영지에서 시작하기", valid_name && valid_seed && current, 1, NULL);
     if (valid_name && valid_seed && current && !u->consumed && IsKeyPressed(KEY_ENTER)) {
         game_sound(&a->assets, SND_CLICK, u->volume);

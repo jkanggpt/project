@@ -52,15 +52,15 @@ static int active_notices(GameApp *a, char lines[6][256]) {
 void game_ui_layout(GameApp *a) {
     GamePlayUi *p = &a->play;
     float w = (float)GetScreenWidth(), h = (float)GetScreenHeight();
-    float line = a->settings.ui_scale == 2 ? 48 : 36;
+    float line = a->settings.ui_scale == 2 ? 48.0f : 36.0f;
     float top = 2 * line + 8, dock = line + 40;
     p->top = area(0, 0, w, top);
     p->dock = area(0, h - dock, w, dock);
-    float drawer_height = a->settings.ui_scale == 2 ? 234 : 210;
+    float drawer_height = a->settings.ui_scale == 2 ? 234.0f : 210.0f;
     p->drawer =
         p->build_open ? area(8, h - dock - drawer_height - 8, w - 16, drawer_height) : area(0, 0, 0, 0);
     int selection = a->build_type >= 0 || a->selected_building || a->selected_villager || a->selection_kind;
-    float inspector_width = fminf(w * .43f, a->settings.ui_scale == 2 ? 440 : 360);
+    float inspector_width = fminf(w * .43f, a->settings.ui_scale == 2 ? 440.0f : 360.0f);
     p->inspector = selection ? area(w - inspector_width - 8, top + 8, inspector_width,
                                     fmaxf(80, (p->build_open ? p->drawer.y : p->dock.y) - top - 16))
                              : area(0, 0, 0, 0);
@@ -212,7 +212,7 @@ static void build_drawer(GameApp *a) {
     Rectangle box = p->drawer;
     float x = box.x + 8, y = box.y + 8, family_width = (box.width - 128) / 6;
     ui_box(box, UI_PANEL);
-    float step = a->settings.ui_scale == 2 ? 48 : 40;
+    float step = a->settings.ui_scale == 2 ? 48.0f : 40.0f;
     for (int i = 0; i < 6; i++) {
         if (ui_button(u, area(x + i * family_width, y, family_width - 4, step - 6), family_names[i], 1,
                       p->family == i, NULL)) {
@@ -386,7 +386,7 @@ void game_ui_resource_panel(GameApp *a) {
                       u8"바꿀 칸을 고른 뒤 아래 자원의 +를 누르세요."))
             a->play.pin_slot = slot;
     int large = a->settings.ui_scale == 2;
-    float row = large ? 104 : 40;
+    float row = large ? 104.0f : 40.0f;
     Rectangle list = area(b.x + 12, b.y + 86, b.width - 24, b.height - 98);
     int maximum = (int)fmaxf(0, row * CORE_RES_COUNT - list.height);
     if (!a->ui.input_blocked && CheckCollisionPointRec(GetMousePosition(), list))
