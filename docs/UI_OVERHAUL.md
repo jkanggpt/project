@@ -57,7 +57,7 @@ ctest --preset windows-msvc
 
 `title|tutorial|tutorial_build|game`과 기존 촬영 장면을 유지합니다. 새 검토 장면은 `ui_new`, `ui_settings`, `ui_help`, `ui_credits`, `ui_resources`, `ui_history`, `ui_build`, `ui_ledger`, `ui_person`, `ui_person_details`, `ui_minimap`, `ui_pause`입니다. `--smoke-test`, `--gpu-transitions`, `--test-tools-check`도 유지합니다.
 
-검증 자료는 `build/reports/ui-overhaul/`에 모읍니다. `screens/matrix-results.json`은 800×600·1024×768·1440×900·1920×1080, 800×576 최소 높이, 기본/큰 글자의 76개 촬영 결과입니다. 수정한 새 게임 창과 상인 화면은 추가 촬영합니다. 기본 화면뿐 아니라 연구·영지·거래·장부·주민·설정·창작 탭과 상세의 본문도 확인합니다.
+검증 자료는 `build/reports/ui-overhaul/`에 모읍니다. `screens/matrix-results.json`은 800×600·1024×768·1440×900·1920×1080, 800×576 최소 높이, 기본/큰 글자의 76개 촬영 결과입니다. 최신 그래픽 변경을 합친 뒤 `integrated-screens/results.json`에 16개 장면을 추가 촬영했습니다. 수정한 800×600 큰 글자 새 게임 창, 상인, 건설 튜토리얼과 네 해상도의 제목·플레이·튜토리얼을 확인했습니다. 이 문서의 그림 세 장도 통합 뒤의 결과입니다. 기본 화면뿐 아니라 연구·영지·거래·장부·주민·설정·창작 탭과 상세의 본문도 확인합니다.
 
 `gpu_ui_controls`는 실제 raylib 프레임 안에서 한글의 선택·커서·삭제·복사/붙여넣기, 숫자 필터와 입력 용량, 숨은/비활성 버튼, 한 프레임의 중복 실행 차단, 부호 있는 기분 미터와 정수 최솟값 표시를 검사합니다. 메뉴 반복 검사에는 주민 창의 정렬 인덱스 할당도 포함해 새 게임/튜토리얼/이어하기/불러오기와 제목 복귀에서 해제를 확인합니다. ASan/UBSan 검사에는 기존 Mesa 드라이버 누수 억제만 사용하고 애플리케이션 누수는 억제하지 않습니다.
 
