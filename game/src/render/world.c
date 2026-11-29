@@ -7,6 +7,7 @@
 #include "scene_profiles.h"
 #include "review.h"
 #include "gpu.h"
+#include "rlgl.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -459,33 +460,75 @@ Texture2D game_building_preview(const GameApp *a, int type, Rectangle *source) {
     return texture;
 }
 /* 한쪽 감김 방향만 그려지는 삼각형을 두 방향 모두 시도해 정확히 한 번 칠합니다. */
-static void beam_triangle(Vector2 p, Vector2 q, Vector2 r, Color color) {
-    DrawTriangle(p, q, r, color);
-    DrawTriangle(p, r, q, color);
+/* 등대 불빛: 등실에서 마주 보는 두 줄기가 천천히 돕니다. 줄기는 등실 높이에서 시작해 바깥으로 넓어지며
+   끝에서 땅에 닿는 원뿔입니다. 가로로는 가운데가 가장 밝고 가장자리는 투명하며, 세로로는 등실에서 부드럽게
+   밝아졌다가 끝으로 갈수록 사라집니다(꼭짓점 색 보간). 줄기를 따라 움직이는 광원 세 개가 실제로 땅과 건물을
+   비춥니다. 이전의 평평한 삼각형 네 조각을 대신합니다. */
+#define BEAM_LENGTH 136.0f
+#define BEAM_STEPS 28
+static Vector2 beam_point(Vector3 lamp, float angle, float r, float side) {
+    float c = cosf(angle), s = sinf(angle), z = lamp.z * (1.0f - r / BEAM_LENGTH);
+    float half = 2.0f + r * .22f;
+    /* 땅 위 위치(x, 발밑 y)를 화면으로 옮깁니다(높이 z는 화면에서 0.9z 위). */
+    return (Vector2){lamp.x + c * r - s * half * side, lamp.y + s * r + c * half * side - .9f * z};
 }
-/* 등대 불빛: 실제 등실 위치에서 마주 보는 두 줄기가 천천히 돕니다. 위에서 본 시점이라 세로로 눌린
-   원을 따라 돌며, 멀어질수록 넓고 옅어집니다. 이전의 등실 그림 겹치기(반투명 복제)를 대신합니다. */
-static void lighthouse_beam(GameApp *a, Vector2 origin, float strength) {
+static float beam_strength(float r) {
+    float t = r / BEAM_LENGTH, rise = fminf(1, r / 14.0f);
+    rise = rise * rise * (3 - 2 * rise);
+    return rise * powf(1.0f - t, 1.6f);
+}
+static void lighthouse_beam(GameApp *a, uint32_t owner, Vector3 lamp, Vector2 origin, float strength) {
     if (strength <= .01f)
         return;
+    static const float columns[5] = {-1.0f, -.5f, 0, .5f, 1.0f}, weights[5] = {0, .62f, 1.0f, .62f, 0};
     float angle = a->session.visual_time * .85f;
+    lamp.y = origin.y + .9f * lamp.z; /* 등실 바로 아래 땅 */
+    lamp.x = origin.x;
+    /* 줄기마다 삼각형 띠를 한 번에 그립니다. 방향에 따라 감기는 방향이 바뀌므로 뒷면 제거를 잠시 끕니다. */
+    rlDrawRenderBatchActive();
+    rlDisableBackfaceCulling();
+    rlBegin(RL_TRIANGLES);
     for (int side = 0; side < 2; side++) {
         float direction = angle + (float)side * PI;
-        Vector2 d = {cosf(direction), sinf(direction) * .55f}, n = {-d.y, d.x};
-        float length = sqrtf(n.x * n.x + n.y * n.y);
-        n = (Vector2){n.x / length, n.y / length};
-        for (int segment = 0; segment < 4; segment++) {
-            float r0 = 3.0f + segment * 26.0f, r1 = r0 + 26.0f, w0 = 1.5f + r0 * .14f, w1 = 1.5f + r1 * .14f;
-            Color color = {255, 238, 176, (unsigned char)(62.0f * strength * (1.0f - segment * .23f))};
-            Vector2 a0 = {origin.x + d.x * r0 + n.x * w0, origin.y + d.y * r0 + n.y * w0},
-                    b0 = {origin.x + d.x * r0 - n.x * w0, origin.y + d.y * r0 - n.y * w0},
-                    a1 = {origin.x + d.x * r1 + n.x * w1, origin.y + d.y * r1 + n.y * w1},
-                    b1 = {origin.x + d.x * r1 - n.x * w1, origin.y + d.y * r1 - n.y * w1};
-            beam_triangle(a0, b0, b1, color);
-            beam_triangle(a0, b1, a1, color);
+        for (int step = 0; step < BEAM_STEPS; step++) {
+            float r0 = BEAM_LENGTH * (float)step / BEAM_STEPS, r1 = BEAM_LENGTH * (float)(step + 1) / BEAM_STEPS;
+            float a0 = beam_strength(r0) * strength * 145.0f, a1 = beam_strength(r1) * strength * 145.0f;
+            for (int c = 0; c < 4; c++) {
+                Vector2 p00 = beam_point(lamp, direction, r0, columns[c]),
+                        p01 = beam_point(lamp, direction, r0, columns[c + 1]),
+                        p10 = beam_point(lamp, direction, r1, columns[c]),
+                        p11 = beam_point(lamp, direction, r1, columns[c + 1]);
+                unsigned char c00 = (unsigned char)(a0 * weights[c]), c01 = (unsigned char)(a0 * weights[c + 1]),
+                              c10 = (unsigned char)(a1 * weights[c]), c11 = (unsigned char)(a1 * weights[c + 1]);
+                rlColor4ub(255, 241, 204, c00);
+                rlVertex2f(p00.x, p00.y);
+                rlColor4ub(255, 241, 204, c10);
+                rlVertex2f(p10.x, p10.y);
+                rlColor4ub(255, 241, 204, c11);
+                rlVertex2f(p11.x, p11.y);
+                rlColor4ub(255, 241, 204, c00);
+                rlVertex2f(p00.x, p00.y);
+                rlColor4ub(255, 241, 204, c11);
+                rlVertex2f(p11.x, p11.y);
+                rlColor4ub(255, 241, 204, c01);
+                rlVertex2f(p01.x, p01.y);
+            }
+        }
+        /* 줄기가 지나는 땅과 건물을 실제 광원으로 비춥니다. 끝으로 갈수록 낮고 넓고 옅어집니다. */
+        static const float place[3] = {.30f, .58f, .86f}, power[3] = {.55f, .45f, .34f};
+        for (int k = 0; k < 3; k++) {
+            float r = BEAM_LENGTH * place[k], z = fmaxf(4.0f, lamp.z * (1.0f - place[k]));
+            float x = lamp.x + cosf(direction) * r, foot = lamp.y + sinf(direction) * r;
+            game_gpu_moving_light(owner, (owner & 0xfffffu) << 3 | (uint32_t)(side * 4 + k), x, foot - .9f * z, z,
+                                  30.0f + r * .30f, (Color){255, 236, 190, 255}, strength * power[k]);
         }
     }
-    DrawCircleV(origin, 3.0f, (Color){255, 240, 190, (unsigned char)(150.0f * strength)});
+    rlEnd();
+    rlDrawRenderBatchActive();
+    rlEnableBackfaceCulling();
+    /* 등실의 부드러운 빛무리 */
+    DrawCircleGradient((int)origin.x, (int)origin.y, 11.0f, (Color){255, 244, 210, (unsigned char)(190.0f * strength)},
+                       (Color){255, 230, 170, 0});
 }
 static void building(GameApp *a, int index) {
     CoreBuildingView *b = &a->session.buildings[index];
@@ -528,7 +571,7 @@ static void building(GameApp *a, int index) {
                 game_stationary_fire(a, owner + (uint32_t)light, GAME_STATIONARY_WALL_TORCH, source->screen,
                                      front, night, source->screen.x > dest.x + dest.width * .5f);
             else if (source->kind == GAME_SCENE_BEACON)
-                lighthouse_beam(a, source->screen, night);
+                lighthouse_beam(a, owner, source->position, source->screen, night);
         }
     if (farm_row(b->type) >= 0 && b->type != CORE_BLD_GARDEN &&
         a->session.summary.season == CORE_SEASON_AUTUMN) {

@@ -71,8 +71,9 @@ int main(void) {
         for (int y = 40; y < remembered.height - 40; y++)
             for (int x = 40; x < remembered.width - 40; x++) {
                 unsigned char a = ((Color *)remembered.data)[y * remembered.width + x].a;
-                hazy += a > 20 && a < 170;
-                errors += a >= 200;
+                /* 안개는 52~84%(130~214)로 진하지만 미탐험처럼 완전히 가리지는 않습니다. */
+                hazy += a > 100 && a < 230;
+                errors += a == 255;
             }
     errors += hazy < (remembered.width - 80) * (remembered.height - 80) / 2;
     checks++;

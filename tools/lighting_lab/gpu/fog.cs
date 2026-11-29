@@ -134,7 +134,10 @@ void main(){
     float intrusion=1.0+28.0*smoothstep(.40,.62,bay);
     float width=3.0+9.0*texture(uCloudNoise,world/300.0+vec2(.5,t*.0005)).b;
     float baseAlpha=distance<=0.0?1.0:1.0-smoothstep(intrusion,intrusion+width,distance);
-    baseAlpha=max(baseAlpha,memory*(.26+.16*base));
+    /* 탐험했지만 지금 보이지 않는 땅의 안개: 52~84%로 기억한 땅은 비치되 미탐험(불투명)과 구별됩니다. */
+    float haze=memory*(.52+.32*base);
+    bool remembered=haze>baseAlpha;
+    baseAlpha=max(baseAlpha,haze);
     /* 위층은 경계 안팎 모두에서 이어집니다. 보이는 땅 위에서는 두꺼운 덩이만 반투명하게 지나갑니다. */
     float overLand=1.0-baseAlpha;
     float upperAlpha=max(middleCover*mix(.30,.90,1.0-overLand)*smoothstep(.42,.70,middle),topCover*mix(.55,1.0,1.0-overLand));
@@ -146,6 +149,8 @@ void main(){
     color=combined>0.0?(upperColor*upperAlpha+color*alpha*(1.0-upperAlpha))/combined:color;
     alpha=combined;
     alpha=floor(alpha*6.0+dither*.95)/6.0;
+    /* 안개 위로 두꺼운 위층 구름이 지나가도 기억한 땅은 완전히 가리지 않습니다. */
+    if(remembered)alpha=min(alpha,5.0/6.0);
     if(distance<=0.0)alpha=1.0;
     vec3 cover=color;
     color*=mix(.86,1.0,alpha);

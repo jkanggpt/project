@@ -62,6 +62,9 @@ int game_gpu_lamp(Texture2D atlas, Rectangle source, Rectangle destination, Colo
                   float height, uint32_t owner);
 void game_gpu_local_light(uint32_t owner, uint32_t identity, float x, float y, float z, float radius,
                           Color color, float strength);
+/* 등대 줄기처럼 움직이는 광원입니다. 손에 든 등불 수(검수 표시)에는 세지 않습니다. */
+void game_gpu_moving_light(uint32_t owner, uint32_t identity, float x, float y, float z, float radius,
+                          Color color, float strength);
 void game_gpu_building(struct GameApp *app, const struct CoreBuildingView *building, Rectangle picture);
 void game_gpu_prop(struct GameApp *app, int cell, int type);
 void game_gpu_actor(uint32_t owner, float x, float foot, float width, float height);
