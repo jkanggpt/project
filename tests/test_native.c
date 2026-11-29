@@ -1,6 +1,7 @@
 /* test_native.c — 실제 C 길찾기·이동·전투·설정·저장 교체를 화면 없이 검사합니다. */
 #include "expansion.h"
 #include "fortification_plan.h"
+#include "format.h"
 #include "platform.h"
 #include "session.h"
 #include "sim.h"
@@ -19,6 +20,66 @@ static int failed = 0;
             failed++;                                                                                        \
         }                                                                                                    \
     } while (0)
+static void combat_numbers(void) {
+    CoreNewGameParams params = {0};
+    params.ruleset = 1;
+    params.seed = 42;
+    strcpy(params.castle_name, u8"수치 안내 검사");
+    World *world = NULL;
+    EXPECT(core_create(&params, NULL, &world) == CORE_OK);
+    if (world) {
+        char description[512];
+        fmt_building_description(world, CORE_BLD_TOWER, description, sizeof(description));
+        EXPECT(strstr(description, u8"공격 8/") && strstr(description, u8"시야12"));
+        world->research.done |= (1u << 8) | (1u << 9) | (1u << 10) | (1u << 13);
+        expansion_apply_research(world);
+        uint64_t before, after;
+        core_state_hash(world, &before);
+        fmt_building_description(world, CORE_BLD_TOWER, description, sizeof(description));
+        EXPECT(strstr(description, u8"공격 9/") && strstr(description, u8"시야14"));
+        fmt_building_description(world, CORE_BLD_HUNTING_LODGE, description, sizeof(description));
+        EXPECT(strstr(description, u8"반경15") && strstr(description, u8"시야12"));
+        fmt_building_description(world, CORE_BLD_WALL, description, sizeof(description));
+        EXPECT(strstr(description, u8"체력450"));
+        fmt_building_description(world, CORE_BLD_GATE, description, sizeof(description));
+        EXPECT(strstr(description, u8"체력516"));
+        core_state_hash(world, &after);
+        EXPECT(before == after);
+        core_destroy(world);
+    }
+    CoreVillagerView person = {0};
+    person.work_efficiency = 100;
+    GamePersonCombat c = game_person_combat(&person, CORE_BLD_BARRACKS);
+    EXPECT(c.damage == 10 && c.range == 1 && c.cooldown == 15);
+    c = game_person_combat(&person, CORE_BLD_GARRISON);
+    EXPECT(c.damage == 13);
+    person.work_efficiency = 750;
+    c = game_person_combat(&person, CORE_BLD_BARRACKS);
+    EXPECT(c.damage == 30 && c.cooldown == 9);
+    person.work_efficiency = 25;
+    c = game_person_combat(&person, CORE_BLD_HUNTER_CAMP);
+    EXPECT(c.damage == 3 && c.range == 3 && c.cooldown == 30);
+    c = game_person_combat(&person, CORE_BLD_HUNTING_LODGE);
+    EXPECT(c.damage == 5 && c.range == 4 && c.cooldown == 25);
+    EXPECT(game_person_combat(&person, CORE_BLD_HOUSE).damage == 0);
+    GameSession *s = calloc(1, sizeof(*s));
+    GameEnemy enemies[2] = {0};
+    s->enemies = enemies;
+    s->enemy_count = 2;
+    enemies[0].def.damage = 20;
+    enemies[0].info.faction = 0;
+    enemies[1].def.type = 3;
+    enemies[1].hp = 100;
+    enemies[1].actor.position.x = 5;
+    EXPECT(game_enemy_damage(s, &enemies[0], NULL) == 22);
+    enemies[1].pending_spawn = 1;
+    EXPECT(game_enemy_damage(s, &enemies[0], NULL) == 20);
+    CoreBuildingView wall = {0};
+    wall.kind_flags = CORE_EXP_GATE;
+    enemies[0].info.ability = 2;
+    EXPECT(game_enemy_damage(s, &enemies[0], &wall) == 40);
+    free(s);
+}
 static void paths(void) {
     uint8_t cost[25];
     GamePathfinder finder = {0};
@@ -62,6 +123,24 @@ static void settings(void) {
                             strlen("master=nan\nsfx=4\nui_scale=999\n")));
     EXPECT(game_settings_load(&b, path));
     EXPECT(b.master_volume == 0.8f && b.sfx_volume == 0.8f && b.ui_scale == 1);
+    /* 그래픽 설정: 기본은 높음, 개별 항목은 저장·불러오기로 유지되고 사전 설정과 다르면 -1입니다. */
+    game_settings_default(&a);
+    EXPECT(game_settings_graphics_level(&a) == 2 && a.gfx_shadows == 2 && a.gfx_lights && !a.show_fps);
+    game_settings_graphics_preset(&b, 1);
+    EXPECT(game_settings_graphics_level(&b) == 1 && b.gfx_shadows == 1 && !b.gfx_grass && b.gfx_water);
+    a.gfx_water = 0;
+    a.show_fps = 1;
+    EXPECT(game_settings_graphics_level(&a) == -1);
+    EXPECT(game_settings_save(&a, path));
+    EXPECT(game_settings_load(&b, path));
+    EXPECT(b.gfx_water == 0 && b.gfx_shadows == 2 && b.show_fps == 1 &&
+           game_settings_graphics_level(&b) == -1);
+    game_settings_graphics_preset(&a, 0);
+    EXPECT(game_settings_graphics_level(&a) == 0 && !a.gfx_shadows && a.gfx_lights && a.low_effects);
+    /* 그래픽 항목이 없는 예전 파일의 "화면 효과: 낮음"은 낮음 사전 설정으로 옮깁니다. */
+    EXPECT(game_write_bytes(path, "low_effects=1\n", strlen("low_effects=1\n")));
+    EXPECT(game_settings_load(&b, path));
+    EXPECT(game_settings_graphics_level(&b) == 0 && b.low_effects == 1);
     (void)platform_remove_file(path);
 }
 static void session(const char *data) {
@@ -719,6 +798,7 @@ int main(int argc, char **argv) {
     if (argc != 2)
         return 2;
     paths();
+    combat_numbers();
     rock_density();
     settings();
     sprite_layout();

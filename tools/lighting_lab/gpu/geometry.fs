@@ -11,6 +11,12 @@ layout(location=1) out vec4 outNormalHeight;
 layout(location=2) out vec4 outMaterial;
 layout(location=3) out vec4 outOwner;
 float luminance(vec3 c){return dot(c,vec3(.299,.587,.114));}
+/* 정확한 화소 경계에서 보간 오차로 바로 앞 열을 읽지 않도록 정수 좌표로 읽습니다. */
+vec4 pointTexel(sampler2D image,vec2 uv){
+    ivec2 size=textureSize(image,0);
+    ivec2 at=clamp(ivec2(floor(uv*vec2(size)+1e-4)),ivec2(0),size-1);
+    return texelFetch(image,at,0);
+}
 vec4 meadowColor(out vec3 bladeNormal) {
     float height=1.0-localUv.y;
     uint seed=spriteTags.w;
@@ -53,7 +59,7 @@ void main(){
     vec2 hi=max(spriteSource.xy,spriteSource.xy+spriteSource.zw)-.5/size;
     vec2 uv=clamp(sourceUv,lo,hi);
     vec3 tuftNormal=vec3(0,0,1);
-    vec4 original=kind==8u&&uNatural!=0?meadowColor(tuftNormal):texture(uAlbedo,uv);
+    vec4 original=kind==8u&&uNatural!=0?meadowColor(tuftNormal):pointTexel(uAlbedo,uv);
     vec4 color=original*spriteTint;
     if(original.a<.5||color.a<.005)discard;
     if((spriteTags.z&8u)!=0u&&spriteTint.a<1.0){
@@ -63,22 +69,29 @@ void main(){
     }
     float z=max(0.0,(1.0-localUv.y)*spriteShape.y);
     vec3 n=vec3(0,0,1);
-    float emission=0.0;
+    float emission=0.0,roughness=.75,occlusion=1.0;
     if((spriteTags.z&5u)!=0u){
         vec2 normalSize=vec2(textureSize(uNormals,0));
         vec2 normalLo=min(spriteNormalSource.xy,spriteNormalSource.xy+spriteNormalSource.zw)+.5/normalSize;
         vec2 normalHi=max(spriteNormalSource.xy,spriteNormalSource.xy+spriteNormalSource.zw)-.5/normalSize;
         vec2 at=clamp(normalUv,normalLo,normalHi);
-        n=normalize(texture(uNormals,at).rgb*2.0-1.0);
+        n=normalize(pointTexel(uNormals,at).rgb*2.0-1.0);
         if(spriteSource.z<0.0)n.x=-n.x;
         if((spriteTags.z&1u)!=0u){
-            vec4 surface=texture(uSurface,at);
+            vec4 surface=pointTexel(uSurface,at);
             z=(surface.r*255.0+surface.g*255.0/256.0)*spriteShape.y;
             emission=surface.b;
+        }else if((spriteTags.z&4u)!=0u){
+            /* 구운 표면 RGBA: R 상대 높이, G 발광, B 거칠기, A 틈새 차폐입니다. */
+            vec4 surface=pointTexel(uSurface,at);
+            z=surface.r*spriteShape.y;
+            emission=surface.g*clamp(spriteShape.w,0.0,1.0);
+            roughness=surface.b;
+            occlusion=surface.a;
         }
     }else if(kind!=8u){
-        float dx=luminance(texture(uAlbedo,clamp(uv+vec2(1.0/size.x,0),lo,hi)).rgb)-luminance(texture(uAlbedo,clamp(uv-vec2(1.0/size.x,0),lo,hi)).rgb);
-        float dy=luminance(texture(uAlbedo,clamp(uv+vec2(0,1.0/size.y),lo,hi)).rgb)-luminance(texture(uAlbedo,clamp(uv-vec2(0,1.0/size.y),lo,hi)).rgb);
+        float dx=luminance(pointTexel(uAlbedo,clamp(uv+vec2(1.0/size.x,0),lo,hi)).rgb)-luminance(pointTexel(uAlbedo,clamp(uv-vec2(1.0/size.x,0),lo,hi)).rgb);
+        float dy=luminance(pointTexel(uAlbedo,clamp(uv+vec2(0,1.0/size.y),lo,hi)).rgb)-luminance(pointTexel(uAlbedo,clamp(uv-vec2(0,1.0/size.y),lo,hi)).rgb);
         if(spriteSource.z<0.0)dx=-dx;
         vec3 base=kind==1u?(localUv.y<.48?vec3(0,.42,.91):vec3(0,.95,.31)):
                   kind==2u?normalize(vec3((localUv.x-.5)*1.15,.45,.9)):
@@ -119,7 +132,7 @@ void main(){
     if(kind==4u){float macro=noiseValue(worldScreen*.017);color.rgb*=.94+macro*.11;}
     outAlbedo=vec4(color.rgb,color.a);
     outNormalHeight=vec4(n,z);
-    outMaterial=vec4(float(kind)/255.0,emission,.75,color.a);
+    outMaterial=vec4(float(kind)/255.0,emission,roughness,color.a*occlusion);
     uint owner=spriteTags.x;
     outOwner=vec4(float(owner&255u),float((owner>>8)&255u),float((owner>>16)&255u),float(owner>>24))/255.0;
 }

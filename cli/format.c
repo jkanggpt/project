@@ -7,6 +7,41 @@
 #include <stdio.h>
 #include <string.h>
 
+/* 연구가 적용된 공격·체력과 실제 근무 시야를 같은 코어 조회에서 읽습니다. */
+void fmt_building_description(const CoreWorld *world, int type, char *out, size_t size) {
+    CoreExpansionBuildingInfo info;
+    if (!out || !size)
+        return;
+    out[0] = 0;
+    if (core_expansion_building_info(type, &info) != CORE_OK)
+        return;
+    CoreBuildingDefView definition;
+    CoreFacilityView facility;
+    int detailed = (info.flags & (CORE_EXP_WALL | CORE_EXP_GATE)) || info.category == CORE_CAT_TOWERS ||
+                   type == CORE_BLD_HUNTER_CAMP || type == CORE_BLD_HUNTING_LODGE;
+    if (world && detailed && core_get_building_def(world, type, &definition) == CORE_OK &&
+        core_expansion_facility(world, 0, type, 0, 0, 0, &facility) == CORE_OK) {
+        if (info.flags & (CORE_EXP_WALL | CORE_EXP_GATE)) {
+            snprintf(out, size, u8"체력%d; %s", definition.max_hp,
+                     info.flags & CORE_EXP_GATE ? u8"도로망을 연결하는 보호구역 출입구"
+                                                : u8"연속으로 둘러 보호구역을 만드는 벽");
+            return;
+        }
+        if (info.category == CORE_CAT_TOWERS) {
+            snprintf(out, size, u8"체력%d; 근무 시야%d·사거리%d; %s공격 %d/%d게임분", definition.max_hp,
+                     facility.sight, facility.range, type == CORE_BLD_CANNON_TOWER ? u8"광역 " : "",
+                     facility.attack, facility.cooldown);
+            return;
+        }
+        if (type == CORE_BLD_HUNTER_CAMP || type == CORE_BLD_HUNTING_LODGE) {
+            snprintf(out, size, u8"작업 반경%d; 근무 시야%d; 야생동물 실제 개체 기반", facility.radius,
+                     facility.sight);
+            return;
+        }
+    }
+    snprintf(out, size, "%s", info.description);
+}
+
 static const char *const SEASON_NAMES[CORE_SEASON_COUNT] = {u8"봄", u8"여름", u8"가을", u8"겨울"};
 static const char *const DIFFICULTY_NAMES[CORE_DIFF_COUNT] = {u8"평화", u8"보통", u8"혹독"};
 static const char *const RESOURCE_NAMES[CORE_RES_COUNT] = {

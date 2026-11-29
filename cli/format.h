@@ -1,8 +1,7 @@
 /*
- * format.h — CLI 용 한국어 문구
+ * format.h — 콘솔·그래픽 화면의 공용 한국어 문구
  *
- * C 코어는 언어를 모르고 숫자 코드만 냅니다. 사람이 읽을 문장은 프런트엔드가 만듭니다.
- * (C 그래픽 프런트엔드 쪽에는 Strings.cs 가 같은 일을 합니다)
+ * 숫자·상태 코드와 현재 월드의 조회값을 사용자 문장으로 만듭니다.
  */
 #ifndef CASTLE_CLI_FORMAT_H
 #define CASTLE_CLI_FORMAT_H
@@ -24,6 +23,7 @@ void fmt_event(const CoreEventView *event, char *out, size_t size);
  */
 const char *fmt_josa(const char *word, const char *with_final, const char *without_final);
 const char *fmt_building_name(int32_t type);
+void fmt_building_description(const CoreWorld *world, int type, char *out, size_t size);
 const char *fmt_place_result(int32_t result);
 const char *fmt_villager_state(int32_t state);
 const char *fmt_trait_name(const char *key);

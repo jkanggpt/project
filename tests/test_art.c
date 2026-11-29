@@ -88,6 +88,37 @@ static void frames(Image im, int first, int rows) {
         }
     }
 }
+static void resident_cells(const char *dir) {
+    const char *files[5] = {"units/villagers.png", "units/uniform_camp.png", "units/uniform_lodge.png",
+                            "units/uniform_barracks.png", "units/uniform_garrison.png"};
+    for (int file = 0; file < 5; file++) {
+        Image im = load(dir, files[file]);
+        if (!im.data)
+            continue;
+        int columns = file ? 24 : 12;
+        require(im.width == columns * 96 && im.height == 48 * 96, "resident atlas geometry");
+        Color *pixels = im.data;
+        int incomplete = 0, edge = 0, partial = 0, light_gear = 0;
+        for (int row = 0; row < 48; row++)
+            for (int col = 0; col < columns; col++) {
+                int opaque = 0;
+                for (int y = 0; y < 96; y++)
+                    for (int x = 0; x < 96; x++) {
+                        Color c = pixels[(size_t)(row * 96 + y) * im.width + col * 96 + x];
+                        opaque += c.a > 0;
+                        partial += c.a > 0 && c.a < 255;
+                        edge += c.a > 0 && (x < 2 || x >= 94 || y < 2 || y >= 94);
+                        light_gear += c.a && c.r > 190 && c.g > 190 && c.b > 190;
+                    }
+                incomplete += opaque < 100 || opaque > 96 * 96 * 3 / 4;
+            }
+        require(!incomplete, "missing resident or opaque background rectangle");
+        require(!edge, "resident bleeds across cell boundary");
+        require(!partial, "resident matte remains semitransparent");
+        require(light_gear > 100, "white clothes and metal highlights lost");
+        UnloadImage(im);
+    }
+}
 static int run(int argc, char **argv) {
     SetTraceLogLevel(LOG_WARNING);
     const char *dir = argc > 1 ? argv[1] : "game/assets";
@@ -160,6 +191,7 @@ static int run(int argc, char **argv) {
     }
     if (record)
         return errors ? 1 : 0;
+    resident_cells(dir);
     const char *variants[3] = {"animals/variants_walk.png", "animals/variants_attack.png",
                                "animals/variants_swim.png"};
     const int counts[3] = {10, 9, 1};

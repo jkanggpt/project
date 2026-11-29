@@ -224,7 +224,9 @@ static int build(ExpansionBot *bot, int type) {
                     bx = x;
                     by = y;
                 }
-                if (best > 0 && radius > 8)
+                /* 우물은 물을 못 받는 집 가까이(가산점 2000 이상)를 찾을 때까지 더 멀리 봅니다. 예전에는
+                   반경 9에서 멈춰 먼 집을 돕지 못하는 우물을 날마다 성채 옆에 지었습니다. */
+                if (best > 0 && radius > 8 && (type != CORE_BLD_WELL || best >= 2000))
                     break;
             }
     if (best == -100000)
@@ -350,7 +352,16 @@ static int needs_well(const ExpansionBot *bot) {
         if (!supplied)
             return 1;
     }
-    return bot->summary.water_served < bot->summary.permanent_population;
+    /* 모든 집이 우물 반경 안이면 용량만 봅니다. 우물·급수탑 용량이 영구 주민을 이미 덮는데도 모자라면
+       집 없는 주민 때문이므로 우물을 더 지어도 해결되지 않습니다. */
+    int capacity = 0;
+    for (i = 0; i < bot->buildings_count; i++)
+        if (bot->buildings[i].state == CORE_BSTATE_ACTIVE)
+            capacity += bot->buildings[i].type == CORE_BLD_WELL          ? 18
+                        : bot->buildings[i].type == CORE_BLD_WATER_TOWER ? 60
+                                                                         : 0;
+    return bot->summary.water_served < bot->summary.permanent_population &&
+           capacity < bot->summary.permanent_population;
 }
 static void staffing(ExpansionBot *bot) {
     int priorities[48], n = 0, i, j;
@@ -515,7 +526,34 @@ void sim_expansion_bot_trade(CoreWorld *world) {
             trade_quantity(world, resources[i], 5);
     }
 }
-/* 승급 UI와 같은 시설 OR 행을 읽어 현재 단계에 필요한 시설을 먼저 마련합니다. */
+/* 성채 20칸 안에 공격적인 야생 포식자(사람을 먼저 공격하는 종)가 있는지 봅니다. 초소는 동물과 싸우지
+   않으므로 사냥꾼 야영지가 있어야 밭 일꾼이 한 마리에게 차례로 쓰러지지 않습니다. */
+static int predator_near(const ExpansionBot *bot) {
+    CoreAnimalView animals[512];
+    int32_t count = 0;
+    if (core_expansion_copy_animals(bot->world, animals, 512, &count) != CORE_OK)
+        return 0;
+    for (int i = 0; i < count; i++) {
+        CoreAnimalInfo info;
+        if (animals[i].owner || core_expansion_animal_info(animals[i].kind, &info) != CORE_OK ||
+            info.behavior != 2 || !info.attack)
+            continue;
+        if (abs(animals[i].x_milli / 1000 - bot->summary.keep_x) + abs(animals[i].y_milli / 1000 - bot->summary.keep_y) <=
+            20)
+            return 1;
+    }
+    return 0;
+}
+/* 가공 재료를 만드는 시설입니다(목재 → 제재소, 벽돌 → 가마, 철괴 → 제련소, 돌 → 채석장). */
+static int producer_of(int resource) {
+    return resource == CORE_RES_WOOD     ? CORE_BLD_SAWMILL
+           : resource == CORE_RES_BRICKS ? CORE_BLD_KILN
+           : resource == CORE_RES_IRON   ? CORE_BLD_SMELTER
+           : resource == CORE_RES_STONE  ? CORE_BLD_QUARRY
+                                         : -1;
+}
+/* 승급 UI와 같은 시설 OR 행을 읽어 현재 단계에 필요한 시설을 먼저 마련합니다. 가공 재료가 없어 지을 수
+   없으면 그 재료를 만드는 시설부터 짓습니다(망루 → 목재 → 제재소). */
 static int build_rank_need(ExpansionBot *bot) {
     CoreRankRequirementView rows[24];
     int n = core_expansion_rank_requirements(bot->world, rows, 24);
@@ -523,9 +561,19 @@ static int build_rank_need(ExpansionBot *bot) {
         if (rows[i].kind == 2 && !rows[i].satisfied)
             for (int k = 0; k < rows[i].type_count; k++) {
                 int type = rows[i].types[k];
-                if (count_type(bot, type) || !afford(bot, type))
+                if (count_type(bot, type))
                     continue;
-                return build(bot, type);
+                if (afford(bot, type) && build(bot, type))
+                    return 1;
+                CoreExpansionBuildingInfo info;
+                if (core_expansion_building_info(type, &info) != CORE_OK || info.rank > bot->summary.rank)
+                    continue;
+                for (int r = 0; r < CORE_RES_COUNT; r++) {
+                    int maker = producer_of(r);
+                    if (info.cost[r] > bot->summary.resources[r] && maker >= 0 && !count_type(bot, maker) &&
+                        afford(bot, maker) && build(bot, maker))
+                        return 1;
+                }
             }
     return 0;
 }
@@ -599,52 +647,57 @@ int sim_expansion_bot_daily(CoreWorld *world) {
             }
         }
     }
-    if (!count_type(&bot, CORE_BLD_LOGGING_SITE)) {
-        (void)build(&bot, CORE_BLD_LOGGING_SITE);
-    } else if (!count_type(&bot, CORE_BLD_GATHERER))
-        (void)build(&bot, CORE_BLD_GATHERER);
-    else if (count_type(&bot, CORE_BLD_GARDEN) < (bot.summary.population + 1) / 2)
-        (void)build(&bot, CORE_BLD_GARDEN);
-    else if (!count_type(&bot, CORE_BLD_OUTPOST))
-        (void)build(&bot, CORE_BLD_OUTPOST);
-    else if (bot.summary.housing_capacity <
-             (bot.summary.rank ? bot.summary.population + (bot.summary.protected_area >= 25 ? 4 : 0) : 8)) {
-        int housing = bot.summary.rank >= 3 && afford(&bot, CORE_BLD_MANSION)   ? CORE_BLD_MANSION
-                      : bot.summary.rank >= 2 && afford(&bot, CORE_BLD_HOUSE)   ? CORE_BLD_HOUSE
-                      : bot.summary.rank >= 1 && afford(&bot, CORE_BLD_COTTAGE) ? CORE_BLD_COTTAGE
-                                                                                : CORE_BLD_SHACK;
-        (void)build(&bot, housing);
-    } else if (bot.summary.housing_capacity > 0 && needs_well(&bot) && afford(&bot, CORE_BLD_WELL))
-        (void)build(&bot, CORE_BLD_WELL);
-    else if (bot.summary.rank >= 1 && !count_type(&bot, CORE_BLD_STALL))
-        (void)build(&bot, bot.summary.rank >= 2 ? CORE_BLD_MARKET : CORE_BLD_STALL);
-    else if (bot.summary.rank >= 1 && !count_type(&bot, CORE_BLD_GRANARY))
-        (void)build(&bot, CORE_BLD_GRANARY);
-    else if (bot.summary.rank == 1 && bot.summary.protected_area >= 25 &&
-             count_type(&bot, CORE_BLD_COTTAGE) * 2 < bot.summary.population &&
-             bot.summary.average_happiness < 52)
-        (void)build(&bot, CORE_BLD_COTTAGE);
-    else if (bot.summary.rank >= 1 && bot.summary.protected_area < 25) {
-        /* 첫 폐쇄가 끝날 때까지 가공·상급 시설로 원목을 분산하지 않습니다. */
-    } else if (bot.summary.rank >= 1 && !count_type(&bot, CORE_BLD_SAWMILL))
-        (void)build(&bot, CORE_BLD_SAWMILL);
-    else if (bot.summary.rank >= 1 &&
-             bot.summary.resource_capacity[CORE_RES_FOOD] < (bot.summary.population + 8) * 144 / 10 + 300) {
-        (void)build(&bot, CORE_BLD_GRANARY);
-    } else if (bot.summary.rank >= 1 && build_rank_need(&bot)) {
-        /* 이 날은 필수 시설 하나를 건설합니다. */
-    } else if (bot.summary.rank >= 1) {
+    /* 하루에 하나씩 우선순위대로 짓되, 앞 단계가 자원·자리 부족으로 실패하면 다음 단계로 넘어갑니다.
+       예전에는 else-if 사슬이라 원목이 없어 곡물 창고를 못 지으면 그날 다른 건설도 모두 멈췄습니다. */
+    int built = 0, rank_now = bot.summary.rank, gated = rank_now >= 1 && bot.summary.protected_area < 25;
+    if (!count_type(&bot, CORE_BLD_LOGGING_SITE))
+        built = build(&bot, CORE_BLD_LOGGING_SITE);
+    if (!built && !count_type(&bot, CORE_BLD_GATHERER))
+        built = build(&bot, CORE_BLD_GATHERER);
+    if (!built && count_type(&bot, CORE_BLD_GARDEN) < (bot.summary.population + 1) / 2)
+        built = build(&bot, CORE_BLD_GARDEN);
+    if (!built && !count_type(&bot, CORE_BLD_OUTPOST))
+        built = build(&bot, CORE_BLD_OUTPOST);
+    if (!built && bot.summary.housing_capacity <
+                      (rank_now ? bot.summary.population + (bot.summary.protected_area >= 25 ? 4 : 0) : 8)) {
+        int housing = rank_now >= 3 && afford(&bot, CORE_BLD_MANSION)   ? CORE_BLD_MANSION
+                      : rank_now >= 2 && afford(&bot, CORE_BLD_HOUSE)   ? CORE_BLD_HOUSE
+                      : rank_now >= 1 && afford(&bot, CORE_BLD_COTTAGE) ? CORE_BLD_COTTAGE
+                                                                        : CORE_BLD_SHACK;
+        built = build(&bot, housing);
+    }
+    if (!built && bot.summary.housing_capacity > 0 && needs_well(&bot) && afford(&bot, CORE_BLD_WELL))
+        built = build(&bot, CORE_BLD_WELL);
+    if (!built && rank_now >= 1 && !count_type(&bot, CORE_BLD_STALL))
+        built = build(&bot, rank_now >= 2 ? CORE_BLD_MARKET : CORE_BLD_STALL);
+    if (!built && rank_now >= 1 && !count_type(&bot, CORE_BLD_GRANARY))
+        built = build(&bot, CORE_BLD_GRANARY);
+    if (!built && rank_now >= 1 && !count_type(&bot, CORE_BLD_HUNTER_CAMP) &&
+        !count_type(&bot, CORE_BLD_BARRACKS) && predator_near(&bot))
+        built = build(&bot, CORE_BLD_HUNTER_CAMP);
+    /* 기본 식량·주거·물·저장 다음에는 다음 등급이 요구하는 시설(경작지·망루 등)과 그 재료 시설을 짓습니다. */
+    if (!built && rank_now >= 1)
+        built = build_rank_need(&bot);
+    /* 첫 폐쇄가 끝날 때까지 가공·상급 시설로 원목을 분산하지 않습니다. */
+    if (!built && rank_now >= 1 && !gated && !count_type(&bot, CORE_BLD_SAWMILL))
+        built = build(&bot, CORE_BLD_SAWMILL);
+    /* 판잣집(행복 −7)을 오두막(−2)으로 바꿉니다. 제재소 뒤에 두어 원목을 다 쓰지 않게 합니다. */
+    if (!built && rank_now == 1 && !gated && count_type(&bot, CORE_BLD_COTTAGE) * 2 < bot.summary.population &&
+        bot.summary.average_happiness < 52)
+        built = build(&bot, CORE_BLD_COTTAGE);
+    if (!built && rank_now >= 1 && !gated &&
+        bot.summary.resource_capacity[CORE_RES_FOOD] < (bot.summary.population + 8) * 144 / 10 + 300)
+        built = build(&bot, CORE_BLD_GRANARY);
+    if (!built && rank_now >= 1 && !gated) {
         const int essentials[] = {
             CORE_BLD_GRANARY,        CORE_BLD_SAWMILL,  CORE_BLD_QUARRY,    CORE_BLD_CLAY_PIT,
             CORE_BLD_CROPLAND,       CORE_BLD_OUTPOST,  CORE_BLD_STALL,     CORE_BLD_LUMBER,
             CORE_BLD_KILN,           CORE_BLD_MINE,     CORE_BLD_SMELTER,   CORE_BLD_MARKET,
             CORE_BLD_LIBRARY,        CORE_BLD_BARRACKS, CORE_BLD_TOWER,     CORE_BLD_MAGE_TOWER,
             CORE_BLD_CROSSBOW_TOWER, CORE_BLD_HEALER,   CORE_BLD_BATHHOUSE, CORE_BLD_WAREHOUSE};
-        for (i = 0; i < (int)(sizeof(essentials) / sizeof(essentials[0])); i++)
-            if (!count_type(&bot, essentials[i]) && afford(&bot, essentials[i])) {
-                (void)build(&bot, essentials[i]);
-                break;
-            }
+        for (i = 0; !built && i < (int)(sizeof(essentials) / sizeof(essentials[0])); i++)
+            if (!count_type(&bot, essentials[i]) && afford(&bot, essentials[i]))
+                built = build(&bot, essentials[i]);
     }
     staffing(&bot);
     (void)core_expansion_rank(world, &rank);

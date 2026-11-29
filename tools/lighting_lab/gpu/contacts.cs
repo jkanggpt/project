@@ -18,13 +18,16 @@ void main(){
         float front=1024.0;
         if(abs(x)<32.0){
             ivec2 size=textureSize(uSourceTexture,0);
+            ivec2 origin=ivec2(floor(uSource.xy*vec2(size)+.5));
             int height=max(1,int(abs(uSource.w)*float(size.y)+.5));
-            float width=max(1.0,abs(uSource.z)*float(size.x));
+            int width=max(1,int(abs(uSource.z)*float(size.x)+.5));
+            int sourceX=origin.x+int(floor((x/64.0+.5)*float(width)));
             float strip=clamp(rules.r/255.0,.04,.6);
             for(int y=height-1;y>=int(float(height)*(1.0-strip));y--){
-                vec2 uv=uSource.xy+vec2(x/64.0+.5,(float(y)+.5)/float(height))*uSource.zw;
-                if(texture(uSourceTexture,uv).a>=.5){
-                    front=(float(y+1)-float(height))*64.0/width;
+                /* 정수 원화 화소를 읽어 드라이버의 정규화 좌표 반올림에 영향을 받지 않습니다. */
+                ivec2 at=clamp(ivec2(sourceX,origin.y+y),ivec2(0),size-1);
+                if(texelFetch(uSourceTexture,at,0).a>=.5){
+                    front=(float(y+1)-float(height))*64.0/float(width);
                     break;
                 }
             }

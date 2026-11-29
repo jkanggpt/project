@@ -3,6 +3,21 @@
 
 static const char *const hair_names[6] = {"brown", "blond", "black", "red", "silver", "navy"};
 static const char *const outfit_names[4] = {"camp", "lodge", "barracks", "garrison"};
+/* 낮은 신뢰도의 반투명 배경을 이진 알파로 굳히기 전에 버립니다. 색상은 바꾸지 않습니다. */
+static void resident_alpha(Image *image, const char *name) {
+    if (!image->data)
+        return;
+    Color *pixels = image->data;
+    int discarded = 0, retained = 0;
+    for (int i = 0; i < image->width * image->height; i++) {
+        if (pixels[i].a < 232) {
+            discarded += pixels[i].a >= 96;
+            pixels[i].a = 0;
+        } else
+            retained++;
+    }
+    printf("RESIDENT_ALPHA\t%s\t%d\t%d\n", name, discarded, retained);
+}
 static int appearance_id(int hair, int variant, int sex) {
     return variant == 1 ? hair * 2 + sex : 12 + hair * 6 + (variant - 2) * 2 + sex;
 }
@@ -57,6 +72,7 @@ static void resident_atlas(const char *in, const char *out) {
             char name[96];
             snprintf(name, sizeof(name), "villagers_%s_%d.png", hair_names[hair], v);
             Image source = art_read_png(in, name);
+            resident_alpha(&source, name);
             if (source.data)
                 pair_frames(&atlas, source, hair, v, 0, 0);
             UnloadImage(source);
@@ -80,6 +96,7 @@ static void uniform_atlases(const char *in, const char *out) {
                     snprintf(name, sizeof(name), "uniform_%s_%s_%d_%s.png", outfit_names[outfit],
                              hair_names[hair], v, action ? "attack" : "walk");
                     Image source = art_read_png(in, name);
+                    resident_alpha(&source, name);
                     if (source.data)
                         pair_frames(&atlas, source, hair, v, action, 1);
                     UnloadImage(source);

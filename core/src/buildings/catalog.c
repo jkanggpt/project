@@ -193,7 +193,7 @@ static const ExpansionBuildingSpec SPECS[CORE_BLD_COUNT] = {
      0},
     {u8"warehouse",
      u8"창고",
-     u8"식량 +500, 각 비식량 자원 +250",
+     u8"기본 저장한도: 식량 +500, 각 비식량 자원 +250; 연구 보정 별도",
      3,
      2,
      2,
@@ -220,7 +220,7 @@ static const ExpansionBuildingSpec SPECS[CORE_BLD_COUNT] = {
      0},
     {u8"market",
      u8"시장",
-     u8"일일 거래상한 80; 계약직 3명 고용 가능",
+     u8"일일 거래 기본한도 80; 계약직 3명 고용 가능",
      4,
      2,
      2,
@@ -247,7 +247,7 @@ static const ExpansionBuildingSpec SPECS[CORE_BLD_COUNT] = {
      0},
     {.key = u8"barracks",
      .name = u8"병영",
-     .description = u8"최대 3명; 전역 시야의 적 발견 시 자동 출동; 7피해/15게임분",
+     .description = u8"전역 시야의 적 발견 시 자동 출동; 피해와 공격 주기는 각 군사의 능률에 비례",
      .w = 3,
      .h = 2,
      .rank = 1,
@@ -409,7 +409,7 @@ static const ExpansionBuildingSpec SPECS[CORE_BLD_COUNT] = {
      10000},
     {u8"road",
      u8"흙길",
-     u8"주민 이동속도×1.5; 1칸",
+     u8"초원 기준 주민 이동속도 약1.49배 (100/67); 1칸",
      1,
      1,
      0,
@@ -436,7 +436,7 @@ static const ExpansionBuildingSpec SPECS[CORE_BLD_COUNT] = {
      0},
     {u8"shack",
      u8"막사",
-     u8"주거 1명; 기분 −7",
+     u8"주거 1명; 기분 -7",
      2,
      2,
      0,
@@ -463,7 +463,7 @@ static const ExpansionBuildingSpec SPECS[CORE_BLD_COUNT] = {
      0},
     {u8"cottage",
      u8"오두막",
-     u8"주거 2명; 기분 −2",
+     u8"주거 2명; 기분 -2",
      2,
      3,
      1,
@@ -1165,7 +1165,7 @@ static const ExpansionBuildingSpec SPECS[CORE_BLD_COUNT] = {
      0},
     {.key = u8"stall",
      .name = u8"가판대",
-     .description = u8"일일 거래상한 20; 계약직 1명 고용 가능",
+     .description = u8"일일 거래 기본한도 20; 계약직 1명 고용 가능",
      .w = 2,
      .h = 2,
      .rank = 1,
@@ -1192,7 +1192,7 @@ static const ExpansionBuildingSpec SPECS[CORE_BLD_COUNT] = {
      .research = 0},
     {u8"trading_post",
      u8"교역소",
-     u8"일일 거래상한 260; 계약직 8명 고용 가능",
+     u8"일일 거래 기본한도 260; 계약직 8명 고용 가능",
      5,
      3,
      5,
@@ -1219,7 +1219,7 @@ static const ExpansionBuildingSpec SPECS[CORE_BLD_COUNT] = {
      0},
     {u8"granary",
      u8"저장고",
-     u8"식량 저장상한 +650",
+     u8"기본 식량 저장한도 +650; 연구 보정 별도",
      2,
      2,
      1,
@@ -1246,7 +1246,7 @@ static const ExpansionBuildingSpec SPECS[CORE_BLD_COUNT] = {
      0},
     {u8"logistics",
      u8"물류창고",
-     u8"식량 +2,000, 각 비식량 자원 +750; 물류 효율 증가",
+     u8"기본 저장한도: 식량 +2,000, 각 비식량 자원 +750; 연구 보정 별도; 물류 효율 증가",
      4,
      3,
      3,
@@ -1381,7 +1381,7 @@ static const ExpansionBuildingSpec SPECS[CORE_BLD_COUNT] = {
      0},
     {u8"bathhouse",
      u8"목욕탕",
-     u8"최대 12명/일 이용; 위생·행복 보너스",
+     u8"동시 이용12명; 위생100; 방문 기분 +10~14.5(소수 누적), 보상 간격2일",
      3,
      2,
      3,
@@ -1435,7 +1435,7 @@ static const ExpansionBuildingSpec SPECS[CORE_BLD_COUNT] = {
      .research = 0},
     {u8"tavern",
      u8"주점",
-     u8"이용 8명/일; 최근 이용자 기분 +6(2일)",
+     u8"동시 이용8명; 방문 기분 +12~18, 보상 간격2일",
      2,
      2,
      2,
@@ -1489,7 +1489,7 @@ static const ExpansionBuildingSpec SPECS[CORE_BLD_COUNT] = {
      0},
     {u8"library",
      u8"도서관",
-     u8"학생 최대 6명/일; 경제·방어 기초연구",
+     u8"동시 학생6명; 경제·방어 기초연구; 실제 근무효율 반영",
      3,
      3,
      3,
@@ -1516,7 +1516,7 @@ static const ExpansionBuildingSpec SPECS[CORE_BLD_COUNT] = {
      4000},
     {u8"theatre",
      u8"극장",
-     u8"이용 15명/일; 이용자 기분 +10(2일)",
+     u8"동시 이용15명; 방문 기분 +20~27.5(소수 누적), 보상 간격2일",
      3,
      3,
      4,
@@ -1543,7 +1543,7 @@ static const ExpansionBuildingSpec SPECS[CORE_BLD_COUNT] = {
      0},
     {u8"church",
      u8"교회",
-     u8"이용 12명/일; 이용자 기분 +7(2일)",
+     u8"동시 이용12명; 방문 기분 +14~20, 보상 간격2일",
      3,
      3,
      4,
@@ -1705,7 +1705,7 @@ static const ExpansionBuildingSpec SPECS[CORE_BLD_COUNT] = {
      0},
     {.key = u8"stone_road",
      .name = u8"자갈길",
-     .description = u8"주민 이동속도×2.0; 1칸",
+     .description = u8"초원 기준 주민 이동속도2배; 1칸",
      .w = 1,
      .h = 1,
      .rank = 2,
@@ -1732,7 +1732,7 @@ static const ExpansionBuildingSpec SPECS[CORE_BLD_COUNT] = {
      .research = 0},
     {u8"bridge",
      u8"교량",
-     u8"수면 위 건설; 이동속도×1.5; 1칸",
+     u8"수면 위 건설; 초원 기준 주민 이동속도1.25배; 1칸",
      1,
      1,
      3,
@@ -2034,6 +2034,8 @@ CORE_API int32_t core_expansion_building_info(int32_t type, CoreExpansionBuildin
     out->category = s->category;
     out->radius = s->radius;
     out->sight = s->sight;
+    if (type == CORE_BLD_HUNTER_CAMP || type == CORE_BLD_HUNTING_LODGE)
+        out->sight = expansion_work_sight(NULL, type);
     out->attack = s->attack;
     out->range = s->range;
     out->cooldown = s->cooldown;
@@ -2067,7 +2069,15 @@ CORE_API int32_t core_expansion_building_info(int32_t type, CoreExpansionBuildin
                           : s->category == CORE_CAT_STORAGE ? u8"자원의 저장과 운반을 돕습니다."
                           : s->category == CORE_CAT_CULTURE ? u8"주민이 방문해 기분을 회복합니다."
                                                             : u8"영지의 생활 기반을 제공합니다.";
-    snprintf(out->description, sizeof(out->description), "%s %s", purpose, s->description);
+    if (s->category == CORE_CAT_TOWERS)
+        snprintf(out->description, sizeof(out->description), u8"%s HP%d; 시야%d·사거리%d; %s공격 %d/%d게임분",
+                 purpose, s->hp, s->sight, s->range, type == CORE_BLD_CANNON_TOWER ? u8"광역 " : "",
+                 s->attack, s->cooldown);
+    else if (type == CORE_BLD_HUNTER_CAMP || type == CORE_BLD_HUNTING_LODGE)
+        snprintf(out->description, sizeof(out->description),
+                 u8"%s 반경%d; 근무 시야%d; 야생동물 실제 개체 기반", purpose, s->radius, out->sight);
+    else
+        snprintf(out->description, sizeof(out->description), "%s %s", purpose, s->description);
     return CORE_OK;
 }
 CORE_API const char *core_expansion_building_name(int32_t type) {

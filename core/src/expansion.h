@@ -120,6 +120,7 @@ void expansion_capacity(World *world);
 void expansion_visibility(World *world);
 /* 불러오기는 파생 시야만 복구하며 저장된 탐험 기록을 늘리지 않습니다. */
 void expansion_visibility_cache(World *world, int discover);
+int expansion_work_sight(const World *world, int type);
 void expansion_water_bodies(World *world);
 void expansion_daily(World *world);
 void expansion_produce(World *world);

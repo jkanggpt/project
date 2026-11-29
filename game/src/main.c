@@ -5,6 +5,7 @@
 #include "platform.h"
 #include "sim.h"
 #include "render/gpu_bridge.h"
+#include "review.h"
 #include <errno.h>
 #include <limits.h>
 #include <math.h>
@@ -17,6 +18,9 @@ typedef struct Options {
     const char *data, *assets, *save_dir, *screenshot, *screen;
     int seed, difficulty, days, smoke, stress, probe, frames, no_audio, width, height, autoplay, wildlife;
     int gpu_transitions, test_tools_checks;
+    int review, review_phase, review_view, review_azimuth, review_elevation, crowd, review_zoom, review_clean;
+    int review_day, review_minute;
+    int review_benchmark, zoom, review_weather;
 } Options;
 static int number(const char *text, int min, int max, int *out) {
     char *end;
@@ -32,9 +36,14 @@ static void help(void) {
     puts("Magic Castle - C / raylib\ncastle_game [--data dir] [--assets dir] [--save-dir dir]\n"
          "  --smoke-test [--days 20] [--seed 42]  C runtime test without a window\n"
          "  --stress | --stress-probe              150 villagers + 40 enemies\n"
+         "  --lighting-review [--crowd n] [--review-phase 0-4] [--review-clock day minute]\n"
+         "                    [--review-view 0-7] [--review-sun az el]\n"
+         "                    [--review-zoom 1-6] [--review-clean] [--review-benchmark frames]\n"
+         "                                         조명 검수 장면 (저장하지 않음)\n"
          "  --screenshot file.png [--screen "
          "title|tutorial|tutorial_build|game|villagers|uniforms|farms|population|rotations|connections|"
-         "research|rank|market|load|achievements|context|placement|repair|wildlife]\n"
+         "research|research_defense|tower_stats|rank|market|load|graphics|achievements|context|placement|"
+         "repair|wildlife]\n"
          "  --frames N --autoplay --no-audio --width 1440 --height 900\n"
          u8"  --gpu-transitions N                  GPU 화면·자원 반복 검사\n"
          u8"  --test-tools-check N                 창작 도구·저장 격리 반복 검사\n"
@@ -50,10 +59,10 @@ static int capture_scene_needs_town(const char *name) {
     return 0;
 }
 static int capture_scene_known(const char *name) {
-    static const char *const scenes[] = {"merchant",          "clinic",    "lighthouse", "smallboat",
-                                         "windmill",          "irrigated", "fishing",    "largeboat",
-                                         "household",         "forecast",  "roads",      "facilities",
-                                         "rank_requirements", "alerts",    "cards_high", "gates"};
+    static const char *const scenes[] = {
+        "merchant",          "clinic",    "lighthouse", "smallboat", "windmill",   "irrigated",
+        "fishing",           "largeboat", "household",  "forecast",  "roads",      "facilities",
+        "rank_requirements", "alerts",    "cards_high", "gates",     "tower_stats"};
     for (size_t i = 0; i < sizeof(scenes) / sizeof(scenes[0]); i++)
         if (!strcmp(name, scenes[i]))
             return 1;
@@ -69,6 +78,9 @@ static int options(int argc, char **argv, Options *o) {
     o->height = 900;
     o->screen = "title";
     o->wildlife = 360;
+    o->crowd = 240;
+    o->review_azimuth = 200;
+    o->review_elevation = 42;
     for (i = 1; i < argc; i++) {
         const char *arg = argv[i];
         if (!strcmp(arg, "--smoke-test") || !strcmp(arg, "--headless")) {
@@ -91,6 +103,21 @@ static int options(int argc, char **argv, Options *o) {
         }
         if (!strcmp(arg, "--autoplay")) {
             o->autoplay = 1;
+            continue;
+        }
+        if (!strcmp(arg, "--lighting-review")) {
+            o->review = 1;
+            continue;
+        }
+        if (!strcmp(arg, "--review-clean")) {
+            o->review_clean = 1;
+            continue;
+        }
+        if (!strcmp(arg, "--review-sun")) {
+            if (i + 2 >= argc || !number(argv[i + 1], 0, 359, &o->review_azimuth) ||
+                !number(argv[i + 2], 8, 85, &o->review_elevation))
+                return 0;
+            i += 2;
             continue;
         }
         if (i + 1 >= argc)
@@ -116,6 +143,35 @@ static int options(int argc, char **argv, Options *o) {
                 return 0;
         } else if (!strcmp(arg, "--gpu-transitions")) {
             if (!number(argv[++i], 1, 1000, &o->gpu_transitions))
+                return 0;
+        } else if (!strcmp(arg, "--crowd")) {
+            if (!number(argv[++i], 0, 300, &o->crowd))
+                return 0;
+        } else if (!strcmp(arg, "--review-weather")) {
+            if (!number(argv[++i], 0, 3, &o->review_weather))
+                return 0;
+        } else if (!strcmp(arg, "--zoom")) {
+            if (!number(argv[++i], 1, 6, &o->zoom))
+                return 0;
+        } else if (!strcmp(arg, "--review-benchmark")) {
+            if (!number(argv[++i], 60, 100000, &o->review_benchmark))
+                return 0;
+            o->review = 1;
+        } else if (!strcmp(arg, "--review-zoom")) {
+            if (!number(argv[++i], 1, 6, &o->review_zoom))
+                return 0;
+        } else if (!strcmp(arg, "--review-phase")) {
+            if (!number(argv[++i], 0, 4, &o->review_phase))
+                return 0;
+        } else if (!strcmp(arg, "--review-clock")) {
+            /* 날짜 시각 단계: 한 해 안의 날 0~47(봄 첫날 0)과 분 0~1439 */
+            if (i + 2 >= argc || !number(argv[i + 1], 0, 47, &o->review_day) ||
+                !number(argv[i + 2], 0, 1439, &o->review_minute))
+                return 0;
+            i += 2;
+            o->review_phase = 4;
+        } else if (!strcmp(arg, "--review-view")) {
+            if (!number(argv[++i], 0, 7, &o->review_view))
                 return 0;
         } else if (!strcmp(arg, "--test-tools-check")) {
             if (!number(argv[++i], 1, 1000, &o->test_tools_checks))
@@ -154,8 +210,9 @@ static int options(int argc, char **argv, Options *o) {
         strcmp(o->screen, "wildlife") && strcmp(o->screen, "title") && strcmp(o->screen, "tutorial") &&
         strcmp(o->screen, "tutorial_build") && strcmp(o->screen, "game") && strcmp(o->screen, "villagers") &&
         strcmp(o->screen, "population") && strcmp(o->screen, "rotations") &&
-        strcmp(o->screen, "connections") && strcmp(o->screen, "research") && strcmp(o->screen, "rank") &&
-        strcmp(o->screen, "market") && strcmp(o->screen, "load") && strcmp(o->screen, "uniforms") &&
+        strcmp(o->screen, "connections") && strcmp(o->screen, "research") &&
+        strcmp(o->screen, "research_defense") && strcmp(o->screen, "rank") && strcmp(o->screen, "market") &&
+        strcmp(o->screen, "load") && strcmp(o->screen, "graphics") && strcmp(o->screen, "uniforms") &&
         strcmp(o->screen, "farms") && strcmp(o->screen, "raid") && strcmp(o->screen, "alerts") &&
         strcmp(o->screen, "tower") && strcmp(o->screen, "assign") && strcmp(o->screen, "effects") &&
         strcmp(o->screen, "selection") && strcmp(o->screen, "demolition") && strcmp(o->screen, "workforce") &&
@@ -205,7 +262,8 @@ void game_app_open(GameApp *a, GamePanel panel) {
 void game_app_close(GameApp *a) {
     if (a->panel == PANEL_TITLE)
         return;
-    if (a->panel == PANEL_SETTINGS && !a->automated && !game_settings_save(&a->settings, a->settings_path))
+    if ((a->panel == PANEL_SETTINGS || a->panel == PANEL_GRAPHICS) && !a->automated &&
+        !game_settings_save(&a->settings, a->settings_path))
         game_app_notice(a, u8"설정 파일을 저장하지 못했습니다.");
     a->panel =
         a->panel_depth > 0 ? a->panel_stack[--a->panel_depth] : (a->in_game ? PANEL_NONE : PANEL_TITLE);
@@ -422,6 +480,9 @@ void game_app_slot_path(GameApp *a, int slot, int backup, char path[GAME_PATH_BY
         path[0] = '\0';
 }
 int game_app_save(GameApp *a, int slot) {
+    /* 조명 검수 장면은 사용자 저장 슬롯에 기록하지 않습니다. */
+    if (a->review)
+        return CORE_ERR_REJECTED;
     char path[GAME_PATH_BYTES];
     int rc;
     if (!a->in_game || a->stress || a->session.summary.outcome == CORE_OUTCOME_LOST)
@@ -595,6 +656,14 @@ static void event(void *context, const CoreEventView *e) {
             n->has_position = 1;
         }
     }
+    /* 야생 포식자는 같은 밭·일터로 돌아오는 주민을 계속 노립니다. 처음 쓰러졌을 때 막는 방법을 알려 줍니다.
+     */
+    if (e->type == CORE_EVT_VILLAGER_DIED && e->b == CORE_DEATH_WILDLIFE && e->cause_kind == 2 &&
+        e->source_id != a->wildlife_hint_source) {
+        a->wildlife_hint_source = e->source_id;
+        game_app_notice(
+            a, u8"포식자가 마을 근처에 머뭅니다. 사냥꾼 야영지·망루·병영을 일터 가까이 두어 막으세요.");
+    }
     if (sound >= 0)
         game_sound(&a->assets, sound, a->settings.sfx_volume);
 }
@@ -704,6 +773,11 @@ static void game_capture_scenario(GameApp *a, const Options *o) {
     World *w = a->session.world;
     w->clock.tick = 54;
     w->rank = 5;
+    if (!strcmp(o->screen, "tower_stats")) {
+        w->research.done |= (1u << 8) | (1u << 9);
+        expansion_apply_research(w);
+        a->category = CORE_CAT_TOWERS;
+    }
     for (int r = 0; r < CORE_RES_COUNT; r++)
         w->bank.amount[r] = r == CORE_RES_GOLD ? 2000 : r == CORE_RES_MANA ? 40 : 80;
     if (!strcmp(o->screen, "merchant")) {
@@ -718,7 +792,8 @@ static void game_capture_scenario(GameApp *a, const Options *o) {
         game_session_refresh(&a->session);
         game_select(a, 5, w->expansion->wandering.visit_id);
     } else {
-        int type = !strcmp(o->screen, "clinic")       ? CORE_BLD_CLINIC
+        int type = !strcmp(o->screen, "tower_stats")  ? CORE_BLD_TOWER
+                   : !strcmp(o->screen, "clinic")     ? CORE_BLD_CLINIC
                    : !strcmp(o->screen, "lighthouse") ? CORE_BLD_LIGHTHOUSE
                    : !strcmp(o->screen, "smallboat")  ? CORE_BLD_FISHING_SPOT
                    : !strcmp(o->screen, "windmill")   ? CORE_BLD_WINDMILL
@@ -1091,7 +1166,10 @@ static void screenshot_screen(GameApp *a, const Options *o) {
         (void)game_session_refresh(&a->session);
     }
     a->speed = 0;
-    if (!strcmp(o->screen, "research"))
+    if (!strcmp(o->screen, "research_defense")) {
+        a->panel = PANEL_RESEARCH;
+        a->scroll = 1000;
+    } else if (!strcmp(o->screen, "research"))
         a->panel = PANEL_RESEARCH;
     else if (!strcmp(o->screen, "population"))
         a->panel = PANEL_VILLAGERS;
@@ -1101,6 +1179,8 @@ static void screenshot_screen(GameApp *a, const Options *o) {
         a->panel = PANEL_MARKET;
     else if (!strcmp(o->screen, "load"))
         a->panel = PANEL_LOAD;
+    else if (!strcmp(o->screen, "graphics"))
+        a->panel = PANEL_GRAPHICS;
 }
 static int compare_double(const void *left, const void *right) {
     double a = *(const double *)left, b = *(const double *)right;
@@ -1130,8 +1210,9 @@ static int run(int argc, char **argv) {
     a = (GameApp *)calloc(1, sizeof(*a));
     if (!a)
         return 1;
-    a->automated = o.smoke || o.screenshot || o.frames || o.probe;
+    a->automated = o.smoke || o.screenshot || o.frames || o.probe || o.review_benchmark;
     a->stress = o.stress;
+    a->review = o.review;
     a->build_type = -1;
     a->category = CORE_CAT_AGRICULTURE;
     a->difficulty = o.difficulty;
@@ -1157,10 +1238,11 @@ static int run(int argc, char **argv) {
             strcpy(a->save_dir, directory);
         }
     } else if (!game_join_path(a->save_dir, sizeof(a->save_dir), a->automated ? exe : a->user_dir,
-                               o.test_tools_checks ? "test_tools_check_saves"
-                               : o.gpu_transitions ? "gpu_transition_saves"
-                               : a->automated      ? "saves_automated"
-                                                   : "saves")) {
+                               o.review              ? "lighting_review_saves"
+                               : o.test_tools_checks ? "test_tools_check_saves"
+                               : o.gpu_transitions   ? "gpu_transition_saves"
+                               : a->automated        ? "saves_automated"
+                                                     : "saves")) {
         free(a);
         return 1;
     }
@@ -1187,11 +1269,25 @@ static int run(int argc, char **argv) {
     if (!a->automated)
         (void)game_settings_load(&a->settings, a->settings_path);
     SetTraceLogLevel(LOG_WARNING);
-    SetConfigFlags(FLAG_WINDOW_RESIZABLE | (o.probe ? 0 : FLAG_VSYNC_HINT));
+    int unlocked = o.probe || o.review_benchmark;
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE | (unlocked ? 0 : FLAG_VSYNC_HINT));
     InitWindow(o.width, o.height, u8"마법성채 키우기 — C");
     SetWindowMinSize(800, 576);
     SetExitKey(KEY_NULL);
-    SetTargetFPS(o.probe ? 0 : 60);
+    SetTargetFPS(unlocked ? 0 : 60);
+    /* 실제 게임 조명 검수 장면의 반복 가능한 성능 기록: 준비 120프레임 뒤 CPU 프레임·GPU 단계 시간. */
+    double *bench_frames = o.review_benchmark ? calloc((size_t)o.review_benchmark, sizeof(double)) : NULL;
+    double *bench_gpu = o.review_benchmark ? calloc((size_t)o.review_benchmark, sizeof(double)) : NULL;
+    double bench_submit = 0, bench_render = 0, bench_world = 0;
+    int bench_count = 0, bench_gpu_count = 0;
+    unsigned long long bench_timed = 0;
+    if (o.review_benchmark && (!bench_frames || !bench_gpu)) {
+        free(bench_frames);
+        free(bench_gpu);
+        bench_frames = bench_gpu = NULL;
+        o.review_benchmark = 0;
+        status = 1;
+    }
     int window_ready = IsWindowReady();
     int assets_ready =
         window_ready && game_assets_load(&a->assets, o.assets ? o.assets : assets, !o.no_audio);
@@ -1227,7 +1323,7 @@ static int run(int argc, char **argv) {
             if (o.wildlife == 420)
                 (void)core_expansion_debug_wildlife(a->session.world, 420);
             (void)game_session_refresh(&a->session);
-            a->camera.zoom = 2;
+            a->camera.zoom = o.zoom ? (float)o.zoom : 2;
             for (int i = 0; i < a->session.enemy_count; i++) {
                 int x = a->session.summary.keep_x - 14 + (i % 20),
                     y = a->session.summary.keep_y - 12 + (i / 20) * 2;
@@ -1238,7 +1334,28 @@ static int run(int argc, char **argv) {
             }
         }
     }
-    if (o.screenshot)
+    if (o.review) {
+        if (!game_review_start(a, o.seed, o.crowd)) {
+            fprintf(stderr, u8"조명 검수 장면을 만들지 못했습니다.\n");
+            status = 1;
+            a->quit = 1;
+        }
+        a->in_game = 1;
+        a->panel = PANEL_NONE;
+        game_gpu_review_set(o.review_phase, o.review_view, (float)o.review_azimuth,
+                            (float)o.review_elevation);
+        if (o.review_phase == 4)
+            game_gpu_review_clock(o.review_day, (float)o.review_minute);
+        game_review_set_clean(o.review_clean);
+        if (o.review_weather) {
+            a->session.world->nature.weather = o.review_weather;
+            (void)game_session_refresh(&a->session);
+        }
+        if (o.review_zoom)
+            a->camera.zoom = (float)o.review_zoom;
+        if (o.screenshot)
+            SetMousePosition(GetScreenWidth() - 3, GetScreenHeight() - 3);
+    } else if (o.screenshot)
         screenshot_screen(a, &o);
     while (!a->quit) {
         double frame_started = GetTime(), sim_ms = 0, render_started = 0, render_ms = 0;
@@ -1246,7 +1363,7 @@ static int run(int argc, char **argv) {
         int i;
         unsigned long shots = a->session.shots;
         if (WindowShouldClose()) {
-            if (!a->automated)
+            if (!a->automated && !a->review)
                 (void)game_app_save(a, 0);
             break;
         }
@@ -1286,6 +1403,8 @@ static int run(int argc, char **argv) {
             int32_t why = 0;
             (void)core_rank_up(a->session.world, &why);
         }
+        if (a->review)
+            game_review_update(a);
         /* 기능별 매 프레임 연결점: 입력 뒤, 시간 진행 전 */
         if (a->in_game)
             game_tutorial_update(a, delta);
@@ -1303,11 +1422,11 @@ static int run(int argc, char **argv) {
                 game_app_result(a, status, 0, 0);
                 a->speed = 0;
             }
-            if (!a->automated && !a->stress && a->session.summary.day != a->autosave_day) {
+            if (!a->automated && !a->stress && !a->review && a->session.summary.day != a->autosave_day) {
                 a->autosave_day = a->session.summary.day;
                 (void)game_app_save(a, 0);
             }
-            if (a->autosave_pending && !a->session.summary.raid_id)
+            if (a->autosave_pending && !a->review && !a->session.summary.raid_id)
                 (void)game_app_save(a, 0);
         }
         if (a->session.shots != shots)
@@ -1337,7 +1456,10 @@ static int run(int argc, char **argv) {
             game_render_wildlife_preview(a);
         else {
             game_render_world(a);
-            game_render_interface(a);
+            if (!a->review || game_review_interface_visible())
+                game_render_interface(a);
+            if (a->review)
+                game_review_draw_help(a);
         }
         EndDrawing();
         if (game_gpu_failed()) {
@@ -1375,7 +1497,20 @@ static int run(int argc, char **argv) {
             if (livestock < min_livestock)
                 min_livestock = livestock;
         }
-        if (o.screenshot && frame == 4) {
+        if (o.review_benchmark && frame > 120) {
+            GameGpuSample g = game_gpu_sample();
+            bench_frames[bench_count++] = (GetTime() - frame_started) * 1000;
+            bench_submit += g.submit_ms;
+            bench_render += g.render_ms;
+            bench_world += render_ms;
+            if (g.timed_frame != bench_timed && g.gpu_ms > 0) {
+                bench_timed = g.timed_frame;
+                bench_gpu[bench_gpu_count++] = g.gpu_ms;
+            }
+            if (bench_count >= o.review_benchmark)
+                break;
+        }
+        if (o.screenshot && frame == (o.review && o.frames ? o.frames : 4)) {
             status = game_screenshot(o.screenshot) ? 0 : 1;
             break;
         }
@@ -1387,6 +1522,36 @@ static int run(int argc, char **argv) {
         if (o.frames && frame >= o.frames)
             break;
     }
+    if (bench_frames) {
+        GameGpuSample g = game_gpu_sample();
+        qsort(bench_frames, (size_t)bench_count, sizeof(double), compare_double);
+        qsort(bench_gpu, (size_t)bench_gpu_count, sizeof(double), compare_double);
+        double sum = 0, gpu_sum = 0;
+        for (int n = 0; n < bench_count; n++)
+            sum += bench_frames[n];
+        for (int n = 0; n < bench_gpu_count; n++)
+            gpu_sum += bench_gpu[n];
+        GameReviewStatus st = game_gpu_review_status();
+        printf("REVIEW BENCHMARK: {\"renderer\":\"%s\",\"software\":%d,\"width\":%d,\"height\":%d,"
+               "\"phase\":%d,\"frames\":%d,\"frame_avg_ms\":%.3f,\"frame_p95_ms\":%.3f,"
+               "\"frame_p99_ms\":%.3f,\"gpu_samples\":%d,\"gpu_avg_ms\":%.3f,\"gpu_p95_ms\":%.3f,"
+               "\"lights\":%d,\"carried\":%d,\"casters\":%d,\"villagers\":%d,\"texture_bytes\":%zu,"
+               "\"buffer_bytes\":%zu,\"sprites\":%d,\"cpu_submit_ms\":%.3f,\"cpu_gpu_record_ms\":%.3f,"
+               "\"cpu_draw_ms\":%.3f}\n",
+               g.renderer, g.software, GetScreenWidth(), GetScreenHeight(), o.review_phase, bench_count,
+               bench_count ? sum / bench_count : 0,
+               bench_count ? bench_frames[(bench_count - 1) * 95 / 100] : 0,
+               bench_count ? bench_frames[(bench_count - 1) * 99 / 100] : 0, bench_gpu_count,
+               bench_gpu_count ? gpu_sum / bench_gpu_count : 0,
+               bench_gpu_count ? bench_gpu[(bench_gpu_count - 1) * 95 / 100] : 0, st.lights, st.carried,
+               st.casters, a->session.villager_count, g.texture_bytes, g.buffer_bytes, g.sprites,
+               bench_count ? bench_submit / bench_count : 0, bench_count ? bench_render / bench_count : 0,
+               bench_count ? bench_world / bench_count : 0);
+        if (bench_count < o.review_benchmark || bench_gpu_count == 0)
+            status = 1;
+        free(bench_frames);
+        free(bench_gpu);
+    }
     if (o.probe) {
         qsort(samples, (size_t)measured, sizeof(double), compare_double);
         double avg = measured ? frame_total / measured : 0,
@@ -1395,6 +1560,11 @@ static int run(int argc, char **argv) {
         int conditions = measured == 600 && min_villagers >= 150 && min_enemies >= 40 &&
                          min_wild >= o.wildlife && min_livestock >= 60;
         int passed = conditions && (o.wildlife == 420 || (avg <= 16.67 && p95 <= 20 && p99 <= 33.3));
+        (void)game_gpu_validate();
+        GameGpuSample g = game_gpu_sample();
+        printf("STRESS GPU: renderer=%s gpu_ms=%.3f sprites=%d casters=%d lights=%d cpu_submit_ms=%.3f "
+               "cpu_gpu_record_ms=%.3f cpu_clouds_ms=%.3f\n",
+               g.renderer, g.gpu_ms, g.sprites, g.casters, g.lights, g.submit_ms, g.render_ms, g.clouds_ms);
         printf("STRESS: warmup=120 frames=%d avg_ms=%.3f p95_ms=%.3f p99_ms=%.3f max_ms=%.3f sim_ms=%.3f "
                "render_ms=%.3f min_villagers=%d min_enemies=%d min_wild=%d min_livestock=%d max_enemies=%d "
                "mode=%s "

@@ -6,7 +6,15 @@
 typedef struct GameSettings {
     float master_volume, sfx_volume;
     int fullscreen, edge_scroll, ui_scale, low_effects;
+    /* 그래픽 설정(1 켜짐). 지역 불빛·그림자(0 끔, 1 간단, 2 자세히)·물 효과·구름 세부·비와 눈·굴뚝 연기·
+       움직이는 풀·나무 흔들림·커서 불빛과 초당 프레임 표시입니다. low_effects 는 GPU가 없을 때의 화면 효과
+       양을 줄입니다. */
+    int gfx_lights, gfx_shadows, gfx_water, gfx_clouds, gfx_weather, gfx_smoke, gfx_grass, gfx_foliage;
+    int gfx_cursor_light, show_fps;
 } GameSettings;
+/* 그래픽 사전 설정: 0 낮음, 1 보통, 2 높음. 사용자가 고른 값과 같은 사전 설정이 없으면 -1을 돌려줍니다. */
+void game_settings_graphics_preset(GameSettings *settings, int preset);
+int game_settings_graphics_level(const GameSettings *settings);
 int game_join_path(char *out, size_t size, const char *dir, const char *name);
 int game_make_dirs(const char *path);
 int game_user_directory(char *out, size_t size);

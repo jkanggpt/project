@@ -224,6 +224,22 @@ void expansion_rebuild(World *w) {
     expansion_water_supply(w);
     e->dirty = 0;
 }
+int expansion_work_sight(const World *w, int type) {
+    int radius = type == CORE_BLD_OUTPOST                                           ? 6
+                 : type == CORE_BLD_WATCHTOWER                                      ? 10
+                 : type == CORE_BLD_TOWER                                           ? 12
+                 : type == CORE_BLD_CROSSBOW_TOWER || type == CORE_BLD_CANNON_TOWER ? 9
+                 : type == CORE_BLD_ARCANE_TOWER                                    ? 14
+                 : type == CORE_BLD_HUNTER_CAMP                                     ? 6
+                 : type == CORE_BLD_HUNTING_LODGE                                   ? 12
+                                                                                    : 2;
+    if (w &&
+        (expansion_spec(type)->category == CORE_CAT_TOWERS || type == CORE_BLD_OUTPOST ||
+         type == CORE_BLD_WATCHTOWER) &&
+        expansion_has_research(w, 8))
+        radius += 2;
+    return radius;
+}
 void expansion_visibility_cache(World *w, int discover) {
     ExpansionState *e = w->expansion;
     int i;
@@ -245,18 +261,7 @@ void expansion_visibility_cache(World *w, int discover) {
             const ExpansionBuildingSpec *s = expansion_spec(b->type);
             if (s->flags & (CORE_EXP_WALL | CORE_EXP_GATE | CORE_EXP_ROAD))
                 continue;
-            int radius = b->type == CORE_BLD_OUTPOST                                              ? 6
-                         : b->type == CORE_BLD_WATCHTOWER                                         ? 10
-                         : b->type == CORE_BLD_TOWER                                              ? 12
-                         : b->type == CORE_BLD_CROSSBOW_TOWER || b->type == CORE_BLD_CANNON_TOWER ? 9
-                         : b->type == CORE_BLD_ARCANE_TOWER                                       ? 14
-                         : b->type == CORE_BLD_HUNTER_CAMP                                        ? 6
-                         : b->type == CORE_BLD_HUNTING_LODGE                                      ? 12
-                                                                                                  : 2;
-            if ((s->category == CORE_CAT_TOWERS || b->type == CORE_BLD_OUTPOST ||
-                 b->type == CORE_BLD_WATCHTOWER) &&
-                expansion_has_research(w, 8))
-                radius += 2;
+            int radius = expansion_work_sight(w, b->type);
             for (int y = b->y - radius; y < b->y + b->h + radius; y++)
                 for (int x = b->x - radius; x < b->x + b->w + radius; x++)
                     if (grid_in_bounds(&w->grid, x, y) && expansion_center_distance(b, x, y) <= radius)

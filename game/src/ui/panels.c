@@ -198,10 +198,16 @@ static void build_bar(GameApp *a) {
     u->font_size = 15;
     for (int column = 0; column < columns && a->build_scroll + column < count; column++) {
         int type = list[a->build_scroll + column];
-        CoreBuildingDefView *d = &a->session.building_defs[type];
+        CoreBuildingDefView display = a->session.building_defs[type];
+        if (a->test_tools.flags & CORE_TEST_FREE_BUILD)
+            memset(display.cost, 0, sizeof(display.cost));
+        if (a->test_tools.flags & CORE_TEST_INSTANT_BUILD)
+            display.build_ticks = 0;
+        const CoreBuildingDefView *d = &display;
         core_expansion_building_info(type, &info);
         int group = d->required_rank, missing = 0;
-        char cost[700], tip[1800];
+        char cost[700], tip[1800], description[512];
+        fmt_building_description(a->session.world, type, description, sizeof(description));
         cost_text(d, cost, sizeof(cost));
         for (int r = 0; r < CORE_RES_COUNT; r++)
             missing |= a->session.summary.resources[r] < d->cost[r];
@@ -212,9 +218,9 @@ static void build_bar(GameApp *a) {
             locked = core_expansion_build_locked(a->session.world) &&
                      !(a->test_tools.flags & CORE_TEST_FREE_BUILD);
         snprintf(tip, sizeof(tip),
-                 u8"%s 해금%s\n%s · %d×%d칸\n%s\n직원 %d · 공사 %d시간 · 유지 %d금/일\n비용: %s\n%s",
+                 u8"%s 해금%s\n%s · 기본 %d×%d칸\n%s\n직원 %d · 공사 %.1f시간 · 유지 %d금/일\n비용: %s\n%s",
                  core_expansion_rank_name(d->required_rank), unlocked ? u8" · 충족" : u8" · 등급 부족",
-                 info.name, d->w, d->h, info.description, d->worker_slots, info.build_hours, d->upkeep, cost,
+                 info.name, d->w, d->h, description, d->worker_slots, d->build_ticks / 6.0, d->upkeep, cost,
                  locked    ? u8"습격 중 건설 불가"
                  : missing ? u8"건설 재료 부족"
                            : u8"배치 시 지형·도로·시야를 다시 검사합니다.");
@@ -323,9 +329,9 @@ static void inspector(GameApp *a) {
         y = game_ui_services_details(a, b, x + 8, y, width - 24);
         y = game_facility_details(a, b, x + 8, y, width - 24);
         {
-            CoreExpansionBuildingInfo info;
-            (void)core_expansion_building_info(b->type, &info);
-            ui_wrap(u, rect(x + 8, y, width - 24, 115), UI_MUTED, info.description);
+            char description[512];
+            fmt_building_description(s->world, b->type, description, sizeof(description));
+            ui_wrap(u, rect(x + 8, y, width - 24, 115), UI_MUTED, description);
             y += 120;
             if (b->type == CORE_BLD_KEEP)
                 ui_small(u, x + 8, y, UI_TEXT, u8"정면 고정 · 유지비 %d금/일", b->upkeep);
@@ -662,9 +668,59 @@ static void settings(GameApp *a) {
         a->settings.ui_scale = a->settings.ui_scale == 2 ? 1 : 2;
     if (a->assets.audio_ready)
         SetMasterVolume(a->settings.master_volume);
-    (void)snprintf(label, sizeof(label), u8"화면 효과: %s", a->settings.low_effects ? u8"낮음" : u8"기본");
+    static const char *const levels[] = {u8"낮음", u8"보통", u8"높음"};
+    int level = game_settings_graphics_level(&a->settings);
+    (void)snprintf(label, sizeof(label), u8"그래픽 설정 (%s) ›",
+                   level >= 0 ? levels[level] : u8"사용자 지정");
     if (row_button(a, b, &y, label, 1))
-        a->settings.low_effects = !a->settings.low_effects;
+        game_app_open(a, PANEL_GRAPHICS);
+}
+/* 그래픽 설정: 사전 설정과 효과별 켜기·끄기. 바로 적용되고 창을 닫을 때 저장합니다. */
+static void graphics(GameApp *a) {
+    Rectangle b = modal(a, u8"그래픽 설정", 820, 540);
+    GameSettings *g = &a->settings;
+    float x = b.x + 32, y = b.y + 74, w = b.width - 64, gap = 12;
+    static const char *const levels[] = {u8"낮음", u8"보통", u8"높음"};
+    int level = game_settings_graphics_level(g);
+    ui_small(&a->ui, x, y, UI_MUTED, u8"사전 설정 · 지금: %s", level >= 0 ? levels[level] : u8"사용자 지정");
+    y += 28;
+    float cell = (w - 2 * gap) / 3;
+    for (int i = 0; i < 3; i++)
+        if (ui_button(&a->ui, rect(x + i * (cell + gap), y, cell, 40), levels[i], 1, level == i, NULL))
+            game_settings_graphics_preset(g, i);
+    y += 58;
+    struct {
+        const char *name;
+        int *value;
+    } items[] = {{u8"지역 불빛 (등불·창·불)", &g->gfx_lights},
+                 {u8"그림자", &g->gfx_shadows},
+                 {u8"물 효과 (물결·반짝임)", &g->gfx_water},
+                 {u8"구름 세부 (위층·선명도)", &g->gfx_clouds},
+                 {u8"비·눈", &g->gfx_weather},
+                 {u8"굴뚝 연기", &g->gfx_smoke},
+                 {u8"움직이는 풀", &g->gfx_grass},
+                 {u8"나무 흔들림", &g->gfx_foliage},
+                 {u8"커서 불빛", &g->gfx_cursor_light},
+                 {u8"FPS 표시", &g->show_fps}};
+    float column = (w - gap) / 2;
+    for (int i = 0; i < (int)(sizeof(items) / sizeof(items[0])); i++) {
+        char label[96];
+        int shadows = items[i].value == &g->gfx_shadows;
+        static const char *const shadow_levels[] = {u8"꺼짐", u8"간단", u8"자세히"};
+        (void)snprintf(label, sizeof(label), u8"%s: %s", items[i].name,
+                       shadows           ? shadow_levels[*items[i].value % 3]
+                       : *items[i].value ? u8"켜짐"
+                                         : u8"꺼짐");
+        if (ui_button(&a->ui, rect(x + (i % 2) * (column + gap), y + (i / 2) * 50.0f, column, 42), label, 1,
+                      *items[i].value, NULL))
+            *items[i].value = shadows ? (*items[i].value + 1) % 3 : !*items[i].value;
+    }
+    y += 5 * 50.0f + 10;
+    ui_wrap(
+        &a->ui, rect(x, y, w, b.y + b.height - y - 16), UI_MUTED,
+        u8"느릴 때는 그림자를 간단·꺼짐으로, 그다음 구름 세부 → 물 효과 → 움직이는 풀 순서로 끄면 효과가 "
+        u8"큽니다. 그림자 간단은 건물·지형의 고정 그림자만 미리 계산해 씁니다. 지역 불빛을 끄면 밤이 조금 "
+        u8"밝아집니다.");
 }
 static float scroll_start(GameApp *a, Rectangle b, int rows, float height) {
     int max = (int)fmaxf(0, rows * height - (b.height - 150));
@@ -689,17 +745,18 @@ static void research(GameApp *a) {
     for (i = 0; i < count; i++, y += 100) {
         int32_t reason = 0;
         char effect[200], label[180];
-        if (y < b.y + 70 || y + 90 > b.y + b.height - 48)
+        if (y < b.y + 70 || y + 96 > b.y + b.height - 48)
             continue;
         if (core_get_research(s->world, i, &r) != CORE_OK)
             continue;
         (void)snprintf(effect, sizeof(effect), "%s", core_expansion_research_effect(i));
         ui_text(&a->ui, b.x + 30, y, UI_GOLD, u8"%s · %s", fmt_branch_name(r.branch),
                 core_expansion_research_name(i));
-        ui_small(&a->ui, b.x + 30, y + 32, UI_TEXT, u8"%s / 금화 %d · 마정석 %d / %s", effect, r.cost_gold,
-                 r.cost_mana, fmt_research_state(r.state));
+        ui_wrap(&a->ui, rect(b.x + 30, y + 28, b.width - 245, 38), UI_TEXT, effect);
+        ui_small(&a->ui, b.x + 30, y + 70, UI_MUTED, u8"금화 %d · 마정석 %d / %s", r.cost_gold, r.cost_mana,
+                 fmt_research_state(r.state));
         if (r.state == CORE_RSTATE_ACTIVE)
-            ui_bar(rect(b.x + 30, y + 63, b.width - 240, 10), r.progress / (float)r.points, UI_GOOD);
+            ui_bar(rect(b.x + 30, y + 92, b.width - 240, 4), r.progress / (float)r.points, UI_GOOD);
         if (r.state == CORE_RSTATE_ACTIVE)
             (void)snprintf(label, sizeof(label), "%d / %d", r.progress, r.points);
         else
@@ -807,8 +864,8 @@ static void market(GameApp *a, int contracts) {
             game_portrait(a, c->appearance, rect(b.x + 30, y, 64, 64));
             ui_text(&a->ui, b.x + 108, y, UI_GOLD, u8"%s · %s · %d세", c->name, fields[c->field], c->age);
             game_stat_numbers(a, c->stats, b.x + 108, y + 32, 48);
-            ui_small(&a->ui, b.x + 108, y + 60, UI_MUTED, u8"주 분야 근무 %.1f일 · 개인 번호 %d",
-                     c->skills[c->field] / 540.0, c->person_id);
+            ui_small(&a->ui, b.x + 108, y + 60, UI_MUTED, u8"주 분야 %.1f근무일 · 개인 번호 %d",
+                     c->skills[c->field] / (double)CORE_EXP_WORKDAY_MINUTES, c->person_id);
             (void)snprintf(label, sizeof(label), c->hired ? u8"고용 완료" : u8"고용 %d금", c->fee);
             if (ui_button(&a->ui, rect(b.x + b.width - 195, y + 10, 160, 44), label,
                           !c->hired && s->summary.resources[CORE_RES_GOLD] >= c->fee, 0,
@@ -1083,9 +1140,9 @@ static void assign(GameApp *a) {
         int32_t efficiency = 100;
         core_expansion_efficiency(s->world, v->id, job->type, &efficiency);
         int field = job->job_field, minutes = field >= 0 ? v->skill_minutes[field] : 0;
-        snprintf(tip, sizeof(tip), u8"%s · 현재 일터 %s · 배치 대상 %s · E %.2f · 숙련 %.1f일 · %s", v->name,
-                 work, core_expansion_building_name(job->type), efficiency / 100.0, minutes / 540.0,
-                 fmt_villager_state(v->state));
+        snprintf(tip, sizeof(tip), u8"%s · 현재 일터 %s · 배치 대상 %s · E %.2f · 숙련 %.1f근무일 · %s",
+                 v->name, work, core_expansion_building_name(job->type), efficiency / 100.0,
+                 minutes / (double)CORE_EXP_WORKDAY_MINUTES, fmt_villager_state(v->state));
         int is_tower = s->building_defs[job->type].category == CORE_CAT_TOWERS;
         if (is_tower && !building) {
             ui_box(rect(list.x, row, list.width, 72), UI_BG);
@@ -1110,8 +1167,9 @@ static void assign(GameApp *a) {
         ui_small(&a->ui, list.x + 79, row + 7, UI_TEXT, u8"%s · %s", v->name, work);
         int values[5] = {v->strength, v->agility, v->vitality, v->dexterity, v->intellect};
         game_stat_numbers(a, values, list.x + 79, row + 40, 40);
-        ui_small(&a->ui, list.x + 310, row + 40, UI_MUTED, u8"E %.2f · 숙련 %.1f일 · %s", efficiency / 100.0,
-                 minutes / 540.0, fmt_villager_state(v->state));
+        ui_small(&a->ui, list.x + 310, row + 40, UI_MUTED, u8"E %.2f · 숙련 %.1f근무일 · %s",
+                 efficiency / 100.0, minutes / (double)CORE_EXP_WORKDAY_MINUTES,
+                 fmt_villager_state(v->state));
     }
     ui_clip_end();
     if (maximum > 0)
@@ -1232,6 +1290,9 @@ void game_render_interface(GameApp *a) {
     case PANEL_SETTINGS:
         settings(a);
         break;
+    case PANEL_GRAPHICS:
+        graphics(a);
+        break;
     case PANEL_RESEARCH:
         research(a);
         break;
@@ -1270,7 +1331,8 @@ void game_render_interface(GameApp *a) {
                 u8"드래그 · 오른쪽: 취소 · Esc: 닫기/메뉴\n\n"
                 u8"개척지에서는 벌목지·채집장·텃밭·막사와 우물로 시작합니다. 우물은 반경8칸, 최대18명을 "
                 u8"공급합니다. 5~8일·10~13일에 각각2명이 조건 없이 이주합니다.\n"
-                u8"경작지·농장·관개농장은 봄·여름의 실제 노동을 모아 25일 08시에 한 번 수확합니다. 텃밭은 "
+                u8"경작지·농장·관개농장은 봄·여름의 실제 노동을 모아 25~30일 매일 08시부터 나누어 "
+                u8"수확합니다. 텃밭은 "
                 u8"매일 생산하며 겨울에는 절반입니다. 연료는 석탄→원목→목재 순입니다.\n"
                 u8"촌락 이후 건물 입구를 성채 도로망에 연결하세요. 도로·성문을 지워 연결이 끊기면 철거가 "
                 u8"거절됩니다. 무인 건물은 빨간 느낌표, 작업·주민 상태는 아이콘으로 표시합니다.\n"
@@ -1345,5 +1407,9 @@ void game_render_interface(GameApp *a) {
     if (a->panel != PANEL_TEST_TOOLS)
         game_raid_alert(a);
     game_placement_tooltip(a);
+    /* 그래픽 설정의 FPS 표시: 화면 오른쪽 위, HUD 바로 아래. */
+    if (a->settings.show_fps && !a->stress)
+        ui_small(&a->ui, GetScreenWidth() - 110.0f, a->in_game ? 138.0f : 8.0f, UI_GOLD, u8"FPS %d",
+                 GetFPS());
     ui_tooltip(&a->ui);
 }

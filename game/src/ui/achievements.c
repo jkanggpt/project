@@ -10,7 +10,7 @@ void game_achievements_panel(GameApp *a) {
     float width = fminf(1050, GetScreenWidth() - 32.0f), height = fminf(760, GetScreenHeight() - 32.0f);
     Rectangle box = {(GetScreenWidth() - width) / 2, (GetScreenHeight() - height) / 2, width, height};
     ui_box(box, UI_PANEL);
-    ui_text(&a->ui, box.x + 24, box.y + 20, UI_GOLD, u8"영지의 업적 · 65개");
+    ui_text(&a->ui, box.x + 24, box.y + 20, UI_GOLD, u8"영지의 업적 · %d개", CORE_ACHIEVEMENT_COUNT);
     if (ui_button(&a->ui, (Rectangle){box.x + width - 78, box.y + 12, 64, 34}, u8"닫기", 1, 0, NULL))
         game_app_close(a);
     CoreAchievementView entries[CORE_ACHIEVEMENT_COUNT];

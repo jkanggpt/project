@@ -4,6 +4,64 @@
 #include "fixtures/services.h"
 #include "fixtures/settlement.h"
 
+/* 화면에서 읽는 성장 한도·설명·전투 조회가 실제 적용과 일치해야 합니다. */
+void test_ui_rule_queries(void) {
+    CHECK_EQ(core_expansion_stat_xp_threshold(0), 0);
+    CHECK_EQ(core_expansion_stat_xp_threshold(10), 0);
+    for (int level = 1; level < CORE_EXP_STAT_LIMIT; level++) {
+        Villager v = {0};
+        v.stats.strength = level;
+        v.initial_stats[0] = level;
+        int threshold = core_expansion_stat_xp_threshold(level);
+        CHECK(threshold > 0);
+        expansion_add_xp(&v, 0, threshold - 1);
+        CHECK_EQ(v.stats.strength, level);
+        expansion_add_xp(&v, 0, 1);
+        CHECK_EQ(v.stats.strength, level + 1);
+        CHECK_EQ(v.stat_xp[0], 0);
+    }
+    CHECK_EQ(core_expansion_skill_threshold(3), 120 * CORE_EXP_WORKDAY_MINUTES);
+    for (int type = 0; type < CORE_BLD_COUNT; type++) {
+        CoreExpansionBuildingInfo info;
+        CHECK_EQ(core_expansion_building_info(type, &info), CORE_OK);
+        char expected[80];
+        if (info.category == CORE_CAT_TOWERS) {
+            snprintf(expected, sizeof(expected), u8"사거리%d", info.range);
+            CHECK(strstr(info.description, expected) != NULL);
+            snprintf(expected, sizeof(expected), u8"공격 %d/%d게임분", info.attack, info.cooldown);
+            CHECK(strstr(info.description, expected) != NULL);
+        }
+        if (type == CORE_BLD_HUNTER_CAMP || type == CORE_BLD_HUNTING_LODGE) {
+            snprintf(expected, sizeof(expected), u8"반경%d", info.radius);
+            CHECK(strstr(info.description, expected) != NULL);
+        }
+    }
+    World *w = fx_labor_world121();
+    if (!w)
+        return;
+    Building *tower = fx_labor_building121(w, CORE_BLD_TOWER, 20, 20);
+    w->defs.buildings[CORE_BLD_TOWER].attack = 17;
+    w->defs.buildings[CORE_BLD_TOWER].attack_range = 11;
+    w->defs.buildings[CORE_BLD_TOWER].attack_cooldown = 37;
+    CoreFacilityView view;
+    CHECK_EQ(core_expansion_facility(w, tower->id, 0, 0, 0, 0, &view), CORE_OK);
+    CHECK_EQ(view.attack, 17);
+    CHECK_EQ(view.range, 11);
+    CHECK_EQ(view.cooldown, 37);
+    w->research.done |= (1u << 8) | (1u << 9);
+    expansion_apply_research(w);
+    CHECK_EQ(core_expansion_facility(w, tower->id, 0, 0, 0, 0, &view), CORE_OK);
+    CHECK_EQ(view.attack, 9);
+    CHECK_EQ(view.sight, 14);
+    CHECK_EQ(core_expansion_facility(w, 0, CORE_BLD_CANNON_TOWER, 20, 20, 0, &view), CORE_OK);
+    CHECK_EQ(view.sight, 11);
+    CHECK_EQ(core_expansion_facility(w, 0, CORE_BLD_HUNTER_CAMP, 20, 20, 0, &view), CORE_OK);
+    CHECK_EQ(view.sight, 6);
+    CHECK_EQ(core_expansion_facility(w, 0, CORE_BLD_HUNTING_LODGE, 20, 20, 0, &view), CORE_OK);
+    CHECK_EQ(view.sight, 12);
+    core_destroy(w);
+}
+
 void test_settlement_population_floor_and_refill(void) {
     World *w = fx_settlement_make_world();
     if (!w)

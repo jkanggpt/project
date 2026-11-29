@@ -439,8 +439,12 @@ static int check_shadow_cut(Lab *lab) {
                     for (int y = front + 1; y <= front + 14 && y < shadow.height; y++) {
                         Color c = ((Color *)shadow.data)[(size_t)y * shadow.width + x];
                         int dark = c.r < 240;
-                        if (light == 0 && y >= front + 2)
+                        if (light == 0 && y >= front + 2) {
+                            if (dark && leaked < 4)
+                                fprintf(stderr, "GPU SHADOW LEAK: kind=%s flip=%d x=%d y=%d front=%d value=%d\n",
+                                        names[object], flip, x, y, front, c.r);
                             leaked += dark;
+                        }
                         if (light == 1) {
                             cast += dark;
                             if (y <= front + 2)

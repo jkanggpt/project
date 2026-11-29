@@ -88,7 +88,7 @@ try {
     if ($Package) {
         $packageRoot=[IO.Path]::GetFullPath($Package)
         $expected=@('castle_game.exe','CREDITS.md','README.md','GRAPHICS.md','art/game_graphics.png','art/game_graphics_tutorial.png','licenses/raylib.txt','licenses/GLFW.txt','assets/assets_manifest.json')
-        if ([Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT) { $expected+=@('start-game.cmd','check-graphics.cmd') }
+        if ([Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT) { $expected+=@('start-game.cmd','check-graphics.cmd','lighting-review.cmd','benchmark-game.cmd','benchmark-game.ps1') }
         $expected+=@($manifest.assets | ForEach-Object {'assets/'+$_.path})
         $expected+=@('buildings.def','traits.def','names.txt','enemies.def','research.def','ranks.def' | ForEach-Object {'data/'+$_})
         $actual=@(Get-ChildItem -LiteralPath $packageRoot -Recurse -File | ForEach-Object {$_.FullName.Substring($packageRoot.Length+1).Replace('\','/')})

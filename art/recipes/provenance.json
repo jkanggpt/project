@@ -248,6 +248,81 @@
       "plot_semantics": "경작지·과수원의 흙은 수평 표면으로 두고 녹색 식물의 거리장을 별도로 사용한다. 길·다리는 수평, 성벽·문은 벽 프로필로 명시한다."
     },
     {
+      "id": "graphics.finish.image_sources",
+      "format": "image_gen",
+      "request": "사용자가 이 세션은 이미지 생성만 수행하고, 추가 AI 그림 생성 없이 별도 코딩 세션을 이어갈 전체 요청을 먼저 달라고 지시함.",
+      "recipe": "art/recipes/graphics_finish_image_generation.json",
+      "outputs": [
+        {
+          "path": "art/sources/graphics_finish_generated/carried_lights_source.png",
+          "sha256": "fc7c0c70d95a62132f46af1198407acf21b7398eb4fdddc59a92b0f9d0add4e1",
+          "status": "superseded"
+        },
+        {
+          "path": "art/sources/graphics_finish_generated/stationary_fires_source.png",
+          "sha256": "78a599b2e32b0d30869fdf9fc5c808aaead8f9b724e4086781cb750704195dc1",
+          "status": "superseded"
+        },
+        {
+          "path": "art/sources/graphics_finish_generated/cloud_visibility_direction.png",
+          "sha256": "3575c804ee762b547b48ddd59a5cb837c1cc176c344f1a23b9d4f05397d6a42b",
+          "status": "selected_reference_only"
+        },
+        {
+          "path": "art/sources/graphics_finish_generated/water_reflection_direction.png",
+          "sha256": "58c515ae9917dd062b0d3840b3e12bab0a7564b362867507d4bea9ced52d6b10",
+          "status": "selected_reference_only"
+        },
+        {
+          "path": "art/sources/graphics_finish_generated/carried_lights_padded.png",
+          "sha256": "6aa503a42c6653ef79282e32e42b3062e9281247f2755743212864600bc1334b",
+          "status": "selected_source_requires_packing"
+        },
+        {
+          "path": "art/sources/graphics_finish_generated/stationary_fires_padded.png",
+          "sha256": "4da96ef231d09d1149051ef18a83099f3c39eb9933c4f3fd5afd1909ffd9a602",
+          "status": "selected_source_requires_packing"
+        },
+        {
+          "path": "art/sources/graphics_finish_generated/nature_neutral_color_guide.png",
+          "sha256": "c8eae3a912daa52aab4c273f4e7416fb0aa7b045c46f599914a1323525ea1f10",
+          "status": "selected_reference_only"
+        },
+        {
+          "path": "art/sources/graphics_finish_generated/actor_neutral_color_guide.png",
+          "sha256": "53613ce0831fd5d22035bc128e133864bdb4d1fb084bd2e271533b477673e837",
+          "status": "rejected"
+        },
+        {
+          "path": "art/sources/graphics_finish_generated/architecture_material_guides.png",
+          "sha256": "505df8886c23732ae12b81598268f2127e3bdb897ef7fa79920341237791dde6",
+          "status": "selected_reference_only"
+        }
+      ],
+      "scope": "이미지 원본 9개 생성, 6개 선택·2개 대체·1개 배제. 프로그램 소스 추가 구현이나 런타임 적용 없음.",
+      "rights": "원본 프로젝트 아트와 새 생성 아트에 대해 프로젝트가 보유하는 권리는 기존 generated-art.txt의 CC0 1.0 정책을 따른다.",
+      "limitations": "생성 요청 크기와 실제 출력 크기는 다를 수 있다. 프레임 정렬과 정확한 원본 알파를 검증하지 않은 참고를 최종 기술 지도로 사용하지 않는다."
+    },
+    {
+      "id": "graphics.finish",
+      "format": "technical_bake",
+      "request": "기존 2D 픽셀 원화를 유지하며 명암 완화·법선·높이·발광·재질, 친선 인물 야간 등불, 구름 시야 경계와 물의 태양 반사를 완성한다.",
+      "sources": [
+        "art/sources/scene_profiles/buildings.inc",
+        "art/sources/sprite_materials/guides.txt",
+        "art/sources/graphics_finish_generated/carried_lights_padded.png",
+        "art/sources/graphics_finish_generated/stationary_fires_padded.png"
+      ],
+      "implementation": [
+        "tools/art/carried_lights.c",
+        "tools/art/sprite_materials.c",
+        "game/src/render/scene_profiles.c"
+      ],
+      "method": "휴대 등불·고정 불은 인계된 padded 원본 시트를 받침 기준으로 정렬해 정수 표본 평균으로 게임 화소에 굽는다. 기존 원화별 표면 지침으로 색·법선·높이·발광·거칠기·틈새 차폐를 굽는다. 개구부와 굴뚝은 원화 기준점을 사용한다. 구름·반사·다중 조명은 GPU에서 계산한다.",
+      "rights": "새 외부 원화·코드를 복제하지 않았다. 파생 아트에 대한 프로젝트 보유 권리는 기존 generated-art.txt의 CC0 1.0 정책을 따른다.",
+      "limitations": "표면·차폐 체적은 2D 원화로부터 작성한 조명용 근사이다. 시각 검수와 자동 검사를 별도 기록한다."
+    },
+    {
       "id": "wildlife.reindeer",
       "original_document": "사용자 통합 명세 및 기존 animals.walk 참고",
       "format": "image_gen prompt",
@@ -365,6 +440,30 @@
       "original_document": "사용자 후속 지시: 바이옴 아종은 필터 없이 새로 그릴 것",
       "sha256": "c7b46c2c2b80fb06b1601da9c968a702082baf775914fe0cfc429188cbbbb1a6",
       "original_text": "Use case: precise sprite repaint/redraw. The attached sprite sheet is the ORIGINAL species and the authoritative visual reference. Create a freshly hand-drawn regional variant that looks ALMOST IDENTICAL to this ORIGINAL animal, not a redesign. The intended visible difference is its color: gray-brown fur with neutral gray-brown shadows and a pale belly. Keep the EXACT original compact chubby rabbit, its large round eyes, original ears, short forelegs and thick bent hindlegs. Do NOT make a hare/jackrabbit, do NOT lengthen its legs or slim its body. Preserve 95% or more of the original character design: same face, eyes, ears, horns, muzzle, fur silhouette, body proportions, legs, tail, poses and expression. Preserve the reference's mature small pixel-art style, crisp pixel clusters and simple shading. Do NOT add realism, extra detail, new fur volume, new markings or new anatomy. Nevertheless draw fresh pixel linework and locally varied handpainted fur/scale shading; do NOT apply a flat color filter, uniform overlay, mechanical palette swap, or automated tint to existing pixels. Small naturally redrawn pixel differences only. Exact FOUR columns by 1 rows, equal cells, four walking animation frames. All animals face RIGHT with the same scale and foot baseline. Preserve identity and color across walking/attack/swim. True transparent PNG background and generous empty margins. No ground, no labels, no extra animals. Match the attached ORIGINAL almost exactly apart from color and small handdrawn pixel shading."
+    },
+    {
+      "id": "integration.harbor.dark-timber",
+      "format": "image_gen prompt",
+      "original_document": "사용자 후속 요청: 주민 잔상 제거 및 항구 어선 암색화",
+      "source": "art/sources/production/fishing_large.png",
+      "sha256": "799a7c25ae557afca55aea0d88d0357a5ca9cea1909285f4d73317be54902977",
+      "original_text": "Use case: precise-object-edit. Edit the attached existing pixel-art harbor fishing boat animation sheet. Keep the EXACT SAME boat design, hull shape, cabin, empty open passenger spaces, plank details, equipment, ropes, nets, camera angles, frame positions, scale, 4 columns by 4 rows and 4-frame wake animation. Change ONLY the wooden hull, deck and cabin wood material to visibly DARK charcoal-brown / deep desaturated near-black stained timber, substantially darker than the normal golden-brown small fishing boat. Retain readable wood grain, dark brown midtones and lighter edge highlights so it is not a flat black silhouette. Preserve ochre ropes, silver metal fittings, beige net and the white-blue water wake colors. The top row points downward, second points right, third points upward, fourth points left, same as source. All 16 boats must be present and distinct frames must remain distinct. Preserve pixel-art linework and the existing style. True transparent alpha background; remove colored edge speckles or residual backdrop around boats and water, no ground or scene, no labels or grid lines. Do not add people or sails, do not redesign or shrink the boats."
+    },
+    {
+      "id": "integration.garrison.navy.walk.alpha",
+      "format": "image_gen prompt",
+      "original_document": "사용자 후속 요청: 주민 잔상 제거 및 항구 어선 암색화",
+      "source": "art/sources/residents/uniform_garrison_navy_1_walk.png",
+      "sha256": "0898b06c21be87358a368d05f22359c8b48ada65e9da837df0e9bd2ac5c7eeba",
+      "original_text": "Use case: background-extraction. This is an existing game sprite sheet, NOT a redesign. Remove every background pixel and gray/white foggy haze/halo outside the characters, including spaces between arms and torso, between legs, and around swords. Output true transparent alpha. Preserve EXACTLY the existing 24 characters in the existing FOUR columns by SIX rows, every pose, hair, face, clothing, dark armor, sword, outlines, colors, proportions, foot baselines, grid placement and scale. Do not repaint, embellish, rescale, relight, add shadows or change style. Preserve light gray metal highlights on the actual armor and swords; those are foreground. Remove only the external soft gray or white matte and shadow around the silhouettes. No backdrop, ground plane, labels, frame or extra sprites."
+    },
+    {
+      "id": "integration.garrison.navy.attack.alpha",
+      "format": "image_gen prompt",
+      "original_document": "사용자 후속 요청: 주민 잔상 제거 및 항구 어선 암색화",
+      "source": "art/sources/residents/uniform_garrison_navy_1_attack.png",
+      "sha256": "2cd0d39b4675bd7f54f224a2c1c92fc78d3de4d207f594ed09aea7c2680cc4a5",
+      "original_text": "Use case: background-extraction. This is an existing game sprite sheet, NOT a redesign. Remove every background pixel and gray/white foggy haze/halo outside the characters, including spaces between arms and torso, between legs, and around swords. Output true transparent alpha. Preserve EXACTLY the existing 24 characters in the existing FOUR columns by SIX rows, every pose, hair, face, clothing, dark armor, sword, outlines, colors, proportions, foot baselines, grid placement and scale. Do not repaint, embellish, rescale, relight, add shadows or change style. Preserve light gray metal highlights on the actual armor and swords; those are foreground. Remove only the external soft gray or white matte and shadow around the silhouettes. No backdrop, ground plane, labels, frame or extra sprites."
     }
   ]
 }

@@ -10,6 +10,9 @@ extern "C" {
 #define CORE_RULES_EXPANSION 1
 #define CORE_EXP_SKILLS 12
 #define CORE_EXP_STATS 5
+#define CORE_EXP_STAT_LIMIT 10
+#define CORE_EXP_STAT_GAIN_LIMIT 3
+#define CORE_EXP_WORKDAY_MINUTES 540
 #define CORE_EXP_ANIMALS 39
 #define CORE_EXP_MAX_ANIMALS 512
 #define CORE_EXP_MAX_CANDIDATES 15
@@ -184,6 +187,8 @@ enum CoreMission {
 CORE_API int32_t core_expansion_outfit(const CoreWorld *world, int32_t villager_id);
 CORE_API int32_t core_expansion_weights(int32_t type, int32_t out_percent[5]);
 CORE_API int32_t core_expansion_skill_threshold(int32_t level);
+/* 다음 능력치까지 필요한 XP(천분율). 최종 단계·범위 밖은 0입니다. */
+CORE_API int32_t core_expansion_stat_xp_threshold(int32_t level);
 CORE_API int32_t core_expansion_profession_efficiency(const CoreWorld *world, int32_t villager_id,
                                                       int32_t field, int32_t *out_percent);
 CORE_API int32_t core_expansion_daily_requirements(const CoreWorld *world, int32_t out_milli[CORE_RES_COUNT]);

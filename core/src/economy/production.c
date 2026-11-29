@@ -189,7 +189,7 @@ static int fish_request(const World *w, const Building *b, int *water) {
                  ? exp_clamp(750 + w->expansion->water_area[chosen - 1] * 1000 / 400, 750, 1400)
                  : 1000;
     return (int)((int64_t)3000 * b->daily_work_milli * desire * expansion_lighthouse_bonus(w, b) /
-                 (540000LL * 100000));
+                 (CORE_EXP_WORKDAY_MINUTES * 1000LL * 100000));
 }
 static void fishing(World *w) {
     int i, j;
@@ -274,7 +274,8 @@ int expansion_recipe_plan(const World *w, const Building *b, int factor, int att
 static void recipe(World *w, Building *b, int factor) {
     const ExpansionBuildingSpec *s = expansion_spec(b->type);
     int in[CORE_RES_COUNT], out[CORE_RES_COUNT], fuel = 0, r;
-    int attendance = s->workers ? exp_clamp(b->actual_work_milli / (s->workers * 540), 0, 1000) : 0;
+    int attendance =
+        s->workers ? exp_clamp(b->actual_work_milli / (s->workers * CORE_EXP_WORKDAY_MINUTES), 0, 1000) : 0;
     int ratio = expansion_recipe_plan(w, b, factor, attendance, 1, in, out, &fuel);
     if (ratio <= 0) {
         b->operating = 0;
@@ -305,7 +306,9 @@ static void recipe(World *w, Building *b, int factor) {
         int research_factor = factor;
         if (b->type == CORE_BLD_LIBRARY || b->type == CORE_BLD_ACADEMY)
             research_factor =
-                s->workers ? exp_clamp(b->research_work_milli / (s->workers * 540), 0, 7500) : 0;
+                s->workers
+                    ? exp_clamp(b->research_work_milli / (s->workers * CORE_EXP_WORKDAY_MINUTES), 0, 7500)
+                    : 0;
         int points = (int)((int64_t)s->research * research_factor * ratio / 1000000);
         const ResearchDef *research = &w->defs.research[w->research.active];
         if (b->type == CORE_BLD_MAGE_TOWER && expansion_has_research(w, 20))
@@ -332,7 +335,7 @@ void expansion_produce(World *w) {
         int64_t amount, baseline;
         if (!s->annual_yield || b->crop_year == exp_year(w) + 1)
             continue;
-        baseline = (int64_t)s->workers * 540 * 24 * 1000;
+        baseline = (int64_t)s->workers * CORE_EXP_WORKDAY_MINUTES * 24 * 1000;
         int64_t work = b->crop_labor_milli;
         if (work > baseline * 12)
             work = baseline * 12;
@@ -374,7 +377,8 @@ int expansion_production_factor(const World *w, const Building *b) {
         return 0;
     int factor = labor(w, b) * logistics(w, b) / 100;
     if (s->field == 0 && !s->annual_yield && s->workers)
-        factor = (int)((int64_t)b->agriculture_work_milli * 1000 / (s->workers * 540000LL));
+        factor = (int)((int64_t)b->agriculture_work_milli * 1000 /
+                       (s->workers * CORE_EXP_WORKDAY_MINUTES * 1000LL));
     if (!s->annual_yield)
         factor = factor * local_bonus(w, b) / 100;
     return factor;

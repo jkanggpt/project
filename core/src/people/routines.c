@@ -74,6 +74,10 @@ void expansion_initialize_villager(World *w, Villager *v) {
 CORE_API int32_t core_expansion_skill_threshold(int32_t level) {
     return level >= 0 && level <= 3 ? (int[]){0, 6912, 25920, 64800}[level] : -1;
 }
+CORE_API int32_t core_expansion_stat_xp_threshold(int32_t level) {
+    static const int thresholds[9] = {12, 24, 40, 66, 90, 124, 172, 236, 300};
+    return level >= 1 && level < CORE_EXP_STAT_LIMIT ? thresholds[level - 1] * 1000 : 0;
+}
 CORE_API int32_t core_expansion_weights(int32_t type, int32_t out[5]) {
     const ExpansionBuildingSpec *s = expansion_spec(type);
     if (!out)
@@ -86,7 +90,10 @@ CORE_API int32_t core_expansion_weights(int32_t type, int32_t out[5]) {
     return CORE_OK;
 }
 static int skill_bonus(int minutes) {
-    static const int ends[4] = {0, 6912, 25920, 64800}, bonus[4] = {0, 20, 50, 100};
+    static const int bonus[4] = {0, 20, 50, 100};
+    int ends[4];
+    for (int level = 0; level < 4; level++)
+        ends[level] = core_expansion_skill_threshold(level);
     int i;
     for (i = 1; i < 4; i++)
         if (minutes < ends[i])
@@ -267,6 +274,14 @@ static int well_near(const World *w, const Villager *v) {
     (void)w;
     return v->water_building != 0;
 }
+/* 배정된 우물의 물을 마시고 씻습니다. 식사 때 함께 물을 받아도 같은 규칙을 써야 합니다. 예전에는 식사 때
+   물만 채워 물이 80 아래로 내려가지 않았고, 따로 우물에 가지 않아 위생이 0까지 떨어졌습니다(행복 −12). */
+static void drink_at_well(World *w, Villager *v) {
+    v->water = 100;
+    expansion_mood_event(w, v, 1, 1, 0, 12, 3);
+    if (v->hygiene < 65)
+        v->hygiene = 65;
+}
 int expansion_available_housing(World *w) {
     int i, j, total = 0;
     int *remaining = w->expansion->queue;
@@ -414,17 +429,16 @@ static int uniform_tick(World *w, Villager *v, Building *job, int on_duty) {
     return 0;
 }
 void expansion_add_xp(Villager *v, int index, int amount) {
-    static const int thresholds[9] = {12, 24, 40, 66, 90, 124, 172, 236, 300};
     int level = stat(v, index);
-    if (level >= 10 || level >= v->initial_stats[index] + 3)
+    if (level >= CORE_EXP_STAT_LIMIT || level >= v->initial_stats[index] + CORE_EXP_STAT_GAIN_LIMIT)
         return;
     v->stat_xp[index] += amount;
-    while (level < 10 && level < v->initial_stats[index] + 3 &&
-           v->stat_xp[index] >= thresholds[level - 1] * 1000) {
-        v->stat_xp[index] -= thresholds[level - 1] * 1000;
+    while (level < CORE_EXP_STAT_LIMIT && level < v->initial_stats[index] + CORE_EXP_STAT_GAIN_LIMIT &&
+           v->stat_xp[index] >= core_expansion_stat_xp_threshold(level)) {
+        v->stat_xp[index] -= core_expansion_stat_xp_threshold(level);
         set_stat(v, index, ++level);
     }
-    if (level == 10 || level == v->initial_stats[index] + 3)
+    if (level == CORE_EXP_STAT_LIMIT || level == v->initial_stats[index] + CORE_EXP_STAT_GAIN_LIMIT)
         v->stat_xp[index] = 0;
 }
 void expansion_gain_xp(Villager *v, int field, int type, int minutes) {
@@ -469,7 +483,7 @@ static int patient_limit(const World *w, const Building *b) {
 }
 static int service_efficiency(const World *w, const Building *b) {
     int staff = expansion_working_count(w, b);
-    return staff ? exp_clamp(b->daily_work_milli / (staff * 540), 0, 7500) : 0;
+    return staff ? exp_clamp(b->daily_work_milli / (staff * CORE_EXP_WORKDAY_MINUTES), 0, 7500) : 0;
 }
 void expansion_leisure_reward(World *w, Villager *v, Building *b, int day) {
     int x = service_efficiency(w, b), type = b->type;
@@ -710,10 +724,8 @@ void expansion_people_tick(World *w) {
                 else
                     w->expansion->manor_visits++;
                 v->hub_revision = -1;
-                if (well_near(w, v)) {
-                    v->water = 100;
-                    expansion_mood_event(w, v, 1, 1, 0, 12, 3);
-                }
+                if (well_near(w, v))
+                    drink_at_well(w, v);
             }
             if (v->meal_day < exp_day(w) && (minute < 480 || expansion_bank_have(w, CORE_RES_FOOD) >= 1000))
                 continue;
@@ -723,12 +735,8 @@ void expansion_people_tick(World *w) {
             if (well) {
                 to_building(w, v, CORE_VS_IDLE, well, keep);
                 v->inside_building = 0;
-                if (v->at_target) {
-                    v->water = 100;
-                    expansion_mood_event(w, v, 1, 1, 0, 12, 3);
-                    if (v->hygiene < 65)
-                        v->hygiene = 65;
-                }
+                if (v->at_target)
+                    drink_at_well(w, v);
                 continue;
             }
         }

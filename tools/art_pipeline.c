@@ -3,6 +3,7 @@
 #include "art/pipeline.h"
 #include "art/sprite_materials.h"
 #include "art/uniform_alpha.h"
+#include "art/carried_lights.h"
 #include "assets_index.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -90,6 +91,8 @@ int main(int argc, char **argv) {
             snprintf(work, sizeof(work), "%s", value);
         else if (!strcmp(option, "--stage") && !strcmp(value, "wildlife"))
             wildlife_only = 1;
+        else if (!strcmp(option, "--stage") && !strcmp(value, "residents"))
+            wildlife_only = 2;
         else {
             game_arguments_free(&args);
             return 2;
@@ -103,6 +106,13 @@ int main(int argc, char **argv) {
     }
     SetTraceLogLevel(LOG_WARNING);
     int failed = 0;
+    if (wildlife_only == 2) {
+        failed = stage(art_stage_residents, "--base", settlement) ||
+                 stage(art_stage_residents, "--uniform", settlement) || art_uniform_alpha(settlement, 1);
+        printf("RESIDENT STAGE: failed=%d\n", failed);
+        game_arguments_free(&args);
+        return failed ? 1 : 0;
+    }
     if (!wildlife_only)
         failed = stage(art_stage_base, art_input("base"), painted) ||
                  stage(art_stage_buildings, art_input("settlement"), settlement) ||
@@ -115,6 +125,9 @@ int main(int argc, char **argv) {
                  stage(art_stage_production, art_input("production"), settlement);
     if (!failed)
         failed = stage(art_stage_wildlife, art_input("wildlife"), settlement) ||
+                 art_carried_lights(art_input("graphics_finish_generated/carried_lights_padded.png"),
+                                    art_input("graphics_finish_generated/stationary_fires_padded.png"),
+                                    settlement) ||
                  art_sprite_materials(sources, work, work, 1);
     for (int i = 0; !failed && i < CASTLE_ASSET_COUNT; i++) {
         const CastleAssetRecord *record = &CASTLE_ASSETS[i];

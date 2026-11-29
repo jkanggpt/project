@@ -128,6 +128,11 @@ int game_actor_walk(GameSession *s, GameActor *actor, float tiles, int enemy, in
 void game_combat_clear(GameSession *s);
 int game_combat_sync(GameSession *s);
 void game_combat_step(GameSession *s, float minutes);
+typedef struct GamePersonCombat {
+    int damage, range, cooldown;
+} GamePersonCombat;
+GamePersonCombat game_person_combat(const CoreVillagerView *person, int workplace_type);
+int game_enemy_damage(const GameSession *s, const GameEnemy *enemy, const CoreBuildingView *target);
 GameEffect *game_effect(GameSession *s, int category, int id);
 void game_effects_sync(GameSession *s);
 void game_effects_event(GameSession *s, const CoreEventView *event);

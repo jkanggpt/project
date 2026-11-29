@@ -47,7 +47,8 @@ int expansion_working_count(const World *w, const Building *b) {
 
 int expansion_labor_milli(const World *w, const Building *b) {
     int n = w->defs.buildings[b->type].worker_slots;
-    return n ? exp_clamp((int)((int64_t)b->daily_work_milli * 1000 / (n * 540000)), 0, 7500)
+    return n ? exp_clamp((int)((int64_t)b->daily_work_milli * 1000 / (n * CORE_EXP_WORKDAY_MINUTES * 1000)),
+                         0, 7500)
            : b->type == CORE_BLD_WINDMILL ? 1000
                                           : 0;
 }
@@ -70,7 +71,7 @@ int expansion_begin_work(World *w, Villager *v, Building *b) {
         v->work_day = exp_day(w);
         v->work_day_minutes = 0;
     }
-    int minutes = exp_clamp(540 - v->work_day_minutes, 0, 10);
+    int minutes = exp_clamp(CORE_EXP_WORKDAY_MINUTES - v->work_day_minutes, 0, 10);
     int effective = expansion_work_percent(w, v, b->type) * minutes * 10;
     if (b->type == CORE_BLD_OBSERVATORY && v->stats.intellect < 5)
         effective = 0;

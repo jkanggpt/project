@@ -24,7 +24,7 @@ typedef struct GameAlphaMask {
 } GameAlphaMask;
 typedef struct GameMaterialBinding {
     unsigned int texture_id;
-    const char *albedo, *normal, *mode;
+    const char *albedo, *normal, *surface, *mode;
     int divisor;
 } GameMaterialBinding;
 typedef struct GameAssets {
@@ -33,6 +33,9 @@ typedef struct GameAssets {
     int alpha_count;
     GameMaterialBinding materials[512];
     int material_count;
+    /* GL 텍스처 번호 → 재료 번호+1. 원화마다 재료 목록을 선형 탐색하지 않습니다. */
+    unsigned short material_by_texture[4096];
+    Texture2D carried_lights, stationary_fires;
     Texture2D terrain, roads, snow, props, villagers, enemies, arrow, construction;
     Texture2D buildings[CORE_BLD_COUNT], resources[CORE_RES_COUNT];
     Texture2D turns[CORE_BLD_COUNT][4], status_icons, animals, biomes, animal_walk, wall_links;
@@ -46,6 +49,7 @@ typedef struct GameAssets {
     Rectangle observatory_sources[64];
     Rectangle farm_sources[84];
     Rectangle greenhouse_sources[16];
+    Rectangle windmill_preview_sources[4], irrigated_preview_sources[16];
     Texture2D trees, manors[6], biome_edges, shores, road_tiles, animal_swim, animal_attack;
     Texture2D animal_variant_walk, animal_variant_attack, animal_variant_swim;
     Sound sounds[SND_COUNT];

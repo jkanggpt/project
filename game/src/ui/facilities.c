@@ -19,7 +19,7 @@ float game_ui_facility_details(GameApp *a, const CoreBuildingView *b, float x, f
                            med.highest, med.required_highest, med.intellect_sum, med.required_sum,
                            med.required_workers, med.base_patients));
         y += 76;
-        ui_small(&a->ui, x, y, UI_TEXT, u8"약초 %d/환자 · 중증+1 · 역병+1", med.herbs);
+        ui_small(&a->ui, x, y, UI_TEXT, u8"약초 %d/환자 · 중증+1 · 역병환자+1", med.herbs);
         y += 25;
         ui_small(&a->ui, x, y, UI_MUTED, u8"오늘 치료 %d명 · 대기 %d명", med.treated, med.waiting);
         y += 28;
@@ -35,9 +35,9 @@ float game_ui_facility_details(GameApp *a, const CoreBuildingView *b, float x, f
     if (b->type == CORE_BLD_LIGHTHOUSE) {
         int water = core_expansion_adjacent_water(a->session.world, b->type, b->x, b->y, b->rotation);
         ui_wrap(&a->ui, (Rectangle){x, y, width, 94}, b->operating ? UI_GOOD : UI_BAD,
-                TextFormat(
-                    u8"인접 호수 #%d · 시야12칸\n같은 호수 중심10칸 어업 +15%%\n중첩 없음 · 유지비2금/일\n%s",
-                    water, b->operating ? u8"정상 가동" : u8"유지비 부족/가동 중지"));
+                TextFormat(u8"인접 호수 #%d · 가동 시야12칸\n같은 호수 중심10칸 어업 +15%%\n중첩 없음 · "
+                           u8"유지비2금/일\n%s",
+                           water, b->operating ? u8"정상 가동" : u8"유지비 부족/가동 중지"));
         y += 100;
     }
     if (b->type == CORE_BLD_FISHING_SPOT || b->type == CORE_BLD_PORT) {
@@ -97,8 +97,12 @@ void game_ui_building_hover(GameApp *a) {
         float w = e->info.width_milli * .016f, h = e->info.height_milli * .016f;
         if (CheckCollisionPointRec(
                 world, (Rectangle){e->actor.position.x * 16 - w / 2, e->actor.position.y * 16 - h, w, h})) {
-            snprintf(a->ui.tooltip, sizeof(a->ui.tooltip), u8"%s\nHP %d/%d · 공격%d · 사거리%d", e->info.name,
-                     e->hp, e->def.hp, e->def.damage, e->def.range);
+            snprintf(
+                a->ui.tooltip, sizeof(a->ui.tooltip), u8"%s\nHP %d/%d · 공격%d · 사거리%d", e->info.name,
+                e->hp, e->def.hp,
+                game_enemy_damage(&a->session, e,
+                                  e->attack_kind == 2 ? game_building(&a->session, e->attack_target) : NULL),
+                e->def.range);
             return;
         }
     }
@@ -138,6 +142,8 @@ void game_ui_building_hover(GameApp *a) {
         return;
     CoreExpansionBuildingInfo info;
     core_expansion_building_info(b->type, &info);
+    char description[512];
+    fmt_building_description(a->session.world, b->type, description, sizeof(description));
     const char *state = b->state == CORE_BSTATE_CONSTRUCTING ? u8"공사 중"
                         : b->state == CORE_BSTATE_RUINED     ? u8"파괴됨"
                         : b->operating                       ? u8"운영 중"
@@ -146,12 +152,12 @@ void game_ui_building_hover(GameApp *a) {
     if (core_expansion_medical(a->session.world, id, &med) == CORE_OK)
         snprintf(a->ui.tooltip, sizeof(a->ui.tooltip),
                  u8"%s · %s\n의료진 %d/%d · %s\n오늘 진료%d · 기본%d/일 · 약초%d/인\nHP %d/%d · %s",
-                 info.name, core_expansion_rank_name(info.rank), med.workers, info.workers,
+                 info.name, core_expansion_rank_name(info.rank), med.workers, b->worker_slots,
                  med.qualified ? u8"자격 충족" : u8"자격 미달", med.treated, med.base_patients, med.herbs,
                  b->hp, b->max_hp, state);
     else
         snprintf(a->ui.tooltip, sizeof(a->ui.tooltip),
                  u8"%s · %s\n직원 %d/%d · %s\nHP %d/%d · 유지비%d금/일\n%s", info.name,
-                 core_expansion_rank_name(info.rank), b->working_now, info.workers, state, b->hp, b->max_hp,
-                 info.upkeep, info.description);
+                 core_expansion_rank_name(info.rank), b->working_now, b->worker_slots, state, b->hp,
+                 b->max_hp, b->upkeep, description);
 }

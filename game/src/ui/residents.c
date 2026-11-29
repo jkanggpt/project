@@ -129,20 +129,22 @@ float game_person_details(GameApp *a, const CoreVillagerView *v, float x, float 
         y += 38;
     const int values[5] = {v->strength, v->agility, v->vitality, v->dexterity, v->intellect};
     static const char *const names[5] = {u8"힘", u8"민첩", u8"체력", u8"손재주", u8"지능"};
-    static const int thresholds[9] = {12, 24, 40, 66, 90, 124, 172, 236, 300};
     for (int i = 0; i < 5; i++) {
-        int value = values[i], maximum = value >= 10 || value >= v->initial_stats[i] + 3;
+        int value = values[i], limit = v->initial_stats[i] + CORE_EXP_STAT_GAIN_LIMIT;
+        if (limit > CORE_EXP_STAT_LIMIT)
+            limit = CORE_EXP_STAT_LIMIT;
+        int maximum = value >= limit, threshold = core_expansion_stat_xp_threshold(value);
         Color color = game_stat_color(value);
-        ui_small(u, x, y, color, u8"%s %d/10", names[i], value);
+        ui_small(u, x, y, color, u8"%s %d/%d", names[i], value, limit);
         if (maximum)
             ui_small(u, x + 150, y, UI_MUTED, "MAX");
         else
-            ui_small(u, x + 116, y, UI_MUTED, "%.1f/%d XP", v->stat_xp[i] / 1000.0, thresholds[value - 1]);
+            ui_small(u, x + 116, y, UI_MUTED, "%.1f/%.0f XP", v->stat_xp[i] / 1000.0, threshold / 1000.0);
         y += 24;
-        for (int n = 0; n < 10; n++)
-            DrawRectangleRec(area(x + n * width / 10, y, width / 10 - 2, 7), n < value ? color : UI_BG);
+        for (int n = 0; n < limit; n++)
+            DrawRectangleRec(area(x + n * width / limit, y, width / limit - 2, 7), n < value ? color : UI_BG);
         y += 10;
-        ui_bar(area(x, y, width, 3), maximum ? 1 : v->stat_xp[i] / (thresholds[value - 1] * 1000.0f),
+        ui_bar(area(x, y, width, 3), maximum || !threshold ? 1 : v->stat_xp[i] / (float)threshold,
                maximum ? UI_MUTED : color);
         y += 14;
     }
@@ -159,16 +161,19 @@ float game_person_details(GameApp *a, const CoreVillagerView *v, float x, float 
     }
     y += 127;
     int level = skill_level(v->skill_minutes[skill]);
-    float days = v->skill_minutes[skill] / 540.0f;
-    ui_small(u, x, y, skill_color(level), u8"%s · %s · %.1f/120일", fields[skill], skill_names[level], days);
+    float days = v->skill_minutes[skill] / (float)CORE_EXP_WORKDAY_MINUTES;
+    float max_days = core_expansion_skill_threshold(3) / (float)CORE_EXP_WORKDAY_MINUTES;
+    ui_small(u, x, y, skill_color(level), u8"%s · %s · %.1f/%.0f근무일", fields[skill], skill_names[level],
+             days, max_days);
     y += 26;
-    ui_bar(area(x, y, width, 9), days / 120.0f, skill_color(level));
+    ui_bar(area(x, y, width, 9), days / max_days, skill_color(level));
     y += 17;
     if (level == 3)
         ui_small(u, x, y, skill_color(level), u8"MAX · 장인");
     else
-        ui_small(u, x, y, UI_MUTED, u8"다음 단계까지 %.1f일",
-                 core_expansion_skill_threshold(level + 1) / 540.0 - days);
+        ui_small(u, x, y, UI_MUTED, u8"다음 단계 %.1f근무일 · 1일 %d시간",
+                 core_expansion_skill_threshold(level + 1) / (double)CORE_EXP_WORKDAY_MINUTES - days,
+                 CORE_EXP_WORKDAY_MINUTES / 60);
     y += 30;
     int32_t efficiency = 100;
     core_expansion_profession_efficiency(a->session.world, v->id, skill, &efficiency);
@@ -194,6 +199,12 @@ float game_person_details(GameApp *a, const CoreVillagerView *v, float x, float 
     y += 25;
     ui_bar(area(x, y, width, 12), v->health / 100.0f, UI_GOOD);
     y += 25;
+    GamePersonCombat combat = game_person_combat(v, v->job);
+    if (combat.damage) {
+        ui_small(u, x, y, UI_TEXT, u8"공격 %d · 사거리 %d · 주기 %d분", combat.damage, combat.range,
+                 combat.cooldown);
+        y += 27;
+    }
     static const char *const causes[29] = {
         u8"식사",        u8"물 마시기", u8"갈증 발생",   u8"식수 부족",
         u8"배고픔 시작", u8"허기 지속", u8"충분한 수면", u8"근무 성취",
@@ -237,7 +248,7 @@ float game_facility_details(GameApp *a, const CoreBuildingView *b, float x, floa
     if (core_expansion_facility(a->session.world, b->id, b->type, b->x, b->y, b->rotation, &f) != CORE_OK)
         return y;
     if (b->id)
-        ui_small(u, x, y, UI_TEXT, u8"배치 %d/%d · 현장 %d · 일일 환산 %.2f", f.assigned, b->worker_slots,
+        ui_small(u, x, y, UI_TEXT, u8"배치 %d/%d · 현장 %d · 오늘 노동 F %.2f", f.assigned, b->worker_slots,
                  f.present, f.labor_milli / 1000.0);
     else
         ui_small(u, x, y, UI_MUTED, u8"건설 후보 · 기준 F=1 · 근무 전");
@@ -257,7 +268,7 @@ float game_facility_details(GameApp *a, const CoreBuildingView *b, float x, floa
             core_expansion_efficiency(a->session.world, worker->id, b->type, &efficiency);
             sum += efficiency;
         }
-        ui_small(u, x, y, UI_GOLD, u8"총 능률 F %.2f (E의 합)", sum / 100.0);
+        ui_small(u, x, y, UI_GOLD, u8"배치 능률 합계 (E) %.2f", sum / 100.0);
         y += 29;
     }
     if (b->state == CORE_BSTATE_CONSTRUCTING) {
@@ -458,9 +469,11 @@ int game_unit_details(GameApp *a, float x, float *yp, float width) {
             u8"성벽 피해 +50%", u8"냉기 둔화 25%",     u8"범위 충격",
             u8"사망 폭발",      u8"범위 심판"};
         snprintf(text, sizeof(text),
-                 u8"%s #%d · %s\n공격 %d · 주기 %d분 · 사거리 %d\n이동속도 %.2f · %s\n현재: %s\n소환자 "
+                 u8"%s #%d · %s\n현재 공격 %d · 주기 %d분 · 사거리 %d\n이동속도 %.2f · %s\n현재: %s\n소환자 "
                  u8"#%d\n공격기간 남음 %.1f시간",
-                 enemy->info.name, enemy->actor.id, factions[enemy->info.faction], enemy->def.damage,
+                 enemy->info.name, enemy->actor.id, factions[enemy->info.faction],
+                 game_enemy_damage(s, enemy,
+                                   enemy->attack_kind == 2 ? game_building(s, enemy->attack_target) : NULL),
                  enemy->def.cooldown, enemy->def.range, enemy->def.speed / 1000.0,
                  abilities[enemy->info.ability >= 0 && enemy->info.ability < 11 ? enemy->info.ability : 0],
                  enemy->fleeing                                         ? u8"철수"
@@ -537,7 +550,7 @@ void game_raid_alert(GameApp *a) {
                            WHITE);
             float tx = card.x + 107;
             ui_small(&a->ui, tx, card.y + 10, UI_GOLD, u8"%s ×%d", info.name, s->raid.initial_types[type]);
-            ui_small(&a->ui, tx, card.y + 40, UI_TEXT, u8"HP %d · 공격 %d", def.hp, def.damage);
+            ui_small(&a->ui, tx, card.y + 40, UI_TEXT, u8"기본 HP %d · 공격 %d", def.hp, def.damage);
             ui_small(&a->ui, tx, card.y + 67, UI_TEXT, u8"사거리 %d · 주기 %d분", def.range, def.cooldown);
             ui_small(&a->ui, tx, card.y + 94, UI_MUTED, u8"속도 %.2f · %s", def.speed / 1000.0,
                      def.range > 1 ? u8"원거리" : u8"근접");

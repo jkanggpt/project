@@ -38,9 +38,12 @@ CORE_API int32_t core_expansion_facility(const CoreWorld *w, int32_t id, int32_t
     out->type_serial = b->type_serial;
     out->radius = s->radius;
     out->sight = s->sight;
+    if (s->category == CORE_CAT_TOWERS || b->type == CORE_BLD_HUNTER_CAMP ||
+        b->type == CORE_BLD_HUNTING_LODGE)
+        out->sight = expansion_work_sight(w, b->type);
     out->attack = w->defs.buildings[b->type].attack;
     out->range = w->defs.buildings[b->type].attack_range;
-    out->cooldown = s->cooldown;
+    out->cooldown = w->defs.buildings[b->type].attack_cooldown;
     if (b->type == CORE_BLD_KEEP) {
         out->attack = (int[]){6, 9, 13, 18, 26, 35}[w->rank];
         out->range = 4 + w->rank;
@@ -60,7 +63,8 @@ CORE_API int32_t core_expansion_facility(const CoreWorld *w, int32_t id, int32_t
     int nominal_fuel = 0;
     (void)expansion_recipe_plan(w, b, 1000, 1000, 0, out->nominal_input, out->nominal_output, &nominal_fuel);
     int factor = id ? expansion_production_factor(w, b) : 0;
-    int attendance = s->workers ? exp_clamp(b->actual_work_milli / (s->workers * 540), 0, 1000) : 0;
+    int attendance =
+        s->workers ? exp_clamp(b->actual_work_milli / (s->workers * CORE_EXP_WORKDAY_MINUTES), 0, 1000) : 0;
     int ratio = expansion_recipe_plan(w, b, factor, attendance, 1, out->actual_input, out->actual_output,
                                       &out->fuel_milli);
     for (int res = 0; res < CORE_RES_COUNT; res++) {

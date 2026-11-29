@@ -28,6 +28,38 @@ static int write_png(Image image, const char *path) {
         printf("ARTOUTPUT\t%s\n", path);
     return ok;
 }
+/* 모든 복장·방향·동작을 밝은 대비 바탕에서 검토하며 실행 원본은 바꾸지 않습니다. */
+int art_uniform_alpha_review(const char *directory, const char *output) {
+    const char *names[5] = {"uniform_camp", "uniform_lodge", "uniform_barracks", "uniform_garrison",
+                            "villagers"};
+    if (!game_make_dirs(output))
+        return 1;
+    char path[GAME_PATH_BYTES];
+    int errors = 0;
+    for (int atlas = 0; atlas < 5; atlas++) {
+        snprintf(path, sizeof(path), "%s/%s.png", directory, names[atlas]);
+        Image im = read_png(path);
+        if (!im.data) {
+            errors++;
+            continue;
+        }
+        for (int page = 0; page < 4; page++) {
+            Image contact = GenImageColor(im.width, 12 * 96, BLANK);
+            Color *pixels = contact.data;
+            for (int y = 0; y < contact.height; y++)
+                for (int x = 0; x < contact.width; x++)
+                    pixels[(size_t)y * contact.width + x] =
+                        ((x / 12 + y / 12) & 1) ? (Color){219, 250, 241, 255} : (Color){174, 83, 148, 255};
+            ImageDraw(&contact, im, (Rectangle){0, page * 12 * 96.0f, (float)im.width, 12 * 96},
+                      (Rectangle){0, 0, (float)im.width, 12 * 96}, WHITE);
+            snprintf(path, sizeof(path), "%s/%s_%d.png", output, names[atlas], page);
+            errors += !write_png(contact, path);
+            UnloadImage(contact);
+        }
+        UnloadImage(im);
+    }
+    return errors ? 1 : 0;
+}
 int art_uniform_alpha(const char *directory, int apply) {
     const char *names[4] = {"camp", "lodge", "barracks", "garrison"};
     char path[2048];

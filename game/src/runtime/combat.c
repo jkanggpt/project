@@ -155,6 +155,19 @@ int game_combat_sync(GameSession *s) {
 static int guard(const CoreVillagerView *v) {
     return v->state == CORE_VS_GUARD_POST && !v->inside_building && v->health > 0;
 }
+GamePersonCombat game_person_combat(const CoreVillagerView *v, int type) {
+    GamePersonCombat result = {0};
+    int hunting = type == CORE_BLD_HUNTER_CAMP || type == CORE_BLD_HUNTING_LODGE;
+    if (!v || (!hunting && type != CORE_BLD_BARRACKS && type != CORE_BLD_GARRISON))
+        return result;
+    int base = hunting ? (type == CORE_BLD_HUNTER_CAMP ? 4 : 6) : (type == CORE_BLD_GARRISON ? 13 : 10);
+    result.damage = (int)roundf(
+        base * (hunting ? .8f + .2f * v->work_efficiency / 100.0f : .7f + .3f * v->work_efficiency / 100.0f));
+    result.range = hunting ? (type == CORE_BLD_HUNTER_CAMP ? 3 : 4) : 1;
+    result.cooldown = hunting ? (type == CORE_BLD_HUNTER_CAMP ? 30 : 25)
+                              : (int)fmaxf(8, roundf(15 / (.9f + .1f * v->work_efficiency / 100.0f)));
+    return result;
+}
 static int exposed(const CoreVillagerView *v) {
     return v->health > 0 && !v->inside_building && !v->incoming && v->state != CORE_VS_LEAVING;
 }
@@ -439,15 +452,13 @@ static void guards_step(GameSession *s, float minutes) {
             a->chasing = 0;
             continue;
         }
-        float sight = 4.0f, range = hunting ? (base->type == CORE_BLD_HUNTER_CAMP ? 3.0f : 4.0f) : 1.0f;
+        GamePersonCombat stats = game_person_combat(v, base->type);
+        float sight = 4.0f, range = (float)stats.range;
         if (a->attack_serial && a->attack_elapsed < 4.8f) {
             a->attack_elapsed += minutes;
             if (!a->attack_applied && a->attack_elapsed >= 2.4f) {
                 a->attack_applied = 1;
-                int attack_base = hunting ? (base->type == CORE_BLD_HUNTER_CAMP ? 4 : 6)
-                                          : (base->type == CORE_BLD_GARRISON ? 13 : 10);
-                int damage = (int)roundf(attack_base * (hunting ? .8f + .2f * v->work_efficiency / 100.0f
-                                                                : .7f + .3f * v->work_efficiency / 100.0f));
+                int damage = stats.damage;
                 if (a->attack_kind == TARGET_ENEMY) {
                     GameEnemy *e = game_enemy(s, a->attack_target);
                     if (e && e->hp > 0 && game_distance(a->position, e->actor.position) <= range)
@@ -491,8 +502,7 @@ static void guards_step(GameSession *s, float minutes) {
         a->facing = game_walk_facing(goal.x - a->position.x, goal.y - a->position.y, a->facing);
         if (game_distance(a->position, goal) <= range) {
             if (a->cooldown <= 0) {
-                a->cooldown += hunting ? (base->type == CORE_BLD_HUNTER_CAMP ? 30 : 25)
-                                       : fmaxf(8, roundf(15 / (.9f + .1f * v->work_efficiency / 100.0f)));
+                a->cooldown += (float)stats.cooldown;
                 a->attack_serial++;
                 a->attack_elapsed = 0;
                 a->attack_applied = 0;
@@ -674,8 +684,8 @@ static void hostile_area(GameSession *s, GamePoint p, float radius, int damage, 
         }
     }
 }
-static void attack_impact(GameSession *s, GameEnemy *e) {
-    int damage = e->def.damage, kind = e->attack_kind, id = e->attack_target;
+int game_enemy_damage(const GameSession *s, const GameEnemy *e, const CoreBuildingView *b) {
+    int damage = e->def.damage;
     if (e->info.faction == 0 && e->def.type != 3)
         for (int i = 0; i < s->enemy_count; i++)
             if (s->enemies[i].hp > 0 && !s->enemies[i].pending_spawn && s->enemies[i].def.type == 3 &&
@@ -683,13 +693,18 @@ static void attack_impact(GameSession *s, GameEnemy *e) {
                 damage = (damage * 110 + 50) / 100;
                 break;
             }
-    CoreBuildingView *b = kind == TARGET_BUILDING ? game_building(s, id) : NULL;
     if (b && (b->kind_flags & (CORE_EXP_WALL | CORE_EXP_GATE))) {
         if (e->info.ability == 2)
             damage *= 2;
         if (e->info.ability == 6)
             damage = damage * 3 / 2;
     }
+    return damage;
+}
+static void attack_impact(GameSession *s, GameEnemy *e) {
+    int kind = e->attack_kind, id = e->attack_target;
+    CoreBuildingView *b = kind == TARGET_BUILDING ? game_building(s, id) : NULL;
+    int damage = game_enemy_damage(s, e, b);
     if (e->def.range > 1) {
         fire(s, e->actor.position, e->attack_to, kind, id, damage, e->info.ability == 10 ? 1.0f : 0.0f,
              e->def.type, e->actor.id);

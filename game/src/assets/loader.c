@@ -74,6 +74,9 @@ static const CastleAssetRecord *asset_record(const char *name) {
     return NULL;
 }
 const GameMaterialBinding *game_assets_material(const GameAssets *a, Texture2D texture) {
+    if (texture.id < 4096)
+        return a->material_by_texture[texture.id] ? &a->materials[a->material_by_texture[texture.id] - 1]
+                                                  : NULL;
     for (int i = 0; i < a->material_count; i++)
         if (a->materials[i].texture_id == texture.id)
             return &a->materials[i];
@@ -91,7 +94,9 @@ static void keep_material(GameAssets *a, const char *id, Texture2D texture) {
             return;
         }
         a->materials[a->material_count++] =
-            (GameMaterialBinding){texture.id, m->albedo, m->normal, m->mode, m->divisor};
+            (GameMaterialBinding){texture.id, m->albedo, m->normal, m->surface, m->mode, m->divisor};
+        if (texture.id < 4096)
+            a->material_by_texture[texture.id] = (unsigned short)a->material_count;
         return;
     }
 }
@@ -188,6 +193,8 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
     if (!a->font.texture.id)
         return 0;
     SetTextureFilter(a->font.texture, TEXTURE_FILTER_POINT);
+    a->carried_lights = texture(a, dir, "lighting.carried");
+    a->stationary_fires = texture(a, dir, "lighting.stationary");
     a->terrain = texture(a, dir, "terrain.terrain");
     a->roads = texture(a, dir, "roads.base");
     a->snow = texture(a, dir, "terrain.snow");
@@ -228,7 +235,8 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
     a->greenhouse_turns = atlas_texture(a, dir, "buildings.greenhouse_turns", a->greenhouse_sources, 4, 4);
     a->raider_attack = texture(a, dir, "units.enemies_attack");
     a->animal_babies = texture(a, dir, "animals.young");
-    a->irrigated_previews = texture(a, dir, "buildings.irrigated_previews");
+    a->irrigated_previews =
+        atlas_texture(a, dir, "buildings.irrigated_previews", a->irrigated_preview_sources, 4, 4);
     a->harvest_phases = texture(a, dir, "buildings.field_harvest_phases");
     a->territory_icon = texture(a, dir, "ui.icon_territory");
     a->clinic_icon = texture(a, dir, "ui.icon_clinic");
@@ -240,7 +248,8 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
                                "lighthouse_lamp", "lighthouse_glow",  "boat_wake"};
         for (int k = 0; k < 6; k++) {
             snprintf(name, sizeof(name), "%s.%s.%d", k == 5 ? "boats" : "buildings", keys[k], r);
-            *targets[k] = texture(a, dir, name);
+            *targets[k] = k == 1 ? atlas_texture(a, dir, name, &a->windmill_preview_sources[r], 1, 1)
+                                 : texture(a, dir, name);
         }
         for (int kind = 0; kind < 2; kind++) {
             snprintf(name, sizeof(name), "boats.fishing_%s_boat.%d", kind ? "large" : "small", r);
@@ -305,6 +314,10 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
     return a->missing == 0;
 }
 void game_assets_free(GameAssets *a) {
+    if (a->carried_lights.id)
+        UnloadTexture(a->carried_lights);
+    if (a->stationary_fires.id)
+        UnloadTexture(a->stationary_fires);
     UnloadTexture(a->irrigated_previews);
     for (int m = 0; m < a->alpha_count; m++)
         free(a->alpha[m].bits);
