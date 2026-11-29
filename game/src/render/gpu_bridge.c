@@ -662,15 +662,21 @@ static void candidate(CastleGpuLight light) {
     if (!castle_gpu_light(bridge.gpu, &light))
         bridge.error = 1;
 }
-void game_gpu_local_light(uint32_t owner, uint32_t identity, float x, float y, float z, float radius,
-                          Color color, float strength) {
+void game_gpu_moving_light(uint32_t owner, uint32_t identity, float x, float y, float z, float radius,
+                           Color color, float strength) {
     if (!bridge.active || strength <= .001f)
         return;
     CastleGpuLight light = {{x, y + z * .9f, z, radius},
                             {color.r / 255.0f, color.g / 255.0f, color.b / 255.0f, strength},
                             {owner, 0, 1, identity}};
-    review_carried++;
     candidate(light);
+}
+void game_gpu_local_light(uint32_t owner, uint32_t identity, float x, float y, float z, float radius,
+                          Color color, float strength) {
+    if (!bridge.active || strength <= .001f)
+        return;
+    review_carried++;
+    game_gpu_moving_light(owner, identity, x, y, z, radius, color, strength);
 }
 int game_gpu_lamp(Texture2D atlas, Rectangle source, Rectangle destination, Color tint, float foot,
                   float height, uint32_t owner) {

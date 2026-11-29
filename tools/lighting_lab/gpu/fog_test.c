@@ -71,8 +71,9 @@ int main(void) {
         for (int y = 40; y < remembered.height - 40; y++)
             for (int x = 40; x < remembered.width - 40; x++) {
                 unsigned char a = ((Color *)remembered.data)[y * remembered.width + x].a;
-                hazy += a > 20 && a < 170;
-                errors += a >= 200;
+                /* 안개는 52~84%(130~214)로 진하지만 미탐험처럼 완전히 가리지는 않습니다. */
+                hazy += a > 100 && a < 230;
+                errors += a == 255;
             }
     errors += hazy < (remembered.width - 80) * (remembered.height - 80) / 2;
     checks++;
@@ -147,16 +148,51 @@ int main(void) {
         }
     errors += night_sum >= day_sum;
     checks++;
+    /* 빗줄기는 화면 아래로 떨어집니다. 0.02초 뒤 장면과 가장 잘 맞는 세로 이동이 아래(양수)여야 합니다. */
+    frame.ambient = .5f;
+    frame.rain = 1;
+    memset(visibility, 2, sizeof(visibility));
+    frame.time = 3;
+    Image before = gpu && prepare(gpu, frame) ? snapshot(gpu, visibility, 12, 8) : (Image){0};
+    frame.time = 3.02f;
+    Image after = gpu && prepare(gpu, frame) ? snapshot(gpu, visibility, 12, 8) : (Image){0};
+    int fall = 0;
+    if (!before.data || !after.data)
+        errors++;
+    else {
+        /* 정지한 구름·안개는 두 장면에서 같으므로, 한 장면에서만 진한 화소(빗줄기가 있던 자리와 새로 온 자리)를
+           뽑아 이전 자리를 얼마나 옮겨야 새 자리와 겹치는지 찾습니다. */
+        const Color *b0 = before.data, *b1 = after.data;
+        int best = -1;
+        for (int dy = -12; dy <= 12; dy++)
+            for (int dx = -3; dx <= 3; dx++) {
+                int matches = 0;
+                for (int y = 16; y < 112; y++)
+                    for (int x = 16; x < 176; x++) {
+                        int was = b0[y * before.width + x].a > b1[y * before.width + x].a + 15;
+                        int q = (y + dy) * after.width + x + dx;
+                        int now = b1[q].a > b0[q].a + 15;
+                        matches += was && now;
+                    }
+                if (matches > best) {
+                    best = matches;
+                    fall = dy;
+                }
+            }
+    }
+    errors += fall < 2;
+    checks++;
+    frame.rain = 0;
     errors += castle_gpu_live_objects() != stable;
     checks++;
-    Image *images[] = {&hidden, &repeat, &remembered, &edge, &animated, &seeded, &shifted, &night};
-    for (int i = 0; i < 8; i++)
+    Image *images[] = {&hidden, &repeat, &remembered, &edge, &animated, &seeded, &shifted, &night, &before, &after};
+    for (int i = 0; i < 10; i++)
         if (images[i]->data)
             UnloadImage(*images[i]);
     castle_gpu_destroy(gpu);
     errors += castle_gpu_live_objects() != 0;
     CloseWindow();
-    printf("GPU CLOUDS: checks=%d feather=%d clear=%d haze=%d parallax=%d errors=%d\n", checks, feather, clear,
-           hazy, parallax, errors);
+    printf("GPU CLOUDS: checks=%d feather=%d clear=%d haze=%d parallax=%d rain_fall=%d errors=%d\n", checks, feather,
+           clear, hazy, parallax, fall, errors);
     return errors ? 1 : 0;
 }

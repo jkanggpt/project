@@ -51,8 +51,9 @@ void game_test_tools_enter(GameApp *a, int active) {
     t->raid_type = CORE_THREAT_MONSTERS;
     strcpy(t->enemies, "12");
     if (active) {
+        /* 지도 전체 시야는 기본으로 끕니다. 탐험·구름 경계를 그대로 보고 필요할 때 켭니다. */
         t->flags = CORE_TEST_ENABLED | CORE_TEST_FREE_BUILD | CORE_TEST_INSTANT_BUILD |
-                   CORE_TEST_UNLOCK_BUILD | CORE_TEST_REVEAL | CORE_TEST_NO_RAIDS | CORE_TEST_SUSTAIN;
+                   CORE_TEST_UNLOCK_BUILD | CORE_TEST_NO_RAIDS | CORE_TEST_SUSTAIN;
         result(a, core_test_configure(a->session.world, t->flags, t->weather));
         sync_fields(a);
     }
