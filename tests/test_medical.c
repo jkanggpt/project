@@ -67,6 +67,37 @@ void test_services_water_and_medicine(void) {
     core_destroy(w);
 }
 
+/* 식사 때 배정된 우물의 물을 받으면 씻기도 합니다. 예전에는 물만 채워 우물에 따로 가지 않았고
+   위생이 0까지 떨어져 우물을 지은 영지도 행복이 12 깎였습니다. */
+void test_services_meal_water_hygiene(void) {
+    World *w = fx_services_fresh(21);
+    CHECK(w);
+    if (!w)
+        return;
+    Building *keep = world_keep(w);
+    Building *home = fx_services_facility(w, CORE_BLD_SHACK, keep->door_x + 2, keep->door_y + 2),
+             *well = fx_services_facility(w, CORE_BLD_WELL, keep->door_x + 4, keep->door_y + 2);
+    CHECK(home && well);
+    Villager *v = w->villagers[0];
+    entity_unlink_resident(v);
+    CHECK_EQ(entity_link_resident(home, v, w->defs.buildings[home->type].resident_slots), CORE_OK);
+    expansion_water_supply(w);
+    CHECK_EQ(v->water_building, well->id);
+    w->clock.tick = 4 * 144 + 66; /* 11:00, 잠자는 시각이 아님 */
+    w->bank.amount[CORE_RES_FOOD] = 50;
+    v->meal_day = exp_day(w) - 1;
+    v->water = 85; /* 80 이상이면 아침 우물 나들이는 하지 않습니다 */
+    v->hygiene = 0;
+    v->sick_ticks = 0;
+    expansion_people_tick(w);
+    v->at_target = 1; /* 식사 장소에 도착 */
+    expansion_people_tick(w);
+    CHECK_EQ(v->meal_day, exp_day(w));
+    CHECK_EQ(v->water, 100);
+    CHECK(v->hygiene >= 65);
+    core_destroy(w);
+}
+
 void test_content_medical_qualification(void) {
     World *w = fx_content_content_world(11);
     CHECK(w);

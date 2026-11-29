@@ -37,6 +37,7 @@ typedef struct Bridge {
     uint64_t baked_sprites, calibrated_sprites, estimated_sprites;
     double begin_time, submit_ms, render_ms, clouds_ms;
     Rectangle cull;
+    int lights_enabled, cursor_enabled;
 } Bridge;
 static Bridge bridge;
 /* 밤 주변광과 게임 지역광 배율입니다. 어두운 밤에서 불빛이 분명히 보이도록 함께 조정합니다. */
@@ -398,6 +399,15 @@ int game_gpu_begin(GameApp *app) {
     sky.intensity *= 1 - .72f * overcast;
     sky.ambient *= 1 - .18f * overcast;
     int sun_enabled = sky.intensity > .002f;
+    /* 그래픽 설정. 검수 장면은 사용자 설정과 관계없이 모든 효과를 켭니다. */
+    const GameSettings *g = &app->settings;
+    int all = review_enabled;
+    bridge.lights_enabled = all || g->gfx_lights;
+    bridge.cursor_enabled = all || g->gfx_cursor_light;
+    /* 지역 불빛을 끄면 밤에 아무것도 보이지 않으므로 밤 주변광을 조금 올립니다. */
+    if (!bridge.lights_enabled)
+        sky.ambient = fmaxf(sky.ambient, .15f);
+    int weather = all || g->gfx_weather, grass = all || g->gfx_grass;
     review_carried = 0;
     bridge.config = (CastleGpuFrame){.width = width,
                                      .height = height,
@@ -422,21 +432,24 @@ int game_gpu_begin(GameApp *app) {
                                      .view = review_view,
                                      .detail = 1.25f,
                                      .sun_enabled = sun_enabled,
-                                     .shadows = 1,
-                                     .foliage = !app->settings.low_effects,
+                                     .shadows = all || g->gfx_shadows > 0,
+                                     .simple_shadows = !all && g->gfx_shadows == 1,
+                                     .foliage = all || g->gfx_foliage,
                                      /* 상세 단계: 가장 멀리 본 1배율에서는 움직이는 풀 대신 정지한 풀을
                                         지면에 그려 풀 생성·인스턴스 비용을 없앱니다. */
-                                     .grass = !app->settings.low_effects && camera.pixel_scale >= 2,
-                                     .static_grass = app->settings.low_effects || camera.pixel_scale < 2,
+                                     .grass = grass && camera.pixel_scale >= 2,
+                                     .static_grass = !grass || camera.pixel_scale < 2,
                                      .grass_limit = camera.pixel_scale == 2 ? 6000 : 0,
                                      .low_detail = camera.pixel_scale <= 1,
-                                     .water = 1,
-                                     .rain = s->summary.weather == CORE_WEATHER_STORM  ? 1.0f
-                                             : s->summary.weather == CORE_WEATHER_RAIN ? .75f
-                                                                                       : 0,
-                                     .snow = s->summary.weather == CORE_WEATHER_SNOW ? .85f : 0,
+                                     .water = all || g->gfx_water,
+                                     .rain = !weather                                  ? 0
+                                             : s->summary.weather == CORE_WEATHER_STORM ? 1.0f
+                                             : s->summary.weather == CORE_WEATHER_RAIN  ? .75f
+                                                                                        : 0,
+                                     .snow = weather && s->summary.weather == CORE_WEATHER_SNOW ? .85f : 0,
+                                     .simple_clouds = !(all || g->gfx_clouds),
                                      .overcast = overcast,
-                                     .smoke = !app->settings.low_effects};
+                                     .smoke = all || g->gfx_smoke};
     if (!castle_gpu_begin(bridge.gpu, &bridge.config)) {
         bridge.error = 1;
         return 0;
@@ -637,6 +650,9 @@ static void add_caster(uint32_t owner, int dynamic, int kind, float x, float y, 
     (void)castle_gpu_caster(bridge.gpu, &c);
 }
 static void candidate(CastleGpuLight light) {
+    /* 그래픽 설정에서 지역 불빛을 끄면 등불·창·불의 빛을 넣지 않습니다(불꽃 그림은 남음). */
+    if (!bridge.lights_enabled)
+        return;
     light.color[3] *= GAME_LIGHT_GAIN;
     CastleGpuViewport v = castle_gpu_viewport(&bridge.config);
     float x = light.position[0], y = light.position[1] - light.position[2] * .9f, r = light.position[3];
@@ -835,7 +851,7 @@ int game_gpu_finish(void) {
         /* 움직이는 빛(tags[2]=1)이어야 고정 그림자 캐시를 매 프레임 무효화하지 않습니다. */
         CastleGpuLight light = {{p.x, p.y + 18, 20, 72}, {1.1f, .65f, .25f, 1.1f}, {0, 0, 1, 0xfffff1}};
         (void)castle_gpu_light(bridge.gpu, &light);
-    } else
+    } else if (bridge.cursor_enabled)
         cursor_light(bridge.app);
     castle_gpu_terrain_layers(bridge.gpu, bridge.terrain, bridge.terrain_extra, bridge.config.map_width,
                               bridge.config.map_height);

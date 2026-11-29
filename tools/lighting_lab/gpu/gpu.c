@@ -35,6 +35,9 @@
 #define GPU_LIGHT_TILE_LIMIT 254
 #define GPU_SHADOW_LIGHTS 16
 #define GPU_CHUNK 128
+/* 지형 장 아틀라스 한 변의 최대 칸 수(32칸 = 4096화소, RGBA16F 128MiB)와 장 수 한도입니다. */
+#define GPU_PAGE_SIDE_LIMIT 32
+#define GPU_PAGE_LIMIT (GPU_PAGE_SIDE_LIMIT * GPU_PAGE_SIDE_LIMIT)
 #define GPU_TIMER_COUNT 5
 #define GPU_TIMER_FRAMES 4
 
@@ -75,6 +78,12 @@ struct CastleGpu {
     CastleGpuFootprint *footprints;
     int footprint_count, footprint_capacity;
     GpuBuffer footprint_buffer;
+    /* 지도 칸(16화소)마다 닿는 받침 번호 최대 세 개(uvec4: 개수, 번호×3)입니다. 지형 화소가 화면의 모든
+       받침을 돌지 않게 합니다. 개수가 3을 넘는 칸만 전체를 돕니다. */
+    uint32_t *footprint_cells;
+    size_t footprint_cell_count;
+    uint64_t footprint_key;
+    GpuBuffer footprint_cell_buffer;
     /* 물 장애물·바람 밀기에 필요한 작은 차폐체만 모은 목록. 화소마다 전체 차폐체를 돌지 않게 합니다. */
     CastleGpuCaster *water_casters, *wind_casters;
     int water_count, wind_count, water_capacity, wind_capacity;
@@ -107,9 +116,10 @@ struct CastleGpu {
     unsigned int smoke_framebuffer;
     Texture2D terrain_fields;
     uint32_t *page_table;
-    int page_columns, page_rows, page_keys[64];
-    unsigned char page_dirty[64];
-    uint64_t page_used[64];
+    /* 지형 장 아틀라스: 한 변 page_side 칸(128화소 청크)으로 화면에 보이는 청크 수에 맞춰 커집니다. */
+    int page_columns, page_rows, page_side, page_keys[GPU_PAGE_LIMIT];
+    unsigned char page_dirty[GPU_PAGE_LIMIT];
+    uint64_t page_used[GPU_PAGE_LIMIT];
     unsigned int framebuffer, output_framebuffer, vao;
     GpuProgram fields, geometry, grass, particles, bins, cache, lighting, smoke;
     GpuProgram terrain_compute, terrain_graphics;
@@ -631,7 +641,8 @@ void castle_gpu_destroy(CastleGpu *gpu) {
                             &gpu->page_buffer,    &gpu->grass_counts,        &gpu->grass_offsets,
                             &gpu->grass_sums,     &gpu->grass_group_offsets, &gpu->contact_columns,
                             &gpu->light_tiles,    &gpu->static_tiles,        &gpu->fog_buffer,
-                            &gpu->footprint_buffer, &gpu->water_buffer,  &gpu->wind_buffer};
+                            &gpu->footprint_buffer, &gpu->water_buffer,  &gpu->wind_buffer,
+                            &gpu->footprint_cell_buffer};
     for (size_t i = 0; i < sizeof(buffers) / sizeof(buffers[0]); i++)
         buffer_free(gpu, buffers[i]);
     GpuProgram *programs[] = {
@@ -654,6 +665,7 @@ void castle_gpu_destroy(CastleGpu *gpu) {
     free(gpu->light_scratch);
     free(gpu->light_keys);
     free(gpu->footprints);
+    free(gpu->footprint_cells);
     free(gpu->fog_words);
     free(gpu->sprites);
     free(gpu->casters);
@@ -801,6 +813,53 @@ int castle_gpu_light(CastleGpu *gpu, const CastleGpuLight *light) {
     gpu->lights[gpu->light_count++] = *light;
     return 1;
 }
+/* 받침 칸 목록을 받침이 바뀐 프레임에만 다시 만들어 올립니다. 받침 영향(사각형 ±12화소, 문 앞 포함)이
+   닿는 모든 칸에 번호를 넣습니다. */
+static int footprint_cells_update(CastleGpu *gpu) {
+    int width = gpu->frame.map_width, height = gpu->frame.map_height;
+    if (width <= 0 || height <= 0)
+        return 1;
+    uint64_t key = hash_bytes(UINT64_C(1469598103934665603), &width, sizeof(width));
+    key = hash_bytes(key, &height, sizeof(height));
+    key = hash_bytes(key, gpu->footprints, (size_t)gpu->footprint_count * sizeof(*gpu->footprints));
+    size_t cells = (size_t)width * (size_t)height;
+    if (key == gpu->footprint_key && cells == gpu->footprint_cell_count && gpu->footprint_cell_buffer.id)
+        return 1;
+    if (cells != gpu->footprint_cell_count) {
+        uint32_t *grid = realloc(gpu->footprint_cells, cells * 4 * sizeof(*grid));
+        if (!grid)
+            return 0;
+        gpu->footprint_cells = grid;
+        gpu->footprint_cell_count = cells;
+    }
+    memset(gpu->footprint_cells, 0, cells * 4 * sizeof(*gpu->footprint_cells));
+    for (int i = 0; i < gpu->footprint_count; i++) {
+        const float *r = gpu->footprints[i].rect;
+        int x0 = (int)floorf((r[0] - 13) / 16), y0 = (int)floorf((r[1] - 13) / 16);
+        int x1 = (int)floorf((r[0] + r[2] + 13) / 16), y1 = (int)floorf((r[1] + r[3] + 13) / 16);
+        if (x0 < 0)
+            x0 = 0;
+        if (y0 < 0)
+            y0 = 0;
+        if (x1 >= width)
+            x1 = width - 1;
+        if (y1 >= height)
+            y1 = height - 1;
+        for (int y = y0; y <= y1; y++)
+            for (int x = x0; x <= x1; x++) {
+                uint32_t *entry = &gpu->footprint_cells[((size_t)y * (size_t)width + (size_t)x) * 4];
+                if (entry[0] < 3)
+                    entry[1 + entry[0]] = (uint32_t)i;
+                entry[0]++;
+            }
+    }
+    if (!buffer_reserve(gpu, &gpu->footprint_cell_buffer, cells * 4 * sizeof(uint32_t)))
+        return 0;
+    rlUpdateShaderBuffer(gpu->footprint_cell_buffer.id, gpu->footprint_cells,
+                         (unsigned int)(cells * 4 * sizeof(uint32_t)), 0);
+    gpu->footprint_key = key;
+    return 1;
+}
 int castle_gpu_footprint(CastleGpu *gpu, const CastleGpuFootprint *footprint) {
     if (!gpu || !footprint ||
         !reserve((void **)&gpu->footprints, &gpu->footprint_capacity, gpu->footprint_count + 1,
@@ -857,7 +916,7 @@ void castle_gpu_terrain_layers(CastleGpu *gpu, const unsigned char *cells, const
             if (gpu->terrain_words[i] == word)
                 continue;
             int x = (int)(i % (size_t)width) * 16, y = (int)(i / (size_t)width) * 16;
-            for (int page = 0; page < 64; page++) {
+            for (int page = 0; page < gpu->page_side * gpu->page_side; page++) {
                 int page_key = gpu->page_keys[page] - 1;
                 if (page_key < 0)
                     continue;
@@ -886,11 +945,26 @@ static void terrain_uniforms(CastleGpu *gpu, GpuProgram program) {
     rlBindShaderBuffer(gpu->page_buffer.id, 4);
     glUniform2i(glGetUniformLocation(program.id, "uMapCells"), gpu->frame.map_width, gpu->frame.map_height);
     glUniform2i(glGetUniformLocation(program.id, "uFieldChunks"), gpu->page_columns, gpu->page_rows);
+    uniform_i(program, "uPageSide", gpu->page_side);
     sampler(program, "uTerrainFields", gpu->terrain_fields, 5);
 }
 static int terrain_update(CastleGpu *gpu) {
     int columns = (gpu->world_width + 127) / 128, rows = (gpu->world_height + 127) / 128;
-    if (columns != gpu->page_columns || rows != gpu->page_rows) {
+    float right = gpu->frame.origin[0] + gpu->width / gpu->frame.scale;
+    float bottom = gpu->frame.origin[1] + gpu->height / gpu->frame.scale;
+    int x0 = (int)fmaxf(0, floorf((gpu->frame.origin[0] - 24) / 128));
+    int y0 = (int)fmaxf(0, floorf((gpu->frame.origin[1] - 24) / 128));
+    int x1 = (int)fminf((float)columns - 1, floorf((right + 24) / 128));
+    int y1 = (int)fminf((float)rows - 1, floorf((bottom + 24) / 128));
+    /* 멀리 본 화면(1배율)에서도 보이는 청크가 모두 아틀라스에 들어가도록 한 변을 8→16→24→32칸으로
+       늘립니다. 넘치면 화면 지형을 매 화소 다시 계산해야 해서 멀리 볼 때 크게 느려졌습니다.
+       줄이지는 않아 확대·축소를 오갈 때 다시 계산하지 않습니다. */
+    int needed = (x1 >= x0 && y1 >= y0) ? (x1 - x0 + 1) * (y1 - y0 + 1) : 0, side = gpu->page_side;
+    if (side < 8)
+        side = 8;
+    while (side < GPU_PAGE_SIDE_LIMIT && side * side < needed)
+        side += 8;
+    if (columns != gpu->page_columns || rows != gpu->page_rows || side != gpu->page_side) {
         uint32_t *table = calloc((size_t)columns * rows, sizeof(*table));
         if (!table)
             return 0;
@@ -900,32 +974,31 @@ static int terrain_update(CastleGpu *gpu) {
         gpu->page_rows = rows;
         memset(gpu->page_keys, 0, sizeof(gpu->page_keys));
         memset(gpu->page_used, 0, sizeof(gpu->page_used));
+        memset(gpu->page_dirty, 1, sizeof(gpu->page_dirty));
+        if (side != gpu->page_side)
+            texture_free(gpu, &gpu->terrain_fields);
+        gpu->page_side = side;
     }
+    int capacity = side * side;
     if (!gpu->terrain_fields.id)
-        gpu->terrain_fields = texture_new(gpu, 1536, 1536, PIXELFORMAT_UNCOMPRESSED_R16G16B16A16);
+        gpu->terrain_fields = texture_new(gpu, side * GPU_CHUNK, side * GPU_CHUNK, PIXELFORMAT_UNCOMPRESSED_R16G16B16A16);
     if (!gpu->terrain_fields.id ||
         !buffer_reserve(gpu, &gpu->page_buffer, (size_t)columns * rows * sizeof(uint32_t)))
         return 0;
     terrain_uniforms(gpu, gpu->terrain_compute);
     rlBindImageTexture(gpu->terrain_fields.id, 0, gpu->terrain_fields.format, false);
-    float right = gpu->frame.origin[0] + gpu->width / gpu->frame.scale;
-    float bottom = gpu->frame.origin[1] + gpu->height / gpu->frame.scale;
-    int x0 = (int)fmaxf(0, floorf((gpu->frame.origin[0] - 24) / 128));
-    int y0 = (int)fmaxf(0, floorf((gpu->frame.origin[1] - 24) / 128));
-    int x1 = (int)fminf((float)columns - 1, floorf((right + 24) / 128));
-    int y1 = (int)fminf((float)rows - 1, floorf((bottom + 24) / 128));
     int cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, selected = 0;
     uint64_t stamp = gpu->stats.frames + 1;
-    /* 가까운 청크를 먼저 고정해 확대 1배에서도 상주 한도를 지킵니다. */
-    for (int ring = 0; ring <= columns + rows && selected < 64; ring++)
-        for (int y = y0; y <= y1 && selected < 64; y++)
-            for (int x = x0; x <= x1 && selected < 64; x++) {
+    /* 가까운 청크를 먼저 고정해 아틀라스 한도를 넘는 화면(아주 큰 해상도)에서도 가운데를 지킵니다. */
+    for (int ring = 0; ring <= columns + rows && selected < capacity; ring++)
+        for (int y = y0; y <= y1 && selected < capacity; y++)
+            for (int x = x0; x <= x1 && selected < capacity; x++) {
                 if (abs(x - cx) > ring || abs(y - cy) > ring || (abs(x - cx) != ring && abs(y - cy) != ring))
                     continue;
                 int key = y * columns + x, slot = (int)gpu->page_table[key] - 1;
                 if (slot < 0) {
                     uint64_t oldest = UINT64_MAX;
-                    for (int i = 0; i < 64; i++)
+                    for (int i = 0; i < capacity; i++)
                         if (gpu->page_used[i] < oldest) {
                             oldest = gpu->page_used[i];
                             slot = i;
@@ -941,9 +1014,9 @@ static int terrain_update(CastleGpu *gpu) {
                 if (!gpu->page_dirty[slot])
                     continue;
                 glUniform2i(glGetUniformLocation(gpu->terrain_compute.id, "uChunk"), x, y);
-                glUniform2i(glGetUniformLocation(gpu->terrain_compute.id, "uPageOffset"), slot % 8 * 192,
-                            slot / 8 * 192);
-                rlComputeShaderDispatch(24, 24, 1);
+                glUniform2i(glGetUniformLocation(gpu->terrain_compute.id, "uPageOffset"), slot % side * GPU_CHUNK,
+                            slot / side * GPU_CHUNK);
+                rlComputeShaderDispatch(GPU_CHUNK / 8, GPU_CHUNK / 8, 1);
                 gpu->page_dirty[slot] = 0;
             }
     rlUpdateShaderBuffer(gpu->page_buffer.id, gpu->page_table,
@@ -1353,6 +1426,8 @@ int castle_gpu_render(CastleGpu *gpu) {
                              (unsigned int)((size_t)gpu->footprint_count * sizeof(*gpu->footprints)), 0);
     else if (gpu->footprint_count)
         gpu->failed = 1;
+    if (gpu->footprint_count && !footprint_cells_update(gpu))
+        gpu->failed = 1;
     if (gpu->emitter_count)
         rlUpdateShaderBuffer(gpu->emitter_buffer.id, gpu->emitters,
                              (unsigned int)((size_t)gpu->emitter_count * sizeof(*gpu->emitters)), 0);
@@ -1481,6 +1556,9 @@ int castle_gpu_render(CastleGpu *gpu) {
         uniform_i(p, "uGroundCasterCount", gpu->water_count);
         rlBindShaderBuffer(gpu->water_buffer.id, 6);
         uniform_i(p, "uFootprintCount", gpu->footprint_buffer.id ? gpu->footprint_count : 0);
+        uniform_i(p, "uFootprintCells", gpu->footprint_cell_buffer.id != 0 && gpu->footprint_count > 0);
+        if (gpu->footprint_cell_buffer.id)
+            rlBindShaderBuffer(gpu->footprint_cell_buffer.id, 5);
         uniform_i(p, "uStaticGrass", gpu->frame.static_grass);
         if (gpu->footprint_buffer.id)
             rlBindShaderBuffer(gpu->footprint_buffer.id, 7);
@@ -1511,14 +1589,17 @@ int castle_gpu_render(CastleGpu *gpu) {
     glMemoryBarrier(GL_FRAMEBUFFER_BARRIER_BIT | GL_TEXTURE_FETCH_BARRIER_BIT);
     timer_end();
     timer_start(gpu, 2);
-    shadow_uniforms(gpu, gpu->bins);
-    uniform_i(gpu->bins, "uPass", 0);
-    rlComputeShaderDispatch((unsigned int)(gpu->tile_width * gpu->tile_height + 63) / 64, 1, 1);
-    glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
-    uniform_i(gpu->bins, "uPass", 1);
-    if (gpu->caster_count)
-        rlComputeShaderDispatch((unsigned int)(gpu->caster_count + 63) / 64, 1, 1);
-    glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+    /* 그림자를 끄면 차폐체 칸 목록을 만들지 않습니다(조명은 uShadows=0이면 목록을 읽지 않습니다). */
+    if (gpu->frame.shadows) {
+        shadow_uniforms(gpu, gpu->bins);
+        uniform_i(gpu->bins, "uPass", 0);
+        rlComputeShaderDispatch((unsigned int)(gpu->tile_width * gpu->tile_height + 63) / 64, 1, 1);
+        glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+        uniform_i(gpu->bins, "uPass", 1);
+        if (gpu->caster_count)
+            rlComputeShaderDispatch((unsigned int)(gpu->caster_count + 63) / 64, 1, 1);
+        glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+    }
     glUseProgram(gpu->light_bins.id);
     rlBindShaderBuffer(gpu->light_buffer.id, 1);
     rlBindShaderBuffer(gpu->light_tiles.id, 3);
@@ -1539,7 +1620,7 @@ int castle_gpu_render(CastleGpu *gpu) {
     uniform_f(gpu->lighting, "uTime", gpu->frame.time);
     uniform_f(gpu->lighting, "uOvercast", gpu->frame.overcast);
     uniform_i(gpu->lighting, "uWater", gpu->frame.water);
-    uniform_i(gpu->lighting, "uLowDetail", gpu->frame.low_detail);
+    uniform_i(gpu->lighting, "uLowDetail", gpu->frame.low_detail || gpu->frame.simple_shadows);
     sampler(gpu->lighting, "uAlbedo", gpu->gbuffer[0], 0);
     sampler(gpu->lighting, "uNormalHeight", gpu->gbuffer[1], 1);
     sampler(gpu->lighting, "uMaterial", gpu->gbuffer[2], 2);
@@ -1725,7 +1806,7 @@ Texture2D castle_gpu_clouds(CastleGpu *gpu, const unsigned char *visibility, int
     uniform_f(gpu->fog, "uSnow", gpu->frame.snow);
     uniform_i(gpu->fog, "uSunEnabled", gpu->frame.sun_enabled);
     /* 가장 멀리 본 1배율에서는 2×2 화소를 한 번에 계산합니다. */
-    int block = gpu->frame.low_detail ? 2 : 1;
+    int block = gpu->frame.low_detail || gpu->frame.simple_clouds ? 2 : 1;
     uniform_i(gpu->fog, "uBlock", block);
     rlComputeShaderDispatch((unsigned int)((view.width + block - 1) / block + 7) / 8,
                             (unsigned int)((view.height + block - 1) / block + 7) / 8, 1);
@@ -1773,7 +1854,7 @@ size_t castle_gpu_grass_snapshot(CastleGpu *gpu, uint32_t *seeds, size_t capacit
 int castle_gpu_validate_scenery(CastleGpu *gpu) {
     if (!gpu || !gpu->frame.natural || castle_gpu_validate(gpu))
         return 1;
-    int errors = 0, contact_columns = 0, species_mask = 0, root_errors = 0, halo_errors = 0;
+    int errors = 0, contact_columns = 0, species_mask = 0, root_errors = 0, seam_errors = 0;
     float contact_error = 0, meadow_min = 100, meadow_max = 0;
     Image contacts = LoadImageFromTexture(gpu->contact_atlas);
     Image fields = LoadImageFromTexture(gpu->terrain_fields);
@@ -1866,16 +1947,17 @@ int castle_gpu_validate_scenery(CastleGpu *gpu) {
             int chunk_x = (int)x / 128, chunk_y = (int)y / 128;
             int page = (int)gpu->page_table[chunk_y * gpu->page_columns + chunk_x] - 1;
             if (page >= 0) {
-                int px = page % 8 * 192 + (int)x - chunk_x * 128 + 32;
-                int py = page / 8 * 192 + (int)y - chunk_y * 128 + 32;
+                int px = page % gpu->page_side * GPU_CHUNK + (int)x - chunk_x * GPU_CHUNK;
+                int py = page / gpu->page_side * GPU_CHUNK + (int)y - chunk_y * GPU_CHUNK;
                 const uint16_t *sample = (const uint16_t *)fields.data + ((size_t)py * fields.width + px) * 4;
                 root_errors += half_value(sample[0]) < 1.499f || half_value(sample[1]) < 2.499f;
             }
         }
     }
     free(plants);
-    int pixel_bytes = GetPixelDataSize(1, 1, fields.format);
-    for (int page = 0; page < 64; page++) {
+    /* 이웃 장의 맞닿은 열·행은 같은 연속 거리장의 이웃 화소이므로 값이 크게 다르면 장이 아틀라스의
+       엉뚱한 자리에 놓인 것입니다(장 사이 이음매 검사). */
+    for (int page = 0; page < gpu->page_side * gpu->page_side; page++) {
         int key = gpu->page_keys[page] - 1;
         if (key < 0 || gpu->page_dirty[page])
             continue;
@@ -1887,18 +1969,21 @@ int castle_gpu_validate_scenery(CastleGpu *gpu) {
             int next = (int)gpu->page_table[next_y * gpu->page_columns + next_x] - 1;
             if (next < 0 || gpu->page_dirty[next])
                 continue;
-            for (int y = 0; y < (direction ? 64 : 192); y++)
-                for (int x = 0; x < (direction ? 192 : 64); x++) {
-                    size_t a = (size_t)(page / 8 * 192 + y + (direction ? 128 : 0)) * fields.width +
-                               page % 8 * 192 + x + (direction ? 0 : 128);
-                    size_t b = (size_t)(next / 8 * 192 + y) * fields.width + next % 8 * 192 + x;
-                    halo_errors +=
-                        memcmp((unsigned char *)fields.data + a * pixel_bytes,
-                               (unsigned char *)fields.data + b * pixel_bytes, (size_t)pixel_bytes) != 0;
+            for (int i = 0; i < GPU_CHUNK; i++) {
+                int ax = page % gpu->page_side * GPU_CHUNK + (direction ? i : GPU_CHUNK - 1),
+                    ay = page / gpu->page_side * GPU_CHUNK + (direction ? GPU_CHUNK - 1 : i);
+                int bx = next % gpu->page_side * GPU_CHUNK + (direction ? i : 0),
+                    by = next / gpu->page_side * GPU_CHUNK + (direction ? 0 : i);
+                const uint16_t *a = (const uint16_t *)fields.data + ((size_t)ay * fields.width + ax) * 4;
+                const uint16_t *b = (const uint16_t *)fields.data + ((size_t)by * fields.width + bx) * 4;
+                for (int channel = 0; channel < 3; channel++) {
+                    float va = fminf(24, half_value(a[channel])), vb = fminf(24, half_value(b[channel]));
+                    seam_errors += fabsf(va - vb) > 6.0f;
                 }
+            }
         }
     }
-    errors += root_errors + halo_errors;
+    errors += root_errors + seam_errors;
     int ao_proxy_errors = 0;
     for (int i = 0; i < gpu->caster_count; i++)
         if ((gpu->casters[i].tags[3] & 1u) && gpu->casters[i].contact_profile[0] < .5f)
@@ -1915,9 +2000,9 @@ int castle_gpu_validate_scenery(CastleGpu *gpu) {
         errors += command[1] == 0 || (species_mask & 2) == 0 || (species_mask & (species_mask - 1)) == 0 ||
                   meadow_min < 5.6f || meadow_max > 13.2f;
     printf("GPU NATURAL: contact_columns=%d contact_error=%.4f roots=%u root_errors=%d species_mask=%d "
-           "meadow=%.1f..%.1f halo_errors=%d errors=%d\n",
+           "meadow=%.1f..%.1f seam_errors=%d errors=%d\n",
            contact_columns, contact_error, command[1], root_errors, species_mask, meadow_min, meadow_max,
-           halo_errors, errors);
+           seam_errors, errors);
     UnloadImage(contacts);
     UnloadImage(fields);
     return errors != 0;

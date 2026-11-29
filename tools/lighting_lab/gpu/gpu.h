@@ -74,6 +74,10 @@ typedef struct CastleGpuFrame {
     /* 해가 움직일 때 한 프레임에 다시 계산할 정적 그림자 청크의 최소 수(보이는 청크의 1/8보다 작으면 늘림).
        0이면 제한 없음(검사·실험실). */
     int cache_budget;
+    /* 1이면 구름을 2×2 화소 묶음으로 계산하고 맨 위층을 생략합니다(그래픽 설정의 구름 세부 끔). */
+    int simple_clouds;
+    /* 1이면 그림자를 캐시(고정 차폐체의 해·가까운 고정 불빛)로만 계산합니다(그래픽 설정의 그림자 "간단"). */
+    int simple_shadows;
 } CastleGpuFrame;
 typedef struct CastleGpuViewport {
     int width, height, scale;

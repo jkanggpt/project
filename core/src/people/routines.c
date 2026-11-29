@@ -267,6 +267,14 @@ static int well_near(const World *w, const Villager *v) {
     (void)w;
     return v->water_building != 0;
 }
+/* 배정된 우물의 물을 마시고 씻습니다. 식사 때 함께 물을 받아도 같은 규칙을 써야 합니다. 예전에는 식사 때
+   물만 채워 물이 80 아래로 내려가지 않았고, 따로 우물에 가지 않아 위생이 0까지 떨어졌습니다(행복 −12). */
+static void drink_at_well(World *w, Villager *v) {
+    v->water = 100;
+    expansion_mood_event(w, v, 1, 1, 0, 12, 3);
+    if (v->hygiene < 65)
+        v->hygiene = 65;
+}
 int expansion_available_housing(World *w) {
     int i, j, total = 0;
     int *remaining = w->expansion->queue;
@@ -709,10 +717,8 @@ void expansion_people_tick(World *w) {
                 else
                     w->expansion->manor_visits++;
                 v->hub_revision = -1;
-                if (well_near(w, v)) {
-                    v->water = 100;
-                    expansion_mood_event(w, v, 1, 1, 0, 12, 3);
-                }
+                if (well_near(w, v))
+                    drink_at_well(w, v);
             }
             if (v->meal_day < exp_day(w) && (minute < 480 || expansion_bank_have(w, CORE_RES_FOOD) >= 1000))
                 continue;
@@ -722,12 +728,8 @@ void expansion_people_tick(World *w) {
             if (well) {
                 to_building(w, v, CORE_VS_IDLE, well, keep);
                 v->inside_building = 0;
-                if (v->at_target) {
-                    v->water = 100;
-                    expansion_mood_event(w, v, 1, 1, 0, 12, 3);
-                    if (v->hygiene < 65)
-                        v->hygiene = 65;
-                }
+                if (v->at_target)
+                    drink_at_well(w, v);
                 continue;
             }
         }

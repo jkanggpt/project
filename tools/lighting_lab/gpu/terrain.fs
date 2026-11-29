@@ -39,23 +39,38 @@ float roundedBox(vec2 p,vec4 rect,float radius){
     vec2 q=abs(p-center)-extent+radius;
     return length(max(q,vec2(0)))+min(max(q.x,q.y),0.0)-radius;
 }
-/* 실제 받침과 문 앞을 따라 닳은 흙. 잡음으로 테두리를 흩고 화소 디더로 끊어 각진 사각형을 피합니다. */
+layout(std430,binding=5) readonly buffer FootprintCells { uvec4 footprintCells[]; };
+uniform int uFootprintCells;
+/* 받침 하나의 닳은 흙 정도입니다. */
+float footprintAmount(int i,vec2 p,float jitter){
+    Footprint f=footprints[i];
+    if(p.x<f.rect.x-12.0||p.y<f.rect.y-12.0||p.x>f.rect.x+f.rect.z+12.0||p.y>f.rect.y+f.rect.w+12.0)return 0.0;
+    bool plot=f.settings.w>.5;
+    float d=roundedBox(p,f.rect,plot?2.0:min(5.0,min(f.rect.z,f.rect.w)*.4))+jitter*(plot?.6:1.0);
+    float amount=1.0-smoothstep(plot?-1.0:-2.0,plot?2.5:3.5,d);
+    if(!plot){
+        /* 문 앞의 밟힌 자리는 더 짙고 길쭉합니다. */
+        vec2 door=(p-f.settings.yz)/vec2(5.5,4.0);
+        amount=max(amount,1.0-smoothstep(.55,1.25,length(door)+jitter*.08));
+    }
+    return amount*f.settings.x;
+}
+/* 실제 받침과 문 앞을 따라 닳은 흙. 잡음으로 테두리를 흩고 화소 디더로 끊어 각진 사각형을 피합니다.
+   칸 목록이 있으면 그 칸에 닿는 받침(최대 셋)만 봅니다. */
 float footprintWear(vec2 p){
     float wear=0.0;
     float jitter=(noiseValue(p/5.0)-.5)*3.0+(noiseValue(p/13.0+3.7)-.5)*4.5;
-    for(int i=0;i<uFootprintCount;i++){
-        Footprint f=footprints[i];
-        if(p.x<f.rect.x-12.0||p.y<f.rect.y-12.0||p.x>f.rect.x+f.rect.z+12.0||p.y>f.rect.y+f.rect.w+12.0)continue;
-        bool plot=f.settings.w>.5;
-        float d=roundedBox(p,f.rect,plot?2.0:min(5.0,min(f.rect.z,f.rect.w)*.4))+jitter*(plot?.6:1.0);
-        float amount=1.0-smoothstep(plot?-1.0:-2.0,plot?2.5:3.5,d);
-        if(!plot){
-            /* 문 앞의 밟힌 자리는 더 짙고 길쭉합니다. */
-            vec2 door=(p-f.settings.yz)/vec2(5.5,4.0);
-            amount=max(amount,1.0-smoothstep(.55,1.25,length(door)+jitter*.08));
+    if(uFootprintCells!=0){
+        ivec2 cell=ivec2(floor(p/16.0));
+        uvec4 entry=footprintCells[cell.y*uMapCells.x+cell.x];
+        if(entry.x<=3u){
+            if(entry.x>0u)wear=max(wear,footprintAmount(int(entry.y),p,jitter));
+            if(entry.x>1u)wear=max(wear,footprintAmount(int(entry.z),p,jitter));
+            if(entry.x>2u)wear=max(wear,footprintAmount(int(entry.w),p,jitter));
+            return wear;
         }
-        wear=max(wear,amount*f.settings.x);
     }
+    for(int i=0;i<uFootprintCount;i++)wear=max(wear,footprintAmount(i,p,jitter));
     return wear;
 }
 layout(location=0) out vec4 outAlbedo;
@@ -158,7 +173,8 @@ void main(){
     if(bank>0.0&&uFootprintCount>0){
         bool near=false;
         ivec2 at=ivec2(floor(p/16.0));
-        for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++)near=near||(terrainAt(at+ivec2(x,y))&256u)!=0u;
+        if(uFootprintCells!=0)near=footprintCells[at.y*uMapCells.x+at.x].x>0u;
+        else for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++)near=near||(terrainAt(at+ivec2(x,y))&256u)!=0u;
         if(near){
             float wear=footprintWear(p);
             float dither=bayerValue(ivec2(p));

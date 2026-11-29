@@ -27,7 +27,8 @@ typedef enum GamePanel {
     PANEL_ASSIGN,
     PANEL_OUTCOME,
     PANEL_CONFIRM,
-    PANEL_TEST_TOOLS
+    PANEL_TEST_TOOLS,
+    PANEL_GRAPHICS
 } GamePanel;
 typedef struct GameNotice {
     char text[256];
@@ -50,6 +51,8 @@ typedef struct GameApp {
     int assign_shift, raid_scroll, status_height, notice_bottom, notice_top;
     int build_preview_x, build_preview_y;
     int selection_kind, selection_id, skill_tab, raid_alert_id, raid_alert_speed;
+    /* 같은 포식자에게 처음 쓰러졌을 때만 대응 안내를 한 번 보여 줍니다. */
+    int wildlife_hint_source;
     int autosave_day, autosave_pending, shown_outcome, save_count, backup_slot, confirm_action;
     char castle_name[CORE_NAME_BYTES], seed_text[32], message[512], confirm_text[512];
     char user_dir[GAME_PATH_BYTES], save_dir[GAME_PATH_BYTES], settings_path[GAME_PATH_BYTES];

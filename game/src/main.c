@@ -42,7 +42,7 @@ static void help(void) {
          "                                         조명 검수 장면 (저장하지 않음)\n"
          "  --screenshot file.png [--screen "
          "title|tutorial|tutorial_build|game|villagers|uniforms|farms|population|rotations|connections|"
-         "research|rank|market|load]\n"
+         "research|rank|market|load|graphics]\n"
          "  --frames N --autoplay --no-audio --width 1440 --height 900\n"
          u8"  --gpu-transitions N                  GPU 화면·자원 반복 검사\n"
          u8"  --test-tools-check N                 창작 도구·저장 격리 반복 검사\n"
@@ -208,7 +208,8 @@ static int options(int argc, char **argv, Options *o) {
         strcmp(o->screen, "tutorial_build") && strcmp(o->screen, "game") && strcmp(o->screen, "villagers") &&
         strcmp(o->screen, "population") && strcmp(o->screen, "rotations") &&
         strcmp(o->screen, "connections") && strcmp(o->screen, "research") && strcmp(o->screen, "rank") &&
-        strcmp(o->screen, "market") && strcmp(o->screen, "load") && strcmp(o->screen, "uniforms") &&
+        strcmp(o->screen, "market") && strcmp(o->screen, "load") && strcmp(o->screen, "graphics") &&
+        strcmp(o->screen, "uniforms") &&
         strcmp(o->screen, "farms") && strcmp(o->screen, "raid") && strcmp(o->screen, "alerts") &&
         strcmp(o->screen, "tower") && strcmp(o->screen, "assign") && strcmp(o->screen, "effects") &&
         strcmp(o->screen, "selection") && strcmp(o->screen, "demolition") && strcmp(o->screen, "workforce") &&
@@ -258,7 +259,8 @@ void game_app_open(GameApp *a, GamePanel panel) {
 void game_app_close(GameApp *a) {
     if (a->panel == PANEL_TITLE)
         return;
-    if (a->panel == PANEL_SETTINGS && !a->automated && !game_settings_save(&a->settings, a->settings_path))
+    if ((a->panel == PANEL_SETTINGS || a->panel == PANEL_GRAPHICS) && !a->automated &&
+        !game_settings_save(&a->settings, a->settings_path))
         game_app_notice(a, u8"설정 파일을 저장하지 못했습니다.");
     a->panel =
         a->panel_depth > 0 ? a->panel_stack[--a->panel_depth] : (a->in_game ? PANEL_NONE : PANEL_TITLE);
@@ -650,6 +652,12 @@ static void event(void *context, const CoreEventView *e) {
             n->y = e->d;
             n->has_position = 1;
         }
+    }
+    /* 야생 포식자는 같은 밭·일터로 돌아오는 주민을 계속 노립니다. 처음 쓰러졌을 때 막는 방법을 알려 줍니다. */
+    if (e->type == CORE_EVT_VILLAGER_DIED && e->b == CORE_DEATH_WILDLIFE && e->cause_kind == 2 &&
+        e->source_id != a->wildlife_hint_source) {
+        a->wildlife_hint_source = e->source_id;
+        game_app_notice(a, u8"포식자가 마을 근처에 머뭅니다. 사냥꾼 야영지·망루·병영을 일터 가까이 두어 막으세요.");
     }
     if (sound >= 0)
         game_sound(&a->assets, sound, a->settings.sfx_volume);
@@ -1118,6 +1126,8 @@ static void screenshot_screen(GameApp *a, const Options *o) {
         a->panel = PANEL_MARKET;
     else if (!strcmp(o->screen, "load"))
         a->panel = PANEL_LOAD;
+    else if (!strcmp(o->screen, "graphics"))
+        a->panel = PANEL_GRAPHICS;
 }
 static int compare_double(const void *left, const void *right) {
     double a = *(const double *)left, b = *(const double *)right;

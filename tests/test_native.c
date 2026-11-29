@@ -62,6 +62,23 @@ static void settings(void) {
                             strlen("master=nan\nsfx=4\nui_scale=999\n")));
     EXPECT(game_settings_load(&b, path));
     EXPECT(b.master_volume == 0.8f && b.sfx_volume == 0.8f && b.ui_scale == 1);
+    /* 그래픽 설정: 기본은 높음, 개별 항목은 저장·불러오기로 유지되고 사전 설정과 다르면 -1입니다. */
+    game_settings_default(&a);
+    EXPECT(game_settings_graphics_level(&a) == 2 && a.gfx_shadows == 2 && a.gfx_lights && !a.show_fps);
+    game_settings_graphics_preset(&b, 1);
+    EXPECT(game_settings_graphics_level(&b) == 1 && b.gfx_shadows == 1 && !b.gfx_grass && b.gfx_water);
+    a.gfx_water = 0;
+    a.show_fps = 1;
+    EXPECT(game_settings_graphics_level(&a) == -1);
+    EXPECT(game_settings_save(&a, path));
+    EXPECT(game_settings_load(&b, path));
+    EXPECT(b.gfx_water == 0 && b.gfx_shadows == 2 && b.show_fps == 1 && game_settings_graphics_level(&b) == -1);
+    game_settings_graphics_preset(&a, 0);
+    EXPECT(game_settings_graphics_level(&a) == 0 && !a.gfx_shadows && a.gfx_lights && a.low_effects);
+    /* 그래픽 항목이 없는 예전 파일의 "화면 효과: 낮음"은 낮음 사전 설정으로 옮깁니다. */
+    EXPECT(game_write_bytes(path, "low_effects=1\n", strlen("low_effects=1\n")));
+    EXPECT(game_settings_load(&b, path));
+    EXPECT(game_settings_graphics_level(&b) == 0 && b.low_effects == 1);
     (void)platform_remove_file(path);
 }
 static void session(const char *data) {

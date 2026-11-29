@@ -135,6 +135,7 @@ TEST_ENTRY(services_forecast_rng)
 TEST_ENTRY(services_bridge_and_boats)
 TEST_ENTRY(services_merchant_visit_and_save)
 TEST_ENTRY(services_water_and_medicine)
+TEST_ENTRY(services_meal_water_hygiene)
 TEST_ENTRY(services_hunter_retaliation)
 
 TEST_ENTRY(content_harvest_six_days)
