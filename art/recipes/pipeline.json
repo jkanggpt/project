@@ -22,6 +22,11 @@
       "implementation": "tools/art/residents.c"
     },
     {
+      "role": "uniform_alpha",
+      "implementation": "tools/art/uniform_alpha.c",
+      "policy": "비교 검수로 확정한 외부 배경6셀만; 밝은 의상·무기 보호"
+    },
+    {
       "role": "interface",
       "implementation": "tools/art/interface.c"
     },
@@ -32,6 +37,10 @@
     {
       "role": "production",
       "implementation": "tools/art/production.c"
+    },
+    {
+      "role": "wildlife",
+      "implementation": "tools/art/wildlife.c"
     },
     {
       "role": "sprite_materials",

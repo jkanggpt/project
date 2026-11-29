@@ -91,7 +91,8 @@ static int cmd_status(CliContext *context) {
         CoreGuideView guide;
         /* 튜토리얼 세이브를 콘솔에서 불러왔을 때도 같은 안내를 보여 줍니다 */
         if (core_guide_view(context->world, &guide) == CORE_OK && guide.active && !guide.finished) {
-            printf(u8"튜토리얼 %d/%d: %s — %s", (int)guide.step + 1, (int)guide.count, guide.title, guide.body);
+            printf(u8"튜토리얼 %d/%d: %s — %s", (int)guide.step + 1, (int)guide.count, guide.title,
+                   guide.body);
             if (guide.progress_need > 0)
                 printf(u8" (%s %d/%d)", guide.progress_label, (int)guide.progress, (int)guide.progress_need);
             printf("\n");
@@ -155,7 +156,7 @@ static int cmd_status(CliContext *context) {
         }
     }
     if (summary.tutorial_done != (1 << CORE_TUTORIAL_COUNT) - 1) {
-        printf(u8"목표   :");
+        printf(u8"초기 업적 (전체 목록·보상은 업적 메뉴):");
         for (i = 0; i < CORE_TUTORIAL_COUNT; i++) {
             printf(" [%s] %s", (summary.tutorial_done >> i) & 1 ? "v" : " ", fmt_tutorial_name(i));
         }
@@ -788,6 +789,31 @@ static int cmd_quit(CliContext *context) {
     return 1;
 }
 
+static int cmd_achievements(CliContext *context) {
+    CoreAchievementView list[CORE_ACHIEVEMENT_COUNT];
+    int count = 0;
+    int rc = core_achievement_list(context->world, list, CORE_ACHIEVEMENT_COUNT, &count);
+    if (rc != CORE_OK) {
+        printf("%s\n", fmt_result_message(rc));
+        return 1;
+    }
+    const char *states[4] = {u8"잠김", u8"진행 중", u8"보상 가능", u8"수령 완료"};
+    for (int i = 0; i < count; i++) {
+        CoreAchievementView *v = &list[i];
+        printf(u8"%2d. %s [%s] %d/%d · 금화%d 마정석%d · %s\n    %s\n", v->id, v->name, states[v->state],
+               v->current, v->target, v->reward_gold, v->reward_mana,
+               core_expansion_rank_name(v->unlock_rank), v->guide);
+    }
+    int id = 0, reason = 0;
+    if (!read_int(u8"받을 업적 번호 (0=돌아가기)", 0, CORE_ACHIEVEMENT_COUNT, &id))
+        return 0;
+    if (id) {
+        rc = core_achievement_claim(context->world, id, &reason);
+        printf("%s %s\n", fmt_result_message(rc), reason ? fmt_deny_reason(reason) : "");
+        cli_print_events(context->world);
+    }
+    return 1;
+}
 /* 메뉴 명령 표. 0번은 언제나 종료입니다 */
 static const CliCommand COMMANDS[] = {
     {u8"종료", cmd_quit, 0},
@@ -811,6 +837,7 @@ static const CliCommand COMMANDS[] = {
     {u8"건물 수리", cmd_repair, 1},
     {u8"연구", cmd_research, 1},
     {u8"승급", cmd_rank_up, 1},
+    {u8"업적 · 보상 받기", cmd_achievements, 1},
 };
 #define COMMAND_COUNT ((int)(sizeof(COMMANDS) / sizeof(COMMANDS[0])))
 

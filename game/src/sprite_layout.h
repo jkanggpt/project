@@ -8,6 +8,7 @@
 #define GAME_ACTOR_HEIGHT 24.0f
 #define GAME_VILLAGER_DESIGNS 48
 #define GAME_VILLAGER_DIRECTIONS 3
+#define GAME_ROTOR_FRAMES 3
 typedef enum GameFacing { FACE_DOWN, FACE_RIGHT, FACE_UP, FACE_LEFT } GameFacing;
 typedef struct GameSpriteFrame {
     int column, row, flip;
@@ -43,5 +44,8 @@ int game_walk_facing(float dx, float dy, int previous);
 int game_walk_frame(float distance, int moving);
 GameSpriteFrame game_villager_frame(int id, int facing, float distance, int moving);
 GameSpriteBox game_building_attachment(int type, int rotation);
+int game_animal_variant(int kind, int biome);
+int game_animal_variant_kind(int row);
+int game_work_effect_kind(int type);
 GameSpriteBox game_boat_seat(int boat_kind, int direction, int seat);
 #endif

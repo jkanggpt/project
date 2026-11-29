@@ -105,6 +105,7 @@ CORE_API int32_t core_test_rank(CoreWorld *w, int32_t rank) {
     w->rank_ready_announced = -1;
     w->expansion->promotion_state = w->expansion->promotion_target = 0;
     w->expansion->promotion_remaining = 0;
+    achievement_refresh(w);
     expansion_capacity(w);
     expansion_visibility(w);
     return CORE_OK;
@@ -149,6 +150,7 @@ CORE_API int32_t core_test_finish_buildings(CoreWorld *w) {
         b->build_progress = world_building_def(w, b->type)->build_ticks;
         b->completed_day = exp_day(w);
         events_push_building(&w->events, CORE_EVT_BUILDING_COMPLETED, b->id, b->type, b->x, b->y);
+        achievement_note_building(w, b->type);
     }
     expansion_capacity(w);
     expansion_rebuild(w);

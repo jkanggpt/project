@@ -31,7 +31,7 @@ _Static_assert(CORE_RES_COUNT == 15, "확장 자원 키와 뷰 크기를 맞춥�
 _Static_assert(sizeof(CoreSummaryView) % 4 == 0, "views must stay 4-byte aligned for 외부 호출자");
 _Static_assert(sizeof(CoreNewGameParams) == CORE_NAME_BYTES + 12, "unexpected padding in CoreNewGameParams");
 _Static_assert(CORE_MOOD_TERM_COUNT == 10, "mood terms changed: update 외부 호출자 strings");
-_Static_assert(CORE_LEDGER_COUNT == 14,
+_Static_assert(CORE_LEDGER_COUNT == 15,
                "ledger categories changed: update save format and 외부 호출자 strings");
 _Static_assert(CORE_MAX_RESEARCH <= 32, "research done flags are a 32-bit mask");
 _Static_assert(CORE_TUTORIAL_COUNT <= 31, "tutorial flags are a bit mask");

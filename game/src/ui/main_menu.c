@@ -357,7 +357,7 @@ void game_main_menu_title(GameApp *a) {
         ui_small(u, card.x + 16, card.y + 79, UI_MUTED, u8"새 게임이나 튜토리얼로 시작하세요.");
     }
     ui_small(u, x, h - 29, UI_MUTED, u8"위/아래 선택 · Enter 시작");
-    ui_small(u, w - 114, h - 29, UI_TEXT, u8"버전 1.2.4");
+    ui_small(u, w - 114, h - 29, UI_TEXT, u8"버전 1.2.5");
 }
 
 static void update_preview(GameApp *a) {

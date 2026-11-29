@@ -19,6 +19,9 @@ if(CASTLE_BUILD_TESTS)
   set_tests_properties(expansion_bot_rejects_unprotected PROPERTIES WILL_FAIL TRUE)
 endif()
 if(TARGET raylib)
+  add_executable(castle_uniform_alpha uniform_alpha_main.c art/uniform_alpha.c)
+  target_include_directories(castle_uniform_alpha PRIVATE ${PROJECT_SOURCE_DIR}/core/src)
+  target_link_libraries(castle_uniform_alpha PRIVATE castle_frontend raylib castle_warnings)
   add_executable(castle_art_pipeline art_pipeline.c art/trace.c art/image_ops.c art/base.c art/buildings.c art/nature.c art/scenery.c art/residents.c art/interface.c art/services.c art/production.c)
   target_include_directories(castle_art_pipeline PRIVATE ${PROJECT_SOURCE_DIR}/core/src)
   target_compile_definitions(castle_art_pipeline PRIVATE CASTLE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
@@ -39,7 +42,7 @@ target_link_libraries(castle_content_registry PRIVATE castle_core_static castle_
 
 # 조명 실험실과 아트 굽기는 같은 모양 정의를 사용합니다.
 if(TARGET raylib)
-  target_sources(castle_art_pipeline PRIVATE art/lighting_lab.c art/lighting_pixels.c art/gpu_scenery.c art/sprite_materials.c)
+  target_sources(castle_art_pipeline PRIVATE art/lighting_lab.c art/lighting_pixels.c art/gpu_scenery.c art/sprite_materials.c art/wildlife.c art/uniform_alpha.c)
   add_executable(castle_sprite_materials sprite_materials_main.c art/sprite_materials.c art/sprite_material_gallery.c art/trace.c)
   target_link_libraries(castle_sprite_materials PRIVATE castle_frontend raylib castle_warnings castle_asset_index)
   if(CASTLE_BUILD_TESTS)

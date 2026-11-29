@@ -292,6 +292,13 @@ uint64_t world_state_hash(const World *world) {
         hash = hash_i32(hash, world->guide.step);
         hash = hash_i32(hash, world->guide.flags);
     }
+    hash = hash_i32(hash, world->achievements.unlocked_rank);
+    for (i = 0; i < CORE_ACHIEVEMENT_COUNT; i++) {
+        hash = hash_i32(hash, world->achievements.completed[i]);
+        hash = hash_i32(hash, world->achievements.claimed[i]);
+    }
+    for (i = 0; i < ACH_TOTAL_COUNT; i++)
+        hash = hash_i32(hash, world->achievements.totals[i]);
     hash = hash_u64(hash, world->research.done);
     hash = hash_i32(hash, world->research.active);
     hash = hash_i32(hash, world->research.progress_milli);

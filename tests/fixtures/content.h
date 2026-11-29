@@ -155,7 +155,7 @@ static inline void fx_content_animal124(int kind) {
              !a.livestock && a.swim_milli > 0 && kind != 6 && kind != 21);
     w->expansion->water_cold[0] = 1;
     CHECK_EQ(expansion_animal_habitat(w, kind, 10, 10),
-             !a.livestock && a.swim_milli > 0 && kind != 13 && kind != 18);
+             !a.livestock && a.swim_milli > 0 && kind != 13 && kind != 18 && kind != 31 && kind != 36);
     core_destroy(w);
 }
 #endif

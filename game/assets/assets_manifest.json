@@ -634,9 +634,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "eac18c5823d6023234826f6160fa45ff1f51ffa87d12f8895cbdc78002f88fc2",
+      "sha256": "9fefe8485e736fcab378a0cd9a56292c1fd98e1f2dabeca35cddc13b9907e531",
       "stage_file": "settlement/uniform_camp.png",
-      "crc32": 3781604663,
+      "crc32": 3249850858,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/units/uniform_camp.png",
@@ -942,9 +942,9 @@
       "kind": "texture",
       "required": true,
       "width": 384,
-      "height": 3360,
+      "height": 3744,
       "columns": 4,
-      "rows": 35,
+      "rows": 39,
       "frames": 4,
       "content_keys": [
         "animal:0",
@@ -981,16 +981,20 @@
         "animal:31",
         "animal:32",
         "animal:33",
-        "animal:34"
+        "animal:34",
+        "animal:35",
+        "animal:36",
+        "animal:37",
+        "animal:38"
       ],
       "source": "art/art_manifest.json#animals.walk",
       "generated_by": "castle_art_pipeline",
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "8f389ac544ae2c1e4755926cf3191e271d7278365957196617afce3b856e2794",
+      "sha256": "f453180e2517c32ce23b1616593cad5a43ceab0150af6741b157e8f068a48256",
       "stage_file": "settlement/animal_walk.png",
-      "crc32": 156204752,
+      "crc32": 578615665,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/animals/walk.png",
@@ -1272,9 +1276,9 @@
       "kind": "texture",
       "required": true,
       "width": 384,
-      "height": 3360,
+      "height": 3744,
       "columns": 4,
-      "rows": 35,
+      "rows": 39,
       "frames": 4,
       "content_keys": [
         "animal:0",
@@ -1311,16 +1315,20 @@
         "animal:31",
         "animal:32",
         "animal:33",
-        "animal:34"
+        "animal:34",
+        "animal:35",
+        "animal:36",
+        "animal:37",
+        "animal:38"
       ],
       "source": "art/art_manifest.json#animals.young",
       "generated_by": "castle_art_pipeline",
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "534fca81016db3e2dc502a6518aaa1db217e94dab85520bc7503fef91e0e351f",
+      "sha256": "5bfd18a723cdc31b22f223111157806e3a73a0234da5eb27fd92a76b1ca9e37b",
       "stage_file": "settlement/animal_young.png",
-      "crc32": 2259853813,
+      "crc32": 3152822570,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/animals/young.png",
@@ -1347,9 +1355,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "aadfcbb83a64c56474ddcc7e1fb50d672c2e86408856eacacb501c83fb49cdcf",
+      "sha256": "38dffe0e705925e955bbbdca5221983facfec39df1c100123fcc069fd9d32b48",
       "stage_file": "settlement/irrigated_previews.png",
-      "crc32": 1639541314,
+      "crc32": 1771779035,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/irrigated_previews.png",
@@ -1458,11 +1466,11 @@
       "path": "buildings/windmill_blades_0.png",
       "kind": "texture",
       "required": true,
-      "width": 2048,
+      "width": 768,
       "height": 256,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "windmill_blades",
         "rotation:0"
@@ -1472,9 +1480,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "def65bc17b2b01f7e63f4891105b71e26b3de8a5d1f7857566d368e2aa4a66e8",
+      "sha256": "0a3d7013f08f0993c0e77653cda67bcff3b3768570c9c35e1554219175a886c9",
       "stage_file": "settlement/windmill_blades_0.png",
-      "crc32": 2109093087,
+      "crc32": 1927486442,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/windmill_blades_0.png",
@@ -1502,9 +1510,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "8e09c779cdd66b28c65f07d65abaefe963232595f9fabaee5b50e71a19cbf83b",
+      "sha256": "d55ec65caa129e5981ee490ed8b580f6f5ec37417fdacb9eb421c2f11b29a759",
       "stage_file": "settlement/windmill_preview_0.png",
-      "crc32": 3823998719,
+      "crc32": 3837444303,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/windmill_preview_0.png",
@@ -1518,11 +1526,11 @@
       "path": "buildings/irrigated_wheel_0.png",
       "kind": "texture",
       "required": true,
-      "width": 1024,
+      "width": 384,
       "height": 128,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "irrigated_wheel",
         "rotation:0"
@@ -1532,9 +1540,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "b4cf9c2e401efb97df3c013f113ccaa21594f86bd385a96abb408712be1eef3b",
+      "sha256": "ffd65b8495d8c7ea6c16d58bd36628bf02e1cd8a4f9497cc135d2384857779c2",
       "stage_file": "settlement/irrigated_wheel_0.png",
-      "crc32": 374641717,
+      "crc32": 2444731712,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/irrigated_wheel_0.png",
@@ -1758,11 +1766,11 @@
       "path": "buildings/windmill_blades_1.png",
       "kind": "texture",
       "required": true,
-      "width": 2048,
+      "width": 768,
       "height": 256,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "windmill_blades",
         "rotation:1"
@@ -1772,9 +1780,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "e857dc075e572a04e62299c1b257969ba71ca00c9bc7f267936c0150a37cecbf",
+      "sha256": "82bc74d9de975acac8af1a927f8a92e2e8941f511b30e737457b4e1c66bc577e",
       "stage_file": "settlement/windmill_blades_1.png",
-      "crc32": 3701512247,
+      "crc32": 1864832268,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/windmill_blades_1.png",
@@ -1802,9 +1810,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "50c24426b8f0d9f2b623e7d8673068dde52518de0f9e3771aaf1a9643c4c16e1",
+      "sha256": "c6fd6f716ed5d0fa23fe413c44e56f30c06f1e3e736ffc924f0a1ddf7d01c166",
       "stage_file": "settlement/windmill_preview_1.png",
-      "crc32": 3967494450,
+      "crc32": 4115120171,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/windmill_preview_1.png",
@@ -1818,11 +1826,11 @@
       "path": "buildings/irrigated_wheel_1.png",
       "kind": "texture",
       "required": true,
-      "width": 1024,
+      "width": 384,
       "height": 128,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "irrigated_wheel",
         "rotation:1"
@@ -1832,9 +1840,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "b5bb32dd31c6d6f5065b9613f6e6cd022745f49ac029aab543cdae4b256539fd",
+      "sha256": "f5f1bb1ca99d8948719120566f4acdf622ba9f6c2321b1fd7b22f4d058850d6d",
       "stage_file": "settlement/irrigated_wheel_1.png",
-      "crc32": 1721729847,
+      "crc32": 3420962651,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/irrigated_wheel_1.png",
@@ -2058,11 +2066,11 @@
       "path": "buildings/windmill_blades_2.png",
       "kind": "texture",
       "required": true,
-      "width": 2048,
+      "width": 768,
       "height": 256,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "windmill_blades",
         "rotation:2"
@@ -2072,9 +2080,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "4f24bb819a89f8137e9477a346006f7e4c42b7049339fb43f4e05a2ec891bb26",
+      "sha256": "039589f9abdf73f5ddc61b2a5b6ac5ab25f0ef2c71fb164802d317270f3b423d",
       "stage_file": "settlement/windmill_blades_2.png",
-      "crc32": 1075727442,
+      "crc32": 2728715100,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/windmill_blades_2.png",
@@ -2102,9 +2110,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "2543206dc360acad1ba7068a940a2e8b022cf79197256ae3dc4d28183bb599b8",
+      "sha256": "1f9f4dca72893e96a12cc95d03f61ee5152914e5fdc6239f8c56300e61062d77",
       "stage_file": "settlement/windmill_preview_2.png",
-      "crc32": 154989570,
+      "crc32": 1861771359,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/windmill_preview_2.png",
@@ -2118,11 +2126,11 @@
       "path": "buildings/irrigated_wheel_2.png",
       "kind": "texture",
       "required": true,
-      "width": 1024,
+      "width": 384,
       "height": 128,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "irrigated_wheel",
         "rotation:2"
@@ -2132,9 +2140,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "724461b670742ae7a7403772ac1455ffec1543adb63ef61788ec647f53327cac",
+      "sha256": "aca5d479680203cbb761184037704db03d4560b4e183369dc763aefb1b3a0806",
       "stage_file": "settlement/irrigated_wheel_2.png",
-      "crc32": 2327947128,
+      "crc32": 839064086,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/irrigated_wheel_2.png",
@@ -2358,11 +2366,11 @@
       "path": "buildings/windmill_blades_3.png",
       "kind": "texture",
       "required": true,
-      "width": 2048,
+      "width": 768,
       "height": 256,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "windmill_blades",
         "rotation:3"
@@ -2372,9 +2380,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "3160104a8a6eb14f3cf3e69ba159bc5cea77f48f49954a0d33bd5dc4c26efca4",
+      "sha256": "72d38546a0659bed0abeb714b5b1581116003db80a1d29e77bc4a5b0b5a35bdb",
       "stage_file": "settlement/windmill_blades_3.png",
-      "crc32": 3468252771,
+      "crc32": 3769946111,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/windmill_blades_3.png",
@@ -2402,9 +2410,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "493e353c3cc12979b142fe8cfafa49e8bdad03f8b021a3e25cb86821a54b2f6e",
+      "sha256": "a6a7585844459159c19b916dca0f62a849392bbbf3bcd4f9bed58d19a3eebbf8",
       "stage_file": "settlement/windmill_preview_3.png",
-      "crc32": 1049398357,
+      "crc32": 3960455350,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/windmill_preview_3.png",
@@ -2418,11 +2426,11 @@
       "path": "buildings/irrigated_wheel_3.png",
       "kind": "texture",
       "required": true,
-      "width": 1024,
+      "width": 384,
       "height": 128,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "irrigated_wheel",
         "rotation:3"
@@ -2432,9 +2440,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "105f7ebf0aa6c10ce1fbcc8a4630537d967df9af9b51d2c4dbdc8ebde4242b5e",
+      "sha256": "afef6facf2142e2ce22ef96e0a8b2ae187283e637da9c7be1499966883f6b8ed",
       "stage_file": "settlement/irrigated_wheel_3.png",
-      "crc32": 2022787773,
+      "crc32": 210727270,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/irrigated_wheel_3.png",
@@ -2775,9 +2783,9 @@
       "kind": "texture",
       "required": true,
       "width": 384,
-      "height": 3360,
+      "height": 3744,
       "columns": 4,
-      "rows": 35,
+      "rows": 39,
       "frames": 4,
       "content_keys": [
         "animal:0",
@@ -2814,16 +2822,20 @@
         "animal:31",
         "animal:32",
         "animal:33",
-        "animal:34"
+        "animal:34",
+        "animal:35",
+        "animal:36",
+        "animal:37",
+        "animal:38"
       ],
       "source": "art/art_manifest.json#animals.swim",
       "generated_by": "castle_art_pipeline",
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "8102de8e5e10cbfd099cf3d4188b1b3093a48050a805beda47a1f3a0c0d12342",
+      "sha256": "9e019c04efd7ba4cb7c67e81d8444d3a4e333dd8c8c88c6ba1958aef90323bcf",
       "stage_file": "settlement/animal_swim_all.png",
-      "crc32": 1043163346,
+      "crc32": 4078396546,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/animals/swim.png",
@@ -2838,9 +2850,9 @@
       "kind": "texture",
       "required": true,
       "width": 384,
-      "height": 3360,
+      "height": 3744,
       "columns": 4,
-      "rows": 35,
+      "rows": 39,
       "frames": 4,
       "content_keys": [
         "animal:0",
@@ -2877,16 +2889,20 @@
         "animal:31",
         "animal:32",
         "animal:33",
-        "animal:34"
+        "animal:34",
+        "animal:35",
+        "animal:36",
+        "animal:37",
+        "animal:38"
       ],
       "source": "art/art_manifest.json#animals.attack",
       "generated_by": "castle_art_pipeline",
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "d5aa9f8bc81287c852a014d2ce2b1bafca7ea74400dca69a3f7c7890c0c4e73a",
+      "sha256": "887a8cecf6ef3ee9971bf59b9d209558dc9ade219436e46ecc7fec69b5b15880",
       "stage_file": "settlement/animal_attack.png",
-      "crc32": 604580730,
+      "crc32": 326155997,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/animals/attack.png",
@@ -5854,9 +5870,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "b25ecd0ea582ffc02431dbbb0b098522a28b4908a6b8a8a8e1cfc6721cd06324",
+      "sha256": "3371d1acc0838e489425bd5bb5d5a096c389c4b0022a6aea029dcf2c87d6d2c8",
       "stage_file": "settlement/irrigated_farm_0.png",
-      "crc32": 2399660285,
+      "crc32": 1362430890,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/irrigated_farm_0.png",
@@ -5884,9 +5900,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "099b17fda2f5575d7be744f5c14f884332196921680fe2c679a0e1058f1d8b4b",
+      "sha256": "0f542046768cd3a1f0d121dd89f4f2fa9283dbc86e745a88daa3e65c636c2528",
       "stage_file": "settlement/irrigated_farm_1.png",
-      "crc32": 2268086383,
+      "crc32": 1557778247,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/irrigated_farm_1.png",
@@ -5914,9 +5930,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "89e629d860cc2bf25d5d3d66720fafe7ad0cc515fecb70ee2feeef2b20d78b73",
+      "sha256": "851c4419198551cae809c9866cfd35d1ca111421b6114f77337097c45e19d901",
       "stage_file": "settlement/irrigated_farm_2.png",
-      "crc32": 3447902888,
+      "crc32": 3984660605,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/irrigated_farm_2.png",
@@ -5944,9 +5960,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "96de0fbf2fba4d8ab959abe9ac1b341833ad9c4b2dded07d0f3f963d82042f1d",
+      "sha256": "2ef0ed3e81ca1e2a07769ea03176467d994b0e811945a72394052b068186001f",
       "stage_file": "settlement/irrigated_farm_3.png",
-      "crc32": 3599004843,
+      "crc32": 471705123,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/irrigated_farm_3.png",
@@ -13212,9 +13228,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "bb98bee0667b21747af905e790c4c5cc8fd1818ec9c2494b05e5affbf5db776d",
+      "sha256": "f6275d4a996cdb28e04e4c0aaddc735ef4cdeaa5ebf941e4ca3e39c697f0c7c9",
       "stage_file": "materials/albedo/units/uniform_camp.png",
-      "crc32": 776125802
+      "crc32": 199099235
     },
     {
       "id": "materials.normals.units.uniform_camp",
@@ -13234,9 +13250,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "f431d2c40257cbdf88ea8369b0903c2cda399ef7bdbb5b97ffd568dd8c144836",
+      "sha256": "0a3e92739b5b82cc850ee4e5ac0716e5dd991211bffec4570dc6864eff184d91",
       "stage_file": "materials/normals/units/uniform_camp.png",
-      "crc32": 3192562750
+      "crc32": 4039766256
     },
     {
       "id": "materials.albedo.units.uniform_lodge",
@@ -13420,9 +13436,9 @@
       "kind": "texture",
       "required": true,
       "width": 384,
-      "height": 3360,
+      "height": 3744,
       "columns": 4,
-      "rows": 35,
+      "rows": 39,
       "frames": 4,
       "content_keys": [
         "animals.walk"
@@ -13432,9 +13448,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "2d6e40fca9fe3e762254a5b29cc36849cdd8b1aa6083e924ccdae25fb2a8626c",
+      "sha256": "28a53c6c9baf86bcc5b0f92dad19ed3adb49dc18689483b4a19374973d78ab82",
       "stage_file": "materials/albedo/animals/walk.png",
-      "crc32": 1458702916
+      "crc32": 684838338
     },
     {
       "id": "materials.normals.animals.walk",
@@ -13442,9 +13458,9 @@
       "kind": "texture",
       "required": true,
       "width": 96,
-      "height": 840,
+      "height": 936,
       "columns": 4,
-      "rows": 35,
+      "rows": 39,
       "frames": 4,
       "content_keys": [
         "animals.walk"
@@ -13454,9 +13470,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "96178bebbf0899a9afa082f2888afc003124ffb805010ffe3adc48c1a7c13d30",
+      "sha256": "dc94717c10d4870536834785393510257869ac16348d1a6773259c36118570eb",
       "stage_file": "materials/normals/animals/walk.png",
-      "crc32": 2326677947
+      "crc32": 1979008206
     },
     {
       "id": "materials.albedo.buildings.wall_links",
@@ -13684,9 +13700,9 @@
       "kind": "texture",
       "required": true,
       "width": 384,
-      "height": 3360,
+      "height": 3744,
       "columns": 4,
-      "rows": 35,
+      "rows": 39,
       "frames": 4,
       "content_keys": [
         "animals.young"
@@ -13696,9 +13712,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "f9a2012aa2cc0d2a7f59b6a61860001160b0f658a9f59f8d5c0d0e715b8d9147",
+      "sha256": "047bf53c8367a299beeae2663550785bad8413a75385452063ee09557d706bf5",
       "stage_file": "materials/albedo/animals/young.png",
-      "crc32": 3406950009
+      "crc32": 1586201262
     },
     {
       "id": "materials.normals.animals.young",
@@ -13706,9 +13722,9 @@
       "kind": "texture",
       "required": true,
       "width": 96,
-      "height": 840,
+      "height": 936,
       "columns": 4,
-      "rows": 35,
+      "rows": 39,
       "frames": 4,
       "content_keys": [
         "animals.young"
@@ -13718,9 +13734,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "c4b408a88cd3d199ed2b5dbd8d0e12804f6facb00010ff0e645a186b3033ea6a",
+      "sha256": "0f27e7dba1aa4da3662e1e49e566784891b64500fd1bc2ee06d479c9d0d27cef",
       "stage_file": "materials/normals/animals/young.png",
-      "crc32": 1792952559
+      "crc32": 91918724
     },
     {
       "id": "materials.albedo.buildings.irrigated_previews",
@@ -13740,9 +13756,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "645cc6ac4d0e7eda8afcaa401eb4407ed4b25124acfd37ebacff49e160e0a7d3",
+      "sha256": "711c221c47ab7e7bb31e829ef1c48a7dc29d3e7b1908e497685fb9b36e375490",
       "stage_file": "materials/albedo/buildings/irrigated_previews.png",
-      "crc32": 127067068
+      "crc32": 957728795
     },
     {
       "id": "materials.normals.buildings.irrigated_previews",
@@ -13762,9 +13778,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "34f637380f78d38e236794b5c89ae1b1cb7e061d68fc6b275a8c88621b631c84",
+      "sha256": "2205e6519481e65bb3d1d2bb23e8f7966c697e09a546b68c713cd095fbc090c3",
       "stage_file": "materials/normals/buildings/irrigated_previews.png",
-      "crc32": 874810607
+      "crc32": 1777724356
     },
     {
       "id": "materials.albedo.buildings.field_harvest_phases",
@@ -13815,11 +13831,11 @@
       "path": "materials/albedo/buildings/windmill_blades_0.png",
       "kind": "texture",
       "required": true,
-      "width": 2048,
+      "width": 768,
       "height": 256,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "buildings.windmill_blades.0"
       ],
@@ -13828,20 +13844,20 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "07b09e905725f89b8067a274003646ca621b4aaf9775f9c6760285af8ef3e47c",
+      "sha256": "501a24134f10cc23f0e40dbbb0496e837725ff1c4acc3923e06d2257ecb6de03",
       "stage_file": "materials/albedo/buildings/windmill_blades_0.png",
-      "crc32": 3355650469
+      "crc32": 3955579544
     },
     {
       "id": "materials.normals.buildings.windmill_blades.0",
       "path": "materials/normals/buildings/windmill_blades_0.png",
       "kind": "texture",
       "required": true,
-      "width": 1024,
+      "width": 384,
       "height": 128,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "buildings.windmill_blades.0"
       ],
@@ -13850,9 +13866,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "0d341885a96e4102ed404ba4ce3fbe1285b682285163df82660aa2802f0dc8ba",
+      "sha256": "239697e1ee3df31730d550fce1327fa4d5f9bfeda4537cd9e90173d0e0ec97ea",
       "stage_file": "materials/normals/buildings/windmill_blades_0.png",
-      "crc32": 610839031
+      "crc32": 1136659863
     },
     {
       "id": "materials.albedo.buildings.windmill_preview.0",
@@ -13872,9 +13888,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "aca9e45db748502f889cdefef494a0d275d2606a67875af09f4c464fdf8c0741",
+      "sha256": "617777da01054281860a4f6b1b4106222b268ab5d6ff64eff47a50be7ef0b935",
       "stage_file": "materials/albedo/buildings/windmill_preview_0.png",
-      "crc32": 299616098
+      "crc32": 2132035802
     },
     {
       "id": "materials.normals.buildings.windmill_preview.0",
@@ -13894,20 +13910,20 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "d631f73b78819c007d4c7505c6ee2b23eafa761095e83ee81433fbf2b518bd83",
+      "sha256": "3d4bc00adea50baae86eb22f86ccd031659590a1ec885a7c842a3472ebe2f59b",
       "stage_file": "materials/normals/buildings/windmill_preview_0.png",
-      "crc32": 2879489994
+      "crc32": 2904421205
     },
     {
       "id": "materials.albedo.buildings.irrigated_wheel.0",
       "path": "materials/albedo/buildings/irrigated_wheel_0.png",
       "kind": "texture",
       "required": true,
-      "width": 1024,
+      "width": 384,
       "height": 128,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "buildings.irrigated_wheel.0"
       ],
@@ -13916,20 +13932,20 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "4d9305323066b8ec51af4edfa084ea3c777d27ebdde46fcaa1e7c5f84c945f5d",
+      "sha256": "b3ff306539faef76822f76bee9646804ccc36863ca20c000764857e3db8b262d",
       "stage_file": "materials/albedo/buildings/irrigated_wheel_0.png",
-      "crc32": 192633080
+      "crc32": 2412869256
     },
     {
       "id": "materials.normals.buildings.irrigated_wheel.0",
       "path": "materials/normals/buildings/irrigated_wheel_0.png",
       "kind": "texture",
       "required": true,
-      "width": 512,
+      "width": 192,
       "height": 64,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "buildings.irrigated_wheel.0"
       ],
@@ -13938,9 +13954,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "2881f525b350d148b5e054199387a2d1f013e766e994ef8fc6bbae1b3f2bc22c",
+      "sha256": "ab3ad7ecccd9130ed4afdd0df511d29d6b8fba099920c69ee8295166b69fd682",
       "stage_file": "materials/normals/buildings/irrigated_wheel_0.png",
-      "crc32": 1560806528
+      "crc32": 114195018
     },
     {
       "id": "materials.albedo.boats.fishing_small_boat.0",
@@ -14123,11 +14139,11 @@
       "path": "materials/albedo/buildings/windmill_blades_1.png",
       "kind": "texture",
       "required": true,
-      "width": 2048,
+      "width": 768,
       "height": 256,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "buildings.windmill_blades.1"
       ],
@@ -14136,20 +14152,20 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "da697b6027ec6838adf5f3a8bfc13f0eeff62bce7f7c9b84bea3976948637862",
+      "sha256": "fb91929ee959d2a70c39c3362d7da4c52dc1c5593bed9e359545e461212596bb",
       "stage_file": "materials/albedo/buildings/windmill_blades_1.png",
-      "crc32": 2404489282
+      "crc32": 1243749480
     },
     {
       "id": "materials.normals.buildings.windmill_blades.1",
       "path": "materials/normals/buildings/windmill_blades_1.png",
       "kind": "texture",
       "required": true,
-      "width": 1024,
+      "width": 384,
       "height": 128,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "buildings.windmill_blades.1"
       ],
@@ -14158,9 +14174,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "b9af949ea4b73b010a024aa1740516a0f204253aa6fb87da37118d15ff5a2246",
+      "sha256": "3bad85eed90b84f29aa2d24cc7977c3fcaee9845af239cf14502d001750b8b29",
       "stage_file": "materials/normals/buildings/windmill_blades_1.png",
-      "crc32": 3928459457
+      "crc32": 2258195913
     },
     {
       "id": "materials.albedo.buildings.windmill_preview.1",
@@ -14180,9 +14196,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "5a44ab075f5ed77105117151788af2b19ec26b11f2eb9d6b734554de5a7947d1",
+      "sha256": "ca9b0f68c427bc470dbc52e3486fda434c82dc8bd3df2b3a4de2f23a748dd17d",
       "stage_file": "materials/albedo/buildings/windmill_preview_1.png",
-      "crc32": 3126302920
+      "crc32": 1910160430
     },
     {
       "id": "materials.normals.buildings.windmill_preview.1",
@@ -14202,20 +14218,20 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "71dceb1030b38204f00fbd1a639e3a9f75f58d19f484a21834cce3c4fbff38b3",
+      "sha256": "c2212da5021e1251394b8661616a896fbe3bd1675526a03975c3731e71ab77b4",
       "stage_file": "materials/normals/buildings/windmill_preview_1.png",
-      "crc32": 3854013134
+      "crc32": 3121579162
     },
     {
       "id": "materials.albedo.buildings.irrigated_wheel.1",
       "path": "materials/albedo/buildings/irrigated_wheel_1.png",
       "kind": "texture",
       "required": true,
-      "width": 1024,
+      "width": 384,
       "height": 128,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "buildings.irrigated_wheel.1"
       ],
@@ -14224,20 +14240,20 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "171263ba0d5b81bba500a8d3ef9d45da14410d6436b32366f2f8c9876413dc9c",
+      "sha256": "39fe5a167b7f02e33952794b9df1e56f6c0d61d4a6b1101e0319eef894a0efe8",
       "stage_file": "materials/albedo/buildings/irrigated_wheel_1.png",
-      "crc32": 2314265892
+      "crc32": 2220875567
     },
     {
       "id": "materials.normals.buildings.irrigated_wheel.1",
       "path": "materials/normals/buildings/irrigated_wheel_1.png",
       "kind": "texture",
       "required": true,
-      "width": 512,
+      "width": 192,
       "height": 64,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "buildings.irrigated_wheel.1"
       ],
@@ -14246,9 +14262,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "bed3b83931822dd750e440d1afc09341d112f91124a512d87f2524f27acdfea0",
+      "sha256": "b34e8aa536692389d19c2e61a2a3eedb63b65f542d930b3e049ce0c7853ecd55",
       "stage_file": "materials/normals/buildings/irrigated_wheel_1.png",
-      "crc32": 2220893098
+      "crc32": 2813279651
     },
     {
       "id": "materials.albedo.boats.fishing_small_boat.1",
@@ -14431,11 +14447,11 @@
       "path": "materials/albedo/buildings/windmill_blades_2.png",
       "kind": "texture",
       "required": true,
-      "width": 2048,
+      "width": 768,
       "height": 256,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "buildings.windmill_blades.2"
       ],
@@ -14444,20 +14460,20 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "0d1d97026d532c096b170cf9fa4f39270fc95eae7e218b99ccd36d3a0d027c88",
+      "sha256": "fae80b250f96ca18b6fe2d498e1ecdd779dae63325882505fc5f5619affc34e9",
       "stage_file": "materials/albedo/buildings/windmill_blades_2.png",
-      "crc32": 1603315024
+      "crc32": 1083384905
     },
     {
       "id": "materials.normals.buildings.windmill_blades.2",
       "path": "materials/normals/buildings/windmill_blades_2.png",
       "kind": "texture",
       "required": true,
-      "width": 1024,
+      "width": 384,
       "height": 128,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "buildings.windmill_blades.2"
       ],
@@ -14466,9 +14482,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "640f8619e8e904c6625c8db9684dc24a93e7ad1770cd4df2808ccaf88e00a00a",
+      "sha256": "6b72e68f39dac759fda51082a7f3661c4a2f780e9fc759f2ba245393ff2cdeea",
       "stage_file": "materials/normals/buildings/windmill_blades_2.png",
-      "crc32": 3786931238
+      "crc32": 507753199
     },
     {
       "id": "materials.albedo.buildings.windmill_preview.2",
@@ -14488,9 +14504,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "75010408daace8692ac5117c65954986ee19ea0314a13dfdc0d280779296d138",
+      "sha256": "58624c5b2b3bae6c881e7cdbb001acbe72098c6bfdf5800379aab7f8dc518aba",
       "stage_file": "materials/albedo/buildings/windmill_preview_2.png",
-      "crc32": 2782304072
+      "crc32": 4043936335
     },
     {
       "id": "materials.normals.buildings.windmill_preview.2",
@@ -14510,20 +14526,20 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "eff2603793ec6ba736cfb0d667fcab85c0a145d3639a41ca67f87bc52ad935cf",
+      "sha256": "7aa25f94c87a5c3224fe2a93719148f28853889e67a5dfd9dd9bf07d2cb2bb64",
       "stage_file": "materials/normals/buildings/windmill_preview_2.png",
-      "crc32": 1626774505
+      "crc32": 3728379117
     },
     {
       "id": "materials.albedo.buildings.irrigated_wheel.2",
       "path": "materials/albedo/buildings/irrigated_wheel_2.png",
       "kind": "texture",
       "required": true,
-      "width": 1024,
+      "width": 384,
       "height": 128,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "buildings.irrigated_wheel.2"
       ],
@@ -14532,20 +14548,20 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "830306878dc715250ff870358b06fcb4502aa243a51ac34db29eece041aba872",
+      "sha256": "3942eefc329bfa3cddeb4cb95c2f30926e759af05c382f94c5d82a1f9d3f1429",
       "stage_file": "materials/albedo/buildings/irrigated_wheel_2.png",
-      "crc32": 1212718419
+      "crc32": 1007068085
     },
     {
       "id": "materials.normals.buildings.irrigated_wheel.2",
       "path": "materials/normals/buildings/irrigated_wheel_2.png",
       "kind": "texture",
       "required": true,
-      "width": 512,
+      "width": 192,
       "height": 64,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "buildings.irrigated_wheel.2"
       ],
@@ -14554,9 +14570,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "5ac8906c4e582f01ce87426a66edc8ac53ead2c2db32cf9142894f33b69a8786",
+      "sha256": "2f755ea66864c61bf7af0a3d3c9e36f3127c7d42d5e843876d85d1ac2aa2f9bb",
       "stage_file": "materials/normals/buildings/irrigated_wheel_2.png",
-      "crc32": 1904545278
+      "crc32": 4211067620
     },
     {
       "id": "materials.albedo.boats.fishing_small_boat.2",
@@ -14739,11 +14755,11 @@
       "path": "materials/albedo/buildings/windmill_blades_3.png",
       "kind": "texture",
       "required": true,
-      "width": 2048,
+      "width": 768,
       "height": 256,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "buildings.windmill_blades.3"
       ],
@@ -14752,20 +14768,20 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "96a134fd6eb420be0efc7e7148c8937066dc4be1bf29ec4793302b874a93e864",
+      "sha256": "6cc1a2b8ac0b1aa91b7ccd5861de2176512e42ad721f1d015b4e32d1e5faf377",
       "stage_file": "materials/albedo/buildings/windmill_blades_3.png",
-      "crc32": 1910206821
+      "crc32": 3321490896
     },
     {
       "id": "materials.normals.buildings.windmill_blades.3",
       "path": "materials/normals/buildings/windmill_blades_3.png",
       "kind": "texture",
       "required": true,
-      "width": 1024,
+      "width": 384,
       "height": 128,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "buildings.windmill_blades.3"
       ],
@@ -14774,9 +14790,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "d2c87ae0e332ca222345161be677ae986df4071ac7762797e35486ab7b2dac81",
+      "sha256": "7e0bb4caf6617161a8e43186c10f0a7e4af3a0be2ba866def740ad347b31eee4",
       "stage_file": "materials/normals/buildings/windmill_blades_3.png",
-      "crc32": 46241507
+      "crc32": 1802154339
     },
     {
       "id": "materials.albedo.buildings.windmill_preview.3",
@@ -14796,9 +14812,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "938cf7adc6cc04e70134a41029dd41185e9b85ed63dfdb39193173229b2f5db4",
+      "sha256": "9bc1ffca3f4cde2170c39d508e1b1b316cd98db300aee93ea272332478846b62",
       "stage_file": "materials/albedo/buildings/windmill_preview_3.png",
-      "crc32": 1167997616
+      "crc32": 1506908488
     },
     {
       "id": "materials.normals.buildings.windmill_preview.3",
@@ -14818,20 +14834,20 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "83e78c27f89c701fdf5c5c0d4e97a299f33e547aacd5d7da6fd310d066502c5f",
+      "sha256": "b85ec9ed5b85738118552d6ee08f5d05597b816dbb2d615b3ffe21134bfb9690",
       "stage_file": "materials/normals/buildings/windmill_preview_3.png",
-      "crc32": 1221040957
+      "crc32": 3554973575
     },
     {
       "id": "materials.albedo.buildings.irrigated_wheel.3",
       "path": "materials/albedo/buildings/irrigated_wheel_3.png",
       "kind": "texture",
       "required": true,
-      "width": 1024,
+      "width": 384,
       "height": 128,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "buildings.irrigated_wheel.3"
       ],
@@ -14840,20 +14856,20 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "ba7744650bf8fad938de9a7c24e4c9e983f62e0e956dd0eb21e67967f28dad0e",
+      "sha256": "a4cbf75fc1650f61641a10eb63d2bb7585712a5538101c291c23cfe20d853bd6",
       "stage_file": "materials/albedo/buildings/irrigated_wheel_3.png",
-      "crc32": 309623377
+      "crc32": 2299580528
     },
     {
       "id": "materials.normals.buildings.irrigated_wheel.3",
       "path": "materials/normals/buildings/irrigated_wheel_3.png",
       "kind": "texture",
       "required": true,
-      "width": 512,
+      "width": 192,
       "height": 64,
-      "columns": 8,
+      "columns": 3,
       "rows": 1,
-      "frames": 8,
+      "frames": 3,
       "content_keys": [
         "buildings.irrigated_wheel.3"
       ],
@@ -14862,9 +14878,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "c752c01fcfb1387689969c58e429203887bf69babc142eaee4a6b1f2f94a869c",
+      "sha256": "649df37d331489520dbf7e1fc0c42fc792b0a609ff12b17c810c84b62c28a719",
       "stage_file": "materials/normals/buildings/irrigated_wheel_3.png",
-      "crc32": 3069833162
+      "crc32": 1863217201
     },
     {
       "id": "materials.albedo.boats.fishing_small_boat.3",
@@ -15092,9 +15108,9 @@
       "kind": "texture",
       "required": true,
       "width": 384,
-      "height": 3360,
+      "height": 3744,
       "columns": 4,
-      "rows": 35,
+      "rows": 39,
       "frames": 4,
       "content_keys": [
         "animals.swim"
@@ -15104,9 +15120,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "abaff487d7f85a8375e45857019ae1ae23df488c83a5ad3308f20aa6fe7bc211",
+      "sha256": "76a6ad40c2e001fc6644462e5d3dac409a28bb47fdb9ac41e33551437a32db06",
       "stage_file": "materials/albedo/animals/swim.png",
-      "crc32": 1863356098
+      "crc32": 423641630
     },
     {
       "id": "materials.normals.animals.swim",
@@ -15114,9 +15130,9 @@
       "kind": "texture",
       "required": true,
       "width": 96,
-      "height": 840,
+      "height": 936,
       "columns": 4,
-      "rows": 35,
+      "rows": 39,
       "frames": 4,
       "content_keys": [
         "animals.swim"
@@ -15126,9 +15142,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "15211b401dbcf3fce2c256bbe96080bc202efd6088ae5b2277bc22ffa65c01dd",
+      "sha256": "bb81074c37dd5be94f44baca43969032e2db01f4720f90e22a243f006a321f9c",
       "stage_file": "materials/normals/animals/swim.png",
-      "crc32": 4061791351
+      "crc32": 2686586330
     },
     {
       "id": "materials.albedo.animals.attack",
@@ -15136,9 +15152,9 @@
       "kind": "texture",
       "required": true,
       "width": 384,
-      "height": 3360,
+      "height": 3744,
       "columns": 4,
-      "rows": 35,
+      "rows": 39,
       "frames": 4,
       "content_keys": [
         "animals.attack"
@@ -15148,9 +15164,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "7b2c2e7a69caea924c57b7dad4c1b7001c057b660b68c550b277bbdd3c33a9f4",
+      "sha256": "5bc67e7301ba4ceca76c8c06710d82d0b0d9ffc30cdde0df68aac49e53424f1d",
       "stage_file": "materials/albedo/animals/attack.png",
-      "crc32": 3798595950
+      "crc32": 2733119163
     },
     {
       "id": "materials.normals.animals.attack",
@@ -15158,9 +15174,9 @@
       "kind": "texture",
       "required": true,
       "width": 96,
-      "height": 840,
+      "height": 936,
       "columns": 4,
-      "rows": 35,
+      "rows": 39,
       "frames": 4,
       "content_keys": [
         "animals.attack"
@@ -15170,9 +15186,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "bc95bd8599ac859121c18f1487a55b0ab81a3921763d84c3e7e0a4aecae50a23",
+      "sha256": "90de4d270b4b3287f28bcf91cc1e1e7863689cd0503adb4b9b364ebd7ae782ab",
       "stage_file": "materials/normals/animals/attack.png",
-      "crc32": 476453108
+      "crc32": 3742481712
     },
     {
       "id": "materials.albedo.buildings.manor.0",
@@ -19504,9 +19520,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "c79bbe9e5ab0077bbfcb28b58d9b2fb543af370b5e6cd42076c2ddcb28542da1",
+      "sha256": "a0dba4303aae32119ab0a37e8d60d9430b4ac413ce1008b74ccce3b19df2c2f4",
       "stage_file": "materials/albedo/buildings/irrigated_farm_0.png",
-      "crc32": 2151657458
+      "crc32": 391243239
     },
     {
       "id": "materials.normals.buildings.irrigated_farm.0",
@@ -19526,9 +19542,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "2882521908f40c5e8f324ef4e188251d5b207590039085b7a94602355a90aebc",
+      "sha256": "b5cd68f22cfeeb45e60cd4aebd6689ec6dd431acf43ac5116c602c9cbbf11c74",
       "stage_file": "materials/normals/buildings/irrigated_farm_0.png",
-      "crc32": 3102450445
+      "crc32": 2056582905
     },
     {
       "id": "materials.albedo.buildings.irrigated_farm.1",
@@ -19548,9 +19564,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "92f2cdc2bcdd8cf5ae374dc8f6a3cccabd4abd088b42817afec85d6b5cff8da1",
+      "sha256": "623557a19f7a8e6e8c44a8e6e94ee34f5af415ee24c498697de45cf2059d4102",
       "stage_file": "materials/albedo/buildings/irrigated_farm_1.png",
-      "crc32": 3671994906
+      "crc32": 2123198373
     },
     {
       "id": "materials.normals.buildings.irrigated_farm.1",
@@ -19570,9 +19586,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "ff56f2569cc9a36d78dd00d86f221dc129437b3ba3b6e9dfeb6d7c0123cee7ac",
+      "sha256": "8370d6383287ba2115b1aeab0d4293b17d21d54d1162d7fefc942df532083cd4",
       "stage_file": "materials/normals/buildings/irrigated_farm_1.png",
-      "crc32": 2053443711
+      "crc32": 2203643172
     },
     {
       "id": "materials.albedo.buildings.irrigated_farm.2",
@@ -19592,9 +19608,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "d203452d878f2ae12ab9c61dab8a03864fb1eeeaac291a79f9fca553e3183969",
+      "sha256": "6ca99d0ec49852e55cf2089b27aa95b198c69d4d4cba66bc20d18eb3a426ee37",
       "stage_file": "materials/albedo/buildings/irrigated_farm_2.png",
-      "crc32": 1616086993
+      "crc32": 1331249164
     },
     {
       "id": "materials.normals.buildings.irrigated_farm.2",
@@ -19614,9 +19630,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "074951a643eff503183df82916197c8b24dc06a88a1907dcf8b02be79ac3d655",
+      "sha256": "3f1b717ca4ee76cd33bea6e4072daab301dba587114eac3ec6a699261701f62d",
       "stage_file": "materials/normals/buildings/irrigated_farm_2.png",
-      "crc32": 2834561023
+      "crc32": 535754648
     },
     {
       "id": "materials.albedo.buildings.irrigated_farm.3",
@@ -19636,9 +19652,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "20c1dde6a0af30df4c13e8f95b7480ee134952d514a9917bf942cbfc2cb90fd9",
+      "sha256": "ed0972ebcd85942043f1e347f67e1936f79c04b1e3a6868269da3a4c79e567af",
       "stage_file": "materials/albedo/buildings/irrigated_farm_3.png",
-      "crc32": 2568429508
+      "crc32": 2087758743
     },
     {
       "id": "materials.normals.buildings.irrigated_farm.3",
@@ -19658,9 +19674,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "1fe61e965716a99470c19d066cfbd51c3944a813a054959ce60d8d4e5a39e8b4",
+      "sha256": "4568a735aade592187278a2b6ca39efe340725fd923484cb61ef461ee1a43077",
       "stage_file": "materials/normals/buildings/irrigated_farm_3.png",
-      "crc32": 1125860800
+      "crc32": 1632315201
     },
     {
       "id": "materials.albedo.buildings.windmill.0",
@@ -28285,6 +28301,225 @@
       "sha256": "452b0df99215acceada8d29e1a064dc727201c346f3c22cdf51c90014e1d34a6",
       "stage_file": "materials/normals/buildings/paved_road_3.png",
       "crc32": 1013570746
+    },
+    {
+      "id": "animals.variants.walk",
+      "path": "animals/variants_walk.png",
+      "kind": "texture",
+      "required": true,
+      "width": 384,
+      "height": 960,
+      "columns": 4,
+      "rows": 10,
+      "frames": 4,
+      "content_keys": [
+        "animals.variants.walk"
+      ],
+      "source": "art/art_manifest.json#animals.variants.walk",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "1c96456475d3236ff3d22971550f37e1e1a38f09699d7418228f791e562f6522",
+      "stage_file": "settlement/animal_variant_walk.png",
+      "crc32": 524608288,
+      "lighting": {
+        "mode": "baked",
+        "albedo": "materials/albedo/animals/variants_walk.png",
+        "normal": "materials/normals/animals/variants_walk.png",
+        "divisor": 4,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "animals.variants.attack",
+      "path": "animals/variants_attack.png",
+      "kind": "texture",
+      "required": true,
+      "width": 384,
+      "height": 864,
+      "columns": 4,
+      "rows": 9,
+      "frames": 4,
+      "content_keys": [
+        "animals.variants.attack"
+      ],
+      "source": "art/art_manifest.json#animals.variants.attack",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "1d3a4ab37727aefe565b8d075c55c8a7e27190ba36502c3f9bfc5d786ff34b5c",
+      "stage_file": "settlement/animal_variant_attack.png",
+      "crc32": 1043346792,
+      "lighting": {
+        "mode": "baked",
+        "albedo": "materials/albedo/animals/variants_attack.png",
+        "normal": "materials/normals/animals/variants_attack.png",
+        "divisor": 4,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "animals.variants.swim",
+      "path": "animals/variants_swim.png",
+      "kind": "texture",
+      "required": true,
+      "width": 384,
+      "height": 96,
+      "columns": 4,
+      "rows": 1,
+      "frames": 4,
+      "content_keys": [
+        "animals.variants.swim"
+      ],
+      "source": "art/art_manifest.json#animals.variants.swim",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "b7ac01c6976eb78989ed4392e39b6f7d6ca635c8dd4402d5cfff6d97d3a1fa3b",
+      "stage_file": "settlement/animal_variant_swim.png",
+      "crc32": 3357445387,
+      "lighting": {
+        "mode": "baked",
+        "albedo": "materials/albedo/animals/variants_swim.png",
+        "normal": "materials/normals/animals/variants_swim.png",
+        "divisor": 4,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "materials.albedo.animals.variants.walk",
+      "path": "materials/albedo/animals/variants_walk.png",
+      "kind": "texture",
+      "required": true,
+      "width": 384,
+      "height": 960,
+      "columns": 4,
+      "rows": 10,
+      "frames": 4,
+      "content_keys": [
+        "animals.variants.walk"
+      ],
+      "source": "art/art_manifest.json#materials.albedo.animals.variants.walk",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GPU Bridge / game_gpu_shutdown",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "33053b7c142088607d73ab88a452580dd2b931f81a5ae54b217d1b11c3b2a8a9",
+      "stage_file": "materials/albedo/animals/variants_walk.png",
+      "crc32": 545765916
+    },
+    {
+      "id": "materials.normals.animals.variants.walk",
+      "path": "materials/normals/animals/variants_walk.png",
+      "kind": "texture",
+      "required": true,
+      "width": 96,
+      "height": 240,
+      "columns": 4,
+      "rows": 10,
+      "frames": 4,
+      "content_keys": [
+        "animals.variants.walk"
+      ],
+      "source": "art/art_manifest.json#materials.normals.animals.variants.walk",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GPU Bridge / game_gpu_shutdown",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "91e7d557018136b295c528ed330d9c2fce9dcd1fede6bfe693905e97f90f86d3",
+      "stage_file": "materials/normals/animals/variants_walk.png",
+      "crc32": 4021901397
+    },
+    {
+      "id": "materials.albedo.animals.variants.attack",
+      "path": "materials/albedo/animals/variants_attack.png",
+      "kind": "texture",
+      "required": true,
+      "width": 384,
+      "height": 864,
+      "columns": 4,
+      "rows": 9,
+      "frames": 4,
+      "content_keys": [
+        "animals.variants.attack"
+      ],
+      "source": "art/art_manifest.json#materials.albedo.animals.variants.attack",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GPU Bridge / game_gpu_shutdown",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "421de509525aa5ec3366b9e454061cfd9f5c6f27d959bc66962ec423d6aafb63",
+      "stage_file": "materials/albedo/animals/variants_attack.png",
+      "crc32": 3573363249
+    },
+    {
+      "id": "materials.normals.animals.variants.attack",
+      "path": "materials/normals/animals/variants_attack.png",
+      "kind": "texture",
+      "required": true,
+      "width": 96,
+      "height": 216,
+      "columns": 4,
+      "rows": 9,
+      "frames": 4,
+      "content_keys": [
+        "animals.variants.attack"
+      ],
+      "source": "art/art_manifest.json#materials.normals.animals.variants.attack",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GPU Bridge / game_gpu_shutdown",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "25b25ff38f119b38f81383bdb6e7def6291398b55599fce1db760a30c377b6af",
+      "stage_file": "materials/normals/animals/variants_attack.png",
+      "crc32": 3407365858
+    },
+    {
+      "id": "materials.albedo.animals.variants.swim",
+      "path": "materials/albedo/animals/variants_swim.png",
+      "kind": "texture",
+      "required": true,
+      "width": 384,
+      "height": 96,
+      "columns": 4,
+      "rows": 1,
+      "frames": 4,
+      "content_keys": [
+        "animals.variants.swim"
+      ],
+      "source": "art/art_manifest.json#materials.albedo.animals.variants.swim",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GPU Bridge / game_gpu_shutdown",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "406ae68be0cb6aad7e9078d9076c7b884c3c672a647c33bf3cfebe72053337bb",
+      "stage_file": "materials/albedo/animals/variants_swim.png",
+      "crc32": 2086353572
+    },
+    {
+      "id": "materials.normals.animals.variants.swim",
+      "path": "materials/normals/animals/variants_swim.png",
+      "kind": "texture",
+      "required": true,
+      "width": 96,
+      "height": 24,
+      "columns": 4,
+      "rows": 1,
+      "frames": 4,
+      "content_keys": [
+        "animals.variants.swim"
+      ],
+      "source": "art/art_manifest.json#materials.normals.animals.variants.swim",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GPU Bridge / game_gpu_shutdown",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "6429883083b90a3efde4acd00da3c317bba8db7bd27b5ba7647707b789e09dfe",
+      "stage_file": "materials/normals/animals/variants_swim.png",
+      "crc32": 66732281
     }
   ]
 }

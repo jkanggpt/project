@@ -74,8 +74,11 @@ void game_effects_sync(GameSession *s) {
         observe(s, 1, a->id, a->hp, info.hp, a->kind, s->animal_actors[i].position,
                 s->animal_actors[i].facing, a->attack_remaining_milli > 0 ? a->attack_tick : 0);
         GameEffect *fx = game_effect(s, 1, a->id);
-        if (fx)
+        if (fx) {
             fx->owner = a->owner;
+            int cell = a->y_milli / 1000 * s->summary.map_width + a->x_milli / 1000;
+            fx->visual_biome = s->exp_tiles[cell].water_id ? a->last_land_biome : s->exp_tiles[cell].biome;
+        }
         if (fx && a->attack_remaining_milli > 0)
             fx->attack_started = s->visual_time - (2400 - a->attack_remaining_milli) / 12000.0f;
     }

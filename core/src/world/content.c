@@ -266,6 +266,8 @@ int expansion_bank_add(World *w, int resource, int amount, int category) {
     if (resource == CORE_RES_LOGS && w->expansion->magic_logs_milli > after)
         w->expansion->magic_logs_milli = (int32_t)after;
     w->ledger.today[resource][category] += w->bank.amount[resource] - old;
+    if (amount > 0 && (resource == CORE_RES_FOOD || resource == CORE_RES_STONE))
+        achievement_resource_changed(w, resource);
     return (int)(after - before);
 }
 int expansion_fuel(World *w, int requested, int consume) {
@@ -316,34 +318,6 @@ void expansion_capacity(World *w) {
         for (r = 1; r < CORE_RES_COUNT; r++)
             w->bank.limits[r] = w->bank.limits[r] * 120 / 100;
 }
-static void expansion_goals(World *w) {
-    int ready[5] = {0}, i, k, count = 0, changed = 0;
-    for (i = 0; i < w->building_count; i++) {
-        Building *b = w->buildings[i];
-        if (b->state != CORE_BSTATE_ACTIVE)
-            continue;
-        if (b->type == CORE_BLD_GARDEN)
-            ready[0] = 1;
-        if (w->defs.buildings[b->type].resident_slots)
-            ready[1] = 1;
-    }
-    for (i = 0; i < w->villager_count; i++)
-        if (w->villagers[i]->workplace && (w->villagers[i]->flags & CORE_VF_MANUAL))
-            ready[2] = 1;
-    ready[3] = w->expansion->effective_roads >= 10;
-    ready[4] = w->rank >= 1;
-    for (i = 0; i < 5; i++)
-        if (ready[i] && !(w->tutorial_done & (1 << i))) {
-            w->tutorial_done |= 1 << i;
-            changed = 1;
-            count = 0;
-            for (k = 0; k < 5; k++)
-                count += (w->tutorial_done & (1 << k)) != 0;
-            events_push_progress(&w->events, CORE_EVT_TUTORIAL_STEP, i, count, 5, NULL);
-        }
-    if (changed && w->tutorial_done == 31)
-        events_push_progress(&w->events, CORE_EVT_TUTORIAL_DONE, 0, 0, 0, NULL);
-}
 void expansion_tick(World *w) {
     ExpansionState *e = w->expansion;
     test_tools_maintain(w);
@@ -358,6 +332,7 @@ void expansion_tick(World *w) {
                 b->completed_day = exp_day(w);
                 e->dirty = 1;
                 events_push_building(&w->events, CORE_EVT_BUILDING_COMPLETED, b->id, b->type, b->x, b->y);
+                achievement_note_building(w, b->type);
             }
         }
     }
@@ -395,8 +370,7 @@ void expansion_tick(World *w) {
         expansion_produce(w);
     expansion_collect_harvest(w);
     expansion_visibility(w);
-    if (minute % 60 == 0)
-        expansion_goals(w);
+    achievement_refresh(w);
     expansion_raids_tick(w);
     if (w->villager_count > w->stats.peak_population)
         w->stats.peak_population = w->villager_count;

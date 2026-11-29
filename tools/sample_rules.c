@@ -51,20 +51,20 @@ int main(int argc, char **argv) {
     CoreExpansionTileView saved = w->expansion->tiles[tile];
     int terrain = w->grid.terrain[tile], cold = w->expansion->water_cold[0];
     for (int biome = 0; biome < 11; biome++) {
-        int count[35] = {0};
+        int count[CORE_EXP_ANIMALS] = {0};
         w->expansion->tiles[tile].biome = biome == 10 ? 7 : biome;
         w->expansion->tiles[tile].water_id = biome == 7 || biome == 10 ? 1 : 0;
         w->expansion->water_cold[0] = biome == 7;
         w->grid.terrain[tile] = biome == 7 || biome == 10 ? CORE_TERRAIN_WATER : CORE_TERRAIN_GRASS;
         for (int i = 0; i < 100000; i++) {
             int kind = expansion_wild_kind(w, 10, 10);
-            if (kind < 0 || kind >= 35) {
+            if (kind < 0 || kind >= CORE_EXP_ANIMALS) {
                 errors++;
                 break;
             }
             count[kind]++;
         }
-        for (int kind = 0; kind < 35; kind++) {
+        for (int kind = 0; kind < CORE_EXP_ANIMALS; kind++) {
             double actual = count[kind] / 1000.0;
             int bad = fabs(actual - EXPECTED_WEIGHTS[biome][kind]) > 1;
             errors += bad;

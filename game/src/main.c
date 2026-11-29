@@ -34,7 +34,7 @@ static void help(void) {
          "  --stress | --stress-probe              150 villagers + 40 enemies\n"
          "  --screenshot file.png [--screen "
          "title|tutorial|tutorial_build|game|villagers|uniforms|farms|population|rotations|connections|"
-         "research|rank|market|load]\n"
+         "research|rank|market|load|achievements|context|placement|repair|wildlife]\n"
          "  --frames N --autoplay --no-audio --width 1440 --height 900\n"
          u8"  --gpu-transitions N                  GPU 화면·자원 반복 검사\n"
          u8"  --test-tools-check N                 창작 도구·저장 격리 반복 검사\n"
@@ -149,7 +149,9 @@ static int options(int argc, char **argv, Options *o) {
             return 0;
         o->frames = (o->gpu_transitions + o->test_tools_checks) * 24;
     }
-    if (!capture_scene_known(o->screen) && strcmp(o->screen, "title") && strcmp(o->screen, "tutorial") &&
+    if (!capture_scene_known(o->screen) && strcmp(o->screen, "achievements") &&
+        strcmp(o->screen, "context") && strcmp(o->screen, "placement") && strcmp(o->screen, "repair") &&
+        strcmp(o->screen, "wildlife") && strcmp(o->screen, "title") && strcmp(o->screen, "tutorial") &&
         strcmp(o->screen, "tutorial_build") && strcmp(o->screen, "game") && strcmp(o->screen, "villagers") &&
         strcmp(o->screen, "population") && strcmp(o->screen, "rotations") &&
         strcmp(o->screen, "connections") && strcmp(o->screen, "research") && strcmp(o->screen, "rank") &&
@@ -879,6 +881,45 @@ static void screenshot_screen(GameApp *a, const Options *o) {
     }
     (void)game_session_new(&a->session, u8"바람언덕", o->seed, o->difficulty);
     enter_game(a);
+    if (!strcmp(o->screen, "achievements")) {
+        /* 명시적 화면 검사에서만 세 가지 상태를 한 화면에 준비합니다. */
+        World *w = a->session.world;
+        int reason = 0;
+        w->rank = w->achievements.unlocked_rank = 1;
+        achievement_mark_completed(w, 0);
+        (void)core_achievement_claim(w, 1, &reason);
+        achievement_mark_completed(w, 1);
+        (void)game_session_refresh(&a->session);
+        a->panel = PANEL_ACHIEVEMENTS;
+        a->speed = 0;
+        return;
+    }
+    if (!strcmp(o->screen, "context") || !strcmp(o->screen, "placement") || !strcmp(o->screen, "repair") ||
+        !strcmp(o->screen, "wildlife")) {
+        World *w = a->session.world;
+        if (!strcmp(o->screen, "context")) {
+            w->expansion->plague_days = 2;
+            w->bank.amount[CORE_RES_FOOD] = 0;
+            achievement_mark_completed(w, 0);
+        } else if (!strcmp(o->screen, "placement")) {
+            w->rank = 2;
+            for (int r = 0; r < CORE_RES_COUNT; r++)
+                w->bank.amount[r] = 0;
+            a->build_type = CORE_BLD_FARM;
+            a->category = a->session.building_defs[CORE_BLD_FARM].category;
+            SetMousePosition((int)(GetScreenWidth() * .4f), (int)(GetScreenHeight() * .45f));
+        } else if (!strcmp(o->screen, "repair")) {
+            Building *keep = world_keep(w);
+            keep->hp -= 100;
+            a->selected_building = keep->id;
+            /* 작은 화면도 비용·수리 단추가 보이는 스크롤 위치에서 검사합니다. */
+            a->inspector_scroll = 10000;
+            w->bank.amount[CORE_RES_STONE] = 0;
+        }
+        (void)game_session_refresh(&a->session);
+        a->speed = 0;
+        return;
+    }
     if (capture_scene_known(o->screen)) {
         game_capture_scenario(a, o);
         return;
@@ -1292,6 +1333,8 @@ static int run(int argc, char **argv) {
             game_render_rotation_preview(a);
         else if (o.screenshot && !strcmp(o.screen, "connections"))
             game_render_connection_preview(a);
+        else if (o.screenshot && !strcmp(o.screen, "wildlife"))
+            game_render_wildlife_preview(a);
         else {
             game_render_world(a);
             game_render_interface(a);

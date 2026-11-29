@@ -13,7 +13,7 @@ void test_settlement_ecology_water_and_roads(void) {
         swim += info.swim_milli > 0;
         livestock += info.livestock;
     }
-    CHECK_EQ(attack, 12);
+    CHECK_EQ(attack, 11); /* 타조는 이제 비공격 일반종입니다. */
     CHECK_EQ(swim, 5);
     CHECK_EQ(livestock, 4);
     CHECK(!EXP_ANIMALS[14].swim_milli);
@@ -24,8 +24,8 @@ void test_settlement_ecology_water_and_roads(void) {
         CHECK(!EXP_ANIMALS[a->kind].livestock);
         wild += a->alive;
     }
-    /* 현재 지도 시드42의 변경 전 공개 API 골든 개체 수입니다. */
-    CHECK_EQ(wild, 209);
+    /* 일반26종의 새 생물량·가중치를 적용한 시드42 골든입니다. */
+    CHECK_EQ(wild, 212);
     CHECK_EQ(w->expansion->region_count, 30);
     for (int i = 0; i < 30; i++) {
         CHECK(w->expansion->regions[i].count <= w->expansion->regions[i].count_cap);

@@ -1,5 +1,5 @@
 CASTLE_SPRITE_MATERIALS 1
-ASSETS 373
+ASSETS 376
 terrain.terrain painted/terrain.png 256 320 4 5 2 flat procedural
 roads.base painted/roads.png 128 64 2 1 2 flat procedural
 terrain.snow painted/snow.png 256 64 4 1 2 flat procedural
@@ -19,19 +19,19 @@ units.uniform_lodge settlement/uniform_lodge.png 2304 4608 24 48 4 actor baked
 units.uniform_barracks settlement/uniform_barracks.png 2304 4608 24 48 4 actor baked
 units.uniform_garrison settlement/uniform_garrison.png 2304 4608 24 48 4 actor baked
 animals.idle settlement/animals.png 576 576 6 6 4 animal baked
-animals.walk settlement/animal_walk.png 384 3360 4 35 4 animal baked
+animals.walk settlement/animal_walk.png 384 3744 4 39 4 animal baked
 buildings.wall_links settlement/wall_links.png 2048 512 16 4 2 wall baked
 terrain.biomes settlement/biomes.png 256 768 4 12 2 flat procedural
 buildings.gates settlement/gates.png 512 512 4 4 2 wall baked
 buildings.farms settlement/farms.png 1024 5376 4 21 4 field baked
 buildings.greenhouse_turns settlement/greenhouse_turns.png 1024 1024 4 4 2 building baked
 units.enemies_attack settlement/enemies_attack.png 1536 2016 16 21 4 actor baked
-animals.young settlement/animal_young.png 384 3360 4 35 4 animal baked
+animals.young settlement/animal_young.png 384 3744 4 39 4 animal baked
 buildings.irrigated_previews settlement/irrigated_previews.png 1024 1024 4 4 4 field baked
 buildings.field_harvest_phases settlement/field_harvest_phases.png 768 128 6 1 4 field baked
-buildings.windmill_blades.0 settlement/windmill_blades_0.png 2048 256 8 1 2 wall baked
+buildings.windmill_blades.0 settlement/windmill_blades_0.png 768 256 3 1 2 wall baked
 buildings.windmill_preview.0 settlement/windmill_preview_0.png 384 512 1 1 2 building baked
-buildings.irrigated_wheel.0 settlement/irrigated_wheel_0.png 1024 128 8 1 2 wall baked
+buildings.irrigated_wheel.0 settlement/irrigated_wheel_0.png 384 128 3 1 2 wall baked
 buildings.lighthouse_lamp.0 settlement/lighthouse_lamp_0.png 1024 128 8 1 2 flat unlit
 buildings.lighthouse_glow.0 settlement/lighthouse_glow_0.png 1024 128 8 1 2 flat unlit
 boats.boat_wake.0 settlement/boat_wake_0.png 384 96 4 1 2 flat unlit
@@ -39,9 +39,9 @@ boats.fishing_small_boat.0 settlement/fishing_small_boat_0.png 512 128 4 1 2 boa
 boats.small_net.0 settlement/small_net_0.png 1024 128 8 1 2 flat baked
 boats.fishing_large_boat.0 settlement/fishing_large_boat_0.png 512 128 4 1 2 boat baked
 boats.large_net.0 settlement/large_net_0.png 1024 128 8 1 2 flat baked
-buildings.windmill_blades.1 settlement/windmill_blades_1.png 2048 256 8 1 2 wall baked
+buildings.windmill_blades.1 settlement/windmill_blades_1.png 768 256 3 1 2 wall baked
 buildings.windmill_preview.1 settlement/windmill_preview_1.png 384 512 1 1 2 building baked
-buildings.irrigated_wheel.1 settlement/irrigated_wheel_1.png 1024 128 8 1 2 wall baked
+buildings.irrigated_wheel.1 settlement/irrigated_wheel_1.png 384 128 3 1 2 wall baked
 buildings.lighthouse_lamp.1 settlement/lighthouse_lamp_1.png 1024 128 8 1 2 flat unlit
 buildings.lighthouse_glow.1 settlement/lighthouse_glow_1.png 1024 128 8 1 2 flat unlit
 boats.boat_wake.1 settlement/boat_wake_1.png 384 96 4 1 2 flat unlit
@@ -49,9 +49,9 @@ boats.fishing_small_boat.1 settlement/fishing_small_boat_1.png 512 128 4 1 2 boa
 boats.small_net.1 settlement/small_net_1.png 1024 128 8 1 2 flat baked
 boats.fishing_large_boat.1 settlement/fishing_large_boat_1.png 512 128 4 1 2 boat baked
 boats.large_net.1 settlement/large_net_1.png 1024 128 8 1 2 flat baked
-buildings.windmill_blades.2 settlement/windmill_blades_2.png 2048 256 8 1 2 wall baked
+buildings.windmill_blades.2 settlement/windmill_blades_2.png 768 256 3 1 2 wall baked
 buildings.windmill_preview.2 settlement/windmill_preview_2.png 384 512 1 1 2 building baked
-buildings.irrigated_wheel.2 settlement/irrigated_wheel_2.png 1024 128 8 1 2 wall baked
+buildings.irrigated_wheel.2 settlement/irrigated_wheel_2.png 384 128 3 1 2 wall baked
 buildings.lighthouse_lamp.2 settlement/lighthouse_lamp_2.png 1024 128 8 1 2 flat unlit
 buildings.lighthouse_glow.2 settlement/lighthouse_glow_2.png 1024 128 8 1 2 flat unlit
 boats.boat_wake.2 settlement/boat_wake_2.png 384 96 4 1 2 flat unlit
@@ -59,9 +59,9 @@ boats.fishing_small_boat.2 settlement/fishing_small_boat_2.png 512 128 4 1 2 boa
 boats.small_net.2 settlement/small_net_2.png 1024 128 8 1 2 flat baked
 boats.fishing_large_boat.2 settlement/fishing_large_boat_2.png 512 128 4 1 2 boat baked
 boats.large_net.2 settlement/large_net_2.png 1024 128 8 1 2 flat baked
-buildings.windmill_blades.3 settlement/windmill_blades_3.png 2048 256 8 1 2 wall baked
+buildings.windmill_blades.3 settlement/windmill_blades_3.png 768 256 3 1 2 wall baked
 buildings.windmill_preview.3 settlement/windmill_preview_3.png 384 512 1 1 2 building baked
-buildings.irrigated_wheel.3 settlement/irrigated_wheel_3.png 1024 128 8 1 2 wall baked
+buildings.irrigated_wheel.3 settlement/irrigated_wheel_3.png 384 128 3 1 2 wall baked
 buildings.lighthouse_lamp.3 settlement/lighthouse_lamp_3.png 1024 128 8 1 2 flat unlit
 buildings.lighthouse_glow.3 settlement/lighthouse_glow_3.png 1024 128 8 1 2 flat unlit
 boats.boat_wake.3 settlement/boat_wake_3.png 384 96 4 1 2 flat unlit
@@ -73,8 +73,8 @@ terrain.trees settlement/trees.png 640 512 5 4 2 foliage baked
 terrain.biome_edges settlement/biome_edges.png 1024 768 16 12 2 flat procedural
 terrain.shores settlement/shores.png 1024 768 16 12 2 flat procedural
 roads.connections settlement/road_connections_all.png 1024 3072 16 48 2 flat procedural
-animals.swim settlement/animal_swim_all.png 384 3360 4 35 4 animal baked
-animals.attack settlement/animal_attack.png 384 3360 4 35 4 animal baked
+animals.swim settlement/animal_swim_all.png 384 3744 4 39 4 animal baked
+animals.attack settlement/animal_attack.png 384 3744 4 39 4 animal baked
 buildings.manor.0 settlement/manor_0.png 384 384 1 1 2 building baked
 buildings.manor.1 settlement/manor_1.png 366 380 1 1 2 building baked
 buildings.manor.2 settlement/manor_2.png 380 360 1 1 2 building baked
@@ -373,3 +373,6 @@ buildings.paved_road.0 settlement/paved_road_0.png 64 64 1 1 2 flat baked
 buildings.paved_road.1 settlement/paved_road_1.png 64 64 1 1 2 flat baked
 buildings.paved_road.2 settlement/paved_road_2.png 64 64 1 1 2 flat baked
 buildings.paved_road.3 settlement/paved_road_3.png 64 64 1 1 2 flat baked
+animals.variants.walk settlement/animal_variant_walk.png 384 960 4 10 4 animal baked
+animals.variants.attack settlement/animal_variant_attack.png 384 864 4 9 4 animal baked
+animals.variants.swim settlement/animal_variant_swim.png 384 96 4 1 4 animal baked

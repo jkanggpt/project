@@ -1,6 +1,67 @@
 /* boats — 현행 기능별 회귀 사례 */
 #include "fixtures/services.h"
 
+void test_bridge_shared_water_invariance(void) {
+    static const int sizes[6] = {0, 1, 3, 8, 10, 100};
+    for (int facilities = 2; facilities <= 4; facilities++) {
+        int reference = -1;
+        for (int scenario = 0; scenario < 6; scenario++) {
+            World *w = fx_services_fresh(817);
+            CHECK(w);
+            w->bank.capacity = 10000;
+            for (int r = 0; r < CORE_RES_COUNT; r++)
+                w->bank.amount[r] = 1000;
+            w->bank.amount[CORE_RES_FOOD] = 0;
+            for (int y = 17; y < 33; y++)
+                for (int x = 17; x < 33; x++) {
+                    int p = grid_index(&w->grid, x, y);
+                    w->grid.terrain[p] =
+                        (x >= 20 && x < 30 && y >= 20 && y < 30) ? CORE_TERRAIN_WATER : CORE_TERRAIN_GRASS;
+                    w->grid.road[p] = 0;
+                    w->grid.occupant[p] = 0;
+                    w->expansion->tiles[p].tree_kind = 0;
+                    w->expansion->tiles[p].tree_logs_milli = 0;
+                }
+            for (int i = 0; i < facilities; i++) {
+                Building *b = fx_services_facility(w, CORE_BLD_FISHING_SPOT, 18, 20 + i * 3);
+                CHECK(b);
+                /* 공유 상한이 실제 걸리는 고정 요청으로 경로/면적 효과만 분리합니다. */
+                b->daily_work_milli = 5400000;
+                b->operating = 1;
+            }
+            expansion_ensure_building_serials(w);
+            expansion_water_bodies(w);
+            expansion_rebuild(w);
+            int id = w->expansion->tiles[grid_index(&w->grid, 20, 20)].water_id;
+            CoreWaterView before, after;
+            CHECK_EQ(core_expansion_water(w, id, &before), CORE_OK);
+            CHECK_EQ(before.area, 100);
+            for (int k = 0; k < sizes[scenario]; k++) {
+                int x = scenario == 5 ? 20 + k % 10 : 20 + k, y = scenario == 5 ? 20 + k / 10 : 25;
+                w->grid.road[grid_index(&w->grid, x, y)] = 3;
+            }
+            expansion_rebuild(w);
+            expansion_water_bodies(w);
+            CHECK_EQ(core_expansion_water(w, id, &after), CORE_OK);
+            CHECK_EQ(after.area, before.area);
+            CHECK_EQ(after.cold, before.cold);
+            CHECK_EQ(after.capacity_milli, before.capacity_milli);
+            for (int y = 20; y < 30; y++)
+                for (int x = 20; x < 30; x++)
+                    CHECK_EQ(w->expansion->tiles[grid_index(&w->grid, x, y)].water_id, id);
+            int food = w->bank.amount[CORE_RES_FOOD];
+            expansion_daily(w);
+            int delta = w->bank.amount[CORE_RES_FOOD] - food;
+            if (reference < 0)
+                reference = delta;
+            else
+                CHECK_EQ(delta, reference);
+            CHECK(delta > 0);
+            core_destroy(w);
+        }
+    }
+}
+
 void test_services_bridge_and_boats(void) {
     World *w = fx_services_fresh(16);
     CHECK(w);

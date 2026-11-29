@@ -10,7 +10,7 @@ extern "C" {
 #define CORE_RULES_EXPANSION 1
 #define CORE_EXP_SKILLS 12
 #define CORE_EXP_STATS 5
-#define CORE_EXP_ANIMALS 35
+#define CORE_EXP_ANIMALS 39
 #define CORE_EXP_MAX_ANIMALS 512
 #define CORE_EXP_MAX_CANDIDATES 15
 #define CORE_EXP_OUTDOOR 1
@@ -37,6 +37,7 @@ typedef struct CoreAnimalView {
     int32_t region, attack_tick, target_id, retaliate_id, move_acc, attack_remaining_milli;
     int32_t threat_until_tick, attack_cooldown_milli;
     int32_t attacker_kind, attacker_id, retaliation_until, phantom_slot;
+    int32_t last_land_biome;
 } CoreAnimalView;
 
 enum CoreBiome {
@@ -89,6 +90,8 @@ typedef struct CoreTradeQuote {
     int32_t next_pressure, next_remainder, reason, stock, remaining;
 } CoreTradeQuote;
 CORE_API int32_t core_expansion_animal_info(int32_t kind, CoreAnimalInfo *out);
+/* 일반 야생의 조건부 출현 가중치입니다. 호수만 cold=0/1로 수온을 구분합니다. */
+CORE_API int32_t core_expansion_animal_weight(int32_t kind, int32_t biome, int32_t cold);
 CORE_API int32_t core_expansion_immigration(const CoreWorld *world, CoreImmigrationView *out);
 CORE_API int32_t core_expansion_water(const CoreWorld *world, int32_t id, CoreWaterView *out);
 CORE_API int32_t core_expansion_habitats(const CoreWorld *world, CoreHabitatView *out, int32_t capacity);

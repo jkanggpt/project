@@ -13,6 +13,7 @@
 #include <stdint.h>
 
 #include "castle_core.h"
+#include "achievements.h"
 #include "clock.h"
 #include "defs.h"
 #include "economy.h"
@@ -53,14 +54,15 @@ struct CoreWorld {
     int32_t keep_id; /* 성채 건물 id */
     int32_t rank;    /* 등급 (CoreRank) */
     int32_t rank_ready_announced; /* 승급 조건을 채웠다고 알린 등급 (같은 알림을 두 번 하지 않음) */
-    int32_t outcome;          /* CoreOutcome: 진행 중 / 승리 / 패배 */
-    int32_t lose_reason;      /* CoreLoseReason */
-    int32_t tutorial_done;    /* 이룬 튜토리얼 목표 비트 */
-    int32_t tutorial_flags;   /* 튜토리얼이 기억하는 일 (주민을 직접 배치했음) */
-    GuideState guide;         /* 튜토리얼 안내 (튜토리얼 게임에서만 켜짐) */
-    int32_t next_villager_id; /* 다음 주민 id (다시 쓰지 않음, 저장함) */
-    int32_t next_building_id; /* 다음 건물 id */
-    int32_t mourning;         /* 최근 죽음으로 인한 슬픔 0..30 */
+    int32_t outcome;               /* CoreOutcome: 진행 중 / 승리 / 패배 */
+    int32_t lose_reason;           /* CoreLoseReason */
+    int32_t tutorial_done;         /* 이룬 튜토리얼 목표 비트 */
+    int32_t tutorial_flags;        /* 튜토리얼이 기억하는 일 (주민을 직접 배치했음) */
+    GuideState guide;              /* 튜토리얼 안내 (튜토리얼 게임에서만 켜짐) */
+    AchievementState achievements; /* 안내 게임과 별개인 단일65업적 기록 */
+    int32_t next_villager_id;      /* 다음 주민 id (다시 쓰지 않음, 저장함) */
+    int32_t next_building_id;      /* 다음 건물 id */
+    int32_t mourning;              /* 최근 죽음으로 인한 슬픔 0..30 */
     Clock clock;
     Rng rng;
     ResourceBank bank;

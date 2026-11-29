@@ -15,7 +15,7 @@ void game_render_connection_preview(GameApp *a) {
     Camera2D camera = {{0, 0}, {0, 0}, 0, scale};
     int r, c, x, y;
     BeginMode2D(camera);
-    ui_text(&a->ui, 28, 18, UI_GOLD, u8"자동 연결 성벽·성문 · 동물 35종 걷기 4프레임");
+    ui_text(&a->ui, 28, 18, UI_GOLD, u8"자동 연결 성벽·성문 · 동물 %d종 걷기 4프레임", CORE_EXP_ANIMALS);
     ui_small(&a->ui, 28, 52, UI_MUTED,
              u8"가로·세로·꺾임·교차를 이웃 칸에 맞춰 선택합니다. 동물은 이동 방향에 따라 좌우 반전합니다.");
     for (r = 0; r < 4; r++) {
@@ -43,20 +43,47 @@ void game_render_connection_preview(GameApp *a) {
                 }
             }
     }
-    for (r = 0; r < 9; r++)
+    int animal_rows = (CORE_EXP_ANIMALS + 3) / 4;
+    float row_height = fminf(67, (900.0f - 292) / animal_rows);
+    for (r = 0; r < animal_rows; r++)
         for (c = 0; c < 4; c++) {
             int kind = r * 4 + c, frame;
-            if (kind >= 35)
+            if (kind >= CORE_EXP_ANIMALS)
                 continue;
             CoreAnimalInfo info;
             core_expansion_animal_info(kind, &info);
-            float xx = 28 + c * 350.0f, yy = 292 + r * 67.0f;
+            float xx = 28 + c * 350.0f, yy = 292 + r * row_height;
             ui_small(&a->ui, xx, yy, UI_TEXT, "%s", info.name);
             for (frame = 0; frame < 4; frame++)
                 DrawTexturePro(a->assets.animal_walk, (Rectangle){frame * 96.0f, kind * 96.0f, 96, 96},
-                               (Rectangle){xx + frame * 77, yy + 24, 65, 44}, (Vector2){0, 0}, 0, WHITE);
+                               (Rectangle){xx + frame * 77, yy + 24, 65, fminf(44, row_height - 24)},
+                               (Vector2){0, 0}, 0, WHITE);
         }
     EndMode2D();
+}
+void game_render_wildlife_preview(GameApp *a) {
+    static const char *const names[10] = {u8"산악 뱀",   u8"산악 곰",   u8"숲·타이가 멧돼지", u8"설원 곰",
+                                          u8"설원 늑대", u8"설원 여우", u8"습지 버팔로",      u8"사막 뱀",
+                                          u8"늪 악어",   u8"사막 토끼"};
+    float width = (GetScreenWidth() - 36) / 2.0f, height = (GetScreenHeight() - 70) / 5.0f;
+    ui_text(&a->ui, 16, 12, UI_GOLD, u8"새로 그린 바이옴 아종 · 이동 / 공격 / 악어 수영");
+    for (int i = 0; i < 10; i++) {
+        Rectangle box = {12 + (i % 2) * (width + 12), 52 + (i / 2) * height, width, height - 6};
+        Color floor = i >= 3 && i <= 5 ? (Color){87, 100, 114, 255} : (Color){37, 60, 46, 255};
+        ui_box(box, floor);
+        ui_small(&a->ui, box.x + 9, box.y + 4, UI_TEXT, "%s", names[i]);
+        float size = fminf(height - 26, 96), y = box.y + 22;
+        int frame = (int)(GetTime() * 6) % 4;
+        for (int action = 0; action < (i == 8 ? 3 : i == 9 ? 1 : 2); action++) {
+            Texture2D t = action == 0   ? a->assets.animal_variant_walk
+                          : action == 1 ? a->assets.animal_variant_attack
+                                        : a->assets.animal_variant_swim;
+            int row = action == 2 ? 0 : i;
+            DrawTexturePro(t, (Rectangle){frame * 96.0f, row * 96.0f, 96, 96},
+                           (Rectangle){box.x + 12 + action * (size + 30), y, size, size}, (Vector2){0, 0}, 0,
+                           WHITE);
+        }
+    }
 }
 void game_render_rotation_preview(GameApp *a) {
     static const int types[6] = {CORE_BLD_GRANARY,  CORE_BLD_HOUSE, CORE_BLD_GREENHOUSE,
@@ -349,7 +376,8 @@ static int building_attachment(const GameApp *a, const CoreBuildingView *b, Rect
         return 0;
     int running = b->operating && (b->type == CORE_BLD_WINDMILL || b->working_now > 0);
     float period = b->type == CORE_BLD_WINDMILL ? .375f : .3f;
-    int frame = running ? (int)(a->session.visual_time / period * 8) % 8 : 0;
+    /* 기존 프레임 간격으로30°/15°의 세 위상을 재생합니다. */
+    int frame = running ? (int)(a->session.visual_time / period * 8) % GAME_ROTOR_FRAMES : 0;
     *texture = b->type == CORE_BLD_WINDMILL ? a->assets.windmill_blades[b->rotation]
                                             : a->assets.irrigated_wheel[b->rotation];
     GameSpriteBox attach = game_building_attachment(b->type, b->rotation);
@@ -506,11 +534,7 @@ static void building(GameApp *a, int index) {
         }
     } else if (b->hp < b->max_hp)
         ui_bar((Rectangle){bar_x, dest.y - 4, bar_w, 3}, b->hp / (float)b->max_hp, UI_BAD);
-    if (b->working_now > 0 && b->type != CORE_BLD_FARM) {
-        float p = (float)fmod(GetTime() + b->id * 0.17, 1);
-        DrawCircleV((Vector2){dest.x + dest.width * 0.6f, dest.y - 3 - p * 9}, 1.5f,
-                    Fade(LIGHTGRAY, 0.5f - p * 0.4f));
-    }
+    game_work_effect(a, b, dest);
 }
 static void villager(GameApp *a, int index) {
     CoreVillagerView *v = &a->session.villagers[index];
@@ -859,10 +883,10 @@ static void objects(GameApp *a) {
     for (i = 0; i < count; i++) {
         GameDrawItem *item = &a->draw_items[i];
         int material = item->kind == DRAW_BUILDING ? GPU_MATERIAL_BUILDING
-                       : item->kind == DRAW_PROP ? (prop_type(a, item->index % a->session.summary.map_width,
+                       : item->kind == DRAW_PROP   ? (prop_type(a, item->index % a->session.summary.map_width,
                                                               item->index / a->session.summary.map_width) < 4
-                                                        ? GPU_MATERIAL_TREE
-                                                        : GPU_MATERIAL_ROCK)
+                                                          ? GPU_MATERIAL_TREE
+                                                          : GPU_MATERIAL_ROCK)
                        : item->kind == DRAW_BRIDGE_RAIL ? GPU_MATERIAL_ROAD
                        : item->kind == DRAW_HIT_FX      ? GPU_MATERIAL_UNLIT
                                                         : GPU_MATERIAL_ACTOR;
@@ -946,8 +970,23 @@ static void objects(GameApp *a) {
                 frame = (int)((a->session.visual_time - fx->attack_started) * 10);
             }
             Rectangle dest = {x - width / 2, y - height, width, height};
-            sprite(texture,
-                   (Rectangle){frame * 96.0f, animal->kind * 96.0f, unit->facing < 0 ? -96.0f : 96.0f, 96},
+            int row = animal->kind;
+            int biome = a->session.exp_tiles[cell].water_id ? animal->last_land_biome
+                                                            : a->session.exp_tiles[cell].biome;
+            int variant = game_animal_variant(animal->kind, biome);
+            if (variant >= 0) {
+                if (texture.id == a->assets.animal_walk.id) {
+                    texture = a->assets.animal_variant_walk;
+                    row = variant;
+                } else if (texture.id == a->assets.animal_attack.id && variant < 9) {
+                    texture = a->assets.animal_variant_attack;
+                    row = variant;
+                } else if (texture.id == a->assets.animal_swim.id && variant == 8) {
+                    texture = a->assets.animal_variant_swim;
+                    row = 0;
+                }
+            }
+            sprite(texture, (Rectangle){frame * 96.0f, row * 96.0f, unit->facing < 0 ? -96.0f : 96.0f, 96},
                    dest, effect_tint(a, 1, animal->id));
             life_bar(a, 1, animal->id, animal->hp, info.hp, dest);
             break;
@@ -1101,6 +1140,11 @@ static void corpses(GameApp *a) {
             height = info.height_milli * 16 / 1000.0f;
             texture = a->assets.animal_walk;
             source = (Rectangle){96, fx->skin * 96.0f, fx->facing < 0 ? -96.0f : 96.0f, 96};
+            int variant = game_animal_variant(fx->skin, fx->visual_biome);
+            if (variant >= 0) {
+                texture = a->assets.animal_variant_walk;
+                source.y = variant * 96.0f;
+            }
         } else {
             texture = a->assets.enemies;
             source = (Rectangle){((fx->skin % 4) * 4 + 1) * 96.0f, (fx->skin / 4) * 3 * 96.0f, 96, 96};
@@ -1345,6 +1389,7 @@ static void fog(GameApp *a) {
         }
 }
 void game_render_world(GameApp *a) {
+    a->work_effect_count = 0;
     float time = (float)GetTime();
     int i;
     if (!a->session.world)
@@ -1563,7 +1608,8 @@ void game_world_input(GameApp *a, float delta) {
             else
                 return;
             a->dragging = 0;
-            game_app_result(a, rc, reason, 1);
+            if (rc == CORE_OK)
+                game_app_result(a, rc, reason, 1);
             if (rc == CORE_OK)
                 game_sound(&a->assets, SND_PLACE, a->ui.volume);
             (void)game_session_refresh(s);

@@ -301,6 +301,7 @@ void events_to_view(const Event *event, CoreEventView *out) {
     case CORE_EVT_DEFEAT:
     case CORE_EVT_TUTORIAL_STEP:
     case CORE_EVT_TUTORIAL_DONE:
+    case CORE_EVT_ACHIEVEMENT_COMPLETED:
         out->a = event->as.progress.a;
         out->b = event->as.progress.b;
         out->c = event->as.progress.c;

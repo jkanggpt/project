@@ -19,6 +19,7 @@ typedef enum GamePanel {
     PANEL_SETTINGS,
     PANEL_HELP,
     PANEL_RESEARCH,
+    PANEL_ACHIEVEMENTS,
     PANEL_RANK,
     PANEL_MARKET,
     PANEL_MERCHANT,
@@ -57,6 +58,7 @@ typedef struct GameApp {
     int notice_count;
     Rectangle toast_areas[8];
     int toast_area_count;
+    int work_effect_count;
     GameDrawItem *draw_items;
     int draw_capacity;
     unsigned char *decor_blocked;
@@ -90,6 +92,7 @@ void game_render_farm_preview(GameApp *app);
 void game_render_effect_preview(GameApp *app);
 void game_render_rotation_preview(GameApp *app);
 void game_render_connection_preview(GameApp *app);
+void game_render_wildlife_preview(GameApp *app);
 void game_render_free(GameApp *app);
 void game_render_interface(GameApp *app);
 void game_world_input(GameApp *app, float delta);
@@ -104,5 +107,9 @@ int game_ui_merchant_details(GameApp *app, float x, float *y, float width);
 float game_ui_services_details(GameApp *app, const CoreBuildingView *building, float x, float y, float width);
 void game_portrait(GameApp *app, int appearance, Rectangle box);
 void game_stat_numbers(GameApp *app, const int *values, float x, float y, float gap);
+void game_achievements_panel(GameApp *app);
+void game_context_cards(GameApp *app);
+void game_placement_tooltip(GameApp *app);
+void game_work_effect(GameApp *app, const CoreBuildingView *building, Rectangle destination);
 const char *game_faction_name(int faction);
 #endif

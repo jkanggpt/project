@@ -123,6 +123,18 @@ static void sprite_layout(void) {
         EXPECT(game_villager_art(-1) == 0);
     }
     EXPECT(game_walk_facing(0, 0, FACE_UP) == FACE_UP);
+    unsigned work_kinds = 0;
+    for (int type = 0; type < CORE_BLD_COUNT; type++) {
+        int kind = game_work_effect_kind(type);
+        EXPECT(kind >= 0 && kind <= 23);
+        if (kind)
+            work_kinds |= 1u << kind;
+    }
+    EXPECT(work_kinds == 0xFFFFFEu);
+    EXPECT(game_work_effect_kind(CORE_BLD_PORT) == 0 && game_work_effect_kind(CORE_BLD_FISHING_SPOT) == 0);
+    EXPECT(game_work_effect_kind(CORE_BLD_WELL) == 0 && game_work_effect_kind(CORE_BLD_LIGHTHOUSE) == 0);
+    EXPECT(game_animal_variant(37, CORE_BIOME_FOREST) == 2 && game_animal_variant(37, CORE_BIOME_TAIGA) == 2);
+    EXPECT(game_animal_variant(13, CORE_BIOME_SWAMP) == 8 && game_animal_variant(13, CORE_BIOME_LAKE) == -1);
     EXPECT(game_walk_facing(-1, 0, FACE_DOWN) == FACE_LEFT);
     EXPECT(game_walk_facing(0, -1, FACE_DOWN) == FACE_UP);
     EXPECT(game_walk_facing(0, 1, FACE_UP) == FACE_DOWN);

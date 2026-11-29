@@ -686,6 +686,7 @@ void expansion_people_tick(World *w) {
                         clinic->visits_today++;
                         v->healing_progress_milli = 0;
                         v->sick_ticks = 0;
+                        achievement_note(w, ACH_TOTAL_CURES);
                         v->health = 100;
                         v->flags &= ~CORE_VF_SICK;
                     }

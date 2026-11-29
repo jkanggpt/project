@@ -28,6 +28,7 @@ add_executable(castle_tests
   test_pressure.c
   test_threat.c
   test_progress.c
+  test_achievements.c
   test_guide.c
   test_expansion.c
 )
@@ -36,6 +37,11 @@ target_compile_definitions(castle_tests PRIVATE CASTLE_SOURCE_DIR="${PROJECT_SOU
 target_link_libraries(castle_tests PRIVATE castle_core_testing castle_warnings)
 
 add_executable(castle_native_tests test_native.c)
+if(TARGET raylib)
+  add_executable(castle_art_tests test_art.c)
+  target_link_libraries(castle_art_tests PRIVATE castle_frontend raylib castle_warnings)
+  add_test(NAME art_content_contracts COMMAND castle_art_tests "${PROJECT_SOURCE_DIR}/game/assets")
+endif()
 add_executable(castle_test_tools_tests test_tools.c)
 target_include_directories(castle_test_tools_tests PRIVATE ${PROJECT_SOURCE_DIR}/core/src)
 target_link_libraries(castle_test_tools_tests PRIVATE castle_frontend castle_warnings)
@@ -78,7 +84,7 @@ foreach(id RANGE 1 85)
   add_test(NAME content_recipe_${id} COMMAND castle_tests content_recipe_${id})
   set_tests_properties(content_recipe_${id} PROPERTIES WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 endforeach()
-foreach(id RANGE 0 34)
+foreach(id RANGE 0 38)
   add_test(NAME content_animal_${id} COMMAND castle_tests content_animal_${id})
   set_tests_properties(content_animal_${id} PROPERTIES WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 endforeach()

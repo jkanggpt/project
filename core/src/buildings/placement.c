@@ -188,6 +188,7 @@ int placement_repair(World *world, Building *building, int32_t *out_reason) {
     building->state = CORE_BSTATE_ACTIVE;
     events_push_building(&world->events, CORE_EVT_BUILDING_REPAIRED, building->id, building->type,
                          building->x, building->y);
+    achievement_note(world, ACH_TOTAL_REPAIRS);
     if (world->expansion) {
         /* 수리비로 쓴 원목의 출처 잔량과 복구된 경계·도로를 즉시 맞춥니다. */
         if (world->expansion->magic_logs_milli > expansion_bank_have(world, CORE_RES_LOGS))

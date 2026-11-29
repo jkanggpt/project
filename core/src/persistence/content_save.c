@@ -248,7 +248,8 @@ static const Field ANIMAL[] = {F(CoreAnimalView, id, 1),
                                F(CoreAnimalView, attacker_kind, 1),
                                F(CoreAnimalView, attacker_id, 1),
                                F(CoreAnimalView, retaliation_until, 1),
-                               F(CoreAnimalView, phantom_slot, 1)};
+                               F(CoreAnimalView, phantom_slot, 1),
+                               F(CoreAnimalView, last_land_biome, 1)};
 static const Field CANDIDATE[] = {F(CoreCandidateView, person_id, 1), F(CoreCandidateView, fee, 1),
                                   F(CoreCandidateView, field, 1),     F(CoreCandidateView, age, 1),
                                   F(CoreCandidateView, stats, 5),     F(CoreCandidateView, initial, 5),
@@ -756,6 +757,7 @@ int expansion_validate(const World *w) {
                     a->attack_tick < 0 || a->attack_tick > w->clock.tick);
         }
         bad += a->id >= e->next_animal_id || a->age < 0 || a->starve_days < 0 || a->breed_day < 0;
+        bad += a->last_land_biome < 0 || a->last_land_biome >= CORE_BIOME_COUNT;
         bad += a->region < 0 || a->region >= 30; /* 지역 표(regions[30])의 번호 */
         bad += a->attack_remaining_milli < 0 || a->attack_remaining_milli > 2400;
         bad += a->threat_until_tick < 0 || a->attack_cooldown_milli < 0 || a->attack_cooldown_milli > 60000;

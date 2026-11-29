@@ -61,7 +61,7 @@ CORE_API int32_t core_expansion_hit_animal(CoreWorld *w, int32_t id, int32_t dam
                                            int32_t source_id) {
     if (!w)
         return CORE_ERR_NULL_ARG;
-    if (!w->expansion || source_kind < 1 || source_kind > 2)
+    if (!w->expansion || source_kind < 1 || source_kind > 2 || damage < 1 || damage > 10000)
         return CORE_ERR_INVALID_ARG;
     if (source_kind == 1 ? !entity_find_building(w, source_id) : !entity_find_villager(w, source_id))
         return CORE_ERR_NOT_FOUND;
@@ -78,7 +78,18 @@ CORE_API int32_t core_expansion_hit_animal(CoreWorld *w, int32_t id, int32_t dam
             a->retaliate_id = source_kind == 2 ? source_id : 0;
             a->threat_until_tick = w->clock.tick + 144;
         }
-        return core_expansion_damage_animal(w, id, damage);
+        int result = core_expansion_damage_animal(w, id, damage);
+        if (result == CORE_OK && !a->alive && source_kind == 2) {
+            const Villager *hunter = entity_find_villager(w, source_id);
+            if (hunter && hunter->workplace &&
+                (hunter->workplace->type == CORE_BLD_HUNTER_CAMP ||
+                 hunter->workplace->type == CORE_BLD_HUNTING_LODGE) &&
+                core_expansion_outfit(w, hunter->id) > 0) {
+                achievement_note(w, ACH_TOTAL_HUNTS);
+                achievement_refresh(w);
+            }
+        }
+        return result;
     }
     return CORE_ERR_NOT_FOUND;
 }
@@ -308,15 +319,23 @@ void expansion_animals_tick(World *w) {
         CoreAnimalView *a = &e->animals[i];
         const CoreAnimalInfo *info = &EXP_ANIMALS[a->kind];
         int x = a->x_milli / 1000, y = a->y_milli / 1000, nearest = -1, distance = 13;
-        int active = 0, aggressive = info->behavior == 2 || a->retaliate_id;
+        int active = 0, aggressive;
+        /* 새 반격 두 종은10분 격자의 나머지를 이월해28분의 장기 평균을 지킵니다. */
+        int precise_counter = a->kind == 30 || a->kind == 37;
         if (!a->alive || a->owner)
             continue;
+        int land = grid_index(&w->grid, x, y);
+        if (!e->tiles[land].water_id)
+            a->last_land_biome = e->tiles[land].biome;
         if (a->retaliation_until < w->clock.tick) {
             a->attacker_kind = 0;
             a->attacker_id = 0;
             a->retaliate_id = 0;
         }
-        a->attack_cooldown_milli = exp_clamp(a->attack_cooldown_milli - 10000, 0, 60000);
+        aggressive = info->behavior == 2 || a->retaliate_id;
+        a->attack_cooldown_milli =
+            exp_clamp(a->attack_cooldown_milli - (a->attack_cooldown_milli > 0 ? 10000 : 0),
+                      precise_counter ? -9999 : 0, 60000);
         /* 순수 코어 호출자는 세부 시간을 보고하지 않으므로 다음 틱에서 미처리 타격을 마칩니다. */
         if (a->attack_remaining_milli > 0 && a->attack_tick < w->clock.tick)
             animal_impact(w, a);
@@ -325,6 +344,8 @@ void expansion_animals_tick(World *w) {
             if (!b || b->state != CORE_BSTATE_ACTIVE) {
                 a->attacker_kind = 0;
                 a->attacker_id = 0;
+                if (a->attack_cooldown_milli < 0)
+                    a->attack_cooldown_milli = 0;
                 continue;
             }
             int building_distance = (x < b->x           ? b->x - x
@@ -333,12 +354,13 @@ void expansion_animals_tick(World *w) {
                                     (y < b->y           ? b->y - y
                                      : y >= b->y + b->h ? y - b->y - b->h + 1
                                                         : 0);
-            if (building_distance <= info->attack_range && !a->attack_cooldown_milli &&
+            if (building_distance <= info->attack_range && a->attack_cooldown_milli <= 0 &&
                 !a->attack_remaining_milli) {
                 a->target_id = -b->id;
                 a->attack_tick = w->clock.tick;
                 a->attack_remaining_milli = 2400;
-                a->attack_cooldown_milli = info->attack_minutes * 1000;
+                a->attack_cooldown_milli =
+                    info->attack_minutes * 1000 + (precise_counter ? a->attack_cooldown_milli : 0);
             } else if (building_distance > info->attack_range) {
                 int xx = x + (b->door_x > x ? 1 : b->door_x < x ? -1 : 0), yy = y;
                 if (xx == x)
@@ -349,6 +371,8 @@ void expansion_animals_tick(World *w) {
                     a->y_milli = yy * 1000 + 500;
                 }
             }
+            if (a->attack_cooldown_milli < 0)
+                a->attack_cooldown_milli = 0;
             continue;
         }
         for (int j = 0; j < w->villager_count; j++) {
@@ -364,6 +388,16 @@ void expansion_animals_tick(World *w) {
                 nearest = j;
             }
         }
+        if (precise_counter && a->retaliate_id && nearest >= 0 && distance <= info->attack_range &&
+            a->attack_cooldown_milli <= 0 && !a->attack_remaining_milli) {
+            a->attack_cooldown_milli += info->attack_minutes * 1000;
+            a->attack_tick = w->clock.tick;
+            a->target_id = w->villagers[nearest]->id;
+            a->attack_remaining_milli = 2400;
+        }
+        /* 사정거리 밖에서 놓친 공격을 모아 두었다가 연사하지 않습니다. */
+        if (a->attack_cooldown_milli < 0)
+            a->attack_cooldown_milli = 0;
         if (!active && w->clock.tick % 144)
             continue;
         int p = grid_index(&w->grid, x, y), water = e->tiles[p].water_id && !w->grid.road[p];
@@ -418,7 +452,7 @@ void expansion_animals_tick(World *w) {
         }
         a->x_milli = x * 1000 + 500;
         a->y_milli = y * 1000 + 500;
-        if (aggressive && nearest >= 0 && info->attack &&
+        if (!precise_counter && aggressive && nearest >= 0 && info->attack &&
             (exp_day(w) > 10 || exp_dist(x, y, w->keep_x, w->keep_y) >= 12)) {
             Villager *v = w->villagers[nearest];
             int d = exp_dist(x, y, v->current_x_milli / 1000, v->current_y_milli / 1000);

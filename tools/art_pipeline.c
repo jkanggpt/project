@@ -2,6 +2,7 @@
 #include "art/image_ops.h"
 #include "art/pipeline.h"
 #include "art/sprite_materials.h"
+#include "art/uniform_alpha.h"
 #include "assets_index.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -72,6 +73,7 @@ int main(int argc, char **argv) {
     if (!game_arguments(&args, argc, argv))
         return 2;
     const char *output = "game/assets";
+    int wildlife_only = 0;
     snprintf(sources, sizeof(sources), "%s/art/sources", CASTLE_SOURCE_DIR);
     snprintf(work, sizeof(work), "build/art-work");
     for (int i = 1; i < args.count; i++) {
@@ -86,6 +88,8 @@ int main(int argc, char **argv) {
             output = value;
         else if (!strcmp(option, "--work"))
             snprintf(work, sizeof(work), "%s", value);
+        else if (!strcmp(option, "--stage") && !strcmp(value, "wildlife"))
+            wildlife_only = 1;
         else {
             game_arguments_free(&args);
             return 2;
@@ -98,15 +102,19 @@ int main(int argc, char **argv) {
         return 1;
     }
     SetTraceLogLevel(LOG_WARNING);
-    int failed = stage(art_stage_base, art_input("base"), painted) ||
+    int failed = 0;
+    if (!wildlife_only)
+        failed = stage(art_stage_base, art_input("base"), painted) ||
                  stage(art_stage_buildings, art_input("settlement"), settlement) ||
                  stage(art_stage_nature, art_input("nature"), settlement) ||
                  stage(art_stage_scenery, art_input("scenery"), settlement) ||
                  stage(art_stage_residents, art_input("residents"), settlement) ||
-                 stage(art_stage_interface, "--effects", settlement) ||
+                 art_uniform_alpha(settlement, 1) || stage(art_stage_interface, "--effects", settlement) ||
                  stage(art_stage_interface, "--manor", settlement) ||
                  stage(art_stage_services, art_input("services"), settlement) ||
-                 stage(art_stage_production, art_input("production"), settlement) ||
+                 stage(art_stage_production, art_input("production"), settlement);
+    if (!failed)
+        failed = stage(art_stage_wildlife, art_input("wildlife"), settlement) ||
                  art_sprite_materials(sources, work, work, 1);
     for (int i = 0; !failed && i < CASTLE_ASSET_COUNT; i++) {
         const CastleAssetRecord *record = &CASTLE_ASSETS[i];

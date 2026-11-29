@@ -255,6 +255,9 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
     a->road_tiles = texture(a, dir, "roads.connections");
     a->animal_swim = texture(a, dir, "animals.swim");
     a->animal_attack = texture(a, dir, "animals.attack");
+    a->animal_variant_walk = texture(a, dir, "animals.variants.walk");
+    a->animal_variant_attack = texture(a, dir, "animals.variants.attack");
+    a->animal_variant_swim = texture(a, dir, "animals.variants.swim");
     for (i = 0; i < 6; i++) {
         snprintf(name, sizeof(name), "buildings.manor.%d", i);
         a->manors[i] = texture(a, dir, name);
@@ -365,6 +368,9 @@ void game_assets_free(GameAssets *a) {
         UnloadTexture(a->animal_swim);
     if (a->animal_attack.id)
         UnloadTexture(a->animal_attack);
+    UnloadTexture(a->animal_variant_walk);
+    UnloadTexture(a->animal_variant_attack);
+    UnloadTexture(a->animal_variant_swim);
     for (i = 0; i < 6; i++)
         if (a->manors[i].id)
             UnloadTexture(a->manors[i]);

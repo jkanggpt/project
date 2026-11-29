@@ -261,6 +261,17 @@ static void write_progress(FILE *file, const World *world) {
         fputs("guide=", file); /* 튜토리얼 안내: 켜짐, 단계, 예약 (스키마 14) */
         write_int_list(file, guide, 3);
     }
+    fputs("achievement_completed=", file);
+    write_int_list(file, world->achievements.completed, CORE_ACHIEVEMENT_COUNT);
+    fputs("achievement_claimed=", file);
+    write_int_list(file, world->achievements.claimed, CORE_ACHIEVEMENT_COUNT);
+    {
+        int32_t totals[ACH_TOTAL_COUNT + 1];
+        totals[0] = world->achievements.unlocked_rank;
+        memcpy(totals + 1, world->achievements.totals, sizeof(world->achievements.totals));
+        fputs("achievement_totals=", file);
+        write_int_list(file, totals, ACH_TOTAL_COUNT + 1);
+    }
     stats[0] = world->stats.peak_population;
     stats[1] = world->stats.enemies_killed;
     stats[2] = world->stats.villagers_died;
@@ -1024,6 +1035,30 @@ static int parse_research(LoadState *state, const char *key, char *value) {
 
 static int parse_progress(LoadState *state, const char *key, char *value) {
     World *world = state->world;
+    if (!strcmp(key, "achievement_completed") || !strcmp(key, "achievement_claimed")) {
+        int claimed = !strcmp(key, "achievement_claimed");
+        int32_t values[CORE_ACHIEVEMENT_COUNT];
+        if (!mark_key(state, claimed ? 7 : 6) ||
+            parse_int_list(value, values, CORE_ACHIEVEMENT_COUNT, 1) == NULL)
+            return CORE_ERR_FORMAT;
+        for (int i = 0; i < CORE_ACHIEVEMENT_COUNT; i++)
+            if (values[i] < 0 || values[i] > 1)
+                return CORE_ERR_FORMAT;
+        memcpy(claimed ? world->achievements.claimed : world->achievements.completed, values, sizeof(values));
+        return CORE_OK;
+    }
+    if (!strcmp(key, "achievement_totals") && mark_key(state, 8)) {
+        int32_t totals[ACH_TOTAL_COUNT + 1];
+        if (parse_int_list(value, totals, ACH_TOTAL_COUNT + 1, 1) == NULL || totals[0] < 0 ||
+            totals[0] >= CORE_RANK_COUNT)
+            return CORE_ERR_FORMAT;
+        for (int i = 1; i <= ACH_TOTAL_COUNT; i++)
+            if (totals[i] < 0)
+                return CORE_ERR_FORMAT;
+        world->achievements.unlocked_rank = totals[0];
+        memcpy(world->achievements.totals, totals + 1, sizeof(world->achievements.totals));
+        return CORE_OK;
+    }
     if (strcmp(key, "rank_ready") == 0 && mark_key(state, 0)) {
         return parse_i32(value, 0, CORE_RANK_COUNT, &world->rank_ready_announced) ? CORE_OK : CORE_ERR_FORMAT;
     }
@@ -1097,12 +1132,12 @@ static const SectionDef SECTIONS[] = {
     {"map", parse_map, 0x1u, 0},                /* size (줄 수는 따로 확인) */
     {"buildings", parse_building, 0u, (1u << SEC_META) | (1u << SEC_MAP) | (1u << SEC_RESEARCH)},
     {"villagers", parse_villager, 0u, (1u << SEC_META) | (1u << SEC_MAP) | (1u << 6)},
-    {"nature", parse_nature, 0x7Fu, 0},     /* 키 7개 */
-    {"market", parse_market, 0x1u, 0},      /* prices */
-    {"merchant", parse_merchant, 0x3u, 0},  /* days_left, next_visit (+ deal 줄) */
-    {"threat", parse_threat, 0x3u, 0},      /* next_raid, raids_done (+ threat 줄) */
-    {"research", parse_research, 0x7u, 0},  /* done, active, progress (건물보다 먼저) */
-    {"progress", parse_progress, 0x3Fu, 0}, /* rank_ready, outcome, lose_reason, tutorial, stats, guide */
+    {"nature", parse_nature, 0x7Fu, 0},      /* 키 7개 */
+    {"market", parse_market, 0x1u, 0},       /* prices */
+    {"merchant", parse_merchant, 0x3u, 0},   /* days_left, next_visit (+ deal 줄) */
+    {"threat", parse_threat, 0x3u, 0},       /* next_raid, raids_done (+ threat 줄) */
+    {"research", parse_research, 0x7u, 0},   /* done, active, progress (건물보다 먼저) */
+    {"progress", parse_progress, 0x1FFu, 0}, /* 안내 게임·업적 기록도 필수입니다. */
     {"expansion", parse_expansion, 0u, (1u << 6) | (1u << 7)},
 };
 #define SECTION_COUNT ((int32_t)(sizeof(SECTIONS) / sizeof(SECTIONS[0])))

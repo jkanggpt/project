@@ -102,6 +102,46 @@ static void production_animation(const char *in, const char *out, const char *ra
     }
     UnloadImage(source);
 }
+/* 생성 원화의 황동 허브를 고정하고 정확한30°/15° 위상을 최근접 표본으로 굽습니다. */
+static void production_rotor(const char *in, const char *out, const char *raw, const char *key, int size) {
+    Image source = production_read_png(in, raw);
+    if (!source.data)
+        return;
+    int wind = !strcmp(key, "windmill_blades");
+    for (int row = 0; row < 4; row++) {
+        /* 측면은 고정된 수직 회전면의 투영입니다. 카메라/원근을 프레임마다 바꾸지 않습니다. */
+        int source_row = wind ? (row < 2 ? 0 : 2) : (row < 2 ? 1 : 3);
+        Image cell = production_cell(source, 0, source_row, 3, 4);
+        ImageFormat(&cell, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
+        int cw = cell.width, ch = cell.height;
+        Color *pixels = cell.data;
+        Rectangle b = GetImageAlphaBorder(cell, .1f);
+        /* 정면의 대칭 외곽 중심이 실제 축입니다. 밝은 목재를 황동으로 오인해 축이 흔들리지 않게 합니다. */
+        float hx = b.x + b.width * .5f, hy = b.y + b.height * .5f;
+        float radius = fmaxf(fmaxf(hx - b.x, b.x + b.width - hx), fmaxf(hy - b.y, b.y + b.height - hy));
+        float scale = size * .46f / fmaxf(1, radius);
+        float projection = wind ? ((row & 1) ? .10f : 1.0f) : ((row & 1) ? 1.0f : .36f);
+        Image strip = GenImageColor(size * GAME_ROTOR_FRAMES, size, BLANK);
+        Color *dst = strip.data;
+        for (int f = 0; f < GAME_ROTOR_FRAMES; f++) {
+            float angle = f * (wind ? 30.0f : 15.0f) * DEG2RAD, cs = cosf(angle), sn = sinf(angle);
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++) {
+                    float dx = (x - size * .5f) / (scale * projection), dy = (y - size * .5f) / scale;
+                    int xx = (int)roundf(hx + dx * cs + dy * sn), yy = (int)roundf(hy - dx * sn + dy * cs);
+                    if (xx >= 0 && xx < cw && yy >= 0 && yy < ch)
+                        dst[(size_t)y * size * GAME_ROTOR_FRAMES + f * size + x] =
+                            pixels[(size_t)yy * cw + xx];
+                }
+        }
+        char name[128];
+        snprintf(name, sizeof(name), "%s_%d.png", key, row);
+        art_save_png(out, name, strip);
+        UnloadImage(strip);
+        UnloadImage(cell);
+    }
+    UnloadImage(source);
+}
 static void production_buildings(const char *in, const char *out) {
     const char *keys[3] = {"clinic", "lighthouse", "windmill"};
     const char *raws[3] = {"clinic_alpha.png", "lighthouse.png", "windmill_base.png"};
@@ -133,8 +173,8 @@ static void production_buildings(const char *in, const char *out) {
         }
         UnloadImage(source);
     }
-    production_animation(in, out, "windmill_blades.png", "windmill_blades", 4, 0, 8, 256, 1);
-    production_animation(in, out, "irrigated_wheel.png", "irrigated_wheel", 4, 0, 8, 128, 1);
+    production_rotor(in, out, "windmill_blades.png", "windmill_blades", 256);
+    production_rotor(in, out, "irrigated_wheel.png", "irrigated_wheel", 128);
     /* 조명 원화의 앞 네 행/뒤 네 행은 같은 축을 유지하는 서로 다른 레이어입니다. */
     Image lights = production_read_png(in, "lighthouse_lighting.png");
     if (lights.data)
@@ -236,7 +276,8 @@ static void production_animals(const char *in, const char *out) {
     Image added_attack = production_read_png(in, "animal_attacks_additional.png");
     const char *new_names[5] = {"zebra.png", "capybara.png", "goat.png", "alpaca.png", "turkey.png"},
                *pets[7] = {"cow", "sheep", "pig", "chicken", "goat", "alpaca", "turkey"};
-    for (int kind = 0; kind < CORE_EXP_ANIMALS; kind++) {
+    /* 이 단계의 원본 시트는35행입니다. 뒤 단계가 새 동물 행을 무손실로 덧붙입니다. */
+    for (int kind = 0; kind < 35; kind++) {
         CoreAnimalInfo info;
         core_expansion_animal_info(kind, &info);
         Image walk = {0}, attack = GenImageColor(384, 96, BLANK), swim = GenImageColor(384, 96, BLANK),
@@ -347,7 +388,8 @@ static void production_roads(const char *in, const char *out) {
     Image base_roads = production_read_png(out, "road_connections.png"),
           connected = GenImageColor(1024, 3072, BLANK);
     if (base_roads.data)
-        ImageDraw(&connected, base_roads, (Rectangle){0, 0, 1024, 1024}, (Rectangle){0, 0, 1024, 1024}, WHITE);
+        ImageDraw(&connected, base_roads, (Rectangle){0, 0, 1024, 1024}, (Rectangle){0, 0, 1024, 1024},
+                  WHITE);
     const char *keys[2] = {"gravel", "paved"};
     for (int t = 0; t < 2; t++) {
         char name[128];

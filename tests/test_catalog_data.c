@@ -6,7 +6,7 @@ int test_content_parameter(const char *name) {
         fx_content_recipe124(id);
         return 1;
     }
-    if (sscanf(name, "content_animal_%d", &id) == 1 && id >= 0 && id < 35) {
+    if (sscanf(name, "content_animal_%d", &id) == 1 && id >= 0 && id < CORE_EXP_ANIMALS) {
         fx_content_animal124(id);
         return 1;
     }

@@ -3,6 +3,105 @@
 #include <castle_expansion.h>
 #include <math.h>
 
+int game_animal_variant_kind(int row) {
+    static const int kinds[10] = {15, 12, 37, 12, 11, 4, 14, 15, 13, 0};
+    return row >= 0 && row < 10 ? kinds[row] : -1;
+}
+int game_work_effect_kind(int type) {
+    switch (type) {
+    case CORE_BLD_GARDEN:
+    case CORE_BLD_CROPLAND:
+    case CORE_BLD_FARM:
+        return 1;
+    case CORE_BLD_ORCHARD:
+        return 2;
+    case CORE_BLD_GREENHOUSE:
+        return 3;
+    case CORE_BLD_IRRIGATED_FARM:
+        return 4;
+    case CORE_BLD_LUMBER:
+    case CORE_BLD_LOGGING_SITE:
+        return 5;
+    case CORE_BLD_FORESTRY:
+        return 6;
+    case CORE_BLD_QUARRY:
+        return 7;
+    case CORE_BLD_MINE:
+    case CORE_BLD_MANA_MINE:
+        return 8;
+    case CORE_BLD_CLAY_PIT:
+        return 9;
+    case CORE_BLD_GATHERER:
+        return 10;
+    case CORE_BLD_RANCH:
+    case CORE_BLD_PASTURE:
+        return 11;
+    case CORE_BLD_SAWMILL:
+        return 12;
+    case CORE_BLD_KILN:
+        return 13;
+    case CORE_BLD_SMELTER:
+        return 14;
+    case CORE_BLD_MAGIC_WORKSHOP:
+        return 15;
+    case CORE_BLD_STALL:
+    case CORE_BLD_MARKET:
+    case CORE_BLD_TRADING_POST:
+        return 16;
+    case CORE_BLD_SCHOOL:
+    case CORE_BLD_LIBRARY:
+    case CORE_BLD_ACADEMY:
+        return 17;
+    case CORE_BLD_HEALER:
+    case CORE_BLD_CLINIC:
+    case CORE_BLD_HOSPITAL:
+        return 18;
+    case CORE_BLD_HUNTER_CAMP:
+    case CORE_BLD_HUNTING_LODGE:
+        return 19;
+    case CORE_BLD_WAREHOUSE:
+    case CORE_BLD_GRANARY:
+    case CORE_BLD_LOGISTICS:
+        return 20;
+    case CORE_BLD_BARRACKS:
+    case CORE_BLD_GARRISON:
+        return 21;
+    case CORE_BLD_BATHHOUSE:
+    case CORE_BLD_TAVERN:
+    case CORE_BLD_THEATRE:
+    case CORE_BLD_CHURCH:
+    case CORE_BLD_ART_MUSEUM:
+        return 22;
+    case CORE_BLD_OBSERVATORY:
+        return 23;
+    default:
+        return 0;
+    }
+}
+int game_animal_variant(int kind, int biome) {
+    if (kind == 15 && biome == CORE_BIOME_MOUNTAIN)
+        return 0;
+    if (kind == 12 && biome == CORE_BIOME_MOUNTAIN)
+        return 1;
+    if (kind == 37 && (biome == CORE_BIOME_FOREST || biome == CORE_BIOME_TAIGA))
+        return 2;
+    if (kind == 12 && biome == CORE_BIOME_SNOW)
+        return 3;
+    if (kind == 11 && biome == CORE_BIOME_SNOW)
+        return 4;
+    if (kind == 4 && biome == CORE_BIOME_SNOW)
+        return 5;
+    if (kind == 14 && biome == CORE_BIOME_WETLAND)
+        return 6;
+    if (kind == 15 && biome == CORE_BIOME_DESERT)
+        return 7;
+    if (kind == 13 && biome == CORE_BIOME_SWAMP)
+        return 8;
+    if (kind == 0 && biome == CORE_BIOME_DESERT)
+        return 9;
+    return -1;
+}
+
 GameSpriteBox game_building_sprite(int type, int x, int y, int w, int h, int image_w, int image_h) {
     static const float rise[CORE_BLD_COUNT] = {24, 16, 8, 16, 12, 12, 16, 16, 16, 24, 32, 8, 16, 16, 36, 0};
     float width = w * GAME_TILE_SIZE, height = h * GAME_TILE_SIZE;
@@ -125,15 +224,17 @@ int game_rock_marker(const CoreExpansionTileView *tiles, const uint8_t *roads, c
 GameSpriteBox game_building_attachment(int type, int rotation) {
     int r = rotation & 3;
     if (type == CORE_BLD_WINDMILL) {
-        static const GameSpriteBox boxes[4] = {{.05f, .01f, .9f, .6f},
-                                               {.31f, .03f, .64f, .56f},
-                                               {.05f, .01f, .9f, .6f},
-                                               {.05f, .03f, .64f, .56f}};
+        static const GameSpriteBox boxes[4] = {{.07f, .224f, .86f, .60f},
+                                               {-.142f, .228f, .86f, .60f},
+                                               {.08f, .226f, .86f, .60f},
+                                               {.276f, .228f, .86f, .60f}};
         return boxes[r];
     }
     if (type == CORE_BLD_IRRIGATED_FARM) {
-        static const GameSpriteBox boxes[4] = {
-            {.80f, .34f, .20f, .42f}, {.35f, .65f, .30f, .34f}, {0, .34f, .20f, .42f}, {.35f, 0, .30f, .34f}};
+        static const GameSpriteBox boxes[4] = {{.68f, .32f, .40f, .44f},
+                                               {.30f, .60f, .40f, .44f},
+                                               {-.10f, .32f, .40f, .44f},
+                                               {.30f, -.06f, .40f, .44f}};
         return boxes[r];
     }
     return (GameSpriteBox){0, 0, 0, 0};

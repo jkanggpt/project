@@ -39,16 +39,19 @@ static const char *const DENY_REASONS[CORE_DENY_COUNT] = {
     u8"이미 끝낸 연구입니다",
     u8"앞선 연구나 등급이 모자랍니다",
     u8"게임이 끝났습니다",
+    u8"업적 해금 등급에 도달하지 않았습니다",
+    u8"업적 조건을 아직 달성하지 않았습니다",
+    u8"이미 받은 업적 보상입니다",
 };
 static const char *const THREAT_NAMES[CORE_THREAT_COUNT] = {u8"없음", u8"도적", u8"마물", u8"적대 영주 군대"};
 static const char *const DIRECTION_NAMES[CORE_DIR_COUNT] = {u8"북", u8"동", u8"남", u8"서"};
 static const char *const LEDGER_NAMES[CORE_LEDGER_COUNT] = {
-    u8"생산", u8"식사", u8"임금", u8"세금", u8"건설", u8"철거 환불", u8"거래",
-    u8"난방", u8"약탈", u8"기타", u8"치료", u8"수리", u8"공물",      u8"연구"};
+    u8"생산", u8"식사", u8"임금", u8"세금", u8"건설", u8"철거 환불", u8"거래", u8"난방",
+    u8"약탈", u8"기타", u8"치료", u8"수리", u8"공물", u8"연구",      u8"업적"};
 static const char *const BRANCH_NAMES[CORE_BRANCH_COUNT] = {u8"경제", u8"방어", u8"마법"};
 static const char *const RESEARCH_STATES[] = {u8"잠김", u8"시작할 수 있음", u8"연구 중", u8"끝남"};
 static const char *const TUTORIAL_NAMES[CORE_TUTORIAL_COUNT] = {
-    u8"농장 짓기", u8"주택 짓기", u8"주민을 일터에 직접 배치하기", u8"성벽 짓기", u8"첫 도적 습격 버티기"};
+    u8"텃밭 완공", u8"주거 완공", u8"주민을 일터에 직접 배치하기", u8"연결 도로 10칸", u8"촌락 승급"};
 static const char *const LOSE_REASONS[] = {"", u8"성채가 무너졌습니다", u8"주민이 한 명도 남지 않았습니다"};
 
 /* 연구 키 → 한국어 (정의 파일에서 새 연구를 더하면 키가 그대로 보입니다) */
@@ -516,11 +519,11 @@ static void format_progress(const CoreEventView *event, char *out, size_t size) 
                  (int)event->c);
         break;
     case CORE_EVT_EXPANSION_NOTICE:
+    case CORE_EVT_ACHIEVEMENT_COMPLETED:
         (void)snprintf(out, size, "%s", event->text);
         break;
     case CORE_EVT_TUTORIAL_DONE:
-        snprintf(out, size, u8"처음 목표를 모두 이루었습니다! 보상: 금화 +%d, 마정석 +%d", (int)event->a,
-                 (int)event->b);
+        snprintf(out, size, u8"처음 다섯 업적을 모두 이루었습니다. 업적 창에서 다음 목표를 확인하세요.");
         break;
     default:
         snprintf(out, size, "(%d)", (int)event->a);
@@ -585,9 +588,10 @@ static const EventFormatter EVENT_FORMATTERS[] = {
     format_progress,       /* CORE_EVT_TUTORIAL_STEP */
     format_progress,       /* CORE_EVT_TUTORIAL_DONE */
     format_progress,       /* CORE_EVT_EXPANSION_NOTICE */
+    format_progress,       /* CORE_EVT_ACHIEVEMENT_COMPLETED */
 };
 #define EVENT_FORMATTER_COUNT ((int32_t)(sizeof(EVENT_FORMATTERS) / sizeof(EVENT_FORMATTERS[0])))
-_Static_assert(sizeof(EVENT_FORMATTERS) / sizeof(EVENT_FORMATTERS[0]) == CORE_EVT_EXPANSION_NOTICE + 1,
+_Static_assert(sizeof(EVENT_FORMATTERS) / sizeof(EVENT_FORMATTERS[0]) == CORE_EVT_ACHIEVEMENT_COMPLETED + 1,
                "every event type needs a formatter");
 
 void fmt_event(const CoreEventView *event, char *out, size_t size) {

@@ -259,15 +259,18 @@ void ui_tooltip(GameUi *ui) {
         (Rectangle){area.x + 12, area.y + 10 - ui->tooltip_scroll, width - 24, content + ui->font_size + 8},
         UI_TEXT, ui->tooltip);
     if (ui->tooltip_bad) {
-        char first[128];
-        size_t n = strcspn(ui->tooltip, "\n");
+        char first[2200];
+        const char *split = ui->tooltip_bad == 2 ? strstr(ui->tooltip, "\n\n") : NULL;
+        size_t n = split ? (size_t)(split - ui->tooltip) : strcspn(ui->tooltip, "\n");
         if (n >= sizeof(first))
             n = sizeof(first) - 1;
         memcpy(first, ui->tooltip, n);
         first[n] = 0;
+        float bad_height = ui_wrap_height(ui, width - 24, first);
         DrawRectangle((int)area.x + 10, (int)(area.y + 8 - ui->tooltip_scroll), (int)width - 20,
-                      (int)ui->font_size + 4, (Color){20, 18, 27, 255});
-        ui_text(ui, area.x + 12, area.y + 10 - ui->tooltip_scroll, UI_BAD, "%s", first);
+                      (int)bad_height + 2, (Color){20, 18, 27, 255});
+        ui_wrap(ui, (Rectangle){area.x + 12, area.y + 10 - ui->tooltip_scroll, width - 24, bad_height + 2},
+                UI_BAD, first);
     }
     if (max > 0) {
         DrawRectangle((int)(area.x + area.width - 5),

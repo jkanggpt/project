@@ -35,9 +35,10 @@ extern "C" {
 #endif
 
 /* 외부 호출자가 확인하는 API 계약 번호입니다. */
-#define CORE_ABI_VERSION 15
+#define CORE_ABI_VERSION 16
 /* 지금 세이브 파일 형식의 버전 (첫 줄 "MAGICCASTLE_SAVE <버전>") */
-#define CORE_SAVE_VERSION 14
+#define CORE_SAVE_VERSION 15
+#define CORE_ACHIEVEMENT_COUNT 65
 
 /* 성채·주민 이름 버퍼 크기 (UTF-8 바이트, 끝의 '\0' 포함) */
 #define CORE_NAME_BYTES 48
@@ -364,9 +365,10 @@ typedef enum CoreEventType {
     CORE_EVT_RANK_UP = 42,    /* a = 새 등급 (CoreRank) */
     CORE_EVT_VICTORY = 43,    /* a = 날짜 (왕성이 됨. 계속할 수 있음) */
     CORE_EVT_DEFEAT = 44,     /* a = 원인 (CoreLoseReason), b = 날짜 */
-    CORE_EVT_TUTORIAL_STEP = 45,    /* a = 목표 (CoreTutorialStep), b = 끝낸 목표 수, c = 전체 */
-    CORE_EVT_EXPANSION_NOTICE = 47, /* a=알림 종류, b/c=관련 번호, text=설명 */
-    CORE_EVT_TUTORIAL_DONE = 46     /* a = 보상 금화, b = 보상 마정석 */
+    CORE_EVT_TUTORIAL_STEP = 45,        /* a = 목표 (CoreTutorialStep), b = 끝낸 목표 수, c = 전체 */
+    CORE_EVT_EXPANSION_NOTICE = 47,     /* a=알림 종류, b/c=관련 번호, text=설명 */
+    CORE_EVT_TUTORIAL_DONE = 46,        /* 초기 목표 완료: 추가 보상 없음 */
+    CORE_EVT_ACHIEVEMENT_COMPLETED = 48 /* a = 안정적 업적 ID */
 } CoreEventType;
 
 typedef enum CoreWarning {
@@ -412,7 +414,8 @@ typedef enum CoreLedgerCategory {
     CORE_LEDGER_REPAIR = 11,      /* 수리 */
     CORE_LEDGER_TRIBUTE = 12,     /* 승급 공물 */
     CORE_LEDGER_RESEARCH = 13,    /* 연구 비용 */
-    CORE_LEDGER_COUNT = 14
+    CORE_LEDGER_ACHIEVEMENT = 14, /* 한 번만 수령하는 업적 보상 */
+    CORE_LEDGER_COUNT = 15
 } CoreLedgerCategory;
 
 /* 거래·수리 명령을 거절한 이유 (out_reason) */
@@ -438,7 +441,10 @@ typedef enum CoreDenyReason {
     CORE_DENY_RESEARCH_DONE = 18,   /* 이미 끝낸 연구 */
     CORE_DENY_RESEARCH_LOCKED = 19, /* 앞선 연구나 등급이 모자람 */
     CORE_DENY_GAME_OVER = 20,       /* 게임이 끝남 (패배) */
-    CORE_DENY_COUNT = 21
+    CORE_DENY_ACHIEVEMENT_LOCKED = 21,
+    CORE_DENY_ACHIEVEMENT_INCOMPLETE = 22,
+    CORE_DENY_ACHIEVEMENT_CLAIMED = 23,
+    CORE_DENY_COUNT = 24
 } CoreDenyReason;
 
 /* 공개 위협 분류. 현재 세력별 구성은 전용 습격 카탈로그에서 정합니다. */
@@ -555,10 +561,11 @@ typedef enum CoreGuideKind {
 /* 화면이 강조할 대상 */
 typedef enum CoreGuideTarget {
     CORE_GUIDE_TARGET_NONE = 0,
-    CORE_GUIDE_TARGET_UI = 1,       /* target_id = CoreGuideUi */
-    CORE_GUIDE_TARGET_BUILD = 2,    /* target_id = 지을 건물 종류, hint = 권하는 왼쪽 위 칸 (-1 이면 없음) */
+    CORE_GUIDE_TARGET_UI = 1, /* target_id = CoreGuideUi */
+    CORE_GUIDE_TARGET_BUILD = 2, /* target_id = 지을 건물 종류, hint = 권하는 왼쪽 위 칸 (-1 이면 없음) */
     CORE_GUIDE_TARGET_BUILDING = 3, /* target_id = 지도 위의 건물 id (눌러 볼 건물), hint = 그 건물의 칸 */
-    CORE_GUIDE_TARGET_LINE = 4      /* target_id = 도로 종류, hint = 시작 칸 (영주관 문 앞), goal = 이을 건물의 문 앞 */
+    CORE_GUIDE_TARGET_LINE =
+        4 /* target_id = 도로 종류, hint = 시작 칸 (영주관 문 앞), goal = 이을 건물의 문 앞 */
 } CoreGuideTarget;
 
 typedef enum CoreGuideUi {
@@ -580,11 +587,11 @@ typedef struct CoreGuideView {
     int32_t pause;    /* 1: 이 단계를 읽는 동안 시간을 멈추기를 권함 */
     int32_t target;   /* CoreGuideTarget */
     int32_t target_id;
-    int32_t hint_x, hint_y; /* 칸 좌표 (-1 = 없음) */
-    int32_t hint_w, hint_h; /* 강조할 칸 크기 */
-    int32_t goal_x, goal_y; /* LINE: 도로를 이을 건물의 문 앞 칸 (-1 = 없음) */
-    int32_t progress, progress_need; /* 예: 연결 도로 6 / 10 (need 0 = 표시 안 함) */
-    char progress_label[48];         /* 진행 표시의 이름 (UTF-8, 예: "연결 도로") */
+    int32_t hint_x, hint_y;             /* 칸 좌표 (-1 = 없음) */
+    int32_t hint_w, hint_h;             /* 강조할 칸 크기 */
+    int32_t goal_x, goal_y;             /* LINE: 도로를 이을 건물의 문 앞 칸 (-1 = 없음) */
+    int32_t progress, progress_need;    /* 예: 연결 도로 6 / 10 (need 0 = 표시 안 함) */
+    char progress_label[48];            /* 진행 표시의 이름 (UTF-8, 예: "연결 도로") */
     char title[CORE_GUIDE_TITLE_BYTES]; /* UTF-8 */
     char body[CORE_GUIDE_BODY_BYTES];   /* UTF-8, 줄바꿈은 화면이 함 */
 } CoreGuideView;
@@ -1215,6 +1222,23 @@ CORE_API int32_t core_guide_view(CoreWorld *world, CoreGuideView *out);
 CORE_API int32_t core_guide_next(CoreWorld *world);
 /* 튜토리얼 안내를 끕니다 (이후 일반 게임과 같음). 튜토리얼이 아니면 CORE_ERR_REJECTED */
 CORE_API int32_t core_guide_skip(CoreWorld *world);
+
+/* ---- 단일 업적 ------------------------------------------------------- */
+typedef enum CoreAchievementState {
+    CORE_ACHIEVEMENT_LOCKED,
+    CORE_ACHIEVEMENT_PROGRESS,
+    CORE_ACHIEVEMENT_READY,
+    CORE_ACHIEVEMENT_CLAIMED
+} CoreAchievementState;
+typedef struct CoreAchievementView {
+    int32_t id, unlock_rank, current, target, state, reward_gold, reward_mana;
+    char name[CORE_NAME_BYTES], guide[256];
+} CoreAchievementView;
+/* ID는1~65이며 목록 조회는 월드나 자원을 바꾸지 않습니다. */
+CORE_API int32_t core_achievement_list(const CoreWorld *world, CoreAchievementView *out, int32_t capacity,
+                                       int32_t *count);
+/* 성공할 때만 두 자원과 수령 기록을 함께 바꿉니다. 중복 청구는 CORE_IGNORED입니다. */
+CORE_API int32_t core_achievement_claim(CoreWorld *world, int32_t achievement_id, int32_t *reason);
 
 /* ---- 디버그 ---------------------------------------------------------- */
 /* 성능 측정용 (디버그 전용, 일반 플레이에서는 부르지 않음): 성채 둘레에 집·농장을 공짜로 바로 짓고

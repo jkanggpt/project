@@ -482,6 +482,8 @@ int expansion_place(World *w, int type, int x, int y, int rotation, int *id, int
     expansion_rebuild(w);
     events_push_building(&w->events, CORE_EVT_BUILDING_PLACED, *id, type, x, y);
     if (w->test_flags & CORE_TEST_INSTANT_BUILD) {
+        achievement_note_building(w, type);
+        achievement_refresh(w);
         expansion_capacity(w);
         expansion_assign(w);
         expansion_visibility(w);

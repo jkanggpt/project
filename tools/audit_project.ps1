@@ -37,7 +37,7 @@ try {
     foreach($record in $ledger.records) {
         if ($record.kind -eq 'user_input') {
             $externalInputs.Add($record.current_path)
-            if ((Test-Path -LiteralPath $record.current_path -PathType Leaf) -and (File-Sha256 $record.current_path) -ne $record.sha256) { $errors.Add('사용자 원본 SHA 불일치: '+$record.current_path) }
+            if ($record.presence -ne 'user_removed_or_moved' -and (Test-Path -LiteralPath $record.current_path -PathType Leaf) -and (File-Sha256 $record.current_path) -ne $record.sha256) { $errors.Add('사용자 원본 SHA 불일치: '+$record.current_path) }
             continue
         }
         if (-not $record.target_path) { continue }
@@ -57,7 +57,7 @@ try {
         $item=Get-Item -LiteralPath $p
         if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { $errors.Add('외부 링크 확인 필요: '+$p); continue }
         $kind='maintained'; $producer='사람이 관리하는 정본'; $consumers=@('프로젝트 관리'); $dynamic=$false
-        if ($p -in @('AGENTS.md','docs.zip','tools.zip')) { $kind='user_input'; $producer='사용자가 제공한 원본'; $consumers=@('작업 지침·참고 자료: 소스 설치 제외') }
+        if ($p -in @('AGENTS.md','docs.zip','tools.zip','core.zip','game.zip','tests.zip')) { $kind='user_input'; $producer='사용자가 제공한 원본'; $consumers=@('작업 지침·참고 자료: 소스 설치 제외') }
         elseif ($p -eq 'game/assets/assets_manifest.json') { $kind='asset_registry'; $consumers=@('cmake/Assets.cmake','castle_asset_index','castle_assets_check','Runtime 설치') }
         elseif ($p.StartsWith('.github/')) { $kind='ci'; $consumers=@('GitHub Actions') }
         elseif ($expectedAssets.ContainsKey($p)) { $kind=$expectedAssets[$p].kind; $producer='castle_art_pipeline'; $consumers=@('assets_manifest','game/src/assets/loader.c','Runtime 설치'); $dynamic=$true }
@@ -87,7 +87,8 @@ try {
     if (Test-Path -LiteralPath 'game/src/castle_expansion.h') { $errors.Add('확장 헤더 복사본') }
     if ($Package) {
         $packageRoot=[IO.Path]::GetFullPath($Package)
-        $expected=@('castle_game.exe','CREDITS.md','README.md','licenses/raylib.txt','licenses/GLFW.txt','assets/assets_manifest.json')
+        $expected=@('castle_game.exe','CREDITS.md','README.md','GRAPHICS.md','art/game_graphics.png','art/game_graphics_tutorial.png','licenses/raylib.txt','licenses/GLFW.txt','assets/assets_manifest.json')
+        if ([Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT) { $expected+=@('start-game.cmd','check-graphics.cmd') }
         $expected+=@($manifest.assets | ForEach-Object {'assets/'+$_.path})
         $expected+=@('buildings.def','traits.def','names.txt','enemies.def','research.def','ranks.def' | ForEach-Object {'data/'+$_})
         $actual=@(Get-ChildItem -LiteralPath $packageRoot -Recurse -File | ForEach-Object {$_.FullName.Substring($packageRoot.Length+1).Replace('\','/')})

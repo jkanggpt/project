@@ -47,6 +47,7 @@ typedef struct GameAssets {
     Rectangle farm_sources[84];
     Rectangle greenhouse_sources[16];
     Texture2D trees, manors[6], biome_edges, shores, road_tiles, animal_swim, animal_attack;
+    Texture2D animal_variant_walk, animal_variant_attack, animal_variant_swim;
     Sound sounds[SND_COUNT];
     double last_sound[SND_COUNT];
     int audio_ready, missing;

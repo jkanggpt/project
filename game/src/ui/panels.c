@@ -56,14 +56,15 @@ static void hud(GameApp *a) {
     game_tutorial_anchor(a, GAME_ANCHOR_UI + CORE_GUIDE_UI_SPEED,
                          rect(width < 1100 ? width - 200 : 540, 4, 186, 30));
     {
-        static const char *const labels[] = {u8"영지", u8"연구", u8"거래", u8"고용", u8"주민", u8"장부"};
-        static const GamePanel panels[] = {PANEL_RANK,     PANEL_RESEARCH,  PANEL_MARKET,
-                                           PANEL_MERCHANT, PANEL_VILLAGERS, PANEL_LEDGER};
+        static const char *const labels[] = {u8"영지", u8"연구", u8"거래", u8"고용",
+                                             u8"주민", u8"장부", u8"업적"};
+        static const GamePanel panels[] = {PANEL_RANK,      PANEL_RESEARCH, PANEL_MARKET,      PANEL_MERCHANT,
+                                           PANEL_VILLAGERS, PANEL_LEDGER,   PANEL_ACHIEVEMENTS};
         float menu_x = width < 1100 ? width - 365 : 740;
-        float button_w = (width - menu_x - 8) / 6;
+        float button_w = (width - menu_x - 8) / 7;
         if (button_w > 90)
             button_w = 90;
-        for (i = 0; i < 6; i++) {
+        for (i = 0; i < 7; i++) {
             Rectangle button = rect(menu_x + i * button_w, width < 1100 ? 43.0f : 9.0f, button_w - 5, 36);
             if (ui_button(u, button, labels[i], 1, 0, NULL))
                 game_app_open(a, panels[i]);
@@ -134,52 +135,7 @@ static void hud(GameApp *a) {
         }
     }
     u->font_size = hud_font;
-    char lines[6][180];
-    Color colors[6];
-    int count = 0;
-    CoreEventLayers layers = {0};
-    core_expansion_events(a->session.world, &layers);
-    if (s->nature_event) {
-        snprintf(lines[count], 180, u8"%s · %d일 남음", fmt_nature_name(s->nature_event),
-                 s->nature_days_left);
-        colors[count++] = UI_GOLD;
-    }
-    if (layers.plague_days) {
-        snprintf(lines[count], 180, u8"역병 · %d일 남음", layers.plague_days);
-        colors[count++] = UI_BAD;
-    }
-    if (layers.economic_days) {
-        snprintf(lines[count], 180, u8"%s · %d일 남음", fmt_nature_name(layers.economic_event),
-                 layers.economic_days);
-        colors[count++] = UI_GOLD;
-    }
-    if (s->raid_id) {
-        if (a->session.raid.phase == CORE_RAID_RETREAT)
-            snprintf(lines[count], 180, u8"%s 철수 중 · 시야 밖으로 모두 사라지면 종료",
-                     game_faction_name(a->session.raid.type - 1));
-        else
-            snprintf(lines[count], 180, u8"%s 습격 %d명 · 남은 공격 %.1f시간",
-                     game_faction_name(a->session.raid.type - 1), s->raid_enemies_left,
-                     fmaxf(0, (a->session.raid.assault_end_tick - s->tick) / 6.0f));
-        colors[count++] = UI_BAD;
-    } else if (s->threat_type) {
-        snprintf(lines[count], 180, u8"위협: %s · %d일 %d시간 후", fmt_threat_name(s->threat_type),
-                 s->threat_ticks_left / 144, s->threat_ticks_left % 144 / 6);
-        colors[count++] = UI_GOLD;
-    }
-    if (s->season == CORE_SEASON_AUTUMN || s->season == CORE_SEASON_WINTER) {
-        int days = s->season == CORE_SEASON_WINTER ? 13 - s->day_of_season : 12, need = s->population * days;
-        snprintf(lines[count], 180, u8"겨울 %d일분 식량 %d/%d", days, s->resources[CORE_RES_FOOD], need);
-        colors[count++] = s->resources[CORE_RES_FOOD] < need ? UI_BAD : UI_GOOD;
-    }
-    float status_y = 141;
-    for (int row = 0; row < count; row++) {
-        float height = ui_wrap_height(u, 370, lines[row]) + 14;
-        ui_box(rect(12, status_y, 390, height), UI_PANEL);
-        ui_wrap(u, rect(22, status_y + 7, 370, height - 10), colors[row], lines[row]);
-        status_y += height + 5;
-    }
-    a->status_height = (int)(status_y - 141);
+    game_context_cards(a);
 }
 static void build_bar(GameApp *a) {
     static const int groups[] = {1, 7, 9, 10, 11, 15, 8, 12, 3, 5, 13, 14, 17, 16, 4, 6};
@@ -303,13 +259,11 @@ static void build_bar(GameApp *a) {
             u->tooltip_bad = !unlocked;
             if (!u->input_blocked && !u->consumed && IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
                 u->consumed = 1;
-                if (unlocked && !missing && !locked) {
+                if (unlocked && !locked) {
                     a->build_type = type;
                     a->demolish = 0;
                 } else
-                    game_app_notice(a, locked    ? u8"습격 중 건설 불가"
-                                       : missing ? u8"건설 자원 부족"
-                                                 : u8"해금 등급 부족");
+                    game_app_notice(a, locked ? u8"습격 중 건설 불가" : u8"해금 등급 부족");
             }
         }
     }
@@ -465,7 +419,27 @@ static void inspector(GameApp *a) {
         }
         if (b->hp < b->max_hp) {
             int32_t reason = 0;
-            if (ui_button(u, rect(x + 8, y, width - 24, 36), u8"수리", !s->summary.raid_id, 0,
+            int32_t costs[CORE_RES_COUNT] = {0};
+            core_get_repair_cost(s->world, b->id, costs, CORE_RES_COUNT);
+            float cx = x + 8;
+            for (int order = 0; order < CORE_RES_COUNT; order++) {
+                int r = core_expansion_display_resource(order);
+                if (!costs[r])
+                    continue;
+                if (cx + 135 > x + width - 12) {
+                    cx = x + 8;
+                    y += 25;
+                }
+                Texture2D icon = a->assets.resources[r];
+                DrawTexturePro(icon, rect(0, 0, (float)icon.width, (float)icon.height), rect(cx, y, 18, 18),
+                               (Vector2){0, 0}, 0, WHITE);
+                ui_small(u, cx + 23, y, s->summary.resources[r] < costs[r] ? UI_BAD : UI_TEXT, "%d / %d",
+                         costs[r], s->summary.resources[r]);
+                cx += 135;
+            }
+            y += 28;
+            if (ui_button(u, rect(x + 8, y, width - 24, 36), u8"수리",
+                          !s->summary.raid_id && b->state != CORE_BSTATE_CONSTRUCTING, 0,
                           u8"수리 비용은 필요한 자재에 비례합니다.")) {
                 int rc = core_repair(s->world, b->id, &reason);
                 command(a, rc, reason);
@@ -519,23 +493,15 @@ static void inspector(GameApp *a) {
         if (a->tutorial.active && !a->tutorial.view.finished)
             ui_wrap(u, rect(x + 8, y, width - 24, 220), UI_TEXT,
                     u8"튜토리얼 중입니다. 왼쪽 아래 안내를 따라 하세요. 할 일이 있는 단추와 지도 자리는 "
-                    u8"금색 테두리로 깜빡입니다.\n\n아래 처음 목표는 튜토리얼과 함께 채워집니다.");
+                    u8"금색 테두리로 깜빡입니다.\n\n업적 창에서 영지 성장 목표도 확인할 수 있습니다.");
         else
             ui_wrap(u, rect(x + 8, y, width - 24, 220), UI_TEXT,
                     u8"벌목지·채집장·텃밭으로 시작하고 막사와 우물을 마련하세요. 원목과 가공 목재는 "
                     u8"다릅니다.\n\n촌락부터 제재소·경작지·저장고를 도로로 연결해 확장하세요. 주민이 일터에 "
                     u8"도착해야 생산합니다.");
         y += 230;
-        ui_text(u, x + 8, y, UI_GOLD, u8"처음 목표");
-        y += 38;
-        {
-            int i;
-            for (i = 0; i < CORE_TUTORIAL_COUNT; i++) {
-                ui_small(u, x + 8, y, s->summary.tutorial_done & (1 << i) ? UI_GOOD : UI_MUTED, "[%s] %s",
-                         s->summary.tutorial_done & (1 << i) ? u8"완료" : " ", core_expansion_goal_name(i));
-                y += 32;
-            }
-        }
+        if (ui_button(u, rect(x + 8, y, width - 24, 38), u8"업적과 성장 가이드 보기", 1, 0, NULL))
+            game_app_open(a, PANEL_ACHIEVEMENTS);
     }
     int max_scroll = (int)fmaxf(0, y + a->inspector_scroll - viewport.y - viewport.height + 24);
     if (a->inspector_scroll > max_scroll)
@@ -1269,6 +1235,9 @@ void game_render_interface(GameApp *a) {
     case PANEL_RESEARCH:
         research(a);
         break;
+    case PANEL_ACHIEVEMENTS:
+        game_achievements_panel(a);
+        break;
     case PANEL_RANK:
         rank_panel(a);
         break;
@@ -1375,5 +1344,6 @@ void game_render_interface(GameApp *a) {
     }
     if (a->panel != PANEL_TEST_TOOLS)
         game_raid_alert(a);
+    game_placement_tooltip(a);
     ui_tooltip(&a->ui);
 }

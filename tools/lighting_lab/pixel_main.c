@@ -3,7 +3,7 @@
 #include "storage.h"
 #include <stdio.h>
 #include <string.h>
-int main(int argc, char **argv) {
+static int run(int argc, char **argv) {
     if (argc == 3 && !strcmp(argv[1], "--check"))
         return art_pixel_check(argv[2]);
     if (argc == 4 && !strcmp(argv[1], "--reference"))
@@ -18,4 +18,12 @@ int main(int argc, char **argv) {
     fprintf(stderr, "Usage: castle_pixel_lighting --reference ROOT OUTPUT | --bake SOURCES OUTPUT | --scene "
                     "ROOT OUTPUT | --check ROOT\n");
     return 2;
+}
+int main(int argc, char **argv) {
+    GameArguments args;
+    if (!game_arguments(&args, argc, argv))
+        return 2;
+    int result = run(args.count, args.values);
+    game_arguments_free(&args);
+    return result;
 }

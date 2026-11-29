@@ -1,6 +1,9 @@
 # castle_core — 게임 규칙과 상태를 가진 C11 라이브러리
 set(CASTLE_CORE_SOURCES
   src/common/api.c
+  src/achievements/definitions.c
+  src/achievements/progress.c
+  src/achievements/rewards.c
   src/common/clock.c
   src/common/definitions.c
   src/common/debug.c

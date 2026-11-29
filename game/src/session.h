@@ -52,7 +52,7 @@ typedef struct GameAnimalActor {
 } GameAnimalActor;
 
 typedef struct GameEffect {
-    int id, category, skin, hp, max_hp, facing, seen, dead, attack_tick, owner;
+    int id, category, skin, hp, max_hp, facing, seen, dead, attack_tick, owner, visual_biome;
     GamePoint position;
     float hurt_started, hurt_until, bar_until, death_started, attack_started;
 } GameEffect;
