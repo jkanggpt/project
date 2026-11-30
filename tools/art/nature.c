@@ -3,6 +3,7 @@
 #include "raylib.h"
 #include "storage.h"
 #include <stdint.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -206,9 +207,78 @@ static void scenery(const char *in, const char *out) {
             }
     UnloadImage(manor);
 }
+/* 각 물 칸을 네 사분면으로 나누고, 두 변·대각선의 기하8가지와 바이옴 혼합27상태를 굽습니다.
+   이웃 땅 사각형까지의 거리를 둥글게 합쳐 오목·볼록 물가와 대각선 접점을 연결합니다. */
+static float shore_union(float a, float b) {
+    float h = fmaxf(3 - fabsf(a - b), 0) / 3;
+    return fminf(a, b) - h * h * .75f;
+}
+static void shoreline(Image terrain, const char *in, const char *out) {
+    Image painted[2] = {read_image(in, "shorelines_warm.png"), read_image(in, "shorelines_cold.png")};
+    if (!painted[0].data || !painted[1].data) {
+        for (int i = 0; i < 2; i++)
+            if (painted[i].data)
+                UnloadImage(painted[i]);
+        return;
+    }
+    Image result = GenImageColor(3456, 2560, BLANK);
+    Color *p = result.data, *tiles = terrain.data;
+    for (int cold = 0; cold < 2; cold++)
+        for (int biome = 0; biome < 10; biome++)
+            for (int corner = 0; corner < 4; corner++)
+                for (int variant = 0; variant < 4; variant++)
+                    for (int mask = 1; mask < 27; mask++)
+                        for (int y = 0; y < 32; y++)
+                            for (int x = 0; x < 32; x++) {
+                                int right = corner == 1 || corner == 2, bottom = corner >= 2;
+                                float u = right ? x + .5f : 31.5f - x, v = bottom ? y + .5f : 31.5f - y,
+                                      distance = 100;
+                                float distances[3] = {32 - u, 32 - v,
+                                                      sqrtf((32 - u) * (32 - u) + (32 - v) * (32 - v))};
+                                float own = 100, other = 100;
+                                int state = mask;
+                                for (int k = 0; k < 3; k++, state /= 3) {
+                                    int neighbor = state % 3;
+                                    if (neighbor)
+                                        distance = shore_union(distance, distances[k]);
+                                    if (neighbor == 2)
+                                        own = fminf(own, distances[k]);
+                                    else if (neighbor == 1)
+                                        other = fminf(other, distances[k]);
+                                }
+                                /* 새로 그린 물가의 젖은 흙·모래·돌·수초·얼음과 얕은 물을 곡선에 감습니다.
+                                   알파는 원화 띠의 맨 끝 접합에만 쓰며 물가 자체를 그라데이션으로 대신하지
+                                   않습니다. */
+                                int slot = biome < 7 ? biome : biome == 7 ? 0 : biome - 1;
+                                int cell_w = painted[cold].width / 3, cell_h = painted[cold].height / 3;
+                                int phase = (right * 32 + x + bottom * 32 + y + variant * 16) % 64;
+                                float source_u = fminf(.92f, .26f + distance * .028f);
+                                int margin = cell_h / 64;
+                                int sx = slot % 3 * cell_w + (int)(source_u * (cell_w - 1)),
+                                    sy = slot / 3 * cell_h + margin + phase * (cell_h - 2 * margin - 1) / 63;
+                                Color color = ((Color *)painted[cold].data)[sy * painted[cold].width + sx];
+                                Color land = tiles[(biome * 64 + bottom * 32 + y) * terrain.width +
+                                                   variant * 64 + right * 32 + x];
+                                float join = fminf(1, fmaxf(0, distance / 2));
+                                color.r = (unsigned char)(land.r + (color.r - land.r) * join);
+                                color.g = (unsigned char)(land.g + (color.g - land.g) * join);
+                                color.b = (unsigned char)(land.b + (color.b - land.b) * join);
+                                float coverage =
+                                    own <= other && own < 100 ? fminf(1, fmaxf(0, (20 - distance) / 2)) : 0;
+                                color.a = (unsigned char)(255 * coverage + .5f);
+                                if (!color.a)
+                                    color = BLANK;
+                                p[(((cold * 10 + biome) * 4 + corner) * 32 + y) * result.width +
+                                  (variant * 27 + mask) * 32 + x] = color;
+                            }
+    write_image(out, "shores.png", result);
+    UnloadImage(result);
+    UnloadImage(painted[0]);
+    UnloadImage(painted[1]);
+}
 static void ground(const char *in, const char *out) {
     Image src = read_image(in, "biomes.png"), atlas = GenImageColor(256, 768, BLANK);
-    Image transitions = GenImageColor(1024, 768, BLANK), shores = GenImageColor(1024, 768, BLANK);
+    Image transitions = GenImageColor(1024, 768, BLANK);
     Image roads = read_image(in, "roads.png"), roadatlas = GenImageColor(192, 64, BLANK);
     if (src.data)
         for (int r = 0; r < 12; r++) {
@@ -236,14 +306,9 @@ static void ground(const char *in, const char *out) {
                             edge = 63 - y;
                         if ((mask & 8) && x < edge)
                             edge = x;
-                        unsigned noise = (unsigned)(x * 173 + y * 719 + (x * y) * 13) % 5;
                         Color p = ((Color *)tile.data)[y * 64 + x];
                         p.a = (unsigned char)(edge < 12 ? (12 - edge) * 170 / 12 : 0);
                         ((Color *)transitions.data)[(r * 64 + y) * 1024 + mask * 64 + x] = p;
-                        p.a = (unsigned char)(edge < 3 + (int)(noise % 3)   ? 255
-                                              : edge < 6 + (int)(noise % 3) ? 130
-                                                                            : 0);
-                        ((Color *)shores.data)[(r * 64 + y) * 1024 + mask * 64 + x] = p;
                     }
             UnloadImage(tile);
         }
@@ -252,12 +317,11 @@ static void ground(const char *in, const char *out) {
             draw_frame(&roadatlas, cell(roads, c, 0, 3, 1), c, 0, 64, 0);
     write_image(out, "biomes.png", atlas);
     write_image(out, "biome_edges.png", transitions);
-    write_image(out, "shores.png", shores);
+    shoreline(atlas, in, out);
     write_image(out, "road_tiles.png", roadatlas);
     UnloadImage(src);
     UnloadImage(atlas);
     UnloadImage(transitions);
-    UnloadImage(shores);
     UnloadImage(roads);
     UnloadImage(roadatlas);
 }
@@ -329,7 +393,13 @@ int art_stage_nature(int argc, char **argv) {
         return 2;
     }
     SetTraceLogLevel(LOG_WARNING);
-    if (!strcmp(argv[1], "--check"))
+    if (!strcmp(argv[1], "--shore")) {
+        Image terrain = read_image(argv[2], "biomes.png");
+        if (terrain.data) {
+            shoreline(terrain, art_input("nature"), argv[2]);
+            UnloadImage(terrain);
+        }
+    } else if (!strcmp(argv[1], "--check"))
         check_all(argv[2]);
     else {
         characters(argv[1], argv[2]);

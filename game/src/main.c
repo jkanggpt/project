@@ -17,7 +17,7 @@
 typedef struct Options {
     const char *data, *assets, *save_dir, *screenshot, *screen;
     int seed, difficulty, days, smoke, stress, probe, frames, no_audio, width, height, autoplay, wildlife;
-    int gpu_transitions, test_tools_checks;
+    int gpu_transitions, test_tools_checks, graphics;
     int review, review_phase, review_view, review_azimuth, review_elevation, crowd, review_zoom, review_clean;
     int review_day, review_minute;
     int review_benchmark, zoom, review_weather;
@@ -34,6 +34,7 @@ static int number(const char *text, int min, int max, int *out) {
 }
 static void help(void) {
     puts("Magic Castle - C / raylib\ncastle_game [--data dir] [--assets dir] [--save-dir dir]\n"
+         "  --graphics classic|low|medium|high\n"
          "  --smoke-test [--days 20] [--seed 42]  C runtime test without a window\n"
          "  --stress | --stress-probe              150 villagers + 40 enemies\n"
          "  --lighting-review [--crowd n] [--review-phase 0-4] [--review-clock day minute]\n"
@@ -77,6 +78,7 @@ static int options(int argc, char **argv, Options *o) {
     o->width = 1440;
     o->height = 900;
     o->screen = "title";
+    o->graphics = -1;
     o->wildlife = 360;
     o->crowd = 240;
     o->review_azimuth = 200;
@@ -132,7 +134,18 @@ static int options(int argc, char **argv, Options *o) {
             o->screenshot = argv[++i];
         else if (!strcmp(arg, "--screen"))
             o->screen = argv[++i];
-        else if (!strcmp(arg, "--seed")) {
+        else if (!strcmp(arg, "--graphics")) {
+            static const char *const names[] = {"classic", "low", "medium", "high"};
+            const char *value = argv[++i];
+            int found = 0;
+            for (int mode = 0; mode < 4; mode++)
+                if (!strcmp(value, names[mode])) {
+                    o->graphics = mode;
+                    found = 1;
+                }
+            if (!found)
+                return 0;
+        } else if (!strcmp(arg, "--seed")) {
             if (!number(argv[++i], 0, INT_MAX, &o->seed))
                 return 0;
         } else if (!strcmp(arg, "--days")) {
@@ -207,9 +220,9 @@ static int options(int argc, char **argv, Options *o) {
     }
     if (!capture_scene_known(o->screen) && strcmp(o->screen, "achievements") &&
         strcmp(o->screen, "context") && strcmp(o->screen, "placement") && strcmp(o->screen, "repair") &&
-        strcmp(o->screen, "wildlife") && strcmp(o->screen, "title") && strcmp(o->screen, "tutorial") &&
-        strcmp(o->screen, "tutorial_build") && strcmp(o->screen, "game") && strcmp(o->screen, "villagers") &&
-        strcmp(o->screen, "population") && strcmp(o->screen, "rotations") &&
+        strcmp(o->screen, "wildlife") && strcmp(o->screen, "work") && strcmp(o->screen, "title") &&
+        strcmp(o->screen, "tutorial") && strcmp(o->screen, "tutorial_build") && strcmp(o->screen, "game") &&
+        strcmp(o->screen, "villagers") && strcmp(o->screen, "population") && strcmp(o->screen, "rotations") &&
         strcmp(o->screen, "connections") && strcmp(o->screen, "research") &&
         strcmp(o->screen, "research_defense") && strcmp(o->screen, "rank") && strcmp(o->screen, "market") &&
         strcmp(o->screen, "load") && strcmp(o->screen, "graphics") && strcmp(o->screen, "uniforms") &&
@@ -299,6 +312,10 @@ static void enter_game(GameApp *a) {
 /* 창과 같은 진입점을 반복해 통과하되 검사 저장은 별도 폴더에만 기록합니다. */
 static int gpu_transition(GameApp *a, int stage) {
     int okay = 1;
+    /* 같은 세이브·제목 전환을 클래식 → 높음 → 보통 → 낮음으로 반복합니다. */
+    if (stage % 2 == 0) {
+        game_settings_graphics_preset(&a->settings, (int[]){0, 3, 2, 1}[stage / 2]);
+    }
     switch (stage) {
     case 0:
         okay = game_app_start(a);
@@ -1268,6 +1285,11 @@ static int run(int argc, char **argv) {
     }
     if (!a->automated)
         (void)game_settings_load(&a->settings, a->settings_path);
+    if (o.graphics >= 0) {
+        game_settings_graphics_preset(&a->settings, o.graphics);
+    }
+    if ((o.test_tools_checks || o.review) && o.graphics < 0)
+        game_settings_graphics_preset(&a->settings, 3);
     SetTraceLogLevel(LOG_WARNING);
     int unlocked = o.probe || o.review_benchmark;
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | (unlocked ? 0 : FLAG_VSYNC_HINT));
@@ -1454,6 +1476,8 @@ static int run(int argc, char **argv) {
             game_render_connection_preview(a);
         else if (o.screenshot && !strcmp(o.screen, "wildlife"))
             game_render_wildlife_preview(a);
+        else if (o.screenshot && !strcmp(o.screen, "work"))
+            game_render_work_preview(a);
         else {
             game_render_world(a);
             if (!a->review || game_review_interface_visible())
@@ -1512,6 +1536,8 @@ static int run(int argc, char **argv) {
         }
         if (o.screenshot && frame == (o.review && o.frames ? o.frames : 4)) {
             status = game_screenshot(o.screenshot) ? 0 : 1;
+            printf("WORK SPRITES: drawn=%d graphics=%s\n", a->work_effect_count,
+                   a->settings.gfx_enhanced ? "enhanced" : "classic");
             break;
         }
         if ((o.gpu_transitions || o.test_tools_checks) && frame % 24 == 0 &&

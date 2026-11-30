@@ -598,7 +598,7 @@
       "profile": "flat",
       "mode": "baked",
       "normal_divisor": 2,
-      "source_sha256": "484f3823437baae6c7b2d5ba18ee47264f2b1a336dacff9160bf06d90c2a9375",
+      "source_sha256": "68e95490ffc77f4ff133aaf8f1520d945c456519b0ce4e7ffc9c11873b882cad",
       "review": "automatic"
     },
     {
@@ -630,7 +630,7 @@
       "profile": "flat",
       "mode": "baked",
       "normal_divisor": 2,
-      "source_sha256": "13c2046a4895600115c3a6adfc32a1bc8c0d76b249ee89c98188b149067e9dd9",
+      "source_sha256": "7f4e7411ea194ec34d58f96bd2d2c5c244795bd01cd77acd93ec6156724962fd",
       "review": "automatic"
     },
     {
@@ -758,7 +758,7 @@
       "profile": "flat",
       "mode": "baked",
       "normal_divisor": 2,
-      "source_sha256": "9e15d4a5af469a0223558c018a01b10c7fa321df0df082f6fe4cee61a20e19a6",
+      "source_sha256": "c559491b3c4a8df563aab0fc3baad091cbbd87c89be3cb06ba5c9bb2dccf9758",
       "review": "automatic"
     },
     {
@@ -790,7 +790,7 @@
       "profile": "flat",
       "mode": "baked",
       "normal_divisor": 2,
-      "source_sha256": "118cc531fb89dc4a9ea93e18f04eb47538bef836018eff80ddf990b693deba44",
+      "source_sha256": "ce24e3f4cbbcb14359ad09b05b461f5609c96a54b04b1411d65bae70c5256fef",
       "review": "automatic"
     },
     {
@@ -918,7 +918,7 @@
       "profile": "flat",
       "mode": "baked",
       "normal_divisor": 2,
-      "source_sha256": "8a28033e7463e7894f355e455f1cace4e3ec3b5c756d8818eab86464788b6bc1",
+      "source_sha256": "bdd96183c1a6dbac5ba9364ee3fd909611bae9b27cba1281945e84be95472583",
       "review": "automatic"
     },
     {
@@ -950,7 +950,7 @@
       "profile": "flat",
       "mode": "baked",
       "normal_divisor": 2,
-      "source_sha256": "23d2e41da52f2d53ed5941f8ee3eb9b4220554e0268405d3b2f7c9002c67caa7",
+      "source_sha256": "c34d9a4a1ee0f56e405959c0a08d3cf405f2feec968e389129456fcc94cf2e4c",
       "review": "automatic"
     },
     {
@@ -1078,7 +1078,7 @@
       "profile": "flat",
       "mode": "baked",
       "normal_divisor": 2,
-      "source_sha256": "5a5d646b6700a8b98f7f76168f068f51fc43f6f9f208f0d340fd9f701e8b5b06",
+      "source_sha256": "88760e6ea2b3cc69800e0871fec6f45fd01d0bd38452edfdfbb8bba963ea3098",
       "review": "automatic"
     },
     {
@@ -1110,7 +1110,7 @@
       "profile": "flat",
       "mode": "baked",
       "normal_divisor": 2,
-      "source_sha256": "24df29056317bb2752c947a8e7adcb383889898d75eecb5e802d3b94d188275f",
+      "source_sha256": "7d90bed9e40c1a207d88a50c531fad06e5daa4061abc737c2e85fc968740d100",
       "review": "automatic"
     },
     {
@@ -1149,16 +1149,16 @@
       "id": "terrain.shores",
       "path": "terrain/shores.png",
       "stage_file": "settlement/shores.png",
-      "width": 1024,
-      "height": 768,
-      "columns": 16,
-      "rows": 12,
-      "frames": 192,
+      "width": 3456,
+      "height": 2560,
+      "columns": 108,
+      "rows": 80,
+      "frames": 8640,
       "animation_span": 1,
       "profile": "flat",
       "mode": "procedural",
       "normal_divisor": 2,
-      "source_sha256": "6addfa2a731b966dae4bfeffffb346b36699a65ac3b2acffbc669f391a4ed371",
+      "source_sha256": "4ff8987d6d933901da4387efae10bebab2177583cc3b5be6299ce2449fca73ab",
       "review": "automatic"
     },
     {
@@ -5990,7 +5990,7 @@
       "profile": "animal",
       "mode": "baked",
       "normal_divisor": 4,
-      "source_sha256": "1c96456475d3236ff3d22971550f37e1e1a38f09699d7418228f791e562f6522",
+      "source_sha256": "0d862470e61f55fa31a8e617581cbc5f02b705c10209b30de24c8b1ac8d7506c",
       "review": "automatic"
     },
     {
@@ -6006,7 +6006,7 @@
       "profile": "animal",
       "mode": "baked",
       "normal_divisor": 4,
-      "source_sha256": "1d3a4ab37727aefe565b8d075c55c8a7e27190ba36502c3f9bfc5d786ff34b5c",
+      "source_sha256": "7ce6c9eef4042ef2a677d34907d4a4acdaf8f0fb939abab8db5e3ef2c4a87ca9",
       "review": "automatic"
     },
     {
@@ -6024,6 +6024,22 @@
       "normal_divisor": 4,
       "source_sha256": "b7ac01c6976eb78989ed4392e39b6f7d6ca635c8dd4402d5cfff6d97d3a1fa3b",
       "review": "automatic"
+    },
+    {
+      "id": "effects.work",
+      "path": "effects/work.png",
+      "stage_file": "settlement/work_effects.png",
+      "width": 256,
+      "height": 1472,
+      "columns": 4,
+      "rows": 23,
+      "frames": 92,
+      "animation_span": 4,
+      "profile": "flat",
+      "mode": "unlit",
+      "normal_divisor": 2,
+      "source_sha256": "73edb3d446ed2bde63cd9ea5d30ef0439378534ae6a5dec24ad9b79be85b725d",
+      "review": "visual"
     }
   ],
   "visual_review": "art/recipes/sprite_materials_review.json"

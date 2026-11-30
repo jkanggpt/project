@@ -232,6 +232,7 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
     a->portraits = texture(a, dir, "ui.portraits");
     a->combat_fx = texture(a, dir, "effects.combat");
     a->factions = texture(a, dir, "ui.factions");
+    a->work_effects = texture(a, dir, "effects.work");
     a->greenhouse_turns = atlas_texture(a, dir, "buildings.greenhouse_turns", a->greenhouse_sources, 4, 4);
     a->raider_attack = texture(a, dir, "units.enemies_attack");
     a->animal_babies = texture(a, dir, "animals.young");
@@ -253,9 +254,9 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
         }
         for (int kind = 0; kind < 2; kind++) {
             snprintf(name, sizeof(name), "boats.fishing_%s_boat.%d", kind ? "large" : "small", r);
-            a->boats[kind][r] = texture(a, dir, name);
+            a->boats[kind][r] = atlas_texture(a, dir, name, a->boat_sources[kind][r], 4, 1);
             snprintf(name, sizeof(name), "boats.%s_net.%d", kind ? "large" : "small", r);
-            a->nets[kind][r] = texture(a, dir, name);
+            a->nets[kind][r] = atlas_texture(a, dir, name, a->net_sources[kind][r], 8, 1);
         }
     }
     a->trees = texture(a, dir, "terrain.trees");
@@ -314,6 +315,8 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
     return a->missing == 0;
 }
 void game_assets_free(GameAssets *a) {
+    if (a->work_effects.id)
+        UnloadTexture(a->work_effects);
     if (a->carried_lights.id)
         UnloadTexture(a->carried_lights);
     if (a->stationary_fires.id)

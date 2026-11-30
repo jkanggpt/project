@@ -107,10 +107,11 @@ int game_executable_directory(char *out, size_t size, const char *argv0) {
     return 1;
 }
 void game_settings_graphics_preset(GameSettings *s, int preset) {
-    int high = preset >= 2, medium = preset >= 1;
-    s->gfx_lights = 1;
-    s->gfx_cursor_light = 1;
-    s->gfx_weather = 1;
+    int high = preset >= 3, medium = preset >= 2, enhanced = preset >= 1;
+    s->gfx_enhanced = enhanced;
+    s->gfx_lights = enhanced;
+    s->gfx_cursor_light = enhanced;
+    s->gfx_weather = enhanced;
     s->gfx_shadows = high ? 2 : medium;
     s->gfx_water = medium;
     s->gfx_smoke = medium;
@@ -120,14 +121,14 @@ void game_settings_graphics_preset(GameSettings *s, int preset) {
     s->low_effects = !medium;
 }
 int game_settings_graphics_level(const GameSettings *s) {
-    for (int preset = 0; preset < 3; preset++) {
+    for (int preset = 0; preset < 4; preset++) {
         GameSettings probe = *s;
         game_settings_graphics_preset(&probe, preset);
-        if (probe.gfx_lights == s->gfx_lights && probe.gfx_shadows == s->gfx_shadows &&
-            probe.gfx_water == s->gfx_water && probe.gfx_clouds == s->gfx_clouds &&
-            probe.gfx_weather == s->gfx_weather && probe.gfx_smoke == s->gfx_smoke &&
-            probe.gfx_grass == s->gfx_grass && probe.gfx_foliage == s->gfx_foliage &&
-            probe.gfx_cursor_light == s->gfx_cursor_light)
+        if (probe.gfx_enhanced == s->gfx_enhanced && probe.gfx_lights == s->gfx_lights &&
+            probe.gfx_shadows == s->gfx_shadows && probe.gfx_water == s->gfx_water &&
+            probe.gfx_clouds == s->gfx_clouds && probe.gfx_weather == s->gfx_weather &&
+            probe.gfx_smoke == s->gfx_smoke && probe.gfx_grass == s->gfx_grass &&
+            probe.gfx_foliage == s->gfx_foliage && probe.gfx_cursor_light == s->gfx_cursor_light)
             return preset;
     }
     return -1;
@@ -138,16 +139,17 @@ void game_settings_default(GameSettings *s) {
     s->fullscreen = 0;
     s->edge_scroll = 1;
     s->ui_scale = 1;
-    game_settings_graphics_preset(s, 2);
+    game_settings_graphics_preset(s, 0);
     s->show_fps = 0;
 }
 /* 그래픽 설정 키와 저장 순서입니다. */
-static const char *const graphics_keys[] = {"gfx_lights", "gfx_shadows", "gfx_water", "gfx_clouds", "gfx_weather",
-                                            "gfx_smoke",  "gfx_grass",   "gfx_foliage", "gfx_cursor_light",
-                                            "show_fps"};
+static const char *const graphics_keys[] = {"gfx_lights",       "gfx_shadows", "gfx_water",   "gfx_clouds",
+                                            "gfx_weather",      "gfx_smoke",   "gfx_grass",   "gfx_foliage",
+                                            "gfx_cursor_light", "show_fps",    "gfx_enhanced"};
 static int *graphics_field(GameSettings *s, int index) {
-    int *fields[] = {&s->gfx_lights, &s->gfx_shadows, &s->gfx_water,   &s->gfx_clouds,         &s->gfx_weather,
-                     &s->gfx_smoke,  &s->gfx_grass,   &s->gfx_foliage, &s->gfx_cursor_light, &s->show_fps};
+    int *fields[] = {&s->gfx_lights,       &s->gfx_shadows, &s->gfx_water,   &s->gfx_clouds,
+                     &s->gfx_weather,      &s->gfx_smoke,   &s->gfx_grass,   &s->gfx_foliage,
+                     &s->gfx_cursor_light, &s->show_fps,    &s->gfx_enhanced};
     return fields[index];
 }
 #define GRAPHICS_KEYS (int)(sizeof(graphics_keys) / sizeof(graphics_keys[0]))
@@ -165,7 +167,7 @@ int game_settings_load(GameSettings *s, const char *path) {
         for (int i = 0; i < GRAPHICS_KEYS; i++)
             if (strcmp(key, graphics_keys[i]) == 0 && (value == 0 || value == 1 || (i == 1 && value == 2))) {
                 *graphics_field(s, i) = (int)value;
-                graphics_seen = 1;
+                graphics_seen |= i != 9;
             }
         if (strcmp(key, "master") == 0 && value >= 0 && value <= 1)
             s->master_volume = value;
@@ -181,8 +183,8 @@ int game_settings_load(GameSettings *s, const char *path) {
             s->low_effects = (int)value;
     }
     fclose(file);
-    /* 그래픽 항목이 없던 설정 파일의 "화면 효과: 낮음"은 같은 뜻의 낮음 사전 설정으로 옮깁니다. */
-    if (!graphics_seen && s->low_effects)
+    /* 클래식은 효과를 허용하지 않습니다. 예전 설정의 개별 효과도 모드 선택 전에는 켜지지 않습니다. */
+    if (!graphics_seen || !s->gfx_enhanced)
         game_settings_graphics_preset(s, 0);
     return 1;
 }

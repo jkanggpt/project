@@ -251,3 +251,22 @@ GameSpriteBox game_boat_seat(int kind, int direction, int seat) {
     const float *p = seats[kind != 0][direction & 3][seat != 0];
     return (GameSpriteBox){p[0], p[1], 0, 0};
 }
+/* 중심 좌표 대신 실제 선체 경계에 그물의 안쪽 끝을 맞춥니다. 그물은 항상 고물 밖에 있습니다. */
+GameSpriteBox game_boat_net(GameSpriteBox hull, int facing, float width, float height) {
+    GameSpriteBox net = {hull.x + (hull.w - width) * .5f, hull.y + (hull.h - height) * .5f, width, height};
+    switch (facing & 3) {
+    case 0:
+        net.y = hull.y + hull.h + 1;
+        break;
+    case 1:
+        net.x = hull.x - width - 1;
+        break;
+    case 2:
+        net.y = hull.y - height - 1;
+        break;
+    case 3:
+        net.x = hull.x + hull.w + 1;
+        break;
+    }
+    return net;
+}

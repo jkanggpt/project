@@ -27,7 +27,7 @@ GameCarriedPose game_carried_pose(uint32_t identity, int torch, int facing, int 
     GameCarriedPose result = {0};
     if (facing < FACE_DOWN || facing > FACE_LEFT)
         facing = FACE_DOWN;
-    int row = torch                ? GAME_CARRIED_ROW_TORCH
+    int row = torch                 ? GAME_CARRIED_ROW_TORCH
               : facing == FACE_UP   ? GAME_CARRIED_ROW_BACK
               : facing == FACE_DOWN ? GAME_CARRIED_ROW_FRONT
                                     : GAME_CARRIED_ROW_SIDE;
@@ -43,10 +43,12 @@ GameCarriedPose game_carried_pose(uint32_t identity, int torch, int facing, int 
     float anchor_x = (mirror ? GAME_CARRIED_CELL - spec->base_x : spec->base_x) * scale;
     result.destination = (Rectangle){hand_x - anchor_x, hand_y - spec->grip_y * scale, cell, cell};
     int frame = ((int)floorf(fmaxf(0, time) * 9) + (int)(identity % 8u)) % GAME_FIRE_FRAMES;
-    result.source = (Rectangle){(float)(frame * GAME_CARRIED_CELL), (float)(row * GAME_CARRIED_CELL),
-                                (float)(mirror ? -GAME_CARRIED_CELL : GAME_CARRIED_CELL), (float)GAME_CARRIED_CELL};
+    result.source =
+        (Rectangle){(float)(frame * GAME_CARRIED_CELL), (float)(row * GAME_CARRIED_CELL),
+                    (float)(mirror ? -GAME_CARRIED_CELL : GAME_CARRIED_CELL), (float)GAME_CARRIED_CELL};
     float flame_x = mirror ? GAME_CARRIED_CELL - spec->flame_x : spec->flame_x;
-    result.flame = (Vector2){result.destination.x + flame_x * scale, result.destination.y + spec->flame_y * scale};
+    result.flame =
+        (Vector2){result.destination.x + flame_x * scale, result.destination.y + spec->flame_y * scale};
     result.z = fmaxf(1, (foot - result.flame.y) / .9f);
     result.foot = foot;
     result.row = row;
@@ -56,11 +58,10 @@ GameCarriedPose game_carried_pose(uint32_t identity, int torch, int facing, int 
 }
 int game_carried_light(GameApp *app, uint32_t owner, uint32_t identity, int torch, int facing, int pose,
                        Rectangle actor, float foot, float indoor, int behind) {
-    if (!app || !app->assets.carried_lights.id)
+    if (!app || !app->settings.gfx_enhanced || !app->assets.carried_lights.id)
         return 0;
-    GameCarriedPose p =
-        game_carried_pose(identity, torch, facing, pose, actor, foot, indoor,
-                          game_gpu_darkness(app), app->session.visual_time);
+    GameCarriedPose p = game_carried_pose(identity, torch, facing, pose, actor, foot, indoor,
+                                          game_gpu_darkness(app), app->session.visual_time);
     if (p.strength <= .001f || p.behind != behind)
         return 0;
     /* 해질녘에는 손에 든 등불이 함께 나타나고, 실내에 들어가면 인물과 같이 사라집니다. */
@@ -76,13 +77,15 @@ int game_carried_light(GameApp *app, uint32_t owner, uint32_t identity, int torc
 }
 void game_stationary_fire(GameApp *app, uint32_t owner, int row, Vector2 flame, float foot, float strength,
                           int mirror) {
-    if (!app || !app->assets.stationary_fires.id || strength <= .001f || row < 0 || row > 3)
+    if (!app || !app->settings.gfx_enhanced || !app->assets.stationary_fires.id || strength <= .001f ||
+        row < 0 || row > 3)
         return;
     const GameFireRow *spec = &GAME_STATIONARY_ROWS[row];
     int frame = ((int)floorf(fmaxf(0, app->session.visual_time) * 9) + (int)(owner % 8u)) % GAME_FIRE_FRAMES;
     float flame_x = mirror ? GAME_STATIONARY_CELL - spec->flame_x : spec->flame_x;
     Rectangle source = {(float)(frame * GAME_STATIONARY_CELL), (float)(row * GAME_STATIONARY_CELL),
-                        (float)(mirror ? -GAME_STATIONARY_CELL : GAME_STATIONARY_CELL), (float)GAME_STATIONARY_CELL};
+                        (float)(mirror ? -GAME_STATIONARY_CELL : GAME_STATIONARY_CELL),
+                        (float)GAME_STATIONARY_CELL};
     Rectangle destination = {floorf(flame.x - flame_x + .5f), floorf(flame.y - spec->flame_y + .5f),
                              (float)GAME_STATIONARY_CELL, (float)GAME_STATIONARY_CELL};
     float height = fmaxf(1, (foot - flame.y) / .9f);

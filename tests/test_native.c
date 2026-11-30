@@ -123,24 +123,37 @@ static void settings(void) {
                             strlen("master=nan\nsfx=4\nui_scale=999\n")));
     EXPECT(game_settings_load(&b, path));
     EXPECT(b.master_volume == 0.8f && b.sfx_volume == 0.8f && b.ui_scale == 1);
-    /* 그래픽 설정: 기본은 높음, 개별 항목은 저장·불러오기로 유지되고 사전 설정과 다르면 -1입니다. */
+    /* 클래식에서는 효과 설정이 저장되어 있어도 적용할 수 없습니다. */
     game_settings_default(&a);
-    EXPECT(game_settings_graphics_level(&a) == 2 && a.gfx_shadows == 2 && a.gfx_lights && !a.show_fps);
-    game_settings_graphics_preset(&b, 1);
-    EXPECT(game_settings_graphics_level(&b) == 1 && b.gfx_shadows == 1 && !b.gfx_grass && b.gfx_water);
+    EXPECT(game_settings_graphics_level(&a) == 0 && !a.gfx_enhanced && !a.gfx_lights && !a.show_fps);
+    game_settings_graphics_preset(&b, 2);
+    EXPECT(game_settings_graphics_level(&b) == 2 && b.gfx_enhanced && b.gfx_shadows == 1 && !b.gfx_grass &&
+           b.gfx_water);
+    game_settings_graphics_preset(&a, 3);
     a.gfx_water = 0;
     a.show_fps = 1;
     EXPECT(game_settings_graphics_level(&a) == -1);
     EXPECT(game_settings_save(&a, path));
     EXPECT(game_settings_load(&b, path));
-    EXPECT(b.gfx_water == 0 && b.gfx_shadows == 2 && b.show_fps == 1 &&
+    EXPECT(b.gfx_water == 0 && b.gfx_shadows == 2 && b.show_fps == 1 && b.gfx_enhanced &&
            game_settings_graphics_level(&b) == -1);
+    a.gfx_enhanced = 0;
+    EXPECT(game_settings_save(&a, path) && game_settings_load(&b, path));
+    EXPECT(!b.gfx_enhanced && !b.gfx_shadows && !b.gfx_lights && game_settings_graphics_level(&b) == 0 &&
+           b.show_fps);
     game_settings_graphics_preset(&a, 0);
-    EXPECT(game_settings_graphics_level(&a) == 0 && !a.gfx_shadows && a.gfx_lights && a.low_effects);
-    /* 그래픽 항목이 없는 예전 파일의 "화면 효과: 낮음"은 낮음 사전 설정으로 옮깁니다. */
+    EXPECT(game_settings_graphics_level(&a) == 0 && !a.gfx_shadows && !a.gfx_lights && a.low_effects);
+    /* 예전 설정도 클래식 기본으로 시작하며 모드를 켠 파일에서만 효과를 복원합니다. */
     EXPECT(game_write_bytes(path, "low_effects=1\n", strlen("low_effects=1\n")));
     EXPECT(game_settings_load(&b, path));
     EXPECT(game_settings_graphics_level(&b) == 0 && b.low_effects == 1);
+    EXPECT(game_write_bytes(path, "gfx_lights=1\ngfx_shadows=2\n", strlen("gfx_lights=1\ngfx_shadows=2\n")));
+    EXPECT(game_settings_load(&b, path));
+    EXPECT(!b.gfx_enhanced && !b.gfx_lights && !b.gfx_shadows);
+    EXPECT(game_write_bytes(path, "gfx_enhanced=1\ngfx_lights=1\ngfx_shadows=2\n",
+                            strlen("gfx_enhanced=1\ngfx_lights=1\ngfx_shadows=2\n")));
+    EXPECT(game_settings_load(&b, path));
+    EXPECT(b.gfx_enhanced && b.gfx_lights && b.gfx_shadows == 2);
     (void)platform_remove_file(path);
 }
 static void session(const char *data) {
@@ -327,7 +340,24 @@ static void fortification_plan(void) {
         EXPECT(box.h >= 3 * 16 && box.h <= 3 * 16 + 24 && box.y + box.h == 13 * 16);
     }
 }
+static void boat_net_layout(void) {
+    for (int kind = 0; kind < 2; kind++)
+        for (int facing = 0; facing < 4; facing++)
+            for (int frame = 0; frame < 8; frame++) {
+                GameSpriteBox hull = {100, 150, kind ? 39.0f : 31.0f, kind ? 30.0f : 25.0f};
+                float w = 12 + frame * 2.0f, h = 9 + frame * 3.0f;
+                GameSpriteBox net = game_boat_net(hull, facing, w, h);
+                EXPECT(net.w == w && net.h == h);
+                EXPECT(net.x + net.w <= hull.x || net.x >= hull.x + hull.w || net.y + net.h <= hull.y ||
+                       net.y >= hull.y + hull.h);
+                if (facing % 2 == 0)
+                    EXPECT(fabsf(net.x + w / 2 - hull.x - hull.w / 2) < .001f);
+                else
+                    EXPECT(fabsf(net.y + h / 2 - hull.y - hull.h / 2) < .001f);
+            }
+}
 static void animal_movement(const char *data) {
+    boat_net_layout();
     GameSession *s = (GameSession *)calloc(1, sizeof(*s));
     float before, held;
     EXPECT(s != NULL);

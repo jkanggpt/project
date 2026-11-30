@@ -1726,9 +1726,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "484f3823437baae6c7b2d5ba18ee47264f2b1a336dacff9160bf06d90c2a9375",
+      "sha256": "68e95490ffc77f4ff133aaf8f1520d945c456519b0ce4e7ffc9c11873b882cad",
       "stage_file": "settlement/small_net_0.png",
-      "crc32": 2693111144,
+      "crc32": 3113113548,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/boats/small_net_0.png",
@@ -1788,9 +1788,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "13c2046a4895600115c3a6adfc32a1bc8c0d76b249ee89c98188b149067e9dd9",
+      "sha256": "7f4e7411ea194ec34d58f96bd2d2c5c244795bd01cd77acd93ec6156724962fd",
       "stage_file": "settlement/large_net_0.png",
-      "crc32": 1928219539,
+      "crc32": 3991548307,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/boats/large_net_0.png",
@@ -2036,9 +2036,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "9e15d4a5af469a0223558c018a01b10c7fa321df0df082f6fe4cee61a20e19a6",
+      "sha256": "c559491b3c4a8df563aab0fc3baad091cbbd87c89be3cb06ba5c9bb2dccf9758",
       "stage_file": "settlement/small_net_1.png",
-      "crc32": 4002504353,
+      "crc32": 2004902621,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/boats/small_net_1.png",
@@ -2098,9 +2098,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "118cc531fb89dc4a9ea93e18f04eb47538bef836018eff80ddf990b693deba44",
+      "sha256": "ce24e3f4cbbcb14359ad09b05b461f5609c96a54b04b1411d65bae70c5256fef",
       "stage_file": "settlement/large_net_1.png",
-      "crc32": 3728875912,
+      "crc32": 1005188324,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/boats/large_net_1.png",
@@ -2346,9 +2346,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "8a28033e7463e7894f355e455f1cace4e3ec3b5c756d8818eab86464788b6bc1",
+      "sha256": "bdd96183c1a6dbac5ba9364ee3fd909611bae9b27cba1281945e84be95472583",
       "stage_file": "settlement/small_net_2.png",
-      "crc32": 3450958269,
+      "crc32": 1941678156,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/boats/small_net_2.png",
@@ -2408,9 +2408,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "23d2e41da52f2d53ed5941f8ee3eb9b4220554e0268405d3b2f7c9002c67caa7",
+      "sha256": "c34d9a4a1ee0f56e405959c0a08d3cf405f2feec968e389129456fcc94cf2e4c",
       "stage_file": "settlement/large_net_2.png",
-      "crc32": 2386165464,
+      "crc32": 434294728,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/boats/large_net_2.png",
@@ -2656,9 +2656,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "5a5d646b6700a8b98f7f76168f068f51fc43f6f9f208f0d340fd9f701e8b5b06",
+      "sha256": "88760e6ea2b3cc69800e0871fec6f45fd01d0bd38452edfdfbb8bba963ea3098",
       "stage_file": "settlement/small_net_3.png",
-      "crc32": 3540314728,
+      "crc32": 1329776509,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/boats/small_net_3.png",
@@ -2718,9 +2718,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "24df29056317bb2752c947a8e7adcb383889898d75eecb5e802d3b94d188275f",
+      "sha256": "7d90bed9e40c1a207d88a50c531fad06e5daa4061abc737c2e85fc968740d100",
       "stage_file": "settlement/large_net_3.png",
-      "crc32": 191719149,
+      "crc32": 2521890814,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/boats/large_net_3.png",
@@ -2795,11 +2795,11 @@
       "path": "terrain/shores.png",
       "kind": "texture",
       "required": true,
-      "width": 1024,
-      "height": 768,
-      "columns": 16,
-      "rows": 12,
-      "frames": 1,
+      "width": 3456,
+      "height": 2560,
+      "columns": 108,
+      "rows": 80,
+      "frames": 8640,
       "content_keys": [
         "terrain.shores"
       ],
@@ -2808,9 +2808,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "6addfa2a731b966dae4bfeffffb346b36699a65ac3b2acffbc669f391a4ed371",
+      "sha256": "4ff8987d6d933901da4387efae10bebab2177583cc3b5be6299ce2449fca73ab",
       "stage_file": "settlement/shores.png",
-      "crc32": 806187308,
+      "crc32": 883502547,
       "lighting": {
         "mode": "procedural",
         "albedo": "",
@@ -15031,9 +15031,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "1bb00a395cb223a1ebe03558680b9d525446f10b945dc4e8e8e325c3ccf260c6",
+      "sha256": "59f6248131df3d5a7a7b4d0f01aff30407f82e8f350f3f4b03f7c6c0db5ff2dd",
       "stage_file": "materials/albedo/boats/small_net_0.png",
-      "crc32": 4150738867
+      "crc32": 3814449642
     },
     {
       "id": "materials.normals.boats.small_net.0",
@@ -15053,9 +15053,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "ab0c526b57d635f3453e6ab26ab85f64b10636aacb700475affe79c79c40740a",
+      "sha256": "8d8161aa38391f3a138302c4e1002f92f7ce98ff257bb1f1b2313274b4033bc5",
       "stage_file": "materials/normals/boats/small_net_0.png",
-      "crc32": 2509161812
+      "crc32": 3919837823
     },
     {
       "id": "materials.surface.boats.small_net.0",
@@ -15075,9 +15075,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "4787aa62765148ade63a6e0a9690cb182afef0e1f59c74c39b3e8687ee1beb26",
+      "sha256": "cf11278655bac57990b5b805b778de138cd8e61e3a1063527ecb4c011e868fa7",
       "stage_file": "materials/surface/boats/small_net_0.png",
-      "crc32": 1716638791
+      "crc32": 3075128474
     },
     {
       "id": "materials.albedo.boats.fishing_large_boat.0",
@@ -15163,9 +15163,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "e7608fa7a0821486672581cae2100e8fa5775dc7a5bfab205b4a7a1dbe798532",
+      "sha256": "d83001ad7ba1fe9b705a110c6876f1a827b99bbc518f66766299068a2c99bf3c",
       "stage_file": "materials/albedo/boats/large_net_0.png",
-      "crc32": 353787700
+      "crc32": 2989161242
     },
     {
       "id": "materials.normals.boats.large_net.0",
@@ -15185,9 +15185,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "6b7f73eea84066b0fe1a0f6cf75af28f7f051973c78c75c792d93d686194cec5",
+      "sha256": "d32c14223b6d8c82dfa72a1b539c2160948afa1a290723bf42180d2249b2f04c",
       "stage_file": "materials/normals/boats/large_net_0.png",
-      "crc32": 3005738524
+      "crc32": 2894143502
     },
     {
       "id": "materials.surface.boats.large_net.0",
@@ -15207,9 +15207,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "434845450cfd67df749bab13557b42d7cc8b150171f579faa44f8ace8adcc489",
+      "sha256": "542d0db9d4b366098afac0563716b31f1592d167aeb0ff3b6ca928bbe075b59e",
       "stage_file": "materials/surface/boats/large_net_0.png",
-      "crc32": 1857893273
+      "crc32": 2951285000
     },
     {
       "id": "materials.albedo.buildings.windmill_blades.1",
@@ -15493,9 +15493,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "c0f17a016a8d94ae02aa6aeaf716fe3e41235e2deb4b7cc53d1b0ce48fa5b849",
+      "sha256": "139ee902cb3801fbb0988f30100bf889a093529ea3dd50579c91b5017aed160c",
       "stage_file": "materials/albedo/boats/small_net_1.png",
-      "crc32": 1385179510
+      "crc32": 2199484055
     },
     {
       "id": "materials.normals.boats.small_net.1",
@@ -15515,9 +15515,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "f813107fca7c1c2e3e7fd902cd9ce8f2c068256c6da6a6787819c6478a50a13c",
+      "sha256": "0c97761798f3a68079afcb290b663e3414b50f86a7500da9d54af3f1ad645f1a",
       "stage_file": "materials/normals/boats/small_net_1.png",
-      "crc32": 1430043742
+      "crc32": 2413075292
     },
     {
       "id": "materials.surface.boats.small_net.1",
@@ -15537,9 +15537,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "ed0b437c15f10531721d6ed57e1b6aaafcc789e9b5f3b92d0583e47188aa3d93",
+      "sha256": "381a31c4b07252b2ac2eba75e91dfcd8ca059a20d8d16de76f3aeedcda5c78e8",
       "stage_file": "materials/surface/boats/small_net_1.png",
-      "crc32": 4212313611
+      "crc32": 1813794410
     },
     {
       "id": "materials.albedo.boats.fishing_large_boat.1",
@@ -15625,9 +15625,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "207a0a13cfe65730bd463cc19d9c0889f165969bce63194d79300adf25f614f0",
+      "sha256": "825a79178267db35f5fbaab87f6f7b81db2f915c67c8b5e810a4645e0cb7404d",
       "stage_file": "materials/albedo/boats/large_net_1.png",
-      "crc32": 1382047108
+      "crc32": 3880805538
     },
     {
       "id": "materials.normals.boats.large_net.1",
@@ -15647,9 +15647,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "873fc3515c05bb7d89a5c705b0b6bf6ef0ac46f1991ec470845e2cc9e30f7cde",
+      "sha256": "3565052708bd8480731d93ec37b3059bb88e11a7c0a05614dd5ca7d089d7e1b6",
       "stage_file": "materials/normals/boats/large_net_1.png",
-      "crc32": 2013916343
+      "crc32": 2946397226
     },
     {
       "id": "materials.surface.boats.large_net.1",
@@ -15669,9 +15669,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "a2137efb3d7331773ab3dc9fa9e55e73a101ef96f3f3a69498280758adec7bc6",
+      "sha256": "2284a591e80690aa24218799c3d4ede54942a38cac8098605c6ac34729cc30bd",
       "stage_file": "materials/surface/boats/large_net_1.png",
-      "crc32": 332725248
+      "crc32": 3646066142
     },
     {
       "id": "materials.albedo.buildings.windmill_blades.2",
@@ -15955,9 +15955,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "2a13875fe6ff8dbb458bd785a2a1d7d4aafb1d93dadac930866756dc032ae95a",
+      "sha256": "f1772957d0d2568c69bd952b7c25026755b1b2906f2c64f05880da32ecd24568",
       "stage_file": "materials/albedo/boats/small_net_2.png",
-      "crc32": 3286877624
+      "crc32": 4025699964
     },
     {
       "id": "materials.normals.boats.small_net.2",
@@ -15977,9 +15977,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "87f0036edc0af0ec6b8d919968c0712b61c8dc740cd9d511a3fb36b2eb355dad",
+      "sha256": "5f100112db8ff4cdcd10776296521c91788fc5085047588f1dbbdfa2633f5402",
       "stage_file": "materials/normals/boats/small_net_2.png",
-      "crc32": 430004564
+      "crc32": 1811061722
     },
     {
       "id": "materials.surface.boats.small_net.2",
@@ -15999,9 +15999,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "01edab6c2c8a1bbffe9383d75a80448d0adab97abf1f6d8b509d0c9eabeb4dab",
+      "sha256": "2bcd74c4790c64d3a832b855efc886b70a793d3840abd06213657c52c3a24d4d",
       "stage_file": "materials/surface/boats/small_net_2.png",
-      "crc32": 3174397084
+      "crc32": 3693901811
     },
     {
       "id": "materials.albedo.boats.fishing_large_boat.2",
@@ -16087,9 +16087,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "06f6848d76ae4d4821fe8df35cafb4a851deac374bde41a0e150c595e1f2cdf9",
+      "sha256": "61a862a77bae79fafb5e962d48125cf4b4611a451321e5306f29a77570bfb332",
       "stage_file": "materials/albedo/boats/large_net_2.png",
-      "crc32": 3927963143
+      "crc32": 3061131790
     },
     {
       "id": "materials.normals.boats.large_net.2",
@@ -16109,9 +16109,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "6d4239712308969cbabc6ec6c194bc46cd2b7874e9b117afec41a5a3f9a5d074",
+      "sha256": "4f1ba2287d64981b7c101949f68a8ddc2a741899f3fa94eee29603dd160e3da5",
       "stage_file": "materials/normals/boats/large_net_2.png",
-      "crc32": 1672329666
+      "crc32": 1678478747
     },
     {
       "id": "materials.surface.boats.large_net.2",
@@ -16131,9 +16131,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "a83d1a6138d326cd2c7f857f7951f13cdc301f771b6611256e7d0dcfa7c82330",
+      "sha256": "790d8347e7e00b238bae1793d49328a5cea1346c69dc63ce71add0544e717043",
       "stage_file": "materials/surface/boats/large_net_2.png",
-      "crc32": 2595955598
+      "crc32": 467861130
     },
     {
       "id": "materials.albedo.buildings.windmill_blades.3",
@@ -16417,9 +16417,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "da1a0853c2d492c364f3babf31397aa3e2e1e2fb87c6bfaf701ce51dc1422a07",
+      "sha256": "99bdd371050dc6e5887a3cd37833bacb311495306fc84108ad8967b69ec0834c",
       "stage_file": "materials/albedo/boats/small_net_3.png",
-      "crc32": 2040805605
+      "crc32": 3685219056
     },
     {
       "id": "materials.normals.boats.small_net.3",
@@ -16439,9 +16439,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "86e22eec874f78f63bc0e7973b4415511cea40a089d59223e6a2b9198a045ec9",
+      "sha256": "7a4a77d47de7aabb79cd1f4facf554aaf085470971f50e0177a7874a680cbf31",
       "stage_file": "materials/normals/boats/small_net_3.png",
-      "crc32": 2917139220
+      "crc32": 567693627
     },
     {
       "id": "materials.surface.boats.small_net.3",
@@ -16461,9 +16461,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "8ed77b10e447951ce5e32fcf858773f4c64a9199ca3a4cca4e58290e7fc26aec",
+      "sha256": "110d47d3f4af36206b0a46785cab99871e266330c17c186f48b6d86b8a44492a",
       "stage_file": "materials/surface/boats/small_net_3.png",
-      "crc32": 330190729
+      "crc32": 2146835508
     },
     {
       "id": "materials.albedo.boats.fishing_large_boat.3",
@@ -16549,9 +16549,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "6a20419ec95003ceea1b75613fc84ed8dedbd401142443dc9ae187a268362921",
+      "sha256": "83439a9d198237fdd767538cd84fa7216023a73d8f9eda8c2c31864480ad0d62",
       "stage_file": "materials/albedo/boats/large_net_3.png",
-      "crc32": 2330284773
+      "crc32": 2030640825
     },
     {
       "id": "materials.normals.boats.large_net.3",
@@ -16571,9 +16571,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "c0ad753ca7f1938ab5f03afb3bcd17bff208ec6dd7b57c538011b8a7360eb85a",
+      "sha256": "1bcbc5d4105be9554892731f293effe8f0008685c9b8d5506186b0b2b43eb3c2",
       "stage_file": "materials/normals/boats/large_net_3.png",
-      "crc32": 3315657550
+      "crc32": 2062146635
     },
     {
       "id": "materials.surface.boats.large_net.3",
@@ -16593,9 +16593,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "fb892c37f1883241ccd21b6a48ba9d5b4ffc7475321deaefa71b36992a6d2f21",
+      "sha256": "914095e897f53275e8a9cecd8f272654caa3e52fe94cc555a43c850933d4d308",
       "stage_file": "materials/surface/boats/large_net_3.png",
-      "crc32": 2173860267
+      "crc32": 1570994298
     },
     {
       "id": "materials.albedo.terrain.trees",
@@ -36525,9 +36525,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "1c96456475d3236ff3d22971550f37e1e1a38f09699d7418228f791e562f6522",
+      "sha256": "0d862470e61f55fa31a8e617581cbc5f02b705c10209b30de24c8b1ac8d7506c",
       "stage_file": "settlement/animal_variant_walk.png",
-      "crc32": 524608288,
+      "crc32": 3310093952,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/animals/variants_walk.png",
@@ -36555,9 +36555,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "1d3a4ab37727aefe565b8d075c55c8a7e27190ba36502c3f9bfc5d786ff34b5c",
+      "sha256": "7ce6c9eef4042ef2a677d34907d4a4acdaf8f0fb939abab8db5e3ef2c4a87ca9",
       "stage_file": "settlement/animal_variant_attack.png",
-      "crc32": 1043346792,
+      "crc32": 3027600481,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/animals/variants_attack.png",
@@ -36615,9 +36615,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "9f486675cc447e31b839cf3dbddfdf6628bc77c2571b0ff88e0eefd07603dbc1",
+      "sha256": "7997a97516b7774c83edc16f9bcbb5692431c7ec400923974eaf56a390083ff6",
       "stage_file": "materials/albedo/animals/variants_walk.png",
-      "crc32": 1494372391
+      "crc32": 2276847926
     },
     {
       "id": "materials.normals.animals.variants.walk",
@@ -36637,9 +36637,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "d0ade131a91bca582792f02048ed931275dcc845722d465f06a7b9ff76b5f098",
+      "sha256": "226a77c962a8194eb9a871ac90108fb1598e16b76f8781e8bc54180393b2f8a1",
       "stage_file": "materials/normals/animals/variants_walk.png",
-      "crc32": 3966876753
+      "crc32": 265423533
     },
     {
       "id": "materials.albedo.animals.variants.attack",
@@ -36659,9 +36659,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "cdee286b3fabb130ed77f7f5faa23661f877e125ccde38edb0a39fae66894404",
+      "sha256": "c1905312c45606f57bd8b5415578d6056e302280d40ee84b93b5831371fd2b13",
       "stage_file": "materials/albedo/animals/variants_attack.png",
-      "crc32": 2438396157
+      "crc32": 880558631
     },
     {
       "id": "materials.normals.animals.variants.attack",
@@ -36681,9 +36681,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "99d59991c72f8f3ade49947f04f5ae10a3584a610975110cb8f8eb524816f0ee",
+      "sha256": "1b2770d706ce96cb107b7e99bd4f5c5ab298d8424e6a282f2bf8d9634605061d",
       "stage_file": "materials/normals/animals/variants_attack.png",
-      "crc32": 212255869
+      "crc32": 1613967470
     },
     {
       "id": "materials.albedo.animals.variants.swim",
@@ -36747,9 +36747,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "221cdd238c4fc1d299428bd373791258919d8a20ed1d24132d017052368581cf",
+      "sha256": "c7c1c40117ecc64b97a434baef1c8c5994a50df6182813a94fcd873c39590187",
       "stage_file": "materials/surface/animals/variants_walk.png",
-      "crc32": 1164932960
+      "crc32": 3495774426
     },
     {
       "id": "materials.surface.animals.variants.attack",
@@ -36769,9 +36769,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "0de96bbecf4377ea2df90220a2988dfe178551535b1089a896d9e63c5267cfe0",
+      "sha256": "4f95129cbc4c004eafcb3bf0a47119a3ec2427f88f34c49d2d7c809ab1b5d4f2",
       "stage_file": "materials/surface/animals/variants_attack.png",
-      "crc32": 2698776885
+      "crc32": 3991878861
     },
     {
       "id": "materials.surface.animals.variants.swim",
@@ -36794,6 +36794,57 @@
       "sha256": "bcc96d903f07d72c181d42b76100e40c5459523db1c75e65f0e97d0f7b19002b",
       "stage_file": "materials/surface/animals/variants_swim.png",
       "crc32": 1080679213
+    },
+    {
+      "id": "effects.work",
+      "path": "effects/work.png",
+      "kind": "texture",
+      "required": true,
+      "width": 256,
+      "height": 1472,
+      "columns": 4,
+      "rows": 23,
+      "frames": 4,
+      "content_keys": [
+        "work.harvest",
+        "work.orchard",
+        "work.greenhouse",
+        "work.irrigation",
+        "work.logging",
+        "work.forestry",
+        "work.quarry",
+        "work.mining",
+        "work.gathering",
+        "work.husbandry",
+        "work.sawing",
+        "work.kiln",
+        "work.smelting",
+        "work.magic",
+        "work.trade",
+        "work.education",
+        "work.healing",
+        "work.hunting",
+        "work.storage",
+        "work.training",
+        "work.culture",
+        "work.observatory"
+      ],
+      "source": "art/art_manifest.json#effects.work",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;transparent-padding;distinct-frames",
+      "sha256": "73edb3d446ed2bde63cd9ea5d30ef0439378534ae6a5dec24ad9b79be85b725d",
+      "stage_file": "settlement/work_effects.png",
+      "crc32": 3534732659,
+      "lighting": {
+        "mode": "unlit",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 2,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
     }
   ]
 }

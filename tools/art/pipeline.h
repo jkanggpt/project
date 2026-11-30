@@ -17,4 +17,5 @@ int art_stage_interface(int argc, char **argv);
 int art_stage_services(int argc, char **argv);
 int art_stage_production(int argc, char **argv);
 int art_stage_wildlife(int argc, char **argv);
+int art_work_effects(const char *in, const char *out);
 #endif

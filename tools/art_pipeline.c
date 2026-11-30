@@ -39,7 +39,8 @@ static int stage(int (*run)(int, char **), const char *input, const char *output
     char *args[3] = {"art-stage", (char *)input, (char *)output};
     int result = run(3, args);
     art_image_reset();
-    if (!result) {
+    /* 부분 재생성은 최종 자산 검사기를 사용합니다. 확장된 동물을 이전 단계 규격으로 검사하지 않습니다. */
+    if (!result && strcmp(input, "--shore") && strcmp(input, "--boats")) {
         args[1] = "--check";
         result = run(3, args);
         art_image_reset();
@@ -93,6 +94,12 @@ int main(int argc, char **argv) {
             wildlife_only = 1;
         else if (!strcmp(option, "--stage") && !strcmp(value, "residents"))
             wildlife_only = 2;
+        else if (!strcmp(option, "--stage") && !strcmp(value, "shoreline"))
+            wildlife_only = 3;
+        else if (!strcmp(option, "--stage") && !strcmp(value, "boats"))
+            wildlife_only = 4;
+        else if (!strcmp(option, "--stage") && !strcmp(value, "work"))
+            wildlife_only = 5;
         else {
             game_arguments_free(&args);
             return 2;
@@ -106,6 +113,10 @@ int main(int argc, char **argv) {
     }
     SetTraceLogLevel(LOG_WARNING);
     int failed = 0;
+    if (wildlife_only == 3)
+        failed = stage(art_stage_nature, "--shore", settlement);
+    if (wildlife_only == 4)
+        failed = stage(art_stage_production, "--boats", settlement);
     if (wildlife_only == 2) {
         failed = stage(art_stage_residents, "--base", settlement) ||
                  stage(art_stage_residents, "--uniform", settlement) || art_uniform_alpha(settlement, 1);
@@ -123,11 +134,14 @@ int main(int argc, char **argv) {
                  stage(art_stage_interface, "--manor", settlement) ||
                  stage(art_stage_services, art_input("services"), settlement) ||
                  stage(art_stage_production, art_input("production"), settlement);
-    if (!failed)
+    if (wildlife_only == 5)
+        failed = art_work_effects(art_input("work_effects"), settlement);
+    if (!failed && wildlife_only != 5)
         failed = stage(art_stage_wildlife, art_input("wildlife"), settlement) ||
                  art_carried_lights(art_input("graphics_finish_generated/carried_lights_padded.png"),
                                     art_input("graphics_finish_generated/stationary_fires_padded.png"),
                                     settlement) ||
+                 art_work_effects(art_input("work_effects"), settlement) ||
                  art_sprite_materials(sources, work, work, 1);
     for (int i = 0; !failed && i < CASTLE_ASSET_COUNT; i++) {
         const CastleAssetRecord *record = &CASTLE_ASSETS[i];

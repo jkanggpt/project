@@ -2776,7 +2776,7 @@
     },
     {
       "path": "art/sources/sprite_materials/catalog.txt",
-      "sha256": "0a430d3a8f4a219bd8e31bba797c2272eb5c560c1cae62957d801e9fb72997bd",
+      "sha256": "47f98cd81d4da4b7c8bb1cd2990f97d76b88960c2ee7b0916b655a7a772859a9",
       "producer": "Codex가 작성한 프레임 목록과 표면 추정 규약; 외부 그림 추가 없음",
       "license": "game/assets/licenses/generated-art.txt",
       "consumer": "castle_art_pipeline",
@@ -2925,6 +2925,54 @@
       "license": "game/assets/licenses/generated-art.txt",
       "consumer": "castle_art_pipeline / wildlife",
       "verification": "색 치환 없음; 이동·공격·악어 수영의 일관성 및4프레임 검수"
+    },
+    {
+      "path": "art/sources/nature/shorelines_warm.png",
+      "sha256": "09c185f62e11efc1c093ab12ee618b8ae221e9f161a25bab24a210b6b3051caa",
+      "producer": "내장 image_gen 신규 물가 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "전체 재생성 출력 SHA256 일치"
+    },
+    {
+      "path": "art/sources/nature/shorelines_cold.png",
+      "sha256": "d241b9b31bbd936385e8d6d7a05528985d1b5414195533aeac1ee3d832501209",
+      "producer": "내장 image_gen 신규 물가 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "전체 재생성 출력 SHA256 일치"
+    },
+    {
+      "path": "art/sources/work_effects/fields_forestry.png",
+      "sha256": "8aee0fa1f2f40bea417b48fe9b785b92c3de3b2fe79f9f22ccfff8bd20f9f8ff",
+      "producer": "내장 image_gen 신규 작업 동작 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "전체 재생성 출력 SHA256 일치"
+    },
+    {
+      "path": "art/sources/work_effects/resources_processing.png",
+      "sha256": "4cdc7869b9e129db4599107d963f8bb462b56d9f20f4e3192885c7d833131cd5",
+      "producer": "내장 image_gen 신규 작업 동작 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "전체 재생성 출력 SHA256 일치"
+    },
+    {
+      "path": "art/sources/work_effects/crafts_services.png",
+      "sha256": "622f97b5662ceda3a7b41d68e3dc67a274a62f8f0423a70a1064e2298d878538",
+      "producer": "내장 image_gen 신규 작업 동작 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "전체 재생성 출력 SHA256 일치"
+    },
+    {
+      "path": "art/sources/work_effects/logistics_culture.png",
+      "sha256": "b92569ff3541ab881673f2fbf0b725121d5523c12317abac0e96ce8126857855",
+      "producer": "내장 image_gen 신규 작업 동작 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "전체 재생성 출력 SHA256 일치"
     }
   ],
   "resources": [
@@ -3300,7 +3348,7 @@
       "id": "boats.small_net.0",
       "output": "game/assets/boats/small_net_0.png",
       "stage_file": "settlement/small_net_0.png",
-      "sha256": "484f3823437baae6c7b2d5ba18ee47264f2b1a336dacff9160bf06d90c2a9375",
+      "sha256": "68e95490ffc77f4ff133aaf8f1520d945c456519b0ce4e7ffc9c11873b882cad",
       "source_group": "art/sources",
       "generation": "실제 ARTINPUT/ARTOUTPUT 추적 후 순서대로 재생성; 단계 의존성은 recipe 참조"
     },
@@ -3316,7 +3364,7 @@
       "id": "boats.large_net.0",
       "output": "game/assets/boats/large_net_0.png",
       "stage_file": "settlement/large_net_0.png",
-      "sha256": "13c2046a4895600115c3a6adfc32a1bc8c0d76b249ee89c98188b149067e9dd9",
+      "sha256": "7f4e7411ea194ec34d58f96bd2d2c5c244795bd01cd77acd93ec6156724962fd",
       "source_group": "art/sources",
       "generation": "실제 ARTINPUT/ARTOUTPUT 추적 후 순서대로 재생성; 단계 의존성은 recipe 참조"
     },
@@ -3380,7 +3428,7 @@
       "id": "boats.small_net.1",
       "output": "game/assets/boats/small_net_1.png",
       "stage_file": "settlement/small_net_1.png",
-      "sha256": "9e15d4a5af469a0223558c018a01b10c7fa321df0df082f6fe4cee61a20e19a6",
+      "sha256": "c559491b3c4a8df563aab0fc3baad091cbbd87c89be3cb06ba5c9bb2dccf9758",
       "source_group": "art/sources",
       "generation": "실제 ARTINPUT/ARTOUTPUT 추적 후 순서대로 재생성; 단계 의존성은 recipe 참조"
     },
@@ -3396,7 +3444,7 @@
       "id": "boats.large_net.1",
       "output": "game/assets/boats/large_net_1.png",
       "stage_file": "settlement/large_net_1.png",
-      "sha256": "118cc531fb89dc4a9ea93e18f04eb47538bef836018eff80ddf990b693deba44",
+      "sha256": "ce24e3f4cbbcb14359ad09b05b461f5609c96a54b04b1411d65bae70c5256fef",
       "source_group": "art/sources",
       "generation": "실제 ARTINPUT/ARTOUTPUT 추적 후 순서대로 재생성; 단계 의존성은 recipe 참조"
     },
@@ -3460,7 +3508,7 @@
       "id": "boats.small_net.2",
       "output": "game/assets/boats/small_net_2.png",
       "stage_file": "settlement/small_net_2.png",
-      "sha256": "8a28033e7463e7894f355e455f1cace4e3ec3b5c756d8818eab86464788b6bc1",
+      "sha256": "bdd96183c1a6dbac5ba9364ee3fd909611bae9b27cba1281945e84be95472583",
       "source_group": "art/sources",
       "generation": "실제 ARTINPUT/ARTOUTPUT 추적 후 순서대로 재생성; 단계 의존성은 recipe 참조"
     },
@@ -3476,7 +3524,7 @@
       "id": "boats.large_net.2",
       "output": "game/assets/boats/large_net_2.png",
       "stage_file": "settlement/large_net_2.png",
-      "sha256": "23d2e41da52f2d53ed5941f8ee3eb9b4220554e0268405d3b2f7c9002c67caa7",
+      "sha256": "c34d9a4a1ee0f56e405959c0a08d3cf405f2feec968e389129456fcc94cf2e4c",
       "source_group": "art/sources",
       "generation": "실제 ARTINPUT/ARTOUTPUT 추적 후 순서대로 재생성; 단계 의존성은 recipe 참조"
     },
@@ -3540,7 +3588,7 @@
       "id": "boats.small_net.3",
       "output": "game/assets/boats/small_net_3.png",
       "stage_file": "settlement/small_net_3.png",
-      "sha256": "5a5d646b6700a8b98f7f76168f068f51fc43f6f9f208f0d340fd9f701e8b5b06",
+      "sha256": "88760e6ea2b3cc69800e0871fec6f45fd01d0bd38452edfdfbb8bba963ea3098",
       "source_group": "art/sources",
       "generation": "실제 ARTINPUT/ARTOUTPUT 추적 후 순서대로 재생성; 단계 의존성은 recipe 참조"
     },
@@ -3556,7 +3604,7 @@
       "id": "boats.large_net.3",
       "output": "game/assets/boats/large_net_3.png",
       "stage_file": "settlement/large_net_3.png",
-      "sha256": "24df29056317bb2752c947a8e7adcb383889898d75eecb5e802d3b94d188275f",
+      "sha256": "7d90bed9e40c1a207d88a50c531fad06e5daa4061abc737c2e85fc968740d100",
       "source_group": "art/sources",
       "generation": "실제 ARTINPUT/ARTOUTPUT 추적 후 순서대로 재생성; 단계 의존성은 recipe 참조"
     },
@@ -3580,7 +3628,7 @@
       "id": "terrain.shores",
       "output": "game/assets/terrain/shores.png",
       "stage_file": "settlement/shores.png",
-      "sha256": "6addfa2a731b966dae4bfeffffb346b36699a65ac3b2acffbc669f391a4ed371",
+      "sha256": "4ff8987d6d933901da4387efae10bebab2177583cc3b5be6299ce2449fca73ab",
       "source_group": "art/sources",
       "generation": "실제 ARTINPUT/ARTOUTPUT 추적 후 순서대로 재생성; 단계 의존성은 recipe 참조"
     },
@@ -7162,7 +7210,7 @@
       "id": "materials.albedo.boats.small_net.0",
       "output": "game/assets/materials/albedo/boats/small_net_0.png",
       "stage_file": "materials/albedo/boats/small_net_0.png",
-      "sha256": "1bb00a395cb223a1ebe03558680b9d525446f10b945dc4e8e8e325c3ccf260c6",
+      "sha256": "59f6248131df3d5a7a7b4d0f01aff30407f82e8f350f3f4b03f7c6c0db5ff2dd",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7172,7 +7220,7 @@
       "id": "materials.normals.boats.small_net.0",
       "output": "game/assets/materials/normals/boats/small_net_0.png",
       "stage_file": "materials/normals/boats/small_net_0.png",
-      "sha256": "ab0c526b57d635f3453e6ab26ab85f64b10636aacb700475affe79c79c40740a",
+      "sha256": "8d8161aa38391f3a138302c4e1002f92f7ce98ff257bb1f1b2313274b4033bc5",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7182,7 +7230,7 @@
       "id": "materials.surface.boats.small_net.0",
       "output": "game/assets/materials/surface/boats/small_net_0.png",
       "stage_file": "materials/surface/boats/small_net_0.png",
-      "sha256": "4787aa62765148ade63a6e0a9690cb182afef0e1f59c74c39b3e8687ee1beb26",
+      "sha256": "cf11278655bac57990b5b805b778de138cd8e61e3a1063527ecb4c011e868fa7",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7222,7 +7270,7 @@
       "id": "materials.albedo.boats.large_net.0",
       "output": "game/assets/materials/albedo/boats/large_net_0.png",
       "stage_file": "materials/albedo/boats/large_net_0.png",
-      "sha256": "e7608fa7a0821486672581cae2100e8fa5775dc7a5bfab205b4a7a1dbe798532",
+      "sha256": "d83001ad7ba1fe9b705a110c6876f1a827b99bbc518f66766299068a2c99bf3c",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7232,7 +7280,7 @@
       "id": "materials.normals.boats.large_net.0",
       "output": "game/assets/materials/normals/boats/large_net_0.png",
       "stage_file": "materials/normals/boats/large_net_0.png",
-      "sha256": "6b7f73eea84066b0fe1a0f6cf75af28f7f051973c78c75c792d93d686194cec5",
+      "sha256": "d32c14223b6d8c82dfa72a1b539c2160948afa1a290723bf42180d2249b2f04c",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7242,7 +7290,7 @@
       "id": "materials.surface.boats.large_net.0",
       "output": "game/assets/materials/surface/boats/large_net_0.png",
       "stage_file": "materials/surface/boats/large_net_0.png",
-      "sha256": "434845450cfd67df749bab13557b42d7cc8b150171f579faa44f8ace8adcc489",
+      "sha256": "542d0db9d4b366098afac0563716b31f1592d167aeb0ff3b6ca928bbe075b59e",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7372,7 +7420,7 @@
       "id": "materials.albedo.boats.small_net.1",
       "output": "game/assets/materials/albedo/boats/small_net_1.png",
       "stage_file": "materials/albedo/boats/small_net_1.png",
-      "sha256": "c0f17a016a8d94ae02aa6aeaf716fe3e41235e2deb4b7cc53d1b0ce48fa5b849",
+      "sha256": "139ee902cb3801fbb0988f30100bf889a093529ea3dd50579c91b5017aed160c",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7382,7 +7430,7 @@
       "id": "materials.normals.boats.small_net.1",
       "output": "game/assets/materials/normals/boats/small_net_1.png",
       "stage_file": "materials/normals/boats/small_net_1.png",
-      "sha256": "f813107fca7c1c2e3e7fd902cd9ce8f2c068256c6da6a6787819c6478a50a13c",
+      "sha256": "0c97761798f3a68079afcb290b663e3414b50f86a7500da9d54af3f1ad645f1a",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7392,7 +7440,7 @@
       "id": "materials.surface.boats.small_net.1",
       "output": "game/assets/materials/surface/boats/small_net_1.png",
       "stage_file": "materials/surface/boats/small_net_1.png",
-      "sha256": "ed0b437c15f10531721d6ed57e1b6aaafcc789e9b5f3b92d0583e47188aa3d93",
+      "sha256": "381a31c4b07252b2ac2eba75e91dfcd8ca059a20d8d16de76f3aeedcda5c78e8",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7432,7 +7480,7 @@
       "id": "materials.albedo.boats.large_net.1",
       "output": "game/assets/materials/albedo/boats/large_net_1.png",
       "stage_file": "materials/albedo/boats/large_net_1.png",
-      "sha256": "207a0a13cfe65730bd463cc19d9c0889f165969bce63194d79300adf25f614f0",
+      "sha256": "825a79178267db35f5fbaab87f6f7b81db2f915c67c8b5e810a4645e0cb7404d",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7442,7 +7490,7 @@
       "id": "materials.normals.boats.large_net.1",
       "output": "game/assets/materials/normals/boats/large_net_1.png",
       "stage_file": "materials/normals/boats/large_net_1.png",
-      "sha256": "873fc3515c05bb7d89a5c705b0b6bf6ef0ac46f1991ec470845e2cc9e30f7cde",
+      "sha256": "3565052708bd8480731d93ec37b3059bb88e11a7c0a05614dd5ca7d089d7e1b6",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7452,7 +7500,7 @@
       "id": "materials.surface.boats.large_net.1",
       "output": "game/assets/materials/surface/boats/large_net_1.png",
       "stage_file": "materials/surface/boats/large_net_1.png",
-      "sha256": "a2137efb3d7331773ab3dc9fa9e55e73a101ef96f3f3a69498280758adec7bc6",
+      "sha256": "2284a591e80690aa24218799c3d4ede54942a38cac8098605c6ac34729cc30bd",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7582,7 +7630,7 @@
       "id": "materials.albedo.boats.small_net.2",
       "output": "game/assets/materials/albedo/boats/small_net_2.png",
       "stage_file": "materials/albedo/boats/small_net_2.png",
-      "sha256": "2a13875fe6ff8dbb458bd785a2a1d7d4aafb1d93dadac930866756dc032ae95a",
+      "sha256": "f1772957d0d2568c69bd952b7c25026755b1b2906f2c64f05880da32ecd24568",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7592,7 +7640,7 @@
       "id": "materials.normals.boats.small_net.2",
       "output": "game/assets/materials/normals/boats/small_net_2.png",
       "stage_file": "materials/normals/boats/small_net_2.png",
-      "sha256": "87f0036edc0af0ec6b8d919968c0712b61c8dc740cd9d511a3fb36b2eb355dad",
+      "sha256": "5f100112db8ff4cdcd10776296521c91788fc5085047588f1dbbdfa2633f5402",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7602,7 +7650,7 @@
       "id": "materials.surface.boats.small_net.2",
       "output": "game/assets/materials/surface/boats/small_net_2.png",
       "stage_file": "materials/surface/boats/small_net_2.png",
-      "sha256": "01edab6c2c8a1bbffe9383d75a80448d0adab97abf1f6d8b509d0c9eabeb4dab",
+      "sha256": "2bcd74c4790c64d3a832b855efc886b70a793d3840abd06213657c52c3a24d4d",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7642,7 +7690,7 @@
       "id": "materials.albedo.boats.large_net.2",
       "output": "game/assets/materials/albedo/boats/large_net_2.png",
       "stage_file": "materials/albedo/boats/large_net_2.png",
-      "sha256": "06f6848d76ae4d4821fe8df35cafb4a851deac374bde41a0e150c595e1f2cdf9",
+      "sha256": "61a862a77bae79fafb5e962d48125cf4b4611a451321e5306f29a77570bfb332",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7652,7 +7700,7 @@
       "id": "materials.normals.boats.large_net.2",
       "output": "game/assets/materials/normals/boats/large_net_2.png",
       "stage_file": "materials/normals/boats/large_net_2.png",
-      "sha256": "6d4239712308969cbabc6ec6c194bc46cd2b7874e9b117afec41a5a3f9a5d074",
+      "sha256": "4f1ba2287d64981b7c101949f68a8ddc2a741899f3fa94eee29603dd160e3da5",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7662,7 +7710,7 @@
       "id": "materials.surface.boats.large_net.2",
       "output": "game/assets/materials/surface/boats/large_net_2.png",
       "stage_file": "materials/surface/boats/large_net_2.png",
-      "sha256": "a83d1a6138d326cd2c7f857f7951f13cdc301f771b6611256e7d0dcfa7c82330",
+      "sha256": "790d8347e7e00b238bae1793d49328a5cea1346c69dc63ce71add0544e717043",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7792,7 +7840,7 @@
       "id": "materials.albedo.boats.small_net.3",
       "output": "game/assets/materials/albedo/boats/small_net_3.png",
       "stage_file": "materials/albedo/boats/small_net_3.png",
-      "sha256": "da1a0853c2d492c364f3babf31397aa3e2e1e2fb87c6bfaf701ce51dc1422a07",
+      "sha256": "99bdd371050dc6e5887a3cd37833bacb311495306fc84108ad8967b69ec0834c",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7802,7 +7850,7 @@
       "id": "materials.normals.boats.small_net.3",
       "output": "game/assets/materials/normals/boats/small_net_3.png",
       "stage_file": "materials/normals/boats/small_net_3.png",
-      "sha256": "86e22eec874f78f63bc0e7973b4415511cea40a089d59223e6a2b9198a045ec9",
+      "sha256": "7a4a77d47de7aabb79cd1f4facf554aaf085470971f50e0177a7874a680cbf31",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7812,7 +7860,7 @@
       "id": "materials.surface.boats.small_net.3",
       "output": "game/assets/materials/surface/boats/small_net_3.png",
       "stage_file": "materials/surface/boats/small_net_3.png",
-      "sha256": "8ed77b10e447951ce5e32fcf858773f4c64a9199ca3a4cca4e58290e7fc26aec",
+      "sha256": "110d47d3f4af36206b0a46785cab99871e266330c17c186f48b6d86b8a44492a",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7852,7 +7900,7 @@
       "id": "materials.albedo.boats.large_net.3",
       "output": "game/assets/materials/albedo/boats/large_net_3.png",
       "stage_file": "materials/albedo/boats/large_net_3.png",
-      "sha256": "6a20419ec95003ceea1b75613fc84ed8dedbd401142443dc9ae187a268362921",
+      "sha256": "83439a9d198237fdd767538cd84fa7216023a73d8f9eda8c2c31864480ad0d62",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7862,7 +7910,7 @@
       "id": "materials.normals.boats.large_net.3",
       "output": "game/assets/materials/normals/boats/large_net_3.png",
       "stage_file": "materials/normals/boats/large_net_3.png",
-      "sha256": "c0ad753ca7f1938ab5f03afb3bcd17bff208ec6dd7b57c538011b8a7360eb85a",
+      "sha256": "1bcbc5d4105be9554892731f293effe8f0008685c9b8d5506186b0b2b43eb3c2",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7872,7 +7920,7 @@
       "id": "materials.surface.boats.large_net.3",
       "output": "game/assets/materials/surface/boats/large_net_3.png",
       "stage_file": "materials/surface/boats/large_net_3.png",
-      "sha256": "fb892c37f1883241ccd21b6a48ba9d5b4ffc7475321deaefa71b36992a6d2f21",
+      "sha256": "914095e897f53275e8a9cecd8f272654caa3e52fe94cc555a43c850933d4d308",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -16934,7 +16982,7 @@
       "id": "animals.variants.walk",
       "output": "game/assets/animals/variants_walk.png",
       "stage_file": "settlement/animal_variant_walk.png",
-      "sha256": "1c96456475d3236ff3d22971550f37e1e1a38f09699d7418228f791e562f6522",
+      "sha256": "0d862470e61f55fa31a8e617581cbc5f02b705c10209b30de24c8b1ac8d7506c",
       "source_group": "art/sources/wildlife/variants",
       "generation": "신규 원화10종의80셀을4프레임 이동/공격/수영으로 통합; 색 필터 없음"
     },
@@ -16942,7 +16990,7 @@
       "id": "animals.variants.attack",
       "output": "game/assets/animals/variants_attack.png",
       "stage_file": "settlement/animal_variant_attack.png",
-      "sha256": "1d3a4ab37727aefe565b8d075c55c8a7e27190ba36502c3f9bfc5d786ff34b5c",
+      "sha256": "7ce6c9eef4042ef2a677d34907d4a4acdaf8f0fb939abab8db5e3ef2c4a87ca9",
       "source_group": "art/sources/wildlife/variants",
       "generation": "신규 원화10종의80셀을4프레임 이동/공격/수영으로 통합; 색 필터 없음"
     },
@@ -16962,7 +17010,7 @@
       "generation": "프레임별 표면 프로필로 자동 굽기",
       "original": "animals.variants.walk",
       "recipe": "art/recipes/sprite_materials.json",
-      "sha256": "9f486675cc447e31b839cf3dbddfdf6628bc77c2571b0ff88e0eefd07603dbc1"
+      "sha256": "7997a97516b7774c83edc16f9bcbb5692431c7ec400923974eaf56a390083ff6"
     },
     {
       "id": "materials.normals.animals.variants.walk",
@@ -16972,7 +17020,7 @@
       "generation": "프레임별 표면 프로필로 자동 굽기",
       "original": "animals.variants.walk",
       "recipe": "art/recipes/sprite_materials.json",
-      "sha256": "d0ade131a91bca582792f02048ed931275dcc845722d465f06a7b9ff76b5f098"
+      "sha256": "226a77c962a8194eb9a871ac90108fb1598e16b76f8781e8bc54180393b2f8a1"
     },
     {
       "id": "materials.albedo.animals.variants.attack",
@@ -16982,7 +17030,7 @@
       "generation": "프레임별 표면 프로필로 자동 굽기",
       "original": "animals.variants.attack",
       "recipe": "art/recipes/sprite_materials.json",
-      "sha256": "cdee286b3fabb130ed77f7f5faa23661f877e125ccde38edb0a39fae66894404"
+      "sha256": "c1905312c45606f57bd8b5415578d6056e302280d40ee84b93b5831371fd2b13"
     },
     {
       "id": "materials.normals.animals.variants.attack",
@@ -16992,7 +17040,7 @@
       "generation": "프레임별 표면 프로필로 자동 굽기",
       "original": "animals.variants.attack",
       "recipe": "art/recipes/sprite_materials.json",
-      "sha256": "99d59991c72f8f3ade49947f04f5ae10a3584a610975110cb8f8eb524816f0ee"
+      "sha256": "1b2770d706ce96cb107b7e99bd4f5c5ab298d8424e6a282f2bf8d9634605061d"
     },
     {
       "id": "materials.albedo.animals.variants.swim",
@@ -17018,7 +17066,7 @@
       "id": "materials.surface.animals.variants.walk",
       "output": "game/assets/materials/surface/animals/variants_walk.png",
       "stage_file": "materials/surface/animals/variants_walk.png",
-      "sha256": "221cdd238c4fc1d299428bd373791258919d8a20ed1d24132d017052368581cf",
+      "sha256": "c7c1c40117ecc64b97a434baef1c8c5994a50df6182813a94fcd873c39590187",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -17028,7 +17076,7 @@
       "id": "materials.surface.animals.variants.attack",
       "output": "game/assets/materials/surface/animals/variants_attack.png",
       "stage_file": "materials/surface/animals/variants_attack.png",
-      "sha256": "0de96bbecf4377ea2df90220a2988dfe178551535b1089a896d9e63c5267cfe0",
+      "sha256": "4f95129cbc4c004eafcb3bf0a47119a3ec2427f88f34c49d2d7c809ab1b5d4f2",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -17043,6 +17091,14 @@
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
       "original": "animals.variants.swim"
+    },
+    {
+      "id": "effects.work",
+      "output": "game/assets/effects/work.png",
+      "stage_file": "settlement/work_effects.png",
+      "sha256": "73edb3d446ed2bde63cd9ea5d30ef0439378534ae6a5dec24ad9b79be85b725d",
+      "source_group": "art/sources/work_effects",
+      "generation": "새 원화22종·88프레임; 동작별 공통 경계·축척; 투명 배경 정리"
     }
   ]
 }

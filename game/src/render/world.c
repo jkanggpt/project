@@ -269,16 +269,18 @@ static void terrain(GameApp *a) {
                     continue;
                 }
                 if (s->exp_tiles) {
-                    int biome = s->exp_tiles[i].biome;
+                    int biome = s->exp_tiles[i].biome, cold = 0;
                     static const int dx[4] = {0, 1, 0, -1}, dy[4] = {-1, 0, 1, 0};
                     int masks[10] = {0};
                     if (biome == CORE_BIOME_LAKE) {
                         CoreWaterView water;
-                        if (core_expansion_water(s->world, s->exp_tiles[i].water_id, &water) == CORE_OK)
+                        if (core_expansion_water(s->world, s->exp_tiles[i].water_id, &water) == CORE_OK) {
                             biome = water.cold ? 11 : 10;
+                            cold = water.cold != 0;
+                        }
                     }
                     sprite(a->assets.biomes, (Rectangle){variant * 64.0f, biome * 64.0f, 64, 64}, dest, tint);
-                    for (int k = 0; k < 4; k++) {
+                    for (int k = 0; s->terrain[i] != CORE_TERRAIN_WATER && k < 4; k++) {
                         int xx = x + dx[k], yy = y + dy[k], other;
                         if (xx < 0 || yy < 0 || xx >= w || yy >= h)
                             continue;
@@ -288,9 +290,33 @@ static void terrain(GameApp *a) {
                     }
                     for (int b = 0; b < 10; b++)
                         if (masks[b])
-                            sprite(s->exp_tiles[i].biome == CORE_BIOME_LAKE ? a->assets.shores
-                                                                            : a->assets.biome_edges,
-                                   (Rectangle){masks[b] * 64.0f, b * 64.0f, 64, 64}, dest, tint);
+                            sprite(a->assets.biome_edges, (Rectangle){masks[b] * 64.0f, b * 64.0f, 64, 64},
+                                   dest, tint);
+                    if (s->terrain[i] == CORE_TERRAIN_WATER)
+                        for (int corner = 0; corner < 4; corner++) {
+                            int right = corner == 1 || corner == 2, lower = corner >= 2;
+                            int hx = right ? 1 : -1, vy = lower ? 1 : -1;
+                            int nx[3] = {x + hx, x, x + hx}, ny[3] = {y, y + vy, y + vy};
+                            int neighbors[3] = {-1, -1, -1};
+                            for (int k = 0; k < 3; k++)
+                                if (nx[k] >= 0 && ny[k] >= 0 && nx[k] < w && ny[k] < h) {
+                                    int neighbor = ny[k] * w + nx[k];
+                                    if (s->terrain[neighbor] != CORE_TERRAIN_WATER)
+                                        neighbors[k] = s->exp_tiles[neighbor].biome;
+                                }
+                            for (int b = 0; b < CORE_BIOME_COUNT; b++) {
+                                int mask = 0, place = 1, present = 0;
+                                for (int k = 0; k < 3; k++, place *= 3) {
+                                    mask += place * (neighbors[k] < 0 ? 0 : neighbors[k] == b ? 2 : 1);
+                                    present |= neighbors[k] == b;
+                                }
+                                if (present)
+                                    sprite(a->assets.shores,
+                                           (Rectangle){(variant * 27 + mask) * 32.0f,
+                                                       ((cold * 10 + b) * 4 + corner) * 32.0f, 32, 32},
+                                           (Rectangle){dest.x + right * 8, dest.y + lower * 8, 8, 8}, tint);
+                            }
+                        }
                 } else
                     sprite(a->assets.terrain, (Rectangle){variant * 64.0f, s->terrain[i] * 64.0f, 64, 64},
                            dest, tint);
@@ -582,7 +608,7 @@ static void building(GameApp *a, int index) {
     if (building_attachment(a, b, dest, &attachment, &attachment_source, &attachment_dest))
         sprite(attachment, attachment_source, attachment_dest, WHITE);
     GameSceneProfile illumination;
-    if (game_scene_profile(b, dest, a->session.visual_time, &illumination))
+    if (a->settings.gfx_enhanced && game_scene_profile(b, dest, a->session.visual_time, &illumination))
         for (int light = 0; light < illumination.light_count; light++) {
             GameSceneLight *source = &illumination.lights[light];
             float night = game_gpu_darkness(a);
@@ -871,7 +897,7 @@ static int draw_queue(GameApp *a) {
             continue;
         }
         a->draw_items[count++] = (GameDrawItem){(b->y + b->h) * 16.0f, DRAW_BUILDING, i, b->id};
-        if (!game_gpu_active())
+        if (!game_gpu_active() && a->settings.gfx_enhanced && a->settings.gfx_shadows)
             DrawEllipse((int)((b->x + b->w * 0.5f) * 16), (b->y + b->h) * 16 - 2, b->w * 8.0f, 3,
                         (Color){24, 21, 16, 65});
     }
@@ -889,7 +915,7 @@ static int draw_queue(GameApp *a) {
         if (unit->position.x < x0 || unit->position.x > x1 || unit->position.y < y0 || unit->position.y > y1)
             continue;
         a->draw_items[count++] = (GameDrawItem){p.y, DRAW_VILLAGER, i, v->id};
-        if (!game_gpu_active())
+        if (!game_gpu_active() && a->settings.gfx_enhanced && a->settings.gfx_shadows)
             DrawEllipse((int)p.x, (int)p.y, 4, 1.5f, (Color){0, 0, 0, 75});
         if (v->id == a->selected_villager)
             DrawEllipseLines((int)p.x, (int)p.y, 7, 3, UI_GOLD);
@@ -900,7 +926,7 @@ static int draw_queue(GameApp *a) {
             if (s->visibility && s->visibility[(int)(p.y / 16) * w + (int)(p.x / 16)] < 2)
                 continue;
             a->draw_items[count++] = (GameDrawItem){p.y, DRAW_ENEMY, i, s->enemies[i].actor.id};
-            if (!game_gpu_active())
+            if (!game_gpu_active() && a->settings.gfx_enhanced && a->settings.gfx_shadows)
                 DrawEllipse((int)p.x, (int)p.y, 4, 1.5f, (Color){0, 0, 0, 75});
         }
     for (i = 0; i < s->animal_count; i++) {
@@ -1009,12 +1035,15 @@ static void boat_sprite(GameApp *a, int index) {
         int netframe = (int)(elapsed / 350);
         if (netframe > 7)
             netframe = 7;
-        static const int dx[4] = {0, 1, 0, -1}, dy[4] = {-1, 0, 1, 0};
         float ns = kind ? 38.0f : 31.0f;
-        sprite(a->assets.nets[kind][row], (Rectangle){netframe * 128.0f, 0, 128, 128},
-               (Rectangle){x - dx[b->facing] * size * .65f - ns * .5f,
-                           y - dy[b->facing] * size * .65f - ns * .5f, ns, ns},
-               Fade(WHITE, .85f));
+        Rectangle hull_bounds = a->assets.boat_sources[kind][row][frame],
+                  net_source = a->assets.net_sources[kind][row][netframe];
+        GameSpriteBox bounds = {dest.x + (hull_bounds.x - source.x) * size / 128,
+                                dest.y + hull_bounds.y * size / 128, hull_bounds.width * size / 128,
+                                hull_bounds.height * size / 128};
+        GameSpriteBox net =
+            game_boat_net(bounds, b->facing, net_source.width * ns / 128, net_source.height * ns / 128);
+        sprite(a->assets.nets[kind][row], net_source, box_rect(net), Fade(WHITE, .85f));
     }
 }
 static void hit_effect(GameApp *a, int index);
@@ -1526,6 +1555,26 @@ static void fog(GameApp *a) {
                        (Rectangle){0, 0, canvas.x, canvas.y}, (Vector2){0, 0}, 0, WHITE);
         return;
     }
+    if (!game_gpu_failed()) {
+        /* 클래식은 GPU 풍경을 시작하지 않으므로 시야 칸을 원래 카메라에 직접 합성합니다. */
+        Camera2D camera = a->camera;
+        Vector2 top = GetScreenToWorld2D((Vector2){0, 0}, camera),
+                bottom =
+                    GetScreenToWorld2D((Vector2){(float)GetScreenWidth(), (float)GetScreenHeight()}, camera);
+        int w = s->summary.map_width, h = s->summary.map_height;
+        int x0 = (int)fmaxf(0, floorf(top.x / 16)), y0 = (int)fmaxf(0, floorf(top.y / 16)),
+            x1 = (int)fminf((float)w, ceilf(bottom.x / 16)), y1 = (int)fminf((float)h, ceilf(bottom.y / 16));
+        BeginMode2D(camera);
+        for (int y = y0; y < y1; y++)
+            for (int x = x0; x < x1; x++) {
+                int visibility = s->visibility[y * w + x];
+                if (visibility < 2)
+                    DrawRectangleRec((Rectangle){x * 16.0f, y * 16.0f, 16, 16},
+                                     visibility ? (Color){0, 0, 0, 95} : BLACK);
+            }
+        EndMode2D();
+        return;
+    }
     /* 그래픽 오류 중에는 화면 전체를 덮어 숨은 정보를 드러내지 않습니다. */
     Vector2 canvas = game_gpu_canvas_size();
     if (canvas.x <= 0 || canvas.y <= 0)
@@ -1543,6 +1592,8 @@ void game_render_world(GameApp *a) {
     if (!a->in_game && a->session.visibility)
         memset(a->session.visibility, 2, (size_t)a->session.cells);
     int gpu = game_gpu_begin(a);
+    if (!gpu)
+        ClearBackground(BLACK);
     game_gpu_object(GPU_MATERIAL_GRASS, 0, 0);
     BeginMode2D(gpu ? game_gpu_camera(a) : a->camera);
     terrain(a);
@@ -1555,21 +1606,6 @@ void game_render_world(GameApp *a) {
     if (gpu)
         game_gpu_overlay_begin();
     BeginMode2D(gpu ? game_gpu_camera(a) : a->camera);
-    if (a->session.wandering.state != CORE_MERCHANT_DORMANT) {
-        CoreWanderingMerchantView *m = &a->session.wandering;
-        int cell = m->y_milli / 1000 * a->session.summary.map_width + m->x_milli / 1000;
-        if (cell >= 0 && cell < a->session.cells && a->session.visibility && a->session.visibility[cell] < 2)
-            merchant_sprite(a);
-    }
-    for (i = 0; i < a->session.villager_count; i++) {
-        CoreVillagerView *v = &a->session.villagers[i];
-        GameActor *unit = game_actor(&a->session, v->id);
-        if (!unit || (!v->incoming && v->state != CORE_VS_LEAVING))
-            continue;
-        int cell = (int)unit->position.y * a->session.summary.map_width + (int)unit->position.x;
-        if (cell >= 0 && cell < a->session.cells && a->session.visibility && a->session.visibility[cell] < 2)
-            villager(a, i);
-    }
     if (a->in_game)
         overlay(a);
     EndMode2D();
@@ -1577,17 +1613,19 @@ void game_render_world(GameApp *a) {
         gpu ? game_gpu_canvas_size() : (Vector2){(float)GetScreenWidth(), (float)GetScreenHeight()};
     if (!a->in_game) {
         float dusk = .10f + .22f * (.5f - .5f * cosf(a->menu.time * .035f));
-        DrawRectangle(0, 0, (int)canvas.x, (int)canvas.y, Fade((Color){24, 33, 67, 255}, dusk));
+        if (a->settings.gfx_enhanced)
+            DrawRectangle(0, 0, (int)canvas.x, (int)canvas.y, Fade((Color){24, 33, 67, 255}, dusk));
         if (gpu)
             game_gpu_overlay_end();
         return;
     }
     /* GPU가 없을 때의 밤 덮개도 해 고도에 따라 서서히 짙어집니다. */
-    if (!gpu && game_gpu_darkness(a) > .01f)
+    if (!gpu && a->settings.gfx_enhanced && game_gpu_darkness(a) > .01f)
         DrawRectangle(0, 0, (int)canvas.x, (int)canvas.y,
                       (Color){22, 28, 65, (unsigned char)(85 * game_gpu_darkness(a))});
-    if (a->session.summary.weather == CORE_WEATHER_RAIN || a->session.summary.weather == CORE_WEATHER_SNOW ||
-        a->session.summary.weather == CORE_WEATHER_STORM) {
+    if (a->settings.gfx_enhanced &&
+        (a->session.summary.weather == CORE_WEATHER_RAIN || a->session.summary.weather == CORE_WEATHER_SNOW ||
+         a->session.summary.weather == CORE_WEATHER_STORM)) {
         int snow = a->session.summary.weather == CORE_WEATHER_SNOW;
         if (!snow)
             game_sound(&a->assets, SND_RAIN, a->settings.sfx_volume * .12f);
@@ -1604,8 +1642,8 @@ void game_render_world(GameApp *a) {
     CoreEventLayers layers = {0};
     (void)core_expansion_events(a->session.world, &layers);
     int effect = a->session.summary.nature_event;
-    if (!a->settings.low_effects && a->settings.gfx_weather && effect == CORE_NATURE_STORM &&
-        fmodf(time, 7) < .16f) {
+    if (a->settings.gfx_enhanced && !a->settings.low_effects && a->settings.gfx_weather &&
+        effect == CORE_NATURE_STORM && fmodf(time, 7) < .16f) {
         game_sound(&a->assets, SND_THUNDER, a->settings.sfx_volume * .3f);
         float x = (int)canvas.x * .68f;
         Vector2 last = {x, 0};
@@ -1615,17 +1653,17 @@ void game_render_world(GameApp *a) {
             last = next;
         }
     }
-    if (layers.plague_days) {
+    if (a->settings.gfx_enhanced && layers.plague_days) {
         for (int k = 0; k < (a->settings.low_effects ? 4 : 18); k++) {
             float x = fmodf(k * 173.0f + time * 9, (int)canvas.x + 80.0f) - 40,
                   y = fmodf(k * 97.0f + time * 3, (int)canvas.y + 80.0f) - 40;
             DrawCircleGradient((int)x, (int)y, 25, (Color){100, 155, 80, 22}, BLANK);
         }
     }
-    if (effect == CORE_NATURE_COLD_SNAP)
+    if (a->settings.gfx_enhanced && effect == CORE_NATURE_COLD_SNAP)
         DrawRectangleLinesEx((Rectangle){1, 1, (int)canvas.x - 2.0f, (int)canvas.y - 2.0f},
                              a->settings.low_effects ? 3.0f : 10.0f, (Color){175, 225, 255, 65});
-    if (!a->settings.low_effects &&
+    if (a->settings.gfx_enhanced && !a->settings.low_effects &&
         (effect == CORE_NATURE_BUMPER || effect == CORE_NATURE_DROUGHT || layers.economic_days))
         for (int k = 0; k < 20; k++) {
             float x = fmodf(k * 97.0f + time * 11, (float)(int)canvas.x),
@@ -1638,6 +1676,24 @@ void game_render_world(GameApp *a) {
         }
     /* 안개는 불꽃·연기·날씨를 포함한 세계 층 뒤에 합성합니다. */
     fog(a);
+    /* 합류 전·이탈 주민과 행상은 미탐험 공간에서도 표시하되 시야 자료는 바꾸지 않습니다. */
+    BeginMode2D(gpu ? game_gpu_camera(a) : a->camera);
+    if (a->session.wandering.state != CORE_MERCHANT_DORMANT) {
+        CoreWanderingMerchantView *m = &a->session.wandering;
+        int cell = m->y_milli / 1000 * a->session.summary.map_width + m->x_milli / 1000;
+        if (cell >= 0 && cell < a->session.cells && a->session.visibility && a->session.visibility[cell] < 2)
+            merchant_sprite(a);
+    }
+    for (i = 0; i < a->session.villager_count; i++) {
+        CoreVillagerView *v = &a->session.villagers[i];
+        GameActor *unit = game_actor(&a->session, v->id);
+        if (!unit || (!v->incoming && v->state != CORE_VS_LEAVING))
+            continue;
+        int cell = (int)unit->position.y * a->session.summary.map_width + (int)unit->position.x;
+        if (cell >= 0 && cell < a->session.cells && a->session.visibility && a->session.visibility[cell] < 2)
+            villager(a, i);
+    }
+    EndMode2D();
     if (gpu)
         game_gpu_overlay_end();
     status_bubbles(a);

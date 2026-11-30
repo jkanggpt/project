@@ -93,6 +93,11 @@ if(CASTLE_BUILD_GAME)
     set_tests_properties(native_smoke_20 PROPERTIES TIMEOUT 600)
     add_test(NAME native_bad_arguments COMMAND castle_game --days abc)
     if(CASTLE_GPU_TESTS)
+      add_test(NAME gpu_classic_scene COMMAND ${CMAKE_COMMAND} -DGAME=$<TARGET_FILE:castle_game>
+        -DCHECK=$<TARGET_FILE:castle_art_tests> -DASSETS=${CMAKE_CURRENT_SOURCE_DIR}/assets
+        -DDATA=${CMAKE_CURRENT_SOURCE_DIR}/data -DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}
+        -P ${PROJECT_SOURCE_DIR}/tests/run_classic_scene.cmake)
+      set_tests_properties(gpu_classic_scene PROPERTIES TIMEOUT 180 RUN_SERIAL TRUE LABELS gpu)
       add_test(NAME gpu_menu_transitions COMMAND castle_game --gpu-transitions 3 --no-audio --width 800 --height 600)
       add_test(NAME gpu_test_tools COMMAND castle_game --test-tools-check 3 --no-audio --width 800 --height 600)
       set_tests_properties(gpu_test_tools PROPERTIES TIMEOUT 600 RUN_SERIAL TRUE LABELS gpu)

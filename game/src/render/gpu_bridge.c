@@ -259,6 +259,7 @@ void game_gpu_shutdown(void) {
     memset(&bridge, 0, sizeof(bridge));
 }
 int game_gpu_active(void) { return bridge.active; }
+static int gpu_enabled(const GameApp *app) { return app->settings.gfx_enhanced; }
 static CastleGpuFrame camera_frame(GameApp *app) {
     Vector2 origin = GetScreenToWorld2D((Vector2){0, 0}, app->camera);
     return (CastleGpuFrame){.width = GetScreenWidth(),
@@ -268,7 +269,7 @@ static CastleGpuFrame camera_frame(GameApp *app) {
                             .scale = 1};
 }
 Camera2D game_gpu_screen_camera(GameApp *app) {
-    if (!bridge.gpu || bridge.error)
+    if (!bridge.gpu || bridge.error || !gpu_enabled(app))
         return app->camera;
     CastleGpuFrame f = camera_frame(app);
     CastleGpuViewport v = castle_gpu_viewport(&f);
@@ -279,7 +280,7 @@ Camera2D game_gpu_screen_camera(GameApp *app) {
 }
 Camera2D game_gpu_camera(GameApp *app) {
     Camera2D camera = game_gpu_screen_camera(app);
-    if (bridge.gpu && !bridge.error) {
+    if (bridge.gpu && !bridge.error && gpu_enabled(app)) {
         camera.offset = (Vector2){0, 0};
         camera.zoom = 1;
     }
@@ -307,6 +308,11 @@ void game_gpu_overlay_end(void) {
     overlay_present();
 }
 int game_gpu_begin(GameApp *app) {
+    bridge.active = 0;
+    if (!gpu_enabled(app)) {
+        bridge.reset_pending = 1;
+        return 0;
+    }
     if (!bridge.gpu || bridge.error)
         return 0;
     int width = GetScreenWidth(), height = GetScreenHeight();
@@ -705,7 +711,7 @@ int game_gpu_lamp(Texture2D atlas, Rectangle source, Rectangle destination, Colo
     return castle_gpu_sprite(bridge.gpu, atlas, (Texture2D){0}, (Texture2D){0}, &s);
 }
 Texture2D game_gpu_clouds(GameApp *app) {
-    if (!bridge.gpu || bridge.error || !app->in_game)
+    if (!bridge.gpu || bridge.error || !app->in_game || !gpu_enabled(app))
         return (Texture2D){0};
     double started = GetTime();
     Texture2D result = castle_gpu_clouds(bridge.gpu, app->session.visibility, app->session.summary.map_width,

@@ -48,20 +48,31 @@ static void variants(const char *in, const char *out) {
             continue;
         }
         art_clean(&source);
-        int rows = row == 9 ? 1 : row == 8 ? 3 : 2, maximum = 1;
+        int rows = row == 9 ? 1 : row == 8 ? 3 : 2;
+        float area[3] = {0}, extent[3] = {0}, factors[3] = {1, 1, 1}, maximum = 1;
         for (int r = 0; r < rows; r++)
             for (int f = 0; f < 4; f++) {
                 Image cell = art_cut(source, f, r, 4, rows);
                 Rectangle b = GetImageAlphaBorder(cell, .08f);
-                maximum = (int)fmaxf((float)maximum, fmaxf(b.width, b.height));
+                extent[r] = fmaxf(extent[r], fmaxf(b.width, b.height));
+                const Color *pixels = cell.data;
+                for (int i = 0; i < cell.width * cell.height; i++)
+                    area[r] += pixels[i].a >= 96;
                 UnloadImage(cell);
             }
+        /* 원화의 행별 축척 차이는 불투명한 몸체 면적으로 보정합니다. 공격 때 뻗는 꼬리·목의
+           길이만으로 체급을 줄이지 않으며, 네 프레임에는 같은 배율을 써 흔들림을 막습니다. */
+        for (int r = 0; r < rows; r++) {
+            if (r && area[r] > 0)
+                factors[r] = sqrtf(area[0] / area[r]);
+            maximum = fmaxf(maximum, extent[r] * factors[r]);
+        }
         float scale = 88.0f / maximum;
         append(&sheets[0], source, row, 0, rows, scale);
         if (row < 9)
-            append(&sheets[1], source, row, 1, rows, scale);
+            append(&sheets[1], source, row, 1, rows, scale * factors[1]);
         if (row == 8)
-            append(&sheets[2], source, 0, 2, rows, scale);
+            append(&sheets[2], source, 0, 2, rows, scale * factors[2]);
         UnloadImage(source);
     }
     const char *names[3] = {"animal_variant_walk.png", "animal_variant_attack.png",

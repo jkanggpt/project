@@ -449,7 +449,29 @@ static void production_boats(const char *in, const char *out) {
         UnloadImage(source);
         char raw_net[64];
         snprintf(raw_net, sizeof(raw_net), "%s_nets.png", k ? "large" : "small");
-        production_animation(in, out, raw_net, k ? "large_net" : "small_net", 4, 0, 8, 128, 1);
+        Image nets = production_read_png(in, raw_net);
+        if (nets.data) {
+            /* 원화의 여덟 열 중 양 끝은 여백입니다. 실제 여섯 자세를 펼침·회수8단계로 배치합니다. */
+            static const int poses[8] = {1, 2, 3, 4, 4, 5, 6, 6};
+            for (int r = 0; r < 4; r++) {
+                Image strip = GenImageColor(1024, 128, BLANK);
+                for (int f = 0; f < 8; f++) {
+                    Image pose = production_cell(nets, poses[f], r, 8, 4);
+                    /* 큰 배 정면 원화의 매듭이 거꾸로 있던 것을 고물 방향에 맞춥니다. */
+                    if (k && !r)
+                        ImageRotate(&pose, 180);
+                    ImageResizeNN(&pose, 128, 128);
+                    ImageDraw(&strip, pose, (Rectangle){0, 0, 128, 128}, (Rectangle){f * 128.0f, 0, 128, 128},
+                              WHITE);
+                    UnloadImage(pose);
+                }
+                char name[96];
+                snprintf(name, sizeof(name), "%s_net_%d.png", k ? "large" : "small", r);
+                art_save_png(out, name, strip);
+                UnloadImage(strip);
+            }
+            UnloadImage(nets);
+        }
     }
     /* 항적의 첫 네 행과 마지막 아이콘 행은 별도로 분리합니다. */
     Image source = production_read_png(in, "boat_wake.png");
@@ -551,6 +573,8 @@ int art_stage_production(int argc, char **argv) {
     const char *out = argc > 2 ? argv[2] : art_stage_output();
     if (argc > 1 && !strcmp(argv[1], "--check")) {
         production_check(out);
+    } else if (argc > 1 && !strcmp(argv[1], "--boats")) {
+        production_boats(art_input("production"), out);
     } else {
         const char *in = argc > 1 ? argv[1] : art_input("production");
         production_buildings(in, out);

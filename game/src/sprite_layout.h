@@ -48,4 +48,5 @@ int game_animal_variant(int kind, int biome);
 int game_animal_variant_kind(int row);
 int game_work_effect_kind(int type);
 GameSpriteBox game_boat_seat(int boat_kind, int direction, int seat);
+GameSpriteBox game_boat_net(GameSpriteBox hull, int facing, float width, float height);
 #endif

@@ -45,6 +45,12 @@ int main(void) {
     a->assets.carried_lights =
         (Texture2D){1, GAME_CARRIED_CELL * 8, GAME_CARRIED_CELL * 4, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
     a->session.summary.minute_of_day = 0;
+    /* 기본 클래식에서는 밤이어도 손 등불과 고정 불꽃을 제출할 수 없습니다. */
+    pair(a, 1, 1, FACE_DOWN, 0);
+    a->assets.stationary_fires.id = 1;
+    game_stationary_fire(a, 1, GAME_STATIONARY_FURNACE, (Vector2){100, 100}, 124, 1, 0);
+    errors += sprites != 0 || lights != 0;
+    a->settings.gfx_enhanced = 1;
     int placed = 0;
     for (int id = 1; id <= 500; id++) {
         pair(a, (uint32_t)id, id % 3 == 0, id % 4, 0);
@@ -84,10 +90,15 @@ int main(void) {
                           : left.row == GAME_CARRIED_ROW_SIDE && back.row == GAME_CARRIED_ROW_BACK &&
                                 front.row == GAME_CARRIED_ROW_FRONT;
             /* 손잡이는 인물 그림 안, 불꽃은 발보다 위에 있습니다. */
-            errors += left.flame.y >= 124 || left.destination.y + GAME_CARRIED_ROWS[left.row].grip_y < actor.y ||
+            errors += left.flame.y >= 124 ||
+                      left.destination.y + GAME_CARRIED_ROWS[left.row].grip_y < actor.y ||
                       left.destination.y + GAME_CARRIED_ROWS[left.row].grip_y > actor.y + actor.height;
         }
     errors += rows != 8;
+    a->settings.gfx_enhanced = 0;
+    a->session.summary.minute_of_day = 0;
+    pair(a, 504, 1, FACE_RIGHT, 0);
+    errors += sprites != 501 || lights != 501;
     printf("CARRIED LIGHTS: crowd=%d sprites=%d lights=%d flame_aligned=%d rows=%d clock=1 mirror=1 indoor=1 "
            "errors=%d\n",
            stable ? 500 : 0, sprites, lights, placed, rows, errors);

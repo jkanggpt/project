@@ -96,6 +96,7 @@ void game_render_effect_preview(GameApp *app);
 void game_render_rotation_preview(GameApp *app);
 void game_render_connection_preview(GameApp *app);
 void game_render_wildlife_preview(GameApp *app);
+void game_render_work_preview(GameApp *app);
 void game_render_free(GameApp *app);
 void game_render_interface(GameApp *app);
 void game_world_input(GameApp *app, float delta);

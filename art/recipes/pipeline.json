@@ -43,6 +43,13 @@
       "implementation": "tools/art/wildlife.c"
     },
     {
+      "role": "work_effects",
+      "implementation": "tools/art/work_effects.c",
+      "input": "art/sources/work_effects",
+      "output": "settlement/work_effects.png",
+      "policy": "실제 근무22종,4프레임, 환경 효과와 독립된 작업 표시"
+    },
+    {
       "role": "sprite_materials",
       "implementation": "tools/art/sprite_materials.c",
       "recipe": "art/recipes/sprite_materials.json",
