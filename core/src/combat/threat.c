@@ -111,8 +111,9 @@ void threat_free(ThreatState *state) {
 
 
 int threat_raid_active(const World *world) {
-    return world->threat.raid.id != 0 && (world->threat.raid.first_discovered ||
-                                          world->threat.raid.phase == CORE_RAID_RETREAT);
+    return world->battle.saved.dragon.state == CORE_DRAGON_ACTIVE ||
+           (world->threat.raid.id != 0 && (world->threat.raid.first_discovered ||
+                                          world->threat.raid.phase == CORE_RAID_RETREAT));
 }
 
 /* day 일 minute 분의 틱 */
@@ -160,6 +161,7 @@ static void debug_start_raid(World *world, const Threat *threat) {
         for (int i = 0; i < raid->enemy_count; i++)
             if (raid->enemies[i].type < 28)
                 raid->initial_types[raid->enemies[i].type]++;
+        battle_raid_started(world);
     }
 }
 
@@ -177,7 +179,7 @@ int threat_debug_raid(World *world, int32_t type, int32_t direction, int32_t cou
     return world->threat.raid.id != 0 ? CORE_OK : CORE_ERR_OUT_OF_MEMORY;
 }
 
-static void end_raid(World *world) {
+static void end_raid(World *world, int reason) {
     ThreatState *state = &world->threat;
     Raid *raid = &state->raid;
     int32_t i;
@@ -187,11 +189,13 @@ static void end_raid(World *world) {
             raid->escaped++;
         }
     }
-    if (world->expansion && world->outcome != CORE_OUTCOME_LOST && raid->first_discovered)
+    if (world->expansion && reason == CORE_RAID_NORMAL && world->outcome != CORE_OUTCOME_LOST &&
+        raid->first_discovered)
         for (i = 0; i < world->villager_count; i++)
             expansion_mood_event(world, world->villagers[i], 20, 3, raid->id, 1000000000, 0);
     events_push_raid(&world->events, CORE_EVT_RAID_ENDED, raid->killed, raid->enemy_count, raid->stolen,
                      raid->fallen);
+    battle_raid_finished(world, world->outcome == CORE_OUTCOME_LOST ? CORE_RAID_DEFEAT : reason);
     raid->id = 0;
     raid->phase = CORE_RAID_COMPLETE;
     raid->enemy_count = 0; /* 배열은 다음 습격에 다시 씀 */
@@ -201,7 +205,7 @@ static void end_raid(World *world) {
 /* 모두 쓰러졌거나 달아났으면 끝 */
 void threat_abort_raid(World *world) {
     if (world->threat.raid.id != 0) {
-        end_raid(world);
+        end_raid(world, CORE_RAID_FORCED);
     }
 }
 
@@ -213,7 +217,7 @@ static void end_if_done(World *world) {
             return;
         }
     }
-    end_raid(world);
+    end_raid(world, CORE_RAID_NORMAL);
 }
 
 
@@ -268,7 +272,9 @@ int threat_report_building_damage(World *world, int32_t raid_id, int32_t buildin
         building->damage_kind = 1;
         building->damage_tick = world->clock.tick;
     }
+    int hp_before = building->hp;
     placement_damage(world, building, damage);
+    world->battle.saved.current.building_damage += hp_before - building->hp;
     if (building->type == CORE_BLD_KEEP && building->state == CORE_BSTATE_RUINED) {
         rank_lose(world, CORE_LOSE_KEEP); /* 성채가 무너지면 패배 (습격도 여기서 끝남) */
     }
@@ -293,6 +299,7 @@ int threat_report_villager_damage(World *world, int32_t raid_id, int32_t village
         damage = (int32_t)((int64_t)damage * 90 / 100);
     if (world->expansion)
         damage = expansion_defend_damage(villager, damage);
+    world->battle.saved.current.resident_damage += damage > villager->health ? villager->health : damage;
     villager->health -= damage;
     if (world->expansion)
         expansion_hurt(world, villager, damage, raid_id);
@@ -321,8 +328,7 @@ int threat_report_enemy_killed(World *world, int32_t raid_id, int32_t enemy_id) 
     world->threat.raid.killed++;
     world->stats.enemies_killed++;
     if (world->expansion) {
-        if (!enemy->summoner_id)
-            expansion_raider_drops(world, enemy->type);
+        expansion_raider_drops(world, enemy->type, enemy_id);
         for (int i = 0; i < world->threat.raid.enemy_count; i++) {
             Enemy *child = &world->threat.raid.enemies[i];
             if (child->state == CORE_ENEMY_ALIVE && child->summoner_id == enemy_id) {
@@ -336,6 +342,24 @@ int threat_report_enemy_killed(World *world, int32_t raid_id, int32_t enemy_id) 
     events_push_raid(&world->events, CORE_EVT_ENEMY_KILLED, enemy->id, enemy->type, def->mana_reward, 0);
     end_if_done(world);
     return CORE_OK;
+}
+
+CORE_API int32_t core_report_enemy_killed_at(CoreWorld *world, int32_t raid_id, int32_t enemy_id,
+                                             int32_t x, int32_t y) {
+    if (!world)
+        return CORE_ERR_NULL_ARG;
+    if (!current(world, raid_id))
+        return CORE_IGNORED;
+    Enemy *enemy = find_enemy(world, enemy_id);
+    if (!enemy)
+        return CORE_ERR_NOT_FOUND;
+    if (enemy->state != CORE_ENEMY_ALIVE)
+        return CORE_IGNORED;
+    if (x < 0 || y < 0 || x >= world->grid.width * 1000 || y >= world->grid.height * 1000)
+        return CORE_ERR_INVALID_ARG;
+    enemy->runtime.x_milli = x;
+    enemy->runtime.y_milli = y;
+    return threat_report_enemy_killed(world, raid_id, enemy_id);
 }
 
 int threat_report_loot(World *world, int32_t raid_id, int32_t enemy_id, int32_t building_id,
@@ -371,6 +395,7 @@ int threat_report_loot(World *world, int32_t raid_id, int32_t enemy_id, int32_t 
     if (amount > 0) {
         (void)eco_change(&world->bank, &world->ledger, def->loot_resource, -amount, CORE_LEDGER_RAID);
         world->threat.raid.stolen += amount;
+        world->battle.saved.current.stolen[def->loot_resource] += amount;
         events_push_raid(&world->events, CORE_EVT_LOOT_STOLEN, def->loot_resource, amount, building->id, 0);
     }
     *out_amount = amount;
@@ -399,6 +424,6 @@ int threat_report_raid_ended(World *world, int32_t raid_id) {
     if (!current(world, raid_id)) {
         return CORE_IGNORED;
     }
-    end_raid(world);
+    end_raid(world, CORE_RAID_NORMAL);
     return CORE_OK;
 }

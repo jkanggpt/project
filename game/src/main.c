@@ -303,7 +303,7 @@ static void enter_game(GameApp *a) {
     a->shown_outcome = a->session.summary.outcome == CORE_OUTCOME_WON ? CORE_OUTCOME_WON : CORE_OUTCOME_NONE;
     a->camera.target = (Vector2){a->session.summary.keep_x * 16.0f, a->session.summary.keep_y * 16.0f};
     a->camera.zoom = 3;
-    a->accumulator = 0;
+    a->real_clock = (GameRealClock){0};
     a->autosave_day = a->session.summary.day;
     a->autosave_pending = 0;
     a->notice_count = 0;
@@ -1434,9 +1434,8 @@ static int run(int argc, char **argv) {
             game_main_menu_update(a, delta);
         if (a->in_game && a->panel == PANEL_NONE && a->speed > 0 &&
             a->session.summary.outcome != CORE_OUTCOME_LOST) {
-            float minutes = delta * a->speed * 12.0f;
-            if (a->test_tools.active)
-                minutes *= a->test_tools.multiplier;
+            float minutes = game_real_clock_minutes(&a->real_clock, delta, a->speed,
+                                                     a->test_tools.active ? a->test_tools.multiplier : 1);
             double sim_started = GetTime();
             status = game_session_step(&a->session, minutes);
             sim_ms = (GetTime() - sim_started) * 1000;

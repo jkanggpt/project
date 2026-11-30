@@ -287,6 +287,15 @@ void events_to_view(const Event *event, CoreEventView *out) {
     case CORE_EVT_RAID_ENDED:
     case CORE_EVT_ENEMY_KILLED:
     case CORE_EVT_LOOT_STOLEN:
+    case CORE_EVT_DRAGON_WARNING:
+    case CORE_EVT_DRAGON_SPAWNED:
+    case CORE_EVT_DRAGON_PHASE:
+    case CORE_EVT_WYVERN_SPAWNED:
+    case CORE_EVT_DRAGON_DEFEATED:
+    case CORE_EVT_LOOT_GRANTED:
+    case CORE_EVT_RAID_RESULT_READY:
+    case CORE_EVT_ACHIEVEMENT_ACTIVE:
+    case CORE_EVT_BATTLE_SHOT:
         out->a = event->as.raid.a;
         out->b = event->as.raid.b;
         out->c = event->as.raid.c;

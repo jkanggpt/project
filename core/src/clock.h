@@ -20,8 +20,10 @@
 #define CLOCK_MAX_DAYS 1000000 /* 이보다 오래 진행하면 int32 를 넘을 수 있어 막습니다 */
 #define CLOCK_MAX_TICK (CLOCK_MAX_DAYS * CLOCK_TICKS_PER_DAY)
 
-/* 1배속에서 한 틱(게임 속 10분)이 걸리는 실제 시간. 하루 = 72초 */
-#define CLOCK_REAL_MS_PER_TICK 500
+/* 1배속 하루120초. 한 틱의 정확한 시간은120000/144ms입니다. */
+#define CLOCK_REAL_MS_PER_DAY 120000
+#define CLOCK_MINUTES_PER_REAL_SECOND 12
+#define CLOCK_REAL_MS_PER_TICK (CLOCK_REAL_MS_PER_DAY / CLOCK_TICKS_PER_DAY) /* 근삿값 */
 #define CLOCK_MAX_SPEED 3
 
 typedef struct Clock {

@@ -553,6 +553,9 @@ int game_session_step(GameSession *s, float minutes) {
         walk_villagers(s, slice);
         walk_animals(s, slice);
         game_combat_step(s, slice);
+        rc = core_battle_advance(s->world, (int)lroundf(slice * 1000));
+        if (rc != CORE_OK && rc != CORE_ERR_REJECTED)
+            return rc;
         /* 성채 함락 보고는 틱 사이에도 패배를 확정하므로 즉시 시간을 멈춥니다. */
         rc = core_get_summary(s->world, &s->summary);
         if (rc != CORE_OK)

@@ -35,10 +35,10 @@ extern "C" {
 #endif
 
 /* 외부 호출자가 확인하는 API 계약 번호입니다. */
-#define CORE_ABI_VERSION 16
+#define CORE_ABI_VERSION 17
 /* 지금 세이브 파일 형식의 버전 (첫 줄 "MAGICCASTLE_SAVE <버전>") */
-#define CORE_SAVE_VERSION 15
-#define CORE_ACHIEVEMENT_COUNT 65
+#define CORE_SAVE_VERSION 16
+#define CORE_ACHIEVEMENT_COUNT 100
 
 /* 성채·주민 이름 버퍼 크기 (UTF-8 바이트, 끝의 '\0' 포함) */
 #define CORE_NAME_BYTES 48
@@ -368,7 +368,16 @@ typedef enum CoreEventType {
     CORE_EVT_TUTORIAL_STEP = 45,        /* a = 목표 (CoreTutorialStep), b = 끝낸 목표 수, c = 전체 */
     CORE_EVT_EXPANSION_NOTICE = 47,     /* a=알림 종류, b/c=관련 번호, text=설명 */
     CORE_EVT_TUTORIAL_DONE = 46,        /* 초기 목표 완료: 추가 보상 없음 */
-    CORE_EVT_ACHIEVEMENT_COMPLETED = 48 /* a = 안정적 업적 ID */
+    CORE_EVT_ACHIEVEMENT_COMPLETED = 48, /* a = 안정적 업적 ID */
+    CORE_EVT_DRAGON_WARNING = 49,
+    CORE_EVT_DRAGON_SPAWNED = 50,
+    CORE_EVT_DRAGON_PHASE = 51,
+    CORE_EVT_WYVERN_SPAWNED = 52,
+    CORE_EVT_DRAGON_DEFEATED = 53,
+    CORE_EVT_LOOT_GRANTED = 54,
+    CORE_EVT_RAID_RESULT_READY = 55,
+    CORE_EVT_ACHIEVEMENT_ACTIVE = 56,
+    CORE_EVT_BATTLE_SHOT = 57
 } CoreEventType;
 
 typedef enum CoreWarning {
@@ -623,9 +632,9 @@ typedef struct CoreConfigView {
     int32_t abi_version;
     int32_t minutes_per_tick;   /* 한 틱 = 게임 속 10분 */
     int32_t ticks_per_day;      /* 144 */
-    int32_t days_per_season;    /* 8 */
+    int32_t days_per_season;    /* 12 */
     int32_t seasons_per_year;   /* 4 */
-    int32_t real_ms_per_tick;   /* 1배속에서 한 틱이 걸리는 실제 시간(ms) */
+    int32_t real_ms_per_tick;   /* 근삿값833ms. 정확한 시간은 아래 분자/분모 사용 */
     int32_t max_speed;          /* 최고 배속 */
     int32_t max_ticks_per_call; /* core_tick 한 번에 진행할 수 있는 최대 틱 */
     int32_t night_start_minute; /* 밤이 시작되는 시각(0시부터 분) */
@@ -637,7 +646,14 @@ typedef struct CoreConfigView {
     int32_t walk_milli_tiles_per_tick; /* 보통 풀밭(비용 10)에서 주민이 한 틱에 걷는 거리 × 1000 */
     int32_t work_start_minute;         /* 일 시작 시각 */
     int32_t work_end_minute;           /* 일 끝 시각 */
+    int32_t real_tick_ms_numerator, real_tick_ms_denominator;
+    int32_t real_ms_per_day, minutes_per_real_second;
 } CoreConfigView;
+
+/* 호출 버퍼의 크기는 조회 함수에서 검사합니다. */
+typedef struct CoreKeepStatsView {
+    int32_t struct_size, rank, max_hp, attack, range, cooldown_minutes, can_hit_air;
+} CoreKeepStatsView;
 
 /* 월드 요약: HUD가 매 틱 읽는 값 */
 typedef struct CoreSummaryView {
@@ -1050,6 +1066,8 @@ typedef struct CoreStructSizes {
 
 /* 불투명 핸들 */
 typedef struct CoreWorld CoreWorld;
+CORE_API int32_t core_get_effective_keep_stats(const CoreWorld *world, CoreKeepStatsView *out,
+                                               int32_t out_size);
 typedef struct CoreDefs CoreDefs;
 
 /* ---- 버전, ABI ------------------------------------------------------- */

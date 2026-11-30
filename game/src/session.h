@@ -4,6 +4,7 @@
 #include "path.h"
 #include <castle_core.h>
 #include <castle_expansion.h>
+#include <castle_battle.h>
 
 #define GAME_MAX_ENEMIES 64
 #define GAME_MAX_PROJECTILES 512

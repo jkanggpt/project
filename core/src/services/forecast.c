@@ -26,6 +26,15 @@ static void plan_day(const World *w, int day, Plan *p, int starts[3], int ends[3
     int season = ((day - 1) / 12) % 4;
     memset(starts, 0, 3 * sizeof(int));
     memset(ends, 0, 3 * sizeof(int));
+    const CoreDragonRaidView *dragon = &w->battle.saved.dragon;
+    if ((day >= 229 && dragon->state != CORE_DRAGON_DEFEATED) ||
+        (day - 1) * 144 < dragon->grace_until_tick) {
+        ends[0] = p->event;
+        ends[1] = p->plague ? CORE_NATURE_PLAGUE : 0;
+        ends[2] = p->economic;
+        p->event = p->days = p->plague = p->economic = p->economic_days = 0;
+        return;
+    }
     if (p->event && --p->days <= 0) {
         ends[0] = p->event;
         p->event = p->days = p->calm = 0;

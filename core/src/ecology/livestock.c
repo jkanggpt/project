@@ -240,12 +240,12 @@ CORE_API int32_t core_expansion_damage_animal(CoreWorld *w, int32_t animal_id, i
             a->alive = 0;
             a->attack_remaining_milli = 0;
             if (!a->owner) {
-                (void)expansion_bank_add(w, CORE_RES_FOOD, EXP_ANIMALS[a->kind].food * 1000,
-                                         CORE_LEDGER_PRODUCTION);
-                (void)expansion_bank_add(w, CORE_RES_LEATHER, EXP_ANIMALS[a->kind].leather * 1000,
-                                         CORE_LEDGER_PRODUCTION);
-                (void)expansion_bank_add(w, CORE_RES_MANA, EXP_ANIMALS[a->kind].mana_drop * 1000,
-                                         CORE_LEDGER_PRODUCTION);
+                int amounts[CORE_RES_COUNT] = {0};
+                amounts[CORE_RES_FOOD] = EXP_ANIMALS[a->kind].food;
+                amounts[CORE_RES_LEATHER] = EXP_ANIMALS[a->kind].leather;
+                amounts[CORE_RES_MANA] = EXP_ANIMALS[a->kind].mana_drop;
+                battle_loot(w, CORE_LOOT_WILD, a->id, 0, a->x_milli, a->y_milli, amounts,
+                             CORE_LEDGER_PRODUCTION, 0);
                 if (expansion_is_phantom(a->kind)) {
                     static const int lo[6] = {35, 24, 35, 45, 50, 30}, hi[6] = {55, 40, 55, 65, 70, 50};
                     int *timers =

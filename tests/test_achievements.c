@@ -6,11 +6,11 @@
 void test_achievement_catalog_and_rewards(void) {
     World *w = fx_town_world(813);
     CHECK(w);
-    CoreAchievementView list[65];
+    CoreAchievementView list[CORE_ACHIEVEMENT_COUNT];
     int count = 0, reason = 0, gold = 0, mana = 0, grades[6] = {0};
-    CHECK_EQ(core_achievement_list(w, list, 65, &count), CORE_OK);
-    CHECK_EQ(count, 65);
-    for (int i = 0; i < 65; i++) {
+    CHECK_EQ(core_achievement_list(w, list, CORE_ACHIEVEMENT_COUNT, &count), CORE_OK);
+    CHECK_EQ(count, 100);
+    for (int i = 0; i < CORE_ACHIEVEMENT_COUNT; i++) {
         CHECK_EQ(list[i].id, i + 1);
         CHECK(list[i].name[0] && list[i].guide[0]);
         grades[list[i].unlock_rank]++;
@@ -21,16 +21,21 @@ void test_achievement_catalog_and_rewards(void) {
             CHECK_EQ(list[i].reward_mana, 0);
         }
     }
-    CHECK_EQ(gold, 1917);
-    CHECK_EQ(mana, 10);
-    const int expected[6] = {5, 10, 11, 12, 12, 15};
+    CHECK_EQ(gold, 5104);
+    CHECK_EQ(mana, 36);
+    const int expected[6] = {13, 16, 17, 18, 19, 17};
     for (int i = 0; i < 6; i++)
         CHECK_EQ(grades[i], expected[i]);
     CHECK_EQ(core_achievement_claim(w, 65, &reason), CORE_ERR_REJECTED);
     CHECK_EQ(reason, CORE_DENY_ACHIEVEMENT_LOCKED);
     w->rank = 5;
     w->achievements.unlocked_rank = 5;
-    for (int i = 0; i < 65; i++)
+    w->clock.tick = 228 * 144 + 72;
+    battle_tick(w);
+    battle_damage_dragon(w, 5000);
+    w->battle.saved.victory_recorded = 1;
+    w->stats.victory_day = exp_day(w);
+    for (int i = 0; i < CORE_ACHIEVEMENT_COUNT; i++)
         achievement_mark_completed(w, i);
     w->bank.amount[CORE_RES_GOLD] = eco_bank_limit(&w->bank, CORE_RES_GOLD);
     uint64_t before = world_state_hash(w);
@@ -46,15 +51,15 @@ void test_achievement_catalog_and_rewards(void) {
     w->bank.capacity = 100000;
     w->bank.amount[CORE_RES_GOLD] = w->bank.amount[CORE_RES_MANA] = 0;
     w->outcome = CORE_OUTCOME_WON; /* 승리 뒤에도 업적 수령을 이어갈 수 있습니다. */
-    for (int i = 1; i <= 65; i++) {
+    for (int i = 1; i <= CORE_ACHIEVEMENT_COUNT; i++) {
         CHECK_EQ(core_achievement_claim(w, i, &reason), CORE_OK);
         uint64_t hash = world_state_hash(w);
         CHECK_EQ(core_achievement_claim(w, i, &reason), CORE_IGNORED);
         CHECK_EQ(reason, CORE_DENY_ACHIEVEMENT_CLAIMED);
         CHECK_EQ(world_state_hash(w), hash);
     }
-    CHECK_EQ(w->bank.amount[CORE_RES_GOLD], 1917);
-    CHECK_EQ(w->bank.amount[CORE_RES_MANA], 10);
+    CHECK_EQ(w->bank.amount[CORE_RES_GOLD], 5104);
+    CHECK_EQ(w->bank.amount[CORE_RES_MANA], 36);
     CHECK_EQ(achievement_validate(w), 0);
     CHECK_EQ(core_save(w, "all_achievements.sav"), CORE_OK);
     World *loaded = NULL;
@@ -62,7 +67,7 @@ void test_achievement_catalog_and_rewards(void) {
     CHECK_EQ(core_load("all_achievements.sav", NULL, &loaded, &line), CORE_OK);
     CHECK(loaded);
     CHECK_EQ(world_state_hash(loaded), world_state_hash(w));
-    for (int i = 1; i <= 65; i++)
+    for (int i = 1; i <= CORE_ACHIEVEMENT_COUNT; i++)
         CHECK_EQ(core_achievement_claim(loaded, i, &reason), CORE_IGNORED);
     core_destroy(loaded);
     remove("all_achievements.sav");

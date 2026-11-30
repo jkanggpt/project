@@ -20,7 +20,7 @@ static const ExpansionBuildingSpec SPECS[CORE_BLD_COUNT] = {
      0,
      0,
      0,
-     2000,
+     1000,
      0,
      0,
      0,

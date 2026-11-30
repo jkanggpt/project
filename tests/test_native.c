@@ -7,6 +7,7 @@
 #include "sim.h"
 #include "sprite_layout.h"
 #include "storage.h"
+#include "realtime.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -824,10 +825,33 @@ static void rock_density(void) {
            after, 100.0 * (before - after) / before, a == b);
     core_destroy(w);
 }
+/* 긴 실행과 배속 전환에서 프레임별 반올림 잔여가 사라지지 않아야 합니다. */
+static void real_clock_contract(void) {
+    for (int speed = 1; speed <= 3; speed++) {
+        GameRealClock clock = {0};
+        int64_t elapsed = 0;
+        int frames = 7200 / speed;
+        for (int frame = 0; frame < frames; frame++)
+            elapsed += (int64_t)llround(game_real_clock_minutes(&clock, 1.0 / 60, speed, 1) * 1000);
+        EXPECT(llabs(elapsed - 1440000) <= 1);
+        int64_t previous = clock.remainder;
+        EXPECT(game_real_clock_minutes(&clock, 60, 0, 1) == 0);
+        EXPECT(previous == clock.remainder);
+    }
+    GameRealClock clock = {0};
+    int64_t actual = 0, expected = 0;
+    for (int frame = 0; frame < 1000000; frame++) {
+        int speed = frame % 3 + 1;
+        actual += (int64_t)llround(game_real_clock_minutes(&clock, .0167, speed, 1) * 1000);
+        expected += 16700 * 12 * speed;
+    }
+    EXPECT(llabs(actual - expected / 1000) <= 1);
+}
 int main(int argc, char **argv) {
     if (argc != 2)
         return 2;
     paths();
+    real_clock_contract();
     combat_numbers();
     rock_density();
     settings();

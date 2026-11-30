@@ -15,7 +15,12 @@ enum AchievementMetric {
     ACH_RESEARCH,
     ACH_TOTAL,
     ACH_PAVED_ROADS,
-    ACH_DAYS
+    ACH_DAYS,
+    ACH_BATTLE
+};
+enum AchievementBattleMetric {
+    ACH_BATTLE_RAIDS_SURVIVED, ACH_BATTLE_RAIDS_FULL_CLEAR, ACH_BATTLE_WARNING, ACH_BATTLE_STARTED,
+    ACH_BATTLE_DEFEATED, ACH_BATTLE_WYVERNS, ACH_BATTLE_PHASE2, ACH_BATTLE_PHASE3, ACH_BATTLE_KEEP_PCT
 };
 enum AchievementTotal {
     ACH_TOTAL_HUNTS,
@@ -28,6 +33,7 @@ enum AchievementTotal {
 typedef struct AchievementDefinition {
     int32_t rank, metric, parameter, target, gold, mana;
     const char *name, *guide;
+    int32_t story_gate;
 } AchievementDefinition;
 typedef struct AchievementState {
     int32_t completed[CORE_ACHIEVEMENT_COUNT], claimed[CORE_ACHIEVEMENT_COUNT];
@@ -36,6 +42,7 @@ typedef struct AchievementState {
 
 const AchievementDefinition *achievement_definition(int index);
 int achievement_current(const CoreWorld *world, const AchievementDefinition *definition);
+int achievement_visible(const CoreWorld *world, const AchievementDefinition *definition);
 void achievement_refresh(CoreWorld *world);
 void achievement_mark_completed(CoreWorld *world, int index);
 void achievement_note(CoreWorld *world, int total);

@@ -4,24 +4,55 @@
 #include "render/gpu_bridge.h"
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
+static int achievement_order(const void *left, const void *right) {
+    const CoreAchievementView *a = left, *b = right;
+    int priority_a = a->state == CORE_ACHIEVEMENT_READY ? 0 : a->state == CORE_ACHIEVEMENT_PROGRESS ? 1 : 2;
+    int priority_b = b->state == CORE_ACHIEVEMENT_READY ? 0 : b->state == CORE_ACHIEVEMENT_PROGRESS ? 1 : 2;
+    if (priority_a != priority_b) return priority_a - priority_b;
+    if (a->unlock_rank != b->unlock_rank) return a->unlock_rank - b->unlock_rank;
+    return a->id - b->id;
+}
 void game_achievements_panel(GameApp *a) {
     float width = fminf(1050, GetScreenWidth() - 32.0f), height = fminf(760, GetScreenHeight() - 32.0f);
     Rectangle box = {(GetScreenWidth() - width) / 2, (GetScreenHeight() - height) / 2, width, height};
     ui_box(box, UI_PANEL);
-    ui_text(&a->ui, box.x + 24, box.y + 20, UI_GOLD, u8"영지의 업적 · %d개", CORE_ACHIEVEMENT_COUNT);
     if (ui_button(&a->ui, (Rectangle){box.x + width - 78, box.y + 12, 64, 34}, u8"닫기", 1, 0, NULL))
         game_app_close(a);
     CoreAchievementView entries[CORE_ACHIEVEMENT_COUNT];
     int count = 0;
     if (core_achievement_list(a->session.world, entries, CORE_ACHIEVEMENT_COUNT, &count) != CORE_OK)
         return;
+    int visible = 0, completed = 0, pending = 0;
+    for (int i = 0; i < count; i++)
+        if (entries[i].state != CORE_ACHIEVEMENT_LOCKED) {
+            completed += entries[i].state == CORE_ACHIEVEMENT_CLAIMED || entries[i].state == CORE_ACHIEVEMENT_READY;
+            pending += entries[i].state == CORE_ACHIEVEMENT_READY;
+            entries[visible++] = entries[i];
+        }
+    count = visible;
+    qsort(entries, (size_t)count, sizeof(*entries), achievement_order);
+    ui_text(&a->ui, box.x + 24, box.y + 20, UI_GOLD, u8"활성 %d개 · 완료 %d개 · 수령 대기 %d개",
+             visible, completed, pending);
+    uint32_t signature = 2166136261u;
+    for (int i = 0; i < count; i++) signature = (signature ^ (uint32_t)entries[i].id) * 16777619u;
+    if (a->achievement_signature && signature != a->achievement_signature)
+        for (int i = 0; i < count; i++)
+            if (entries[i].id == a->achievement_anchor_id)
+                a->scroll = i * 120 + a->achievement_anchor_offset;
+    a->achievement_signature = signature;
     float old_font = a->ui.font_size;
     a->ui.font_size = 16;
     int maximum = (int)fmaxf(0, count * 120.0f - (height - 100));
     a->scroll -= (int)(GetMouseWheelMove() * 72);
     a->scroll = a->scroll < 0 ? 0 : a->scroll > maximum ? maximum : a->scroll;
+    int anchor = a->scroll / 120;
+    if (anchor < count) {
+        a->achievement_anchor_id = entries[anchor].id;
+        a->achievement_anchor_offset = a->scroll % 120;
+    }
     Rectangle clip = {box.x + 16, box.y + 65, width - 32, height - 85};
     ui_clip_begin((int)clip.x, (int)clip.y, (int)clip.width, (int)clip.height);
     for (int i = 0; i < count; i++) {
@@ -29,9 +60,7 @@ void game_achievements_panel(GameApp *a) {
         float y = clip.y + i * 120 - a->scroll;
         if (y + 116 < clip.y || y > clip.y + clip.height)
             continue;
-        Color color = v->state == CORE_ACHIEVEMENT_READY    ? UI_GOOD
-                      : v->state == CORE_ACHIEVEMENT_LOCKED ? UI_MUTED
-                                                            : UI_GOLD;
+        Color color = v->state == CORE_ACHIEVEMENT_READY ? UI_GOOD : UI_GOLD;
         DrawRectangleLinesEx((Rectangle){clip.x, y, clip.width - 10, 112}, 1, Fade(color, .55f));
         ui_text(&a->ui, clip.x + 10, y + 8, color, "%02d · %s", v->id, v->name);
         ui_small(&a->ui, clip.x + 10, y + 32, UI_MUTED, u8"%s 해금 · %d / %d · 금화 %d · 마정석 %d",
@@ -40,7 +69,6 @@ void game_achievements_panel(GameApp *a) {
         ui_wrap(&a->ui, (Rectangle){clip.x + 10, y + 57, clip.width - 155, 48}, UI_TEXT, v->guide);
         const char *label = v->state == CORE_ACHIEVEMENT_READY     ? u8"보상 받기"
                             : v->state == CORE_ACHIEVEMENT_CLAIMED ? u8"수령 완료"
-                            : v->state == CORE_ACHIEVEMENT_LOCKED  ? u8"잠김"
                                                                    : u8"진행 중";
         Rectangle button = {clip.x + clip.width - 139, y + 65, 118, 34};
         int pointer = CheckCollisionPointRec(GetMousePosition(), clip);

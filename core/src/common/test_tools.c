@@ -101,7 +101,10 @@ CORE_API int32_t core_test_rank(CoreWorld *w, int32_t rank) {
         return rc;
     if (rank < 0 || rank >= CORE_RANK_COUNT)
         return CORE_ERR_INVALID_ARG;
+    int damage = world_keep_max_hp(w->rank) - world_keep(w)->hp;
     w->rank = rank;
+    world_keep(w)->hp = exp_clamp(world_keep_max_hp(rank) - (damage > 0 ? damage : 0), 1,
+                                  world_keep_max_hp(rank));
     w->rank_ready_announced = -1;
     w->expansion->promotion_state = w->expansion->promotion_target = 0;
     w->expansion->promotion_remaining = 0;

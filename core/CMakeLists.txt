@@ -68,6 +68,10 @@ set(CASTLE_CORE_SOURCES
   src/persistence/save.c
   src/common/text.c
   src/combat/threat.c
+  src/combat/dragon.c
+  src/combat/wyverns.c
+  src/combat/loot.c
+  src/persistence/battle_state.c
   src/common/tutorial.c
   src/common/validate.c
   src/people/intents.c
@@ -104,4 +108,12 @@ if(CASTLE_BUILD_TESTS)
   target_include_directories(castle_core_testing PUBLIC include src)
   target_compile_definitions(castle_core_testing PUBLIC CASTLE_CORE_STATIC CASTLE_TESTING)
   target_link_libraries(castle_core_testing PRIVATE castle_warnings PUBLIC castle_sanitize)
+endif()
+
+if(UNIX)
+  foreach(core_target castle_core castle_core_static castle_core_testing)
+    if(TARGET ${core_target})
+      target_link_libraries(${core_target} PUBLIC m)
+    endif()
+  endforeach()
 endif()

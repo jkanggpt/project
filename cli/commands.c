@@ -800,6 +800,8 @@ static int cmd_achievements(CliContext *context) {
     const char *states[4] = {u8"잠김", u8"진행 중", u8"보상 가능", u8"수령 완료"};
     for (int i = 0; i < count; i++) {
         CoreAchievementView *v = &list[i];
+        if (v->state == CORE_ACHIEVEMENT_LOCKED)
+            continue;
         printf(u8"%2d. %s [%s] %d/%d · 금화%d 마정석%d · %s\n    %s\n", v->id, v->name, states[v->state],
                v->current, v->target, v->reward_gold, v->reward_mana,
                core_expansion_rank_name(v->unlock_rank), v->guide);

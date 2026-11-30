@@ -160,12 +160,12 @@ GamePersonCombat game_person_combat(const CoreVillagerView *v, int type) {
     int hunting = type == CORE_BLD_HUNTER_CAMP || type == CORE_BLD_HUNTING_LODGE;
     if (!v || (!hunting && type != CORE_BLD_BARRACKS && type != CORE_BLD_GARRISON))
         return result;
-    int base = hunting ? (type == CORE_BLD_HUNTER_CAMP ? 4 : 6) : (type == CORE_BLD_GARRISON ? 13 : 10);
-    result.damage = (int)roundf(
-        base * (hunting ? .8f + .2f * v->work_efficiency / 100.0f : .7f + .3f * v->work_efficiency / 100.0f));
-    result.range = hunting ? (type == CORE_BLD_HUNTER_CAMP ? 3 : 4) : 1;
-    result.cooldown = hunting ? (type == CORE_BLD_HUNTER_CAMP ? 30 : 25)
-                              : (int)fmaxf(8, roundf(15 / (.9f + .1f * v->work_efficiency / 100.0f)));
+    CorePersonCombatView numbers;
+    if (core_person_combat(v, type, &numbers, sizeof(numbers)) != CORE_OK)
+        return result;
+    result.damage = numbers.damage;
+    result.range = numbers.range;
+    result.cooldown = numbers.cooldown_minutes;
     return result;
 }
 static int exposed(const CoreVillagerView *v) {
@@ -196,7 +196,8 @@ static void hurt_enemy(GameSession *s, int id, int damage, int style, GamePoint 
         e->hp = 0;
         if (e->info.ability == 9 && !e->summoner_id)
             hostile_area(s, e->actor.position, 1.5f, 10, TARGET_NONE, 0, e->actor.id);
-        if (core_report_enemy_killed(s->world, s->raid_id, id) == CORE_OK)
+        if (core_report_enemy_killed_at(s->world, s->raid_id, id, (int)lroundf(e->actor.position.x * 1000),
+                                        (int)lroundf(e->actor.position.y * 1000)) == CORE_OK)
             s->kills++;
     }
 }
@@ -397,13 +398,16 @@ static void towers_step(GameSession *s, float minutes) {
             continue;
         if (!manor && (!b->working_now || (!hunting && d->category != CORE_CAT_TOWERS)))
             continue;
-        int damage = manor     ? (int[]){6, 9, 13, 18, 26, 35}[s->summary.rank]
+        CoreKeepStatsView keep_stats = {0};
+        if (manor)
+            (void)core_get_effective_keep_stats(s->world, &keep_stats, sizeof(keep_stats));
+        int damage = manor     ? keep_stats.attack
                      : hunting ? (b->type == CORE_BLD_HUNTER_CAMP ? 2 : 4)
                                : d->attack;
-        int range = manor     ? 4 + s->summary.rank
+        int range = manor     ? keep_stats.range
                     : hunting ? (b->type == CORE_BLD_HUNTER_CAMP ? 3 : 4)
                               : d->attack_range;
-        int cooldown = manor     ? 25
+        int cooldown = manor     ? keep_stats.cooldown_minutes
                        : hunting ? (b->type == CORE_BLD_HUNTER_CAMP ? 30 : 25)
                                  : d->attack_cooldown;
         GameTower *state = tower_state(s, b->id);

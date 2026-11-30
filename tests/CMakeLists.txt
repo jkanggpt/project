@@ -29,6 +29,7 @@ add_executable(castle_tests
   test_threat.c
   test_progress.c
   test_achievements.c
+  test_final_battle.c
   test_guide.c
   test_expansion.c
 )

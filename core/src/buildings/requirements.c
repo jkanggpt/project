@@ -64,8 +64,10 @@ static int requirements(const World *w, CoreRankRequirementView *rows) {
     add_row(rows, &n, u8"금화", w->bank.amount[CORE_RES_GOLD], GOLD[t], CORE_RES_GOLD);
     if (MANA[t])
         add_row(rows, &n, u8"마정석", w->bank.amount[CORE_RES_MANA], MANA[t], CORE_RES_MANA);
-    if (t == 5)
+    if (t == 5) {
         add_row(rows, &n, u8"금괴", w->bank.amount[CORE_RES_GOLD_BAR], 10, CORE_RES_GOLD_BAR);
+        add_row(rows, &n, u8"용의 심장", w->battle.saved.dragon.heart_owned, 1, -1);
+    }
     if (RESEARCH[t])
         add_row(rows, &n, u8"완료 연구", w->research.done_count, RESEARCH[t], -1);
     switch (t) {
@@ -99,7 +101,7 @@ CORE_API int32_t core_expansion_rank_requirements(const CoreWorld *w, CoreRankRe
         return CORE_ERR_NULL_ARG;
     if (!w->expansion || capacity < 0)
         return CORE_ERR_INVALID_ARG;
-    CoreRankRequirementView rows[18];
+    CoreRankRequirementView rows[24];
     int count = requirements(w, rows);
     if (capacity < count)
         return CORE_ERR_BUFFER_TOO_SMALL;
@@ -129,7 +131,7 @@ CORE_API int32_t core_expansion_rank(const CoreWorld *w, CoreExpansionRankView *
     out->mana = MANA[t];
     out->research = RESEARCH[t];
     out->gold_bars = t == 5 ? 10 : 0;
-    CoreRankRequirementView rows[18];
+    CoreRankRequirementView rows[24];
     int n = requirements(w, rows);
     out->ready = 1;
     for (int i = 0; i < n; i++)
@@ -156,7 +158,7 @@ CORE_API int32_t core_expansion_rank(const CoreWorld *w, CoreExpansionRankView *
              : t == 2 ? u8"저장고 · 경작지 · 망루"
              : t == 3 ? u8"시장 · 광산 · 축사/수렵기지/의원"
              : t == 4 ? u8"도서관/마법 공방 · 쇠뇌탑/온실/물류창고"
-                      : u8"군영 · 포탑/마탑");
+                      : u8"군영 · 포탑/마탑 · 용의 심장");
     return CORE_OK;
 }
 

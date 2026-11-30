@@ -35,11 +35,13 @@ World *world_alloc(const Defs *defs) {
     world->next_villager_id = 1;
     world->next_building_id = 1;
     memcpy(world->base_buildings, world->defs.buildings, sizeof(world->base_buildings));
+    world_refresh_keep_definitions(world);
     research_init(&world->research);
     nature_init(&world->nature);
     market_init(&world->market);
     merchant_init(&world->merchant);
     threat_init(&world->threat);
+    battle_init(world);
     return world;
 }
 
@@ -50,6 +52,7 @@ void world_destroy(World *world) {
     expansion_free(world);
     entity_free_all(world);
     threat_free(&world->threat);
+    mem_free(world->battle.ground_distances);
     grid_free(&world->grid);
     events_free(&world->events);
     defs_free(&world->defs);
@@ -68,7 +71,37 @@ int world_set_name(World *world, const char *name) {
 }
 
 const BuildingDef *world_building_def(const World *world, int32_t type) {
+    if (type == CORE_BLD_KEEP && world->rank >= 0 && world->rank < CORE_RANK_COUNT)
+        return &world->keep_definitions[world->rank];
     return defs_building(&world->defs, type);
+}
+
+int world_keep_max_hp(int rank) {
+    static const int hp[CORE_RANK_COUNT] = {1000, 1600, 2400, 3400, 4600, 6000};
+    return hp[rank >= 0 && rank < CORE_RANK_COUNT ? rank : 0];
+}
+void world_refresh_keep_definitions(World *world) {
+    static const int ranges[CORE_RANK_COUNT] = {6, 7, 8, 9, 10, 12};
+    static const int attacks[CORE_RANK_COUNT] = {6, 9, 13, 18, 26, 35};
+    for (int rank = 0; rank < CORE_RANK_COUNT; rank++) {
+        BuildingDef *d = &world->keep_definitions[rank];
+        *d = world->defs.buildings[CORE_BLD_KEEP];
+        d->max_hp = world_keep_max_hp(rank);
+        d->attack = attacks[rank];
+        d->attack_range = ranges[rank];
+        d->attack_cooldown = 25;
+    }
+}
+CORE_API int32_t core_get_effective_keep_stats(const CoreWorld *world, CoreKeepStatsView *out,
+                                               int32_t out_size) {
+    if (!world || !out)
+        return CORE_ERR_NULL_ARG;
+    if (out_size < (int32_t)sizeof(*out))
+        return CORE_ERR_BUFFER_TOO_SMALL;
+    const BuildingDef *d = world_building_def(world, CORE_BLD_KEEP);
+    *out = (CoreKeepStatsView){sizeof(*out), world->rank, d->max_hp, d->attack, d->attack_range,
+                               d->attack_cooldown, 0};
+    return CORE_OK;
 }
 
 Building *world_keep(const World *world) { return entity_find_building(world, world->keep_id); }
@@ -115,6 +148,7 @@ int world_create(const CoreNewGameParams *params, const Defs *defs, World **out)
     world->difficulty = params->difficulty;
     world->seed = params->seed;
     world->clock.tick = CLOCK_START_TICK;
+    battle_init(world);
     /* 지도 생성과 게임 진행이 같은 난수 스트림을 쓰도록 시드로 초기화합니다 */
     rng_seed(&world->rng, (uint64_t)(uint32_t)params->seed, 0x4D43u);
     eco_bank_init(&world->bank, params->difficulty);
@@ -368,5 +402,5 @@ uint64_t world_state_hash(const World *world) {
     }
     if (world->expansion)
         hash = expansion_hash(world, hash);
-    return hash;
+    return battle_hash(world, hash);
 }

@@ -7,6 +7,20 @@
 static const char COMPLETED_NOTICE[] = u8"업적 달성! 업적 창을 확인하세요.";
 _Static_assert(sizeof(COMPLETED_NOTICE) <= CORE_NAME_BYTES, "achievement notice exceeds event text");
 
+int achievement_visible(const CoreWorld *w, const AchievementDefinition *d) {
+    return w && d && w->rank >= d->rank &&
+           (!d->story_gate || (w->battle.saved.dragon.warning_mask & 1));
+}
+CORE_API int32_t core_get_achievement_visibility(const CoreWorld *w, int32_t id, int32_t *visible) {
+    if (!w || !visible)
+        return CORE_ERR_NULL_ARG;
+    const AchievementDefinition *d = achievement_definition(id - 1);
+    if (!d)
+        return CORE_ERR_INVALID_ARG;
+    *visible = achievement_visible(w, d);
+    return CORE_OK;
+}
+
 int achievement_current(const CoreWorld *w, const AchievementDefinition *d) {
     int count = 0;
     if (!w || !w->expansion || !d)
@@ -56,6 +70,22 @@ int achievement_current(const CoreWorld *w, const AchievementDefinition *d) {
         return w->achievements.totals[d->parameter];
     case ACH_DAYS:
         return exp_day(w);
+    case ACH_BATTLE: {
+        const BattleSaved *s = &w->battle.saved;
+        const CoreDragonRaidView *dragon = &s->dragon;
+        switch (d->parameter) {
+        case ACH_BATTLE_RAIDS_SURVIVED: return s->raids_survived;
+        case ACH_BATTLE_RAIDS_FULL_CLEAR: return s->raids_full_clear;
+        case ACH_BATTLE_WARNING: return (dragon->warning_mask & 1) != 0;
+        case ACH_BATTLE_STARTED: return dragon->spawn_tick > 0;
+        case ACH_BATTLE_DEFEATED: return dragon->state == CORE_DRAGON_DEFEATED;
+        case ACH_BATTLE_WYVERNS: return s->wyvern_kills;
+        case ACH_BATTLE_PHASE2: return (dragon->phase_mask & 1) != 0;
+        case ACH_BATTLE_PHASE3: return (dragon->phase_mask & 2) != 0;
+        case ACH_BATTLE_KEEP_PCT: return dragon->win_keep_hp_pct;
+        default: return 0;
+        }
+    }
     default:
         return 0;
     }
@@ -82,7 +112,7 @@ void achievement_refresh(CoreWorld *w) {
         w->achievements.unlocked_rank = w->rank;
     for (int i = 0; i < CORE_ACHIEVEMENT_COUNT; i++) {
         const AchievementDefinition *d = achievement_definition(i);
-        if (!w->achievements.completed[i] && w->achievements.unlocked_rank >= d->rank &&
+        if (!w->achievements.completed[i] && achievement_visible(w, d) &&
             achievement_current(w, d) >= d->target)
             achievement_mark_completed(w, i);
     }
@@ -101,10 +131,9 @@ void achievement_note_building(CoreWorld *w, int type) {
 void achievement_resource_changed(CoreWorld *w, int resource) {
     if (!w || !w->expansion)
         return;
-    int rank = w->rank > w->achievements.unlocked_rank ? w->rank : w->achievements.unlocked_rank;
     for (int i = 0; i < CORE_ACHIEVEMENT_COUNT; i++) {
         const AchievementDefinition *d = achievement_definition(i);
-        if (d->metric == ACH_RESOURCE && d->parameter == resource && rank >= d->rank &&
+        if (d->metric == ACH_RESOURCE && d->parameter == resource && achievement_visible(w, d) &&
             !w->achievements.completed[i] && achievement_current(w, d) >= d->target)
             achievement_mark_completed(w, i);
     }
@@ -135,7 +164,6 @@ CORE_API int32_t core_achievement_list(const CoreWorld *w, CoreAchievementView *
         return CORE_ERR_BUFFER_TOO_SMALL;
     if (!out)
         return CORE_ERR_NULL_ARG;
-    int rank = w->rank > w->achievements.unlocked_rank ? w->rank : w->achievements.unlocked_rank;
     for (int i = 0; i < CORE_ACHIEVEMENT_COUNT; i++) {
         const AchievementDefinition *d = achievement_definition(i);
         CoreAchievementView *v = &out[i];
@@ -146,8 +174,8 @@ CORE_API int32_t core_achievement_list(const CoreWorld *w, CoreAchievementView *
         v->target = d->target;
         v->reward_gold = d->gold;
         v->reward_mana = d->mana;
-        v->state = w->achievements.claimed[i]                                ? CORE_ACHIEVEMENT_CLAIMED
-                   : rank < d->rank                                          ? CORE_ACHIEVEMENT_LOCKED
+        v->state = !achievement_visible(w, d)                                ? CORE_ACHIEVEMENT_LOCKED
+                   : w->achievements.claimed[i]                                ? CORE_ACHIEVEMENT_CLAIMED
                    : w->achievements.completed[i] || v->current >= d->target ? CORE_ACHIEVEMENT_READY
                                                                              : CORE_ACHIEVEMENT_PROGRESS;
         snprintf(v->name, sizeof(v->name), "%s", d->name);

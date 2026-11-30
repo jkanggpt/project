@@ -91,6 +91,7 @@ CORE_API int32_t core_expansion_summon(CoreWorld *w, int32_t parent_id, int32_t 
     *id = ++r->enemy_count;
     r->enemies[*id - 1] = (Enemy){*id, 9, CORE_ENEMY_ALIVE, parent_id, 0, {0}};
     w->expansion->summons_total++;
+    w->battle.saved.current.summoned[9]++;
     return CORE_OK;
 }
 CORE_API int32_t core_expansion_slow(CoreWorld *w, int32_t id) {
@@ -115,6 +116,8 @@ void expansion_raid_discover(World *w) {
     r->phase = CORE_RAID_ASSAULT;
     r->started_tick = w->clock.tick;
     r->assault_end_tick = w->clock.tick + 288;
+    if (w->battle.saved.current.raid_id == r->id)
+        w->battle.saved.current.started_tick = w->clock.tick;
     w->expansion->alarm = 1;
     events_push_raid(&w->events, CORE_EVT_RAID_STARTED, r->id, r->type, r->initial_count, r->direction);
     for (int i = 0; i < w->villager_count; i++)
@@ -152,7 +155,7 @@ void expansion_raids_tick(World *w) {
         }
         return;
     }
-    if (w->test_flags & CORE_TEST_NO_RAIDS)
+    if ((w->test_flags & CORE_TEST_NO_RAIDS) || battle_suppresses_raids(w))
         return;
     if (!e->next_raid_tick) {
         int first = (int[]){28, 18, 14}[w->difficulty];
@@ -259,129 +262,53 @@ void expansion_raids_tick(World *w) {
     memset(r->initial_types, 0, sizeof(r->initial_types));
     for (int i = 0; i < r->enemy_count; i++)
         r->initial_types[r->enemies[i].type]++;
+    battle_raid_started(w);
     int interval = rng_range(&w->rng, (int[]){15, 12, 10}[w->difficulty], (int[]){22, 18, 15}[w->difficulty]);
     e->next_raid_tick = (day + interval - 1) * 144 + rng_range(&w->rng, 36, 138);
 }
-static void drop(World *w, int resource, int lo, int hi, int chance) {
-    if (rng_range(&w->rng, 1, 100) > chance)
+typedef struct RaiderDrop { int resource, minimum, maximum, percent; } RaiderDrop;
+static const RaiderDrop DROPS[28][3] = {
+    {{CORE_RES_GOLD, 3, 5, 100}},
+    {{CORE_RES_GOLD, 4, 7, 100}, {CORE_RES_LEATHER, 1, 1, 35}},
+    {{CORE_RES_GOLD, 9, 14, 100}, {CORE_RES_IRON, 1, 1, 35}},
+    {{CORE_RES_GOLD, 20, 29, 100}, {CORE_RES_IRON, 2, 2, 50}},
+    {{CORE_RES_GOLD, 2, 4, 100}},
+    {{CORE_RES_GOLD, 3, 6, 100}, {CORE_RES_IRON_ORE, 1, 1, 45}},
+    {{CORE_RES_HERBS, 2, 3, 100}, {CORE_RES_MANA, 1, 1, 25}},
+    {{CORE_RES_GOLD, 5, 9, 100}, {CORE_RES_IRON_ORE, 2, 2, 50}},
+    {{CORE_RES_FOOD, 7, 11, 100}, {CORE_RES_LEATHER, 4, 4, 100}, {CORE_RES_GOLD, 4, 6, 100}},
+    {{CORE_RES_IRON_ORE, 1, 1, 50}},
+    {{CORE_RES_LOGS, 1, 1, 45}, {CORE_RES_IRON_ORE, 1, 1, 45}},
+    {{CORE_RES_HERBS, 1, 2, 60}},
+    {{CORE_RES_MANA, 1, 1, 35}},
+    {{CORE_RES_GOLD, 6, 10, 100}, {CORE_RES_MANA, 1, 1, 50}},
+    {{CORE_RES_LOGS, 3, 5, 100}, {CORE_RES_HERBS, 1, 1, 40}},
+    {{CORE_RES_LEATHER, 3, 3, 100}, {CORE_RES_FOOD, 2, 2, 100}},
+    {{CORE_RES_HERBS, 3, 3, 100}, {CORE_RES_MANA, 1, 1, 45}},
+    {{CORE_RES_FOOD, 7, 7, 100}, {CORE_RES_LEATHER, 5, 5, 100}, {CORE_RES_MANA, 1, 1, 20}},
+    {{CORE_RES_LOGS, 15, 22, 100}, {CORE_RES_HERBS, 3, 3, 100}, {CORE_RES_MANA, 1, 1, 40}},
+    {{CORE_RES_GOLD, 3, 7, 100}, {CORE_RES_LEATHER, 1, 1, 100}},
+    {{CORE_RES_GOLD, 5, 7, 100}, {CORE_RES_IRON, 1, 1, 35}},
+    {{CORE_RES_HERBS, 3, 3, 100}, {CORE_RES_MANA, 1, 1, 45}},
+    {{CORE_RES_FOOD, 10, 10, 100}, {CORE_RES_LEATHER, 7, 7, 100}, {CORE_RES_MANA, 1, 1, 25}},
+    {{CORE_RES_GOLD, 2, 4, 100}},
+    {{CORE_RES_GOLD, 3, 5, 100}, {CORE_RES_COAL, 1, 1, 35}},
+    {{CORE_RES_GOLD, 6, 9, 100}, {CORE_RES_MANA, 1, 1, 45}},
+    {{CORE_RES_GOLD, 12, 18, 100}, {CORE_RES_IRON, 2, 2, 100}},
+    {{CORE_RES_GOLD, 16, 25, 100}, {CORE_RES_MANA, 1, 1, 65}},
+};
+void expansion_raider_drops(World *w, int type, int enemy_id) {
+    if (type < 0 || type >= 28)
         return;
-    int n = rng_range(&w->rng, lo, hi);
-    (void)expansion_bank_add(w, resource, n * 1000, CORE_LEDGER_RAID);
-    w->expansion->raid_drops[resource] += n;
-}
-void expansion_raider_drops(World *w, int type) {
-    switch (type) {
-    case 0:
-        drop(w, CORE_RES_GOLD, 2, 4, 100);
-        break;
-    case 1:
-        drop(w, CORE_RES_GOLD, 3, 5, 100);
-        drop(w, CORE_RES_LEATHER, 1, 1, 30);
-        break;
-    case 2:
-        drop(w, CORE_RES_GOLD, 7, 11, 100);
-        drop(w, CORE_RES_IRON, 1, 1, 25);
-        break;
-    case 3:
-        drop(w, CORE_RES_GOLD, 15, 22, 100);
-        drop(w, CORE_RES_IRON, 2, 2, 40);
-        break;
-    case 4:
-        drop(w, CORE_RES_GOLD, 1, 3, 100);
-        break;
-    case 5:
-        drop(w, CORE_RES_GOLD, 2, 4, 100);
-        drop(w, CORE_RES_IRON_ORE, 1, 1, 40);
-        break;
-    case 6:
-        drop(w, CORE_RES_HERBS, 1, 2, 100);
-        drop(w, CORE_RES_MANA, 1, 1, 20);
-        break;
-    case 7:
-        drop(w, CORE_RES_GOLD, 4, 7, 100);
-        drop(w, CORE_RES_IRON_ORE, 2, 2, 40);
-        break;
-    case 8:
-        drop(w, CORE_RES_FOOD, 5, 9, 100);
-        drop(w, CORE_RES_LEATHER, 3, 3, 100);
-        drop(w, CORE_RES_GOLD, 2, 5, 100);
-        break;
-    case 9:
-        drop(w, CORE_RES_IRON_ORE, 1, 1, 35);
-        break;
-    case 10:
-        drop(w, CORE_RES_LOGS, 1, 1, 30);
-        drop(w, CORE_RES_IRON_ORE, 1, 1, 30);
-        break;
-    case 11:
-        drop(w, CORE_RES_HERBS, 1, 1, 50);
-        break;
-    case 12:
-        drop(w, CORE_RES_MANA, 1, 1, 25);
-        break;
-    case 13:
-        drop(w, CORE_RES_GOLD, 4, 7, 100);
-        drop(w, CORE_RES_MANA, 1, 1, 40);
-        break;
-    case 14:
-        drop(w, CORE_RES_LOGS, 2, 4, 100);
-        drop(w, CORE_RES_HERBS, 1, 1, 30);
-        break;
-    case 15:
-        drop(w, CORE_RES_LEATHER, 2, 2, 100);
-        drop(w, CORE_RES_FOOD, 2, 2, 100);
-        break;
-    case 16:
-        drop(w, CORE_RES_HERBS, 2, 2, 100);
-        drop(w, CORE_RES_MANA, 1, 1, 35);
-        break;
-    case 17:
-        drop(w, CORE_RES_FOOD, 5, 5, 100);
-        drop(w, CORE_RES_LEATHER, 4, 4, 100);
-        drop(w, CORE_RES_MANA, 1, 1, 10);
-        break;
-    case 18:
-        drop(w, CORE_RES_LOGS, 12, 18, 100);
-        drop(w, CORE_RES_HERBS, 2, 2, 100);
-        drop(w, CORE_RES_MANA, 1, 1, 30);
-        break;
-    case 19:
-        drop(w, CORE_RES_GOLD, 2, 5, 100);
-        drop(w, CORE_RES_LEATHER, 1, 1, 100);
-        break;
-    case 20:
-        drop(w, CORE_RES_GOLD, 3, 5, 100);
-        drop(w, CORE_RES_IRON, 1, 1, 25);
-        break;
-    case 21:
-        drop(w, CORE_RES_HERBS, 2, 2, 100);
-        drop(w, CORE_RES_MANA, 1, 1, 35);
-        break;
-    case 22:
-        drop(w, CORE_RES_FOOD, 8, 8, 100);
-        drop(w, CORE_RES_LEATHER, 6, 6, 100);
-        drop(w, CORE_RES_MANA, 1, 1, 15);
-        break;
-    case 23:
-        drop(w, CORE_RES_GOLD, 1, 3, 100);
-        break;
-    case 24:
-        drop(w, CORE_RES_GOLD, 2, 4, 100);
-        drop(w, CORE_RES_COAL, 1, 1, 30);
-        break;
-    case 25:
-        drop(w, CORE_RES_GOLD, 4, 7, 100);
-        drop(w, CORE_RES_MANA, 1, 1, 35);
-        break;
-    case 26:
-        drop(w, CORE_RES_GOLD, 9, 13, 100);
-        drop(w, CORE_RES_IRON, 1, 2, 100);
-        break;
-    case 27:
-        drop(w, CORE_RES_GOLD, 12, 18, 100);
-        drop(w, CORE_RES_MANA, 1, 1, 50);
-        break;
-    default:
-        break;
+    int amounts[CORE_RES_COUNT] = {0};
+    for (int i = 0; i < 3; i++) {
+        const RaiderDrop *d = &DROPS[type][i];
+        if (d->percent && rng_range(&w->rng, 1, 100) <= d->percent)
+            amounts[d->resource] += rng_range(&w->rng, d->minimum, d->maximum);
     }
+    const Raid *r = &w->threat.raid;
+    const Enemy *e = enemy_id > 0 && enemy_id <= r->enemy_count ? &r->enemies[enemy_id - 1] : NULL;
+    int x = e && (e->runtime.x_milli || e->runtime.y_milli) ? e->runtime.x_milli : r->spawn_x * 1000 + 500;
+    int y = e && (e->runtime.x_milli || e->runtime.y_milli) ? e->runtime.y_milli : r->spawn_y * 1000 + 500;
+    battle_loot(w, CORE_LOOT_RAIDER, enemy_id, r->id, x, y, amounts, CORE_LEDGER_RAID, 0);
 }

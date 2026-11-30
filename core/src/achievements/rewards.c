@@ -19,7 +19,7 @@ CORE_API int32_t core_achievement_claim(CoreWorld *w, int32_t id, int32_t *reaso
         return CORE_IGNORED;
     }
     int rank = w->rank > w->achievements.unlocked_rank ? w->rank : w->achievements.unlocked_rank;
-    if (rank < d->rank) {
+    if (!achievement_visible(w, d)) {
         *reason = CORE_DENY_ACHIEVEMENT_LOCKED;
         return CORE_ERR_REJECTED;
     }

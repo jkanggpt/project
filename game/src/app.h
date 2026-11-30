@@ -9,6 +9,7 @@
 #include "ui/main_menu.h"
 #include "ui/tutorial.h"
 #include "ui/test_tools.h"
+#include "realtime.h"
 typedef enum GamePanel {
     PANEL_NONE,
     PANEL_TITLE,
@@ -62,11 +63,13 @@ typedef struct GameApp {
     Rectangle toast_areas[8];
     int toast_area_count;
     int work_effect_count;
+    int achievement_anchor_id, achievement_anchor_offset;
+    uint32_t achievement_signature;
     GameDrawItem *draw_items;
     int draw_capacity;
     unsigned char *decor_blocked;
     int decor_capacity;
-    double accumulator;
+    GameRealClock real_clock;
     /* 기능별 상태는 각자의 헤더에서 늘립니다 (이 구조체에 필드를 더하지 않아도 되게) */
     GameMenuState menu;         /* 메인 화면: ui/main_menu.h */
     GameTutorialState tutorial; /* 튜토리얼: ui/tutorial.h */

@@ -45,9 +45,10 @@ CORE_API int32_t core_expansion_facility(const CoreWorld *w, int32_t id, int32_t
     out->range = w->defs.buildings[b->type].attack_range;
     out->cooldown = w->defs.buildings[b->type].attack_cooldown;
     if (b->type == CORE_BLD_KEEP) {
-        out->attack = (int[]){6, 9, 13, 18, 26, 35}[w->rank];
-        out->range = 4 + w->rank;
-        out->cooldown = 25;
+        const BuildingDef *d = world_building_def(w, CORE_BLD_KEEP);
+        out->attack = d->attack;
+        out->range = d->attack_range;
+        out->cooldown = d->attack_cooldown;
     }
     out->assigned = b->worker_count;
     out->present = expansion_working_count(w, b);

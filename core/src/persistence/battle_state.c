@@ -1,0 +1,137 @@
+/* 결전과 정산 기록의 현재 스키마 전용 직렬화. 포인터·시각 효과는 저장하지 않습니다. */
+#include "expansion.h"
+#include "mem.h"
+#include <errno.h>
+#include <stdlib.h>
+#include <string.h>
+#define BATTLE_WORDS ((int)(sizeof(BattleSaved) / sizeof(int32_t)))
+_Static_assert(sizeof(BattleSaved) % sizeof(int32_t) == 0, "battle state must contain integer words");
+
+void battle_init(CoreWorld *w) {
+    mem_free(w->battle.ground_distances);
+    memset(&w->battle, 0, sizeof(w->battle));
+    w->battle.loaded_words = -1;
+    BattleSaved *s = &w->battle.saved;
+    s->next_shot_id = 1;
+    s->dragon.struct_size = sizeof(s->dragon);
+    s->dragon.difficulty = w->difficulty;
+    s->dragon.spawn_direction = -1;
+}
+void battle_save(FILE *file, const CoreWorld *w) {
+    const unsigned char *bytes = (const unsigned char *)&w->battle.saved;
+    fputs("[battle]\n", file);
+    for (int base = 0; base < BATTLE_WORDS; base += 256) {
+        fprintf(file, "chunk=%d", base);
+        for (int i = base; i < base + 256 && i < BATTLE_WORDS; i++) {
+            int32_t value;
+            memcpy(&value, bytes + (size_t)i * sizeof(value), sizeof(value));
+            fprintf(file, ",%d", value);
+        }
+        fputc('\n', file);
+    }
+}
+static int number(const char **cursor, int32_t *out) {
+    const char *p = *cursor;
+    if (!(*p == '-' || (*p >= '0' && *p <= '9')))
+        return 0;
+    errno = 0;
+    char *end;
+    long long value = strtoll(p, &end, 10);
+    if (errno || end == p || value < INT32_MIN || value > INT32_MAX)
+        return 0;
+    *cursor = end;
+    *out = (int32_t)value;
+    return 1;
+}
+int battle_load(CoreWorld *w, const char *key, const char *value) {
+    if (strcmp(key, "chunk"))
+        return CORE_ERR_FORMAT;
+    int expected = w->battle.loaded_words < 0 ? 0 : w->battle.loaded_words;
+    int32_t offset;
+    const char *cursor = value;
+    if (!number(&cursor, &offset) || offset != expected || offset >= BATTLE_WORDS)
+        return CORE_ERR_FORMAT;
+    unsigned char *bytes = (unsigned char *)&w->battle.saved;
+    int end = offset + 256 < BATTLE_WORDS ? offset + 256 : BATTLE_WORDS;
+    for (int i = offset; i < end; i++) {
+        int32_t n;
+        if (*cursor++ != ',' || !number(&cursor, &n))
+            return CORE_ERR_FORMAT;
+        memcpy(bytes + (size_t)i * sizeof(n), &n, sizeof(n));
+    }
+    if (*cursor)
+        return CORE_ERR_FORMAT;
+    w->battle.loaded_words = end;
+    return CORE_OK;
+}
+uint64_t battle_hash(const CoreWorld *w, uint64_t hash) {
+    const unsigned char *bytes = (const unsigned char *)&w->battle.saved;
+    for (int i = 0; i < BATTLE_WORDS; i++) {
+        int32_t value;
+        memcpy(&value, bytes + (size_t)i * sizeof(value), sizeof(value));
+        uint64_t bits = (uint32_t)value;
+        for (int b = 0; b < 8; b++) {
+            hash ^= (unsigned char)(bits >> (b * 8));
+            hash *= UINT64_C(1099511628211);
+        }
+    }
+    return hash;
+}
+int battle_validate(const CoreWorld *w) {
+    const BattleSaved *s = &w->battle.saved;
+    const CoreDragonRaidView *d = &s->dragon;
+    int bad = w->battle.loaded_words >= 0 && w->battle.loaded_words != BATTLE_WORDS;
+    bad += d->struct_size != sizeof(*d) || d->state < 0 || d->state > CORE_DRAGON_FAILED ||
+           d->difficulty != w->difficulty || d->warning_mask < 0 || d->warning_mask > 63 ||
+           d->spawn_direction < -1 || d->spawn_direction > 3 || d->hp < 0 || d->hp > d->max_hp ||
+           d->phase < 0 || d->phase > 3 || d->phase_mask < 0 || d->phase_mask > 3 ||
+           d->action < 0 || d->action > 3 || d->action_stage < 0 || d->action_stage > 3 ||
+           d->windup_remaining_milli < 0 || d->windup_remaining_milli > 40000 ||
+           d->roar_remaining_milli < 0 || d->roar_remaining_milli > 30000 ||
+           d->win_keep_hp_pct < 0 || d->win_keep_hp_pct > 100;
+    if (d->state >= CORE_DRAGON_ACTIVE) {
+        bad += d->max_hp != (int[]){2500, 3600, 5000}[w->difficulty] || d->spawn_direction < 0 ||
+               d->spawn_tick <= 0 || d->phase < 1 || d->x_milli < 0 || d->y_milli < 0 ||
+               d->x_milli >= w->grid.width * 1000 || d->y_milli >= w->grid.height * 1000;
+    }
+    bad += d->heart_owned < 0 || d->heart_owned > 1 || d->medal_owned < 0 || d->medal_owned > 1 ||
+           d->reward_committed < 0 || d->reward_committed > 1 || d->loot_created < 0 || d->loot_created > 1;
+    if (d->state == CORE_DRAGON_DEFEATED)
+        bad += d->hp != 0 || !d->heart_owned || !d->reward_committed || !d->loot_created || !d->medal_owned;
+    else
+        bad += d->heart_owned || d->reward_committed || d->loot_created || d->medal_owned;
+    int alive = 0;
+    for (int i = 0; i < CORE_MAX_WYVERNS; i++) {
+        const CoreWyvernView *v = &s->wyverns[i];
+        bad += v->alive < 0 || v->alive > 1 || v->hp < 0 || v->hp > v->max_hp ||
+               v->cooldown_milli < 0 || v->sweep_cooldown_milli < 0 || v->attack_remaining_milli < 0;
+        alive += v->alive;
+        if (v->id) {
+            bad += v->id != 0x40000001 + i || v->max_hp != (int[]){160, 220, 300}[w->difficulty] ||
+                   v->x_milli < 0 || v->y_milli < 0 || v->x_milli >= w->grid.width * 1000 ||
+                   v->y_milli >= w->grid.height * 1000 || (v->alive && !v->hp);
+        }
+    }
+    bad += alive != d->wyvern_alive || d->wyvern_pending < 0 || d->wyvern_total < 0 ||
+           d->wyvern_total > d->wyvern_total_limit || d->wyvern_alive > d->wyvern_limit ||
+           d->wyvern_pending + d->wyvern_total > d->wyvern_total_limit;
+    bad += s->history_cursor < 0 || s->history_cursor >= CORE_RAID_HISTORY ||
+           s->settlement_sequence < 0 || s->loot_sequence < 0 || s->next_shot_id < 1 ||
+           s->advance_credit_milli < 0 || s->advance_credit_milli > 12000 ||
+           s->raids_survived < 0 || s->raids_full_clear < 0 || s->raids_full_clear > s->raids_survived ||
+           s->wyvern_kills < 0 || s->wyvern_kills > 8;
+    for (int r = 0; r < CORE_RES_COUNT; r++)
+        bad += s->storage[r] < 0;
+    for (int i = 0; i < CORE_RAID_HISTORY; i++) {
+        const CoreRaidResultView *r = &s->history[i];
+        if (!r->raid_id)
+            continue;
+        bad += r->struct_size != sizeof(*r) || r->reason < 0 || r->reason > CORE_RAID_DEFEAT ||
+               r->initial_count < 0 || r->initial_count > 10000 || r->killed < 0 || r->escaped < 0 ||
+               r->settlement_seq <= 0 || r->settlement_seq > s->settlement_sequence ||
+               r->acknowledged < 0 || r->acknowledged > 1 || r->full_clear < 0 || r->full_clear > 1;
+        for (int q = 0; q < CORE_RES_COUNT; q++)
+            bad += r->loot[q] < 0 || r->bonus[q] < 0 || r->stored[q] < 0 || r->stolen[q] < 0;
+    }
+    return bad;
+}

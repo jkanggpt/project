@@ -92,6 +92,7 @@ struct Villager {
     int32_t thirst_stage, hunger_stage, damage_kind, damage_source;
     int32_t xp_pending[12][5]; /* 분야별 6시간 미정산 능력치 분자와 소수 잔여 */
     int32_t frontend_actor[20];
+    int32_t battle_cooldown_milli;
     int32_t shift_sleep_day, mood_event_source;
     int32_t departure_reason, departure_approved, departure_tick, boat_port_id, hunt_retreat_reason;
 };
@@ -126,6 +127,7 @@ struct Building {
     int32_t type_serial, logging_cursor, combat_guard_id;
     int32_t damage_kind, damage_source, damage_tick;
     int32_t frontend_tower[2];
+    int32_t battle_cooldown_milli;
     int32_t combat_until_tick;
 
     int32_t harvest_deferred_lo, harvest_deferred_hi;

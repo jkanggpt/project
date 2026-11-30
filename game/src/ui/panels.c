@@ -794,8 +794,8 @@ static void rank_panel(GameApp *a) {
         y += 32;
     }
     if (s->rank < 5) {
-        CoreRankRequirementView rows[18];
-        int count = core_expansion_rank_requirements(a->session.world, rows, 18);
+        CoreRankRequirementView rows[24];
+        int count = core_expansion_rank_requirements(a->session.world, rows, 24);
         float row_width = (b.width - 76) / 2;
         for (int k = 0; k < count; k++) {
             CoreRankRequirementView *row = &rows[k];

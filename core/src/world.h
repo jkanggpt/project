@@ -14,6 +14,7 @@
 
 #include "castle_core.h"
 #include "achievements.h"
+#include "battle.h"
 #include "clock.h"
 #include "defs.h"
 #include "economy.h"
@@ -60,6 +61,7 @@ struct CoreWorld {
     int32_t tutorial_flags;        /* 튜토리얼이 기억하는 일 (주민을 직접 배치했음) */
     GuideState guide;              /* 튜토리얼 안내 (튜토리얼 게임에서만 켜짐) */
     AchievementState achievements; /* 안내 게임과 별개인 단일65업적 기록 */
+    BattleState battle;
     int32_t next_villager_id;      /* 다음 주민 id (다시 쓰지 않음, 저장함) */
     int32_t next_building_id;      /* 다음 건물 id */
     int32_t mourning;              /* 최근 죽음으로 인한 슬픔 0..30 */
@@ -78,6 +80,7 @@ struct CoreWorld {
     RunStats stats;         /* 한 판의 기록 */
     /* 연구 효과를 적용하기 전의 건물 정의. 효과는 늘 여기서 시작해 다시 계산합니다 (research_reapply) */
     BuildingDef base_buildings[CORE_BLD_COUNT];
+    BuildingDef keep_definitions[CORE_RANK_COUNT]; /* 등급별 읽기 전용 실효 정의 */
 
     Villager **villagers; /* 주민 포인터 배열 */
     int32_t villager_count;
@@ -104,6 +107,8 @@ int world_create(const CoreNewGameParams *params, const Defs *defs, World **out)
 
 /* 이 월드의 건물 정의 (종류가 잘못되면 NULL) */
 const BuildingDef *world_building_def(const World *world, int32_t type);
+void world_refresh_keep_definitions(World *world);
+int world_keep_max_hp(int rank);
 /* 성채 건물 (없으면 NULL) */
 Building *world_keep(const World *world);
 

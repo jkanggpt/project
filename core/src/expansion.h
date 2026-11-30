@@ -197,7 +197,7 @@ void expansion_raids_tick(World *world);
 void expansion_raid_discover(World *world);
 int expansion_debug_town(World *world, int villagers, int enemies);
 void expansion_raider_definitions(Defs *defs);
-void expansion_raider_drops(World *w, int type);
+void expansion_raider_drops(World *w, int type, int enemy_id);
 void expansion_ensure_building_serials(World *w);
 void expansion_mood_event(World *w, Villager *v, int kind, int amount, int source, int cooldown,
                           int daily_cap);

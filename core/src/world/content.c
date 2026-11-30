@@ -27,6 +27,7 @@ int expansion_allocate(World *w) {
     if (!w->defs.expanded)
         expansion_fill_definitions(&w->defs);
     memcpy(w->base_buildings, w->defs.buildings, sizeof(w->base_buildings));
+    world_refresh_keep_definitions(w);
     return expansion_setup_research(w);
 }
 int expansion_resize(World *w) {
@@ -317,12 +318,15 @@ void expansion_capacity(World *w) {
     if (expansion_has_research(w, 6))
         for (r = 1; r < CORE_RES_COUNT; r++)
             w->bank.limits[r] = w->bank.limits[r] * 120 / 100;
+    if (w->battle.saved.dragon.heart_owned)
+        w->bank.limits[CORE_RES_MANA] += 200;
 }
 void expansion_tick(World *w) {
     ExpansionState *e = w->expansion;
     test_tools_maintain(w);
+    battle_tick(w);
     int i, minute = exp_minute(w);
-    if (!w->threat.raid.id)
+    if (!w->threat.raid.id && w->battle.saved.dragon.state != CORE_DRAGON_ACTIVE)
         e->alarm = 0;
     for (i = 0; i < w->building_count; i++) {
         Building *b = w->buildings[i];
@@ -372,6 +376,7 @@ void expansion_tick(World *w) {
     expansion_visibility(w);
     achievement_refresh(w);
     expansion_raids_tick(w);
+    battle_rank_ready(w);
     if (w->villager_count > w->stats.peak_population)
         w->stats.peak_population = w->villager_count;
     if (!w->villager_count)

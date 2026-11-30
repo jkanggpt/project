@@ -108,6 +108,7 @@ int expansion_has_research(const World *w, int i) {
 void expansion_apply_research(World *w) {
     int i;
     memcpy(w->defs.buildings, w->base_buildings, sizeof(w->base_buildings));
+    world_refresh_keep_definitions(w);
     for (i = 0; i < CORE_BLD_COUNT; i++) {
         BuildingDef *d = &w->defs.buildings[i];
         const ExpansionBuildingSpec *s = expansion_spec(i);
@@ -195,12 +196,17 @@ void expansion_promotion_tick(World *w) {
     }
     if (--e->promotion_remaining > 0)
         return;
+    int damage = world_keep_max_hp(w->rank) - keep->hp;
+    if (damage < 0)
+        damage = 0;
     w->rank = e->promotion_target;
+    keep->hp = exp_clamp(world_keep_max_hp(w->rank) - damage, 1, world_keep_max_hp(w->rank));
     e->promotion_state = 0;
     events_push_progress(&w->events, CORE_EVT_RANK_UP, w->rank, 0, 0, NULL);
     if (w->rank == 5) {
         w->outcome = CORE_OUTCOME_WON;
         w->stats.victory_day = exp_day(w);
+        w->battle.saved.victory_recorded = 1;
         events_push_progress(&w->events, CORE_EVT_VICTORY, exp_day(w), 0, 0, NULL);
     }
 }

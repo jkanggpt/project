@@ -98,6 +98,10 @@ CORE_API int32_t core_get_config(CoreConfigView *out) {
     out->walk_milli_tiles_per_tick = VIL_BASE_WALK_MILLI;
     out->work_start_minute = WORLD_WORK_START_MIN;
     out->work_end_minute = WORLD_WORK_END_MIN;
+    out->real_tick_ms_numerator = CLOCK_REAL_MS_PER_DAY;
+    out->real_tick_ms_denominator = CLOCK_TICKS_PER_DAY;
+    out->real_ms_per_day = CLOCK_REAL_MS_PER_DAY;
+    out->minutes_per_real_second = CLOCK_MINUTES_PER_REAL_SECOND;
     return CORE_OK;
 }
 

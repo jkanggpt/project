@@ -358,6 +358,7 @@ static int write_world(FILE *file, const World *world) {
     write_pressure(file, world);
     write_progress(file, world);
     (void)expansion_save(file, world);
+    battle_save(file, world);
     fputs("[end]\n", file);
     return ferror(file) ? CORE_ERR_FILE_IO : CORE_OK;
 }
@@ -1121,6 +1122,11 @@ static int parse_progress(LoadState *state, const char *key, char *value) {
 static int parse_expansion(LoadState *state, const char *key, char *value) {
     return expansion_load_line(state->world, key, value);
 }
+static int parse_battle(LoadState *state, const char *key, char *value) {
+    if (state->world->battle.loaded_words < 0 && !mark_key(state, 0))
+        return CORE_ERR_FORMAT;
+    return battle_load(state->world, key, value);
+}
 
 /* 섹션 이름 → 해석 함수 표 */
 static const SectionDef SECTIONS[] = {
@@ -1139,6 +1145,7 @@ static const SectionDef SECTIONS[] = {
     {"research", parse_research, 0x7u, 0},   /* done, active, progress (건물보다 먼저) */
     {"progress", parse_progress, 0x1FFu, 0}, /* 안내 게임·업적 기록도 필수입니다. */
     {"expansion", parse_expansion, 0u, (1u << 6) | (1u << 7)},
+    {"battle", parse_battle, 1u, (1u << 14)},
 };
 #define SECTION_COUNT ((int32_t)(sizeof(SECTIONS) / sizeof(SECTIONS[0])))
 

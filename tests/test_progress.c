@@ -101,14 +101,30 @@ void test_victory_at_royal_castle(void) {
     w->expansion->protected_area = 1000;
     w->expansion->protected_population = 100;
     int reason = 0;
+    CHECK_EQ(core_rank_up(w, &reason), CORE_ERR_REJECTED);
+    CHECK_EQ(reason, CORE_DENY_REQUIREMENTS);
+    w->clock.tick = 228 * 144 + 72;
+    battle_tick(w);
+    battle_damage_dragon(w, 5000);
+    CHECK_EQ(w->outcome, CORE_OUTCOME_NONE);
+    CHECK_EQ(w->battle.saved.dragon.heart_owned, 1);
     CHECK_EQ(core_rank_up(w, &reason), CORE_OK);
     for (int i = 0; i < 144; i++)
         expansion_promotion_tick(w);
     CHECK_EQ(w->rank, 5);
     CHECK_EQ(w->outcome, CORE_OUTCOME_WON);
+    CHECK_EQ(w->battle.saved.victory_recorded, 1);
+    CHECK_EQ(w->battle.saved.dragon.heart_owned, 1);
     CHECK_EQ(fx_town_events(w, CORE_EVT_VICTORY), 1);
     CHECK_EQ(core_rank_up(w, &reason), CORE_ERR_REJECTED);
     CHECK_EQ(reason, CORE_DENY_MAX_RANK);
+    CHECK_EQ(core_tick(w, 1), CORE_OK);
+    int victory_day = w->stats.victory_day;
+    placement_damage(w, world_keep(w), world_keep(w)->hp);
+    CHECK_EQ(core_tick(w, 1), CORE_OK);
+    CHECK_EQ(w->outcome, CORE_OUTCOME_LOST);
+    CHECK_EQ(w->stats.victory_day, victory_day);
+    CHECK_EQ(w->battle.saved.victory_recorded, 1);
     core_destroy(w);
 }
 void test_keep_falls_defeat(void) {

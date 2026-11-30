@@ -116,7 +116,7 @@ static void set_clock(GameApp *a, int day, int minute) {
     int rc = core_test_clock(a->session.world, day, minute);
     if (rc == CORE_OK) {
         a->session.tick_minutes = 0;
-        a->accumulator = 0;
+        a->real_clock = (GameRealClock){0};
         a->autosave_day = day;
         rc = game_session_checkpoint(&a->session, 0);
     }

@@ -33,6 +33,7 @@ int32_t validate_world(const World *w, ValidateReportFn report, void *context) {
                w->guide.flags == 0,
            "tutorial guide state invalid");
     expect(&c, achievement_validate(w) == 0, "achievement state invalid");
+    expect(&c, battle_validate(w) == 0, "battle state invalid");
     if (!w->expansion)
         return c.violations;
     expect(&c, expansion_validate(w) == 0, "content invariant failed");
