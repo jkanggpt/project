@@ -57,7 +57,7 @@ int achievement_current(const CoreWorld *w, const AchievementDefinition *d) {
     case ACH_POPULATION:
         return expansion_permanent(w);
     case ACH_RANK:
-        return w->rank;
+        return d->target==5 && (!w->battle.saved.victory_recorded || !w->battle.saved.dragon.heart_owned) ? (w->rank>4?4:w->rank) : w->rank;
     case ACH_RESEARCH: {
         uint32_t bits = w->research.done;
         while (bits) {

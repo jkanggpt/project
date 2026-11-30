@@ -73,3 +73,12 @@ GameSky game_sky(int day_of_year, int year_days, int absolute_day, float minute)
     sky.darkness = 1.0f - smooth(-6.0f, 6.0f, sky.sun_elevation);
     return sky;
 }
+
+/* 모든 표시 경로가 공유하는 기본 낮밤 곡선입니다. UI에는 곱하지 않습니다. */
+float game_light_multiplier(float minute) {
+    static const int times[]={0,299,300,360,420,1020,1140,1260,1439,1440};
+    static const float values[]={.42f,.42f,.42f,.72f,1,1,.68f,.42f,.42f,.42f};
+    minute=fmodf(fmaxf(0,minute),1440);
+    for(int i=1;i<10;i++) if(minute<=times[i]) return values[i-1]+(values[i]-values[i-1])*(minute-times[i-1])/(times[i]-times[i-1]);
+    return .42f;
+}

@@ -161,3 +161,8 @@ TEST_ENTRY(final_dragon_calendar)
 TEST_ENTRY(final_dragon_phases_rewards)
 TEST_ENTRY(final_battle_save_and_loot)
 TEST_ENTRY(final_raid_results)
+
+TEST_ENTRY(final_battle_notices)
+TEST_ENTRY(final_air_validation)
+TEST_ENTRY(final_skill_timing)
+TEST_ENTRY(final_battle_checkpoints)

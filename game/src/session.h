@@ -88,6 +88,10 @@ typedef struct GameSession {
     int actor_count, actor_capacity;
     GamePathfinder finder;
     CoreRaidView raid;
+    CoreDragonRaidView dragon;
+    CoreWyvernView wyverns[CORE_MAX_WYVERNS];
+    CoreBattleShotView battle_shots[CORE_BATTLE_SHOTS];
+    int wyvern_count, battle_shot_count;
     GameEnemy *enemies;
     int enemy_count, enemy_capacity, raid_id;
     int alarm_seen_id;

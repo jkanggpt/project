@@ -15,7 +15,7 @@
 #include <time.h>
 
 typedef struct Options {
-    const char *data, *assets, *save_dir, *screenshot, *screen;
+    const char *data, *assets, *save_dir, *screenshot, *screen, *render_audit;
     int seed, difficulty, days, smoke, stress, probe, frames, no_audio, width, height, autoplay, wildlife;
     int gpu_transitions, test_tools_checks, graphics;
     int review, review_phase, review_view, review_azimuth, review_elevation, crowd, review_zoom, review_clean;
@@ -35,6 +35,7 @@ static int number(const char *text, int min, int max, int *out) {
 static void help(void) {
     puts("Magic Castle - C / raylib\ncastle_game [--data dir] [--assets dir] [--save-dir dir]\n"
          "  --graphics classic|low|medium|high\n"
+         "  --render-audit directory              actual world 192-view audit\n"
          "  --smoke-test [--days 20] [--seed 42]  C runtime test without a window\n"
          "  --stress | --stress-probe              150 villagers + 40 enemies\n"
          "  --lighting-review [--crowd n] [--review-phase 0-4] [--review-clock day minute]\n"
@@ -132,6 +133,8 @@ static int options(int argc, char **argv, Options *o) {
             o->save_dir = argv[++i];
         else if (!strcmp(arg, "--screenshot"))
             o->screenshot = argv[++i];
+        else if (!strcmp(arg, "--render-audit"))
+            o->render_audit = argv[++i];
         else if (!strcmp(arg, "--screen"))
             o->screen = argv[++i];
         else if (!strcmp(arg, "--graphics")) {
@@ -218,7 +221,7 @@ static int options(int argc, char **argv, Options *o) {
             return 0;
         o->frames = (o->gpu_transitions + o->test_tools_checks) * 24;
     }
-    if (!capture_scene_known(o->screen) && strcmp(o->screen, "achievements") &&
+    if (strncmp(o->screen,"dragon",6) && strcmp(o->screen,"raid_result") && strcmp(o->screen,"loot") && !capture_scene_known(o->screen) && strcmp(o->screen, "achievements") &&
         strcmp(o->screen, "context") && strcmp(o->screen, "placement") && strcmp(o->screen, "repair") &&
         strcmp(o->screen, "wildlife") && strcmp(o->screen, "work") && strcmp(o->screen, "title") &&
         strcmp(o->screen, "tutorial") && strcmp(o->screen, "tutorial_build") && strcmp(o->screen, "game") &&
@@ -287,6 +290,7 @@ void game_app_close(GameApp *a) {
     a->ui.focus = 0;
 }
 static void enter_game(GameApp *a) {
+    game_battle_reset(a);
     game_gpu_new_world();
     game_main_menu_enter(a);
     a->in_game = 1;
@@ -607,6 +611,8 @@ static void event(void *context, const CoreEventView *e) {
     int sound = -1;
     if (!a->in_game)
         return;
+    if (game_battle_event(a, e))
+        return;
     switch (e->type) {
     case CORE_EVT_PRODUCED:
     case CORE_EVT_DAY_STARTED:
@@ -617,6 +623,7 @@ static void event(void *context, const CoreEventView *e) {
     case CORE_EVT_RAID_STARTED:
         sound = SND_ALARM;
         break;
+    case CORE_EVT_RANK_READY:
     case CORE_EVT_BUILDING_COMPLETED:
         sound = SND_DONE;
         break;
@@ -973,6 +980,37 @@ static void screenshot_screen(GameApp *a, const Options *o) {
     }
     (void)game_session_new(&a->session, u8"바람언덕", o->seed, o->difficulty);
     enter_game(a);
+    if (!strncmp(o->screen,"dragon",6) || !strcmp(o->screen,"raid_result") || !strcmp(o->screen,"loot")) {
+        World *w=a->session.world;
+        w->rank=4;world_refresh_keep_definitions(w);world_keep(w)->hp=4600;
+        w->clock.tick=228*144+72;battle_tick(w);
+        CoreDragonRaidView *d=&w->battle.saved.dragon;
+        d->x_milli=(w->keep_x+4)*1000+500;d->y_milli=(w->keep_y+1)*1000+500;d->arrived=1;
+        if(!strcmp(o->screen,"dragon_phase"))battle_damage_dragon(w,d->max_hp*7/10);
+        if(!strcmp(o->screen,"dragon_win"))battle_damage_dragon(w,d->max_hp);
+        if(!strcmp(o->screen,"dragon_attack")){d->action=CORE_DRAGON_BREATH;d->action_stage=1;d->windup_remaining_milli=18000;}
+        if(!strcmp(o->screen,"raid_result")) {
+            d->state=CORE_DRAGON_NOT_YET;w->clock.tick=144;
+            (void)threat_debug_raid(w,1,0,8);battle_raid_started(w);
+            int id=w->threat.raid.id;for(int n=1;n<=8;n++)(void)core_report_enemy_killed(w,id,n);
+            core_get_raid_result(w,0,&a->battle.report,sizeof(a->battle.report));a->battle.tab=1;
+        }
+        game_session_refresh(&a->session);
+        a->camera.target=(Vector2){(w->keep_x+2)*16.0f,(w->keep_y+1)*16.0f};
+        a->speed=0;
+        memset(a->session.visibility,2,(size_t)a->session.cells);
+        if(!strcmp(o->screen,"dragon_notice")||!strcmp(o->screen,"dragon_win")) {
+            a->battle.automatic=1;a->battle.mode=1;
+            a->battle.notice=(CoreBattleNoticeView){sizeof(CoreBattleNoticeView),1,!strcmp(o->screen,"dragon_win")?CORE_BATTLE_NOTICE_DEFEATED:CORE_BATTLE_NOTICE_SPAWN,0};
+            a->panel=PANEL_BATTLE;
+        } else if(!strcmp(o->screen,"raid_result"))a->panel=PANEL_BATTLE;
+        else if(!strcmp(o->screen,"loot")) {
+            int amounts[CORE_RES_COUNT]={0};amounts[CORE_RES_GOLD]=37;amounts[CORE_RES_MANA]=3;
+            battle_loot(w,CORE_LOOT_WYVERN,1,0,(w->keep_x+3)*1000,(w->keep_y+4)*1000,amounts,CORE_LEDGER_RAID,0);
+            game_session_events(&a->session);a->battle.anim_clock=.5f;
+        }
+        return;
+    }
     if (!strcmp(o->screen, "achievements")) {
         /* 명시적 화면 검사에서만 세 가지 상태를 한 화면에 준비합니다. */
         World *w = a->session.world;
@@ -1227,7 +1265,7 @@ static int run(int argc, char **argv) {
     a = (GameApp *)calloc(1, sizeof(*a));
     if (!a)
         return 1;
-    a->automated = o.smoke || o.screenshot || o.frames || o.probe || o.review_benchmark;
+    a->automated = o.render_audit || o.smoke || o.screenshot || o.frames || o.probe || o.review_benchmark;
     a->stress = o.stress;
     a->review = o.review;
     a->build_type = -1;
@@ -1314,6 +1352,12 @@ static int run(int argc, char **argv) {
     int assets_ready =
         window_ready && game_assets_load(&a->assets, o.assets ? o.assets : assets, !o.no_audio);
     int graphics_ready = assets_ready && game_gpu_initialize(a, o.assets ? o.assets : assets);
+    if (!graphics_ready && window_ready && assets_ready) {
+        game_gpu_shutdown();
+        a->settings.gfx_enhanced=0;
+        graphics_ready=1;
+        fprintf(stderr,u8"GPU 초기화 오류: 기본 밤·날씨가 있는 클래식 표시로 계속합니다.\n");
+    }
     if (!graphics_ready) {
         if (!window_ready)
             fprintf(stderr, u8"게임 창을 열지 못했습니다. OpenGL 4.3 이상 그래픽 드라이버를 확인하세요.\n");
@@ -1379,6 +1423,7 @@ static int run(int argc, char **argv) {
             SetMousePosition(GetScreenWidth() - 3, GetScreenHeight() - 3);
     } else if (o.screenshot)
         screenshot_screen(a, &o);
+    if(o.render_audit) { (void)game_app_start(a); if(!game_render_audit_start(a,o.render_audit)){game_app_notice(a,u8"세계 표시 검사 시작 실패");status=1;} }
     while (!a->quit) {
         double frame_started = GetTime(), sim_ms = 0, render_started = 0, render_ms = 0;
         float delta = o.probe ? 1.0f / 60 : fminf(GetFrameTime(), 0.1f);
@@ -1408,8 +1453,10 @@ static int run(int argc, char **argv) {
                 game_app_close(a);
             else
                 game_test_tools_open(a);
-        } else if (a->panel != PANEL_NONE && a->panel != PANEL_TITLE && IsKeyPressed(KEY_ESCAPE))
-            game_app_close(a);
+        } else if (a->panel != PANEL_NONE && a->panel != PANEL_TITLE && IsKeyPressed(KEY_ESCAPE)) {
+            if (a->panel == PANEL_BATTLE) game_battle_dismiss(a);
+            else game_app_close(a);
+        }
         else
             game_world_input(a, delta);
         if (o.autoplay && a->in_game && a->session.summary.day != last_bot_day) {
@@ -1432,6 +1479,9 @@ static int run(int argc, char **argv) {
             game_tutorial_update(a, delta);
         else
             game_main_menu_update(a, delta);
+        game_battle_sync(a);
+        game_loot_update(a, delta);
+        game_battle_update_visual(a, delta);
         if (a->in_game && a->panel == PANEL_NONE && a->speed > 0 &&
             a->session.summary.outcome != CORE_OUTCOME_LOST) {
             float minutes = game_real_clock_minutes(&a->real_clock, delta, a->speed,
@@ -1458,6 +1508,7 @@ static int run(int argc, char **argv) {
             game_app_open(a, PANEL_OUTCOME);
         }
         ui_begin(&a->ui, &a->assets, a->settings.ui_scale == 2 ? 24.0f : 20.0f, a->settings.sfx_volume);
+        if(o.render_audit)game_render_audit_prepare(a);
         render_started = GetTime();
         BeginDrawing();
         ClearBackground(UI_BG);
@@ -1479,16 +1530,17 @@ static int run(int argc, char **argv) {
             game_render_work_preview(a);
         else {
             game_render_world(a);
-            if (!a->review || game_review_interface_visible())
+            if (!o.render_audit && (!a->review || game_review_interface_visible()))
                 game_render_interface(a);
             if (a->review)
                 game_review_draw_help(a);
         }
         EndDrawing();
+        if(o.render_audit) {int done=game_render_audit_finish_frame(a);if(done){status=done<0;break;}}
         if (game_gpu_failed()) {
-            fprintf(stderr, u8"GPU 풍경 그리기에 실패하여 게임을 종료합니다.\n");
-            status = 1;
-            break;
+            a->settings.gfx_enhanced = 0;
+            game_gpu_shutdown();
+            game_app_notice(a, u8"그래픽 장치 오류: 기본 밤·날씨를 유지하는 클래식 표시로 전환했습니다.");
         }
         render_ms = (GetTime() - render_started) * 1000;
         /* 일시정지 중의 명령도 다음 프레임 전에 스냅숏에 반영합니다. */
@@ -1614,6 +1666,7 @@ static int run(int argc, char **argv) {
         if (remaining)
             status = 1;
     }
+    game_battle_reset(a);
     game_assets_free(&a->assets);
     CloseWindow();
     game_session_free(&a->session);

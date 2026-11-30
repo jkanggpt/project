@@ -185,6 +185,8 @@ void test_final_battle_save_and_loot(void) {
     w->bank.amount[CORE_RES_MANA] = eco_bank_limit(&w->bank, CORE_RES_MANA);
     battle_loot(w, CORE_LOOT_WILD, 13, 0, 12345, 23456, amounts, CORE_LEDGER_PRODUCTION, 0);
     CHECK_EQ(w->battle.saved.storage[CORE_RES_MANA], 7000);
+    CoreLootStorageView storage;CHECK_EQ(core_get_loot_storage(w,&storage,sizeof(storage)),CORE_OK);
+    CHECK_EQ(storage.nominal[CORE_RES_MANA],999);CHECK_EQ(storage.overflow[CORE_RES_MANA],6001);
     CHECK_EQ(core_save(w, "battle_roundtrip.sav"), CORE_OK);
     World *copy = NULL;
     int line = 0;
@@ -247,4 +249,81 @@ void test_final_raid_results(void) {
     CHECK_EQ(report.escaped, 2);
     CHECK_EQ(w->battle.saved.raids_survived, 2);
     core_destroy(w);
+}
+
+void test_final_battle_notices(void) {
+    World *w=fx_town_world(1310);CHECK(w);
+    w->rank=4;world_keep(w)->hp=4600;w->clock.tick=228*144+72;battle_tick(w);
+    CoreBattleNoticeView notice;
+    CHECK_EQ(core_get_battle_notice(w,&notice,sizeof(notice)),CORE_OK);CHECK_EQ(notice.kind,CORE_BATTLE_NOTICE_SPAWN);
+    CHECK_EQ(core_acknowledge_battle_notice(w,notice.sequence),CORE_OK);
+    battle_damage_dragon(w,2400);
+    CHECK_EQ(w->battle.saved.dragon.phase_mask,3);
+    CHECK_EQ(core_get_battle_notice(w,&notice,sizeof(notice)),CORE_OK);CHECK_EQ(notice.kind,CORE_BATTLE_NOTICE_PHASE);CHECK_EQ(notice.value,2);
+    CHECK_EQ(core_acknowledge_battle_notice(w,notice.sequence),CORE_OK);
+    CHECK_EQ(core_get_battle_notice(w,&notice,sizeof(notice)),CORE_OK);CHECK_EQ(notice.value,3);
+    battle_damage_dragon(w,5000);
+    CHECK_EQ(core_get_battle_notice(w,&notice,sizeof(notice)),CORE_OK);CHECK_EQ(notice.kind,CORE_BATTLE_NOTICE_DEFEATED);
+    CHECK_EQ(core_acknowledge_battle_notice(w,notice.sequence),CORE_OK);
+    CHECK_EQ(core_get_battle_notice(w,&notice,sizeof(notice)),CORE_ERR_NOT_FOUND);
+    CHECK_EQ(core_save(w,"battle_notices.sav"),CORE_OK);
+    for(int cycle=0;cycle<100;cycle++) {
+        World *copy=NULL;int line=0;CHECK_EQ(core_load("battle_notices.sav",NULL,&copy,&line),CORE_OK);CHECK(copy);
+        CHECK_EQ(world_state_hash(copy),world_state_hash(w));
+        CHECK_EQ(core_get_battle_notice(copy,&notice,sizeof(notice)),CORE_ERR_NOT_FOUND);
+        CHECK_EQ(core_save(copy,"battle_notices.sav"),CORE_OK);core_destroy(copy);
+    }
+    core_destroy(w);remove("battle_notices.sav");remove("battle_notices.sav.bak");
+}
+void test_final_air_validation(void) {
+    World *w=fx_town_world(1311);CHECK(w);w->rank=4;world_keep(w)->hp=4600;
+    w->clock.tick=228*144+72;battle_tick(w);
+    CoreDragonRaidView *d=&w->battle.saved.dragon;int count=0;
+    for(int type=0;type<CORE_BLD_COUNT;type++) if(core_building_can_hit_air(type)) {
+        Building *b=fx_town_building(w,type,count);CHECK(b);
+        d->x_milli=(b->x+b->w)*1000+500;d->y_milli=b->y*1000+500;
+        CHECK_EQ(core_battle_attack(w,CORE_BATTLE_BUILDING,b->id,CORE_BATTLE_DRAGON,CORE_DRAGON_ENTITY_ID),CORE_ERR_REJECTED);
+        fx_town_worker(w,b,w->villagers[0]);
+        CHECK_EQ(core_battle_attack(w,CORE_BATTLE_BUILDING,b->id,CORE_BATTLE_DRAGON,CORE_DRAGON_ENTITY_ID),CORE_OK);
+        CHECK_EQ(core_battle_attack(w,CORE_BATTLE_BUILDING,b->id,CORE_BATTLE_DRAGON,CORE_DRAGON_ENTITY_ID),CORE_ERR_REJECTED);
+        count++;
+    }
+    CHECK_EQ(count,6);CHECK(!core_building_can_hit_air(CORE_BLD_KEEP));CHECK(!core_building_can_hit_air(CORE_BLD_MAGE_TOWER));
+    d->x_milli=w->keep_x*1000+500;d->y_milli=w->keep_y*1000+500;
+    CHECK_EQ(core_battle_attack(w,CORE_BATTLE_BUILDING,world_keep(w)->id,CORE_BATTLE_DRAGON,CORE_DRAGON_ENTITY_ID),CORE_ERR_REJECTED);
+    CHECK_EQ(core_battle_attack(w,CORE_BATTLE_RESIDENT,w->villagers[0]->id,CORE_BATTLE_DRAGON,CORE_DRAGON_ENTITY_ID),CORE_ERR_REJECTED);
+    int written=0;CoreBattleShotView shots[128];CHECK_EQ(core_copy_battle_shots(w,shots,128,&written),CORE_OK);CHECK_EQ(written,6);
+    core_destroy(w);
+}
+void test_final_skill_timing(void) {
+    for(int difficulty=0;difficulty<3;difficulty++) {
+        World *w=fx_town_world(1312);CHECK(w);w->difficulty=difficulty;battle_init(w);
+        w->rank=4;world_keep(w)->hp=4600;w->clock.tick=228*144+72;battle_tick(w);
+        CoreDragonRaidView *d=&w->battle.saved.dragon;d->arrived=1;d->x_milli=w->keep_x*1000+4000;d->y_milli=w->keep_y*1000+500;
+        for(int i=0;i<4;i++)w->battle.saved.dragon_cooldowns[i]=200000;
+        w->battle.saved.dragon_cooldowns[CORE_DRAGON_SHOCK]=0;
+        battle_minutes(w,7);CHECK_EQ(world_keep(w)->hp,4600);
+        CHECK_EQ(d->action,CORE_DRAGON_SHOCK);CHECK_EQ(d->windup_remaining_milli,1000);
+        CHECK_EQ(core_battle_advance(w,1000),CORE_OK);CHECK_EQ(world_keep(w)->hp,4600-((int[]){38,45,56}[difficulty]));
+        CHECK_EQ(d->impact_serial,1);CHECK_EQ(d->action_stage,3);
+        core_destroy(w);
+    }
+}
+
+void test_final_battle_checkpoints(void) {
+    World *w=fx_town_world(1313);CHECK(w);w->rank=4;world_keep(w)->hp=4600;
+    w->clock.tick=228*144+72;battle_tick(w);
+    CoreDragonRaidView *d=&w->battle.saved.dragon;
+    for(int state=0;state<4;state++) {
+        if(state==1){d->action=CORE_DRAGON_BREATH;d->action_stage=1;d->windup_remaining_milli=37000;}
+        if(state==2)battle_damage_dragon(w,d->hp-1);
+        if(state==3)battle_damage_dragon(w,1);
+        for(int cycle=0;cycle<100;cycle++) {
+            CHECK_EQ(core_save(w,"battle_checkpoint.sav"),CORE_OK);
+            World *copy=NULL;int line=0;CHECK_EQ(core_load("battle_checkpoint.sav",NULL,&copy,&line),CORE_OK);CHECK(copy);
+            CHECK_EQ(world_state_hash(w),world_state_hash(copy));CHECK_EQ(core_validate(copy),0);
+            core_destroy(copy);
+        }
+    }
+    core_destroy(w);remove("battle_checkpoint.sav");remove("battle_checkpoint.sav.bak");
 }

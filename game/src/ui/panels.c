@@ -286,13 +286,15 @@ static void build_bar(GameApp *a) {
 }
 static void inspector(GameApp *a) {
     float x = GetScreenWidth() - 340.0f, y = 145, width = 326;
+    float battle_height = game_battle_header_height(a);
+    y += battle_height;
     GameUi *u = &a->ui;
     GameSession *s = &a->session;
     CoreBuildingView *b = game_building(s, a->selected_building);
     CoreVillagerView *v = game_villager(s, a->selected_villager);
     int blocked = u->input_blocked;
-    Rectangle viewport = rect(x - 6, 135, 346, GetScreenHeight() - 388.0f);
-    ui_box(rect(x - 6, 135, 346, GetScreenHeight() - 388.0f), UI_PANEL);
+    Rectangle viewport = rect(x - 6, 135 + battle_height, 346, GetScreenHeight() - 388.0f - battle_height);
+    ui_box(viewport, UI_PANEL);
     if (CheckCollisionPointRec(GetMousePosition(), viewport)) {
         a->inspector_scroll -= (int)(GetMouseWheelMove() * 50);
         if (a->inspector_scroll < 0)
@@ -708,7 +710,7 @@ static void graphics(GameApp *a) {
         char label[96];
         int shadows = items[i].value == &g->gfx_shadows;
         int mode = items[i].value == &g->gfx_enhanced;
-        int enabled = g->gfx_enhanced || mode || items[i].value == &g->show_fps;
+        int enabled = g->gfx_enhanced || mode || items[i].value == &g->show_fps || items[i].value == &g->gfx_weather;
         static const char *const shadow_levels[] = {u8"꺼짐", u8"간단", u8"자세히"};
         (void)snprintf(label, sizeof(label), u8"%s: %s", items[i].name,
                        shadows           ? shadow_levels[*items[i].value % 3]
@@ -724,7 +726,7 @@ static void graphics(GameApp *a) {
     }
     y += 6 * 50.0f + 10;
     ui_wrap(&a->ui, rect(x, y, w, b.y + b.height - y - 16), UI_MUTED,
-            u8"클래식에서는 안개·조명 등 환경 효과를 사용할 수 없습니다.\n"
+            u8"클래식에도 기본 밤·비·눈이 표시됩니다. 안개·고급 조명은 제한합니다.\n"
             u8"낮음·보통·높음 또는 추가 그래픽 사용으로 효과 설정을 켭니다.");
 }
 static float scroll_start(GameApp *a, Rectangle b, int rows, float height) {
@@ -1187,6 +1189,12 @@ static void ledger(GameApp *a) {
     int i, r = a->category % CORE_RES_COUNT;
     float y = b.y + 84;
     GameUi *u = &a->ui;
+    if (ui_button(u, rect(b.x + b.width - 270, b.y + 28, 170, 30), u8"습격·전리품 기록", 1, 0, NULL)) {
+        a->battle.automatic = 0;
+        a->battle.tab = 1;
+        a->battle.report.raid_id = 0;
+        game_app_open(a, PANEL_BATTLE);
+    }
     (void)core_get_ledger(a->session.world, &l);
     for (i = 0; i < CORE_RES_COUNT; i++) {
         int resource = core_expansion_display_resource(i);
@@ -1265,6 +1273,7 @@ void game_render_interface(GameApp *a) {
     if (a->in_game) {
         a->ui.input_blocked = a->panel != PANEL_NONE || a->raid_alert_id;
         hud(a);
+        game_battle_hud(a);
         a->ui.input_blocked = a->panel != PANEL_NONE || a->raid_alert_id;
         build_bar(a);
         inspector(a);
@@ -1303,6 +1312,9 @@ void game_render_interface(GameApp *a) {
         break;
     case PANEL_ACHIEVEMENTS:
         game_achievements_panel(a);
+        break;
+    case PANEL_BATTLE:
+        game_battle_panel(a);
         break;
     case PANEL_RANK:
         rank_panel(a);
@@ -1409,7 +1421,7 @@ void game_render_interface(GameApp *a) {
             }
         }
     }
-    if (a->panel != PANEL_TEST_TOOLS)
+    if (a->panel != PANEL_TEST_TOOLS && a->panel != PANEL_BATTLE)
         game_raid_alert(a);
     game_placement_tooltip(a);
     /* 그래픽 설정의 FPS 표시: 화면 오른쪽 위, HUD 바로 아래. */

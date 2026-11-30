@@ -103,6 +103,32 @@ void game_context_cards(GameApp *a) {
     core_expansion_events(s->world, &layers);
     ContextCard cards[3];
     int count = 0;
+    if (s->dragon.state == CORE_DRAGON_ACTIVE)
+        card(cards, &count, u8"최종 결전 · 대공탑은 드래곤, 군사·성벽은 지상 와이번에 대응하세요.",
+             0, PANEL_BATTLE, UI_BAD);
+    else if (s->dragon.state == CORE_DRAGON_ANNOUNCED && (s->dragon.warning_mask & 0x38))
+        card(cards, &count, u8"고룡 결전이 임박했습니다. 영주관 수리·대공 사수·지상 방어를 점검하세요.",
+             0, PANEL_BATTLE, UI_BAD);
+    if (s->summary.rank_ready) {
+        char text[192];
+        snprintf(text, sizeof(text), u8"승급 가능 · %s · 클릭하여 승급 조건을 확인하세요.",
+                 core_expansion_rank_name(s->summary.rank + 1));
+        card(cards, &count, text, 0, PANEL_RANK, UI_GOOD);
+    } else if (s->summary.promotion_state) {
+        char text[160];
+        snprintf(text, sizeof(text), u8"영지 승급 중 · %d%% · 클릭하여 진행을 확인하세요.",
+                 (144 - s->summary.promotion_remaining) * 100 / 144);
+        card(cards, &count, text, 0, PANEL_RANK, UI_GOLD);
+    }
+    CoreAchievementView entries[CORE_ACHIEVEMENT_COUNT];
+    int n = 0;
+    core_achievement_list(s->world, entries, CORE_ACHIEVEMENT_COUNT, &n);
+    for (int i = 0; i < n; i++)
+        if (entries[i].state == CORE_ACHIEVEMENT_READY) {
+            card(cards, &count, u8"달성한 업적이 있습니다. 업적 창에서 보상을 받으세요.", 0,
+                 PANEL_ACHIEVEMENTS, UI_GOOD);
+            break;
+        }
     int medical = 0, qualified = 0, staffed = 0, blocked = 0;
     for (int i = 0; i < s->building_count; i++) {
         CoreBuildingView *b = &s->buildings[i];
@@ -178,18 +204,9 @@ void game_context_cards(GameApp *a) {
     if (blocked)
         card(cards, &count, u8"시설 운영이 막혔습니다. 입구·연결 도로와 작업 조건을 확인하세요.", blocked,
              PANEL_NONE, UI_GOLD);
-    CoreAchievementView entries[CORE_ACHIEVEMENT_COUNT];
-    int n = 0;
-    core_achievement_list(s->world, entries, CORE_ACHIEVEMENT_COUNT, &n);
-    for (int i = 0; i < n; i++)
-        if (entries[i].state == CORE_ACHIEVEMENT_READY) {
-            card(cards, &count, u8"달성한 업적이 있습니다. 업적 창에서 보상을 받으세요.", 0,
-                 PANEL_ACHIEVEMENTS, UI_GOOD);
-            break;
-        }
     float old = a->ui.font_size;
     a->ui.font_size = 16;
-    float y = 142, width = fminf(390, GetScreenWidth() * .36f);
+    float y = 142 + game_battle_header_height(a), width = fminf(390, GetScreenWidth() * .36f);
     if (width < 320)
         width = 320;
     for (int i = 0; i < count; i++) {
@@ -216,6 +233,10 @@ void game_context_cards(GameApp *a) {
                 a->build_scroll = 0;
                 if (s->summary.rank >= 1)
                     a->build_type = CORE_BLD_HEALER;
+            }
+            if (c->panel == PANEL_BATTLE) {
+                a->battle.automatic = 0;
+                a->battle.tab = 0;
             }
             if (c->panel)
                 game_app_open(a, (GamePanel)c->panel);

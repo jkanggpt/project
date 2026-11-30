@@ -39,6 +39,7 @@ void battle_loot(CoreWorld *w, int origin, int entity_id, int raid_id, int x, in
         if (accepted)
             (void)expansion_bank_add(w, r, accepted * 1000, ledger);
         s->storage[r] += pending;
+        if(ledger==CORE_LEDGER_PRODUCTION) s->storage_production[r]+=pending;
         event.amounts[r] = amount;
         event.stored[r] = pending;
         any = 1;
@@ -78,6 +79,11 @@ CORE_API int32_t core_get_loot_storage(const CoreWorld *w, CoreLootStorageView *
         return CORE_ERR_BUFFER_TOO_SMALL;
     out->struct_size = sizeof(*out);
     memcpy(out->amounts, w->battle.saved.storage, sizeof(out->amounts));
+    int room=4096;out->nominal_total=0;
+    for(int r=0;r<CORE_RES_COUNT;r++) {
+        int n=out->amounts[r]<999?out->amounts[r]:999;if(n>room)n=room;
+        out->nominal[r]=n;out->overflow[r]=out->amounts[r]-n;room-=n;out->nominal_total+=n;
+    }
     return CORE_OK;
 }
 CORE_API int32_t core_claim_loot_storage(CoreWorld *w) {
@@ -95,7 +101,10 @@ CORE_API int32_t core_claim_loot_storage(CoreWorld *w) {
         if (amount > INT32_MAX / 1000)
             amount = INT32_MAX / 1000;
         if (amount > 0) {
-            (void)expansion_bank_add(w, r, amount * 1000, CORE_LEDGER_RAID);
+            int production=w->battle.saved.storage_production[r];if(production>amount)production=amount;
+            if(production) (void)expansion_bank_add(w,r,production*1000,CORE_LEDGER_PRODUCTION);
+            if(amount>production) (void)expansion_bank_add(w,r,(amount-production)*1000,CORE_LEDGER_RAID);
+            w->battle.saved.storage_production[r]-=production;
             w->battle.saved.storage[r] -= amount;
             moved = 1;
         }

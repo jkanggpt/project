@@ -111,7 +111,7 @@ void game_settings_graphics_preset(GameSettings *s, int preset) {
     s->gfx_enhanced = enhanced;
     s->gfx_lights = enhanced;
     s->gfx_cursor_light = enhanced;
-    s->gfx_weather = enhanced;
+    s->gfx_weather = 1;
     s->gfx_shadows = high ? 2 : medium;
     s->gfx_water = medium;
     s->gfx_smoke = medium;
@@ -160,7 +160,7 @@ int game_settings_load(GameSettings *s, const char *path) {
     game_settings_default(s);
     if (!file)
         return 0;
-    int graphics_seen = 0;
+    int graphics_seen = 0,weather_policy=0;
     while (fgets(line, sizeof(line), file)) {
         if (sscanf(line, "%63[^=]=%f %c", key, &value, &extra) != 2 || !isfinite(value))
             continue;
@@ -169,6 +169,7 @@ int game_settings_load(GameSettings *s, const char *path) {
                 *graphics_field(s, i) = (int)value;
                 graphics_seen |= i != 9;
             }
+        if(strcmp(key,"basic_weather_policy")==0 && value==1)weather_policy=1;
         if (strcmp(key, "master") == 0 && value >= 0 && value <= 1)
             s->master_volume = value;
         else if (strcmp(key, "sfx") == 0 && value >= 0 && value <= 1)
@@ -183,9 +184,9 @@ int game_settings_load(GameSettings *s, const char *path) {
             s->low_effects = (int)value;
     }
     fclose(file);
-    /* 클래식은 효과를 허용하지 않습니다. 예전 설정의 개별 효과도 모드 선택 전에는 켜지지 않습니다. */
-    if (!graphics_seen || !s->gfx_enhanced)
-        game_settings_graphics_preset(s, 0);
+    /* 클래식의 기본 밤·날씨는 허용하고 고급 효과만 제한합니다. */
+    if (!graphics_seen) game_settings_graphics_preset(s, 0);
+    else if (!s->gfx_enhanced) {int weather=weather_policy?s->gfx_weather:1;game_settings_graphics_preset(s,0);s->gfx_weather=weather;}
     return 1;
 }
 int game_settings_save(const GameSettings *s, const char *path) {
@@ -200,6 +201,7 @@ int game_settings_save(const GameSettings *s, const char *path) {
     ok = fprintf(file, "master=%.3f\nsfx=%.3f\nfullscreen=%d\nedge_scroll=%d\nui_scale=%d\nlow_effects=%d\n",
                  (double)s->master_volume, (double)s->sfx_volume, s->fullscreen, s->edge_scroll, s->ui_scale,
                  s->low_effects) > 0;
+    if(ok)ok=fprintf(file,"basic_weather_policy=1\n")>0;
     GameSettings copy = *s;
     for (int i = 0; ok && i < GRAPHICS_KEYS; i++)
         ok = fprintf(file, "%s=%d\n", graphics_keys[i], *graphics_field(&copy, i)) > 0;

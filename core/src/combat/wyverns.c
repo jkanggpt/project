@@ -106,6 +106,10 @@ static int target_path(World *w, CoreWyvernView *v) {
 static int spawn_at(World *w, CoreWyvernView *v, int x, int y) {
     if (!walkable(w, x, y) || w->grid.occupant[grid_index(&w->grid, x, y)])
         return 0;
+    for(int i=0;i<w->battle.saved.dragon.wyvern_total;i++) {
+        const CoreWyvernView *other=&w->battle.saved.wyverns[i];
+        if(other->alive && other->x_milli/1000==x && other->y_milli/1000==y) return 0;
+    }
     v->x_milli = x * 1000 + 500;
     v->y_milli = y * 1000 + 500;
     return target_path(w, v);
@@ -113,7 +117,7 @@ static int spawn_at(World *w, CoreWyvernView *v, int x, int y) {
 void battle_wyverns_spawn(World *w) {
     BattleSaved *s = &w->battle.saved;
     CoreDragonRaidView *d = &s->dragon;
-    if (d->state != CORE_DRAGON_ACTIVE)
+    if (d->state != CORE_DRAGON_ACTIVE || s->spawn_retry_milli>0)
         return;
     while (d->wyvern_pending > 0 && d->wyvern_alive < d->wyvern_limit &&
            d->wyvern_total < d->wyvern_total_limit) {
@@ -122,20 +126,28 @@ void battle_wyverns_spawn(World *w) {
         candidate.max_hp = candidate.hp = (int[]){160, 220, 300}[w->difficulty];
         candidate.alive = 1;
         candidate.sweep_cooldown_milli = 180000;
-        int found = 0, cx = d->x_milli / 1000, cy = d->y_milli / 1000;
-        for (int radius = 4; radius <= 9 && !found; radius++)
-            for (int y = cy - radius; y <= cy + radius && !found; y++)
-                for (int x = cx - radius; x <= cx + radius && !found; x++)
-                    if (exp_dist(x, y, cx, cy) == radius)
-                        found = spawn_at(w, &candidate, x, y);
-        if (!found)
-            for (int p = 0; p < w->grid.width * w->grid.height && !found; p++) {
-                int x = p % w->grid.width, y = p / w->grid.width;
-                if (x == 0 || y == 0 || x == w->grid.width - 1 || y == w->grid.height - 1)
-                    found = spawn_at(w, &candidate, x, y);
+        int found=0,cx=d->x_milli/1000,cy=d->y_milli/1000;
+        int perimeter=2*w->grid.width+2*w->grid.height-4,total=361+perimeter;
+        /* 고립 지형에서도 한 슬라이스의 경로 탐색 횟수를 제한합니다. 예약은 삭제하지 않습니다. */
+        for(int scanned=0,attempt=0;scanned<total && attempt<16 && !found;scanned++) {
+            int p=s->spawn_cursor++%total,x,y;
+            if(p<361) {
+                x=cx+p%19-9;y=cy+p/19-9;
+                int radius2=(x-cx)*(x-cx)+(y-cy)*(y-cy);
+                if(radius2<16||radius2>81)continue;
+            } else {
+                p-=361;
+                if(p<w->grid.width){x=p;y=0;}
+                else if((p-=w->grid.width)<w->grid.height-1){x=w->grid.width-1;y=p+1;}
+                else if((p-=w->grid.height-1)<w->grid.width-1){x=w->grid.width-2-p;y=w->grid.height-1;}
+                else {p-=w->grid.width-1;x=0;y=w->grid.height-2-p;}
             }
-        if (!found)
-            return; /* 빈 자리 없음: 예약 수를 보존하고 다음 슬라이스에 다시 찾습니다. */
+            if(!walkable(w,x,y))continue;
+            attempt++;
+            found=spawn_at(w,&candidate,x,y);
+        }
+        s->spawn_cursor%=total;
+        if(!found){s->spawn_retry_milli=10000;return;}
         s->wyverns[d->wyvern_total] = candidate;
         d->wyvern_total++;
         d->wyvern_alive++;
@@ -157,6 +169,7 @@ void battle_damage_wyvern(CoreWorld *w, int id, int damage) {
         v->killed = 1;
         w->battle.saved.dragon.wyvern_alive--;
         w->battle.saved.wyvern_kills++;
+        w->stats.enemies_killed++;
         int amounts[CORE_RES_COUNT] = {0};
         amounts[CORE_RES_GOLD] = (int[]){3, 4, 6}[w->difficulty];
         battle_loot(w, CORE_LOOT_WYVERN, id, 0, v->x_milli, v->y_milli, amounts, CORE_LEDGER_RAID, 0);
@@ -174,6 +187,7 @@ static int in_range(World *w, const CoreWyvernView *v) {
     return dx * dx + dy * dy <= 1000000;
 }
 void battle_wyverns_step(World *w, int elapsed) {
+    w->battle.saved.spawn_retry_milli=exp_clamp(w->battle.saved.spawn_retry_milli-elapsed,0,10000);
     for (int i = 0; i < w->battle.saved.dragon.wyvern_total; i++) {
         CoreWyvernView *v = &w->battle.saved.wyverns[i];
         if (!v->alive) continue;
@@ -194,18 +208,18 @@ void battle_wyverns_step(World *w, int elapsed) {
             continue;
         }
         if (!v->sweep_cooldown_milli) {
-            int hit = 0;
-            for (int j = w->villager_count - 1; j >= 0 && hit < 2; j--) {
-                Villager *person = w->villagers[j];
-                if (person->inside_building || !person->workplace ||
-                    !expansion_military(person->workplace->type)) continue;
-                double dx = (double)person->current_x_milli - v->x_milli;
-                double dy = (double)person->current_y_milli - v->y_milli;
-                if (dx * dx + dy * dy <= 1000000) {
-                    battle_damage_person(w, person->id, ((int[]){10, 13, 17}[w->difficulty] * 70 + 50) / 100,
-                                           v->id);
-                    hit++;
+            int hit=0,previous_id=0;
+            for(int strike=0;strike<2;strike++) {
+                Villager *nearest=NULL;double best=1000001;
+                for(int j=0;j<w->villager_count;j++) {
+                    Villager *person=w->villagers[j];
+                    if(person->id==previous_id || person->inside_building || person->health<=0 || !person->workplace || !expansion_military(person->workplace->type))continue;
+                    double dx=(double)person->current_x_milli-v->x_milli,dy=(double)person->current_y_milli-v->y_milli,distance2=dx*dx+dy*dy;
+                    if(distance2<=1000000 && (distance2<best || (distance2==best && (!nearest || person->id<nearest->id)))){best=distance2;nearest=person;}
                 }
+                if(!nearest)break;
+                previous_id=nearest->id;
+                battle_damage_person(w,nearest->id,((int[]){10,13,17}[w->difficulty]*70+50)/100,v->id);hit++;
             }
             if (hit) {
                 v->sweep_cooldown_milli = 180000;

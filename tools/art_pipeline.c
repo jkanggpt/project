@@ -98,6 +98,10 @@ int main(int argc, char **argv) {
             wildlife_only = 3;
         else if (!strcmp(option, "--stage") && !strcmp(value, "boats"))
             wildlife_only = 4;
+        else if (!strcmp(option, "--stage") && !strcmp(value, "curved"))
+            wildlife_only = 7;
+        else if (!strcmp(option, "--stage") && !strcmp(value, "boss"))
+            wildlife_only = 6;
         else if (!strcmp(option, "--stage") && !strcmp(value, "work"))
             wildlife_only = 5;
         else {
@@ -134,6 +138,17 @@ int main(int argc, char **argv) {
                  stage(art_stage_interface, "--manor", settlement) ||
                  stage(art_stage_services, art_input("services"), settlement) ||
                  stage(art_stage_production, art_input("production"), settlement);
+    if (wildlife_only == 7) {
+        failed = art_curved_shore(art_input("nature"), settlement);
+        game_arguments_free(&args);
+        return failed;
+    }
+    if (wildlife_only == 6) {
+        failed = art_boss(art_input("boss"), settlement);
+        game_arguments_free(&args);
+        return failed;
+    }
+    if (!failed && !wildlife_only) failed = art_boss(art_input("boss"), settlement) || art_curved_shore(art_input("nature"), settlement);
     if (wildlife_only == 5)
         failed = art_work_effects(art_input("work_effects"), settlement);
     if (!failed && wildlife_only != 5)

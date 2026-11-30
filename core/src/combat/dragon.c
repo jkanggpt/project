@@ -18,7 +18,7 @@ static int scaled_damage(const World *w, int damage) {
 }
 CORE_API int32_t core_building_can_hit_air(int32_t type) {
     return type == CORE_BLD_WATCHTOWER || type == CORE_BLD_TOWER || type == CORE_BLD_CROSSBOW_TOWER ||
-           type == CORE_BLD_CANNON_TOWER || type == CORE_BLD_MAGE_TOWER || type == CORE_BLD_ARCANE_TOWER;
+           type == CORE_BLD_CANNON_TOWER || type == CORE_BLD_OUTPOST || type == CORE_BLD_ARCANE_TOWER;
 }
 CORE_API int32_t core_person_combat(const CoreVillagerView *v, int32_t type, CorePersonCombatView *out,
                                     int32_t size) {
@@ -132,6 +132,7 @@ static void finish(World *w, int defeated) {
     if (!defeated)
         return;
     if (!d->reward_committed) {
+        w->stats.enemies_killed++;
         d->heart_owned = d->medal_owned = d->reward_committed = d->loot_created = 1;
         Building *keep = world_keep(w);
         d->win_keep_hp_pct = keep->hp * 100 / world_keep_max_hp(w->rank);
@@ -145,6 +146,7 @@ static void finish(World *w, int defeated) {
     d->grace_until_tick = w->clock.tick + 144;
     w->expansion->next_raid_tick = d->grace_until_tick + 144;
     events_push_raid(&w->events, CORE_EVT_DRAGON_DEFEATED, d->win_keep_hp_pct, 500, 200, 1);
+    battle_notify(w, CORE_BATTLE_NOTICE_DEFEATED, 1);
     achievement_refresh(w);
 }
 void battle_damage_dragon(CoreWorld *w, int damage) {
@@ -166,6 +168,7 @@ void battle_damage_dragon(CoreWorld *w, int damage) {
             d->action_stage = d->windup_remaining_milli = 0;
             d->wyvern_pending += (int[]){1, 2, 4}[w->difficulty];
             events_push_raid(&w->events, CORE_EVT_DRAGON_PHASE, phase, d->hp, d->max_hp, 0);
+            battle_notify(w, CORE_BATTLE_NOTICE_PHASE, phase);
         }
     }
     if (!d->hp)
@@ -188,6 +191,7 @@ static void spawn(World *w) {
     if (d->spawn_direction == CORE_DIR_WEST) d->x_milli = 500;
     w->expansion->alarm = 1;
     events_push_raid(&w->events, CORE_EVT_DRAGON_SPAWNED, d->spawn_direction, d->hp, d->x_milli, d->y_milli);
+    battle_notify(w, CORE_BATTLE_NOTICE_SPAWN, d->spawn_direction);
 }
 static int cooldown(int phase, int action) {
     static const int intervals[3][4] = {{75, 200, 230, 220}, {65, 180, 230, 220}, {55, 160, 230, 220}};
@@ -332,7 +336,7 @@ CORE_API int32_t core_battle_attack(CoreWorld *w, int32_t source_kind, int32_t s
     if (building && core_expansion_fire(w, building->id) != CORE_OK)
         return CORE_ERR_REJECTED;
     *ready = interval * 1000;
-    int duration = source_kind == CORE_BATTLE_RESIDENT ? 4800 : 1000 + (int)(distance(x, y, tx, ty) / 4);
+    int duration = source_kind == CORE_BATTLE_RESIDENT ? 2400 : 1000 + (int)(distance(x, y, tx, ty) / 4);
     *shot = (CoreBattleShotView){s->next_shot_id++, source_kind, source_id, target_kind, target_id, damage,
                                 x, y, tx, ty, duration, duration};
     events_push_raid(&w->events, CORE_EVT_BATTLE_SHOT, shot->id, source_kind, source_id, target_kind);
@@ -353,7 +357,7 @@ static void advance(World *w, int elapsed) {
                 step = s->shots[i].remaining_milli;
         if (step < 1) step = 1;
         elapsed -= step;
-        d->elapsed_milli += step;
+        d->elapsed_milli = d->elapsed_milli > INT32_MAX - step ? INT32_MAX : d->elapsed_milli + step;
         for (int i = 0; i < w->building_count; i++)
             w->buildings[i]->battle_cooldown_milli = remaining(w->buildings[i]->battle_cooldown_milli, step);
         for (int i = 0; i < w->villager_count; i++)
@@ -397,7 +401,17 @@ static void advance(World *w, int elapsed) {
                 CoreBattleShotView hit = *shot;
                 memset(shot, 0, sizeof(*shot));
                 if (hit.target_kind == CORE_BATTLE_DRAGON) battle_damage_dragon(w, hit.damage);
-                else battle_damage_wyvern(w, hit.target_id, hit.damage);
+                else {
+                    int valid = 1, index = hit.target_id - 0x40000001;
+                    if (hit.source_kind == CORE_BATTLE_RESIDENT) {
+                        Villager *v = entity_find_villager(w, hit.source_id);
+                        valid = v && !v->inside_building && v->health > 0 && index >= 0 &&
+                                index < CORE_MAX_WYVERNS &&
+                                distance(v->current_x_milli, v->current_y_milli,
+                                         s->wyverns[index].x_milli, s->wyverns[index].y_milli) <= 1000;
+                    }
+                    if (valid) battle_damage_wyvern(w, hit.target_id, hit.damage);
+                }
             }
         }
         if (d->state == CORE_DRAGON_ACTIVE) {
@@ -440,6 +454,7 @@ void battle_tick(CoreWorld *w) {
             }
             events_push_raid(&w->events, CORE_EVT_DRAGON_WARNING, i + 1, DRAGON_SPAWN_TICK - w->clock.tick,
                              0, 0);
+            battle_notify(w, CORE_BATTLE_NOTICE_WARNING, i + 1);
         }
     if (w->clock.tick >= DRAGON_SPAWN_TICK && d->state < CORE_DRAGON_ACTIVE &&
         w->outcome != CORE_OUTCOME_LOST)

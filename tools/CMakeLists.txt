@@ -53,7 +53,7 @@ if(TARGET raylib)
 endif()
 
 if(TARGET raylib)
-  target_sources(castle_art_pipeline PRIVATE art/carried_lights.c art/work_effects.c)
+  target_sources(castle_art_pipeline PRIVATE art/carried_lights.c art/work_effects.c art/boss.c art/curved_shore.c)
   add_executable(castle_carried_art carried_lights_main.c art/carried_lights.c art/trace.c)
   target_link_libraries(castle_carried_art PRIVATE castle_frontend raylib castle_warnings)
   add_executable(castle_carried_test lighting_lab/carried_lights_test.c ../game/src/render/carried_lights.c)

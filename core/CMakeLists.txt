@@ -71,6 +71,7 @@ set(CASTLE_CORE_SOURCES
   src/combat/dragon.c
   src/combat/wyverns.c
   src/combat/loot.c
+  src/combat/battle_notices.c
   src/persistence/battle_state.c
   src/common/tutorial.c
   src/common/validate.c

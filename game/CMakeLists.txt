@@ -1,5 +1,5 @@
 # 화면과 분리된 C 실행 계층은 그래픽 라이브러리 없이도 테스트합니다.
-add_library(castle_frontend STATIC src/runtime/path.c src/runtime/session.c src/runtime/combat.c src/runtime/storage.c src/render/sprite_layout.c src/render/effects.c src/runtime/loop.c)
+add_library(castle_frontend STATIC src/runtime/path.c src/runtime/session.c src/runtime/combat.c src/runtime/storage.c src/render/sprite_layout.c src/render/effects.c src/runtime/loop.c src/render/sky.c)
 target_include_directories(castle_frontend PUBLIC src PRIVATE ${PROJECT_SOURCE_DIR}/core/src)
 target_link_libraries(castle_frontend PUBLIC castle_core_static PRIVATE castle_warnings)
 if(NOT WIN32)
@@ -49,10 +49,11 @@ if(CASTLE_BUILD_GAME)
   add_subdirectory("${PROJECT_SOURCE_DIR}/tools/lighting_lab/gpu" "${PROJECT_BINARY_DIR}/graphics_gpu")
   add_executable(castle_game src/main.c src/ui/widgets.c src/ui/panels.c src/render/world.c src/assets/loader.c src/ui/residents.c src/ui/services.c src/ui/facilities.c
     src/ui/main_menu.c src/ui/tutorial.c)
-  target_sources(castle_game PRIVATE src/render/gpu_bridge.c src/render/sky.c src/render/carried_lights.c src/render/scene_profiles.c
+  target_sources(castle_game PRIVATE src/render/gpu_bridge.c src/render/carried_lights.c src/render/scene_profiles.c
                                      src/review.c)
   target_sources(castle_game PRIVATE src/ui/test_tools.c)
   target_sources(castle_game PRIVATE src/ui/achievements.c src/render/work_effects.c)
+  target_sources(castle_game PRIVATE src/ui/battle.c src/render/dragon.c src/render/audit.c src/render/loot.c)
   set(CASTLE_GAME_OUTPUT_DIR "" CACHE PATH "실행 중인 게임과 분리할 선택적 검증 출력 폴더")
   if(CASTLE_GAME_OUTPUT_DIR)
     set_target_properties(castle_game PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CASTLE_GAME_OUTPUT_DIR}")
@@ -64,7 +65,7 @@ if(CASTLE_BUILD_GAME)
   endif()
   target_link_libraries(castle_game PRIVATE castle_asset_index)
   add_custom_target(castle_game_assets ALL
-    COMMAND ${CMAKE_COMMAND} -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/assets -DDESTINATION=$<TARGET_FILE_DIR:castle_game>/assets -DMANIFEST=${CASTLE_ASSET_MANIFEST} -P ${PROJECT_SOURCE_DIR}/cmake/CopyAssets.cmake)
+    COMMAND ${CMAKE_COMMAND} -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/assets -DDESTINATION=$<TARGET_FILE_DIR:castle_game>/assets -DMANIFEST=${CASTLE_ASSET_MANIFEST} -DLIST=${PROJECT_BINARY_DIR}/runtime-assets.txt -P ${PROJECT_SOURCE_DIR}/cmake/CopyAssets.cmake)
   add_dependencies(castle_game castle_game_assets)
   install(TARGETS castle_game RUNTIME DESTINATION . COMPONENT Runtime)
   foreach(asset IN LISTS CASTLE_RUNTIME_ASSET_PATHS)

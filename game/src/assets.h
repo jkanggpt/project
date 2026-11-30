@@ -37,6 +37,8 @@ typedef struct GameAssets {
     unsigned short material_by_texture[4096];
     Texture2D carried_lights, stationary_fires;
     Texture2D work_effects;
+    Texture2D curved_shores[2];
+    Texture2D dragon[3][3], wyvern, boss_fx, boss_tokens;
     Texture2D terrain, roads, snow, props, villagers, enemies, arrow, construction;
     Texture2D buildings[CORE_BLD_COUNT], resources[CORE_RES_COUNT];
     Texture2D turns[CORE_BLD_COUNT][4], status_icons, animals, biomes, animal_walk, wall_links;
@@ -52,7 +54,7 @@ typedef struct GameAssets {
     Rectangle greenhouse_sources[16];
     Rectangle windmill_preview_sources[4], irrigated_preview_sources[16];
     Rectangle boat_sources[2][4][4], net_sources[2][4][8];
-    Texture2D trees, manors[6], biome_edges, shores, road_tiles, animal_swim, animal_attack;
+    Texture2D trees, manors[6], biome_edges, road_tiles, animal_swim, animal_attack;
     Texture2D animal_variant_walk, animal_variant_attack, animal_variant_swim;
     Sound sounds[SND_COUNT];
     double last_sound[SND_COUNT];

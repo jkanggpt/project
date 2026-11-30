@@ -42,3 +42,7 @@ file(MAKE_DIRECTORY "${PROJECT_BINARY_DIR}/generated")
 file(WRITE "${PROJECT_BINARY_DIR}/generated/assets_index.h" "${CASTLE_ASSET_HEADER}")
 add_library(castle_asset_index INTERFACE)
 target_include_directories(castle_asset_index INTERFACE "${PROJECT_BINARY_DIR}/generated")
+
+# 복사 단계에서 큰 JSON을 파일마다 다시 해석하지 않도록 검증된 경로 목록을 발행합니다.
+string(REPLACE ";" "\n" CASTLE_ASSET_LINES "${CASTLE_RUNTIME_ASSET_PATHS}")
+file(WRITE "${PROJECT_BINARY_DIR}/runtime-assets.txt" "${CASTLE_ASSET_LINES}\n")

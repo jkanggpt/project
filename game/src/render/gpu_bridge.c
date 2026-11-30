@@ -404,6 +404,13 @@ int game_gpu_begin(GameApp *app) {
                                                                : 0;
     sky.intensity *= 1 - .72f * overcast;
     sky.ambient *= 1 - .18f * overcast;
+    if (!review_enabled) {
+        float base=game_light_multiplier(s->summary.minute_of_day+s->tick_minutes);
+        /* 재질 조명은 제곱근 응답과 접촉 차폐를 거칩니다. 비광원 지면의 밤/낮 비0.42에 맞춥니다. */
+        float dusk=(1-base)/.58f;
+        sky.ambient=base*base*(1+.60f*dusk);
+        sky.intensity*=base;
+    }
     int sun_enabled = sky.intensity > .002f;
     /* 그래픽 설정. 검수 장면은 사용자 설정과 관계없이 모든 효과를 켭니다. */
     const GameSettings *g = &app->settings;
@@ -543,7 +550,7 @@ static int sprite(Texture2D texture, Rectangle source, Rectangle destination, Co
     else if (texture.id == a->rocks.id)
         kind = GPU_MATERIAL_ROCK;
     else if (texture.id == a->biomes.id || texture.id == a->terrain.id || texture.id == a->snow.id ||
-             texture.id == a->biome_edges.id || texture.id == a->shores.id ||
+             texture.id == a->biome_edges.id || texture.id == a->curved_shores[0].id || texture.id == a->curved_shores[1].id ||
              texture.id == a->soil_markers.id) {
         int x = (int)floorf(destination.x / 16), y = (int)floorf(destination.y / 16),
             w = bridge.config.map_width;

@@ -10,6 +10,8 @@
 #include "ui/tutorial.h"
 #include "ui/test_tools.h"
 #include "realtime.h"
+#include "ui/battle.h"
+#include "loot.h"
 typedef enum GamePanel {
     PANEL_NONE,
     PANEL_TITLE,
@@ -30,7 +32,8 @@ typedef enum GamePanel {
     PANEL_OUTCOME,
     PANEL_CONFIRM,
     PANEL_TEST_TOOLS,
-    PANEL_GRAPHICS
+    PANEL_GRAPHICS,
+    PANEL_BATTLE
 } GamePanel;
 typedef struct GameNotice {
     char text[256];
@@ -70,6 +73,8 @@ typedef struct GameApp {
     unsigned char *decor_blocked;
     int decor_capacity;
     GameRealClock real_clock;
+    GameBattleUi battle;
+    GameLootState loot;
     /* 기능별 상태는 각자의 헤더에서 늘립니다 (이 구조체에 필드를 더하지 않아도 되게) */
     GameMenuState menu;         /* 메인 화면: ui/main_menu.h */
     GameTutorialState tutorial; /* 튜토리얼: ui/tutorial.h */

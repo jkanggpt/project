@@ -801,7 +801,7 @@ CORE_API int32_t core_get_run_stats(const CoreWorld *world, CoreRunStatsView *ou
     memset(out, 0, sizeof(*out));
     out->days = clock_day(&world->clock);
     out->peak_population = world->stats.peak_population;
-    out->raids_survived = world->threat.raids_done;
+    out->raids_survived = world->battle.saved.raids_survived;
     out->enemies_killed = world->stats.enemies_killed;
     out->villagers_died = world->stats.villagers_died;
     out->villagers_left = world->stats.villagers_left;

@@ -24,6 +24,15 @@ static void print_summary(CoreWorld *world) {
            s.day, s.population, s.permanent_population, s.average_happiness, s.rank, s.valid_roads,
            s.protected_area, s.protected_population, s.housing_capacity, s.water_served, s.outcome,
            rank.reason);
+    CoreDragonRaidView dragon;
+    core_get_dragon_raid(world,&dragon,sizeof(dragon));
+    int air=0,claims=0;
+    for(int j=0;j<world->building_count;j++) {
+        Building *b=world->buildings[j];
+        air+=b->state==CORE_BSTATE_ACTIVE && core_building_can_hit_air(b->type) && expansion_working_count(world,b)>0;
+    }
+    for(int j=0;j<CORE_ACHIEVEMENT_COUNT;j++)claims+=world->achievements.claimed[j]!=0;
+    printf("BATTLE,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n",s.day,s.rank,world_keep(world)->hp,world_keep_max_hp(s.rank),dragon.state,dragon.hp,dragon.max_hp,dragon.phase,world->battle.saved.wyvern_kills,air,claims,world->battle.saved.victory_recorded);
     printf("nature=%d disaster_day=%d alarm=%d\n", world->nature.event, world->expansion->disaster_day,
            world->expansion->alarm);
     for (i = 0; i < 15; i++)

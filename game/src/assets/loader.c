@@ -195,6 +195,15 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
     SetTextureFilter(a->font.texture, TEXTURE_FILTER_POINT);
     a->carried_lights = texture(a, dir, "lighting.carried");
     a->stationary_fires = texture(a, dir, "lighting.stationary");
+    static const char *const dragon_names[3] = {"red", "ancient", "black"};
+    static const char *const dragon_directions[3] = {"front", "side", "back"};
+    for (int skin = 0; skin < 3; skin++) for (int dirn = 0; dirn < 3; dirn++) {
+        snprintf(name, sizeof(name), "boss.dragon_%s_%s", dragon_names[skin], dragon_directions[dirn]);
+        a->dragon[skin][dirn] = texture(a, dir, name);
+    }
+    a->wyvern = texture(a, dir, "boss.wyvern");
+    a->boss_fx = texture(a, dir, "boss.effects");
+    a->boss_tokens = texture(a, dir, "boss.tokens");
     a->terrain = texture(a, dir, "terrain.terrain");
     a->roads = texture(a, dir, "roads.base");
     a->snow = texture(a, dir, "terrain.snow");
@@ -261,7 +270,7 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
     }
     a->trees = texture(a, dir, "terrain.trees");
     a->biome_edges = texture(a, dir, "terrain.biome_edges");
-    a->shores = texture(a, dir, "terrain.shores");
+    for(int page=0;page<2;page++){snprintf(name,sizeof(name),"terrain.curved_shores.%d",page);a->curved_shores[page]=texture(a,dir,name);}
     a->road_tiles = texture(a, dir, "roads.connections");
     a->animal_swim = texture(a, dir, "animals.swim");
     a->animal_attack = texture(a, dir, "animals.attack");
@@ -315,6 +324,11 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
     return a->missing == 0;
 }
 void game_assets_free(GameAssets *a) {
+    for(int page=0;page<2;page++) if(a->curved_shores[page].id) UnloadTexture(a->curved_shores[page]);
+    for (int skin=0;skin<3;skin++) for (int direction=0;direction<3;direction++) if(a->dragon[skin][direction].id) UnloadTexture(a->dragon[skin][direction]);
+    if(a->wyvern.id) UnloadTexture(a->wyvern);
+    if(a->boss_fx.id) UnloadTexture(a->boss_fx);
+    if(a->boss_tokens.id) UnloadTexture(a->boss_tokens);
     if (a->work_effects.id)
         UnloadTexture(a->work_effects);
     if (a->carried_lights.id)
@@ -376,8 +390,6 @@ void game_assets_free(GameAssets *a) {
         UnloadTexture(a->trees);
     if (a->biome_edges.id)
         UnloadTexture(a->biome_edges);
-    if (a->shores.id)
-        UnloadTexture(a->shores);
     if (a->road_tiles.id)
         UnloadTexture(a->road_tiles);
     if (a->animal_swim.id)

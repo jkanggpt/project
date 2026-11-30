@@ -1,5 +1,7 @@
 /* render.c — 픽셀 지도·주민·건물·전투와 카메라·건설 입력 */
 #include "app.h"
+#include "shoreline.h"
+#include "sky.h"
 #include "format.h"
 #include "gpu_bridge.h"
 #include "carried_lights.h"
@@ -292,31 +294,25 @@ static void terrain(GameApp *a) {
                         if (masks[b])
                             sprite(a->assets.biome_edges, (Rectangle){masks[b] * 64.0f, b * 64.0f, 64, 64},
                                    dest, tint);
-                    if (s->terrain[i] == CORE_TERRAIN_WATER)
-                        for (int corner = 0; corner < 4; corner++) {
-                            int right = corner == 1 || corner == 2, lower = corner >= 2;
-                            int hx = right ? 1 : -1, vy = lower ? 1 : -1;
-                            int nx[3] = {x + hx, x, x + hx}, ny[3] = {y, y + vy, y + vy};
-                            int neighbors[3] = {-1, -1, -1};
-                            for (int k = 0; k < 3; k++)
-                                if (nx[k] >= 0 && ny[k] >= 0 && nx[k] < w && ny[k] < h) {
-                                    int neighbor = ny[k] * w + nx[k];
-                                    if (s->terrain[neighbor] != CORE_TERRAIN_WATER)
-                                        neighbors[k] = s->exp_tiles[neighbor].biome;
-                                }
-                            for (int b = 0; b < CORE_BIOME_COUNT; b++) {
-                                int mask = 0, place = 1, present = 0;
-                                for (int k = 0; k < 3; k++, place *= 3) {
-                                    mask += place * (neighbors[k] < 0 ? 0 : neighbors[k] == b ? 2 : 1);
-                                    present |= neighbors[k] == b;
-                                }
-                                if (present)
-                                    sprite(a->assets.shores,
-                                           (Rectangle){(variant * 27 + mask) * 32.0f,
-                                                       ((cold * 10 + b) * 4 + corner) * 32.0f, 32, 32},
-                                           (Rectangle){dest.x + right * 8, dest.y + lower * 8, 8, 8}, tint);
+                    if (s->terrain[i] == CORE_TERRAIN_WATER) {
+                        static const int nx8[8]={0,1,0,-1,1,1,-1,-1},ny8[8]={-1,0,1,0,-1,1,1,-1};
+                        int mask=0,materials[8];
+                        for(int d=0;d<8;d++) {int xx=x+nx8[d],yy=y+ny8[d];materials[d]=-1;
+                            if(xx>=0&&yy>=0&&xx<w&&yy<h&&s->terrain[yy*w+xx]!=CORE_TERRAIN_WATER){
+                                mask|=1<<d;int b=s->exp_tiles[yy*w+xx].biome;materials[d]=b<7?b:b==7?9:b-1;
                             }
                         }
+                        for(int corner=0;corner<4;corner++) {
+                            int shape=game_shore_shape(mask,corner);if(shape<0)continue;
+                            static const int dirs[4][3]={{3,0,7},{1,0,4},{1,2,5},{3,2,6}};
+                            int material=-1;for(int k=0;k<3&&material<0;k++)material=materials[dirs[corner][k]];
+                            if(material<0)material=9;
+                            int index=game_shore_index(cold,material,shape,(int)(tile_noise(x,y)%4));
+                            int page=index/3136,slot=index%3136,right=corner==1||corner==2,lower=corner>=2;
+                            sprite(a->assets.curved_shores[page],(Rectangle){slot%56*36+2+right*16.0f,slot/56*36+2+lower*16.0f,16,16},
+                                   (Rectangle){dest.x+right*8,dest.y+lower*8,8,8},tint);
+                        }
+                    }
                 } else
                     sprite(a->assets.terrain, (Rectangle){variant * 64.0f, s->terrain[i] * 64.0f, 64, 64},
                            dest, tint);
@@ -602,6 +598,7 @@ static void building(GameApp *a, int index) {
         tint = (Color){185, 168, 126, 170};
     /* 빈 집·멈춘 일터의 창과 화덕은 원화에 그려져 있어도 밤에 빛나지 않습니다. */
     game_gpu_emission(game_scene_lit(b) ? 1.0f : 0.0f);
+    game_render_audit_record(a,b,t,building_source(a,b,t),dest);
     sprite(t, building_source(a, b, t), dest, tint);
     Texture2D attachment;
     Rectangle attachment_source, attachment_dest;
@@ -827,7 +824,7 @@ static int draw_queue(GameApp *a) {
     GameSession *s = &a->session;
     int count = 0, i, x, y, w = s->summary.map_width, h = s->summary.map_height;
     int needed = s->cells + s->building_count + s->villager_count + s->enemy_count + s->animal_count + 160 +
-                 s->boat_count + s->cells + 1;
+                 s->boat_count + s->cells + 1 + CORE_MAX_WYVERNS;
     Vector2 top = GetScreenToWorld2D((Vector2){0, 0}, game_gpu_screen_camera(a)),
             bottom = GetScreenToWorld2D((Vector2){(float)GetScreenWidth(), (float)GetScreenHeight()},
                                         game_gpu_screen_camera(a));
@@ -893,6 +890,7 @@ static int draw_queue(GameApp *a) {
         if (b->x + b->w < x0 || b->x > x1 || b->y + b->h < y0 || b->y > y1)
             continue;
         if (b->kind_flags & CORE_EXP_PLOT) {
+            game_gpu_object(GPU_MATERIAL_BUILDING,0x10000000u|(uint32_t)b->id,(b->y+b->h)*16.0f);
             building(a, i);
             continue;
         }
@@ -963,6 +961,8 @@ static int draw_queue(GameApp *a) {
         if (fx->active && elapsed >= 0 && elapsed < .5f)
             a->draw_items[count++] = (GameDrawItem){fx->position.y * 16 + .1f, DRAW_HIT_FX, i, i};
     }
+    for (i = 0; i < s->wyvern_count; i++)
+        if (s->wyverns[i].alive) a->draw_items[count++] = (GameDrawItem){s->wyverns[i].y_milli*.016f,DRAW_WYVERN,i,s->wyverns[i].id};
     qsort(a->draw_items, (size_t)count, sizeof(*a->draw_items), game_draw_compare);
     return count;
 }
@@ -1086,6 +1086,9 @@ static void objects(GameApp *a) {
             game_gpu_actor(owner, boat->x_milli * .016f, item->depth, boat->boat_kind ? 42.0f : 34.0f, 12.0f);
         }
         switch (item->kind) {
+        case DRAW_WYVERN:
+            game_render_wyvern(a, item->index);
+            break;
         case DRAW_MERCHANT:
             merchant_sprite(a);
             break;
@@ -1371,7 +1374,8 @@ static int world_mouse(GameApp *a, int *x, int *y) {
             return 0;
     if (game_tutorial_covers(a, mouse)) /* 튜토리얼 안내 창 위의 클릭 */
         return 0;
-    return a->panel == PANEL_NONE && mouse.y > 135 && mouse.y < GetScreenHeight() - 253 &&
+    return a->panel == PANEL_NONE && mouse.y > 135 + game_battle_header_height(a) &&
+           mouse.y < GetScreenHeight() - 253 &&
            mouse.x < GetScreenWidth() - 350;
 }
 static void overlay(GameApp *a) {
@@ -1597,7 +1601,9 @@ void game_render_world(GameApp *a) {
     game_gpu_object(GPU_MATERIAL_GRASS, 0, 0);
     BeginMode2D(gpu ? game_gpu_camera(a) : a->camera);
     terrain(a);
+    game_render_dragon_ground(a);
     objects(a);
+    game_render_dragon_air(a);
     livestock_proxies(a);
     corpses(a);
     EndMode2D();
@@ -1620,17 +1626,17 @@ void game_render_world(GameApp *a) {
         return;
     }
     /* GPU가 없을 때의 밤 덮개도 해 고도에 따라 서서히 짙어집니다. */
-    if (!gpu && a->settings.gfx_enhanced && game_gpu_darkness(a) > .01f)
+    if (!gpu && game_light_multiplier(a->session.summary.minute_of_day + a->session.tick_minutes) < .999f)
         DrawRectangle(0, 0, (int)canvas.x, (int)canvas.y,
-                      (Color){22, 28, 65, (unsigned char)(85 * game_gpu_darkness(a))});
-    if (a->settings.gfx_enhanced &&
+                      (Color){0, 0, 0, (unsigned char)(255 * (1-game_light_multiplier(a->session.summary.minute_of_day+a->session.tick_minutes)))});
+    if (a->settings.gfx_weather &&
         (a->session.summary.weather == CORE_WEATHER_RAIN || a->session.summary.weather == CORE_WEATHER_SNOW ||
          a->session.summary.weather == CORE_WEATHER_STORM)) {
         int snow = a->session.summary.weather == CORE_WEATHER_SNOW;
         if (!snow)
             game_sound(&a->assets, SND_RAIN, a->settings.sfx_volume * .12f);
         /* GPU 경로에서는 구름 단계가 깊이가 다른 빗줄기·눈송이를 그리므로 예전 선 그리기는 생략합니다. */
-        for (i = 0; !gpu && a->settings.gfx_weather && i < (a->settings.low_effects ? 25 : 100); i++) {
+        for (i = 0; !gpu && a->settings.gfx_weather && i < (!a->settings.gfx_enhanced || a->settings.low_effects ? 20 : a->settings.gfx_grass ? 120 : 60); i++) {
             float x = fmodf(i * 131.7f + time * 17, (float)(int)canvas.x);
             float y = fmodf(i * 83.3f + time * (snow ? 30 : 280), (float)(int)canvas.y);
             if (snow)
@@ -1697,6 +1703,7 @@ void game_render_world(GameApp *a) {
     if (gpu)
         game_gpu_overlay_end();
     status_bubbles(a);
+    game_loot_render(a);
 }
 void game_world_input(GameApp *a, float delta) {
     if (a->raid_alert_id)

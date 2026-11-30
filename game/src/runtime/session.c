@@ -46,6 +46,8 @@ static void clear_world(GameSession *s) {
     s->villager_count = s->villager_capacity = s->tower_count = s->tower_capacity = s->cells = 0;
     s->grid_revision = -1;
     s->tick_minutes = 0;
+    memset(&s->dragon, 0, sizeof(s->dragon));
+    s->wyvern_count = s->battle_shot_count = 0;
 }
 int game_session_init(GameSession *s, const char *data_dir) {
     static const char *const files[CORE_DATA_COUNT] = {"buildings.def", "traits.def",   "names.txt",
@@ -334,6 +336,15 @@ int game_session_refresh(GameSession *s) {
     rc = copy_views(s);
     if (rc != CORE_OK)
         return rc;
+    rc = core_get_dragon_raid(s->world, &s->dragon, sizeof(s->dragon));
+    if (rc != CORE_OK)
+        return rc;
+    rc = core_copy_wyverns(s->world, s->wyverns, CORE_MAX_WYVERNS, &s->wyvern_count);
+    if (rc != CORE_OK)
+        return rc;
+    rc = core_copy_battle_shots(s->world, s->battle_shots, CORE_BATTLE_SHOTS, &s->battle_shot_count);
+    if (rc != CORE_OK)
+        return rc;
     if (!s->exp_tiles || s->exp_tick != s->summary.tick) {
         if (!s->exp_tiles) {
             s->exp_tiles = (CoreExpansionTileView *)calloc((size_t)cells, sizeof(*s->exp_tiles));
@@ -527,6 +538,9 @@ static void walk_villagers(GameSession *s, float minutes) {
 void game_session_events(GameSession *s) {
     CoreEventView event;
     while (core_poll_event(s->world, &event) > 0) {
+        if (event.type == CORE_EVT_LOOT_GRANTED &&
+            (event.b == CORE_LOOT_WYVERN || event.b == CORE_LOOT_DRAGON))
+            s->kills++;
         game_effects_event(s, &event);
         if (s->on_event)
             s->on_event(s->event_context, &event);

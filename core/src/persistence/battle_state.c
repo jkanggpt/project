@@ -80,6 +80,7 @@ uint64_t battle_hash(const CoreWorld *w, uint64_t hash) {
 int battle_validate(const CoreWorld *w) {
     const BattleSaved *s = &w->battle.saved;
     const CoreDragonRaidView *d = &s->dragon;
+    int difficulty = exp_clamp(w->difficulty, 0, 2);
     int bad = w->battle.loaded_words >= 0 && w->battle.loaded_words != BATTLE_WORDS;
     bad += d->struct_size != sizeof(*d) || d->state < 0 || d->state > CORE_DRAGON_FAILED ||
            d->difficulty != w->difficulty || d->warning_mask < 0 || d->warning_mask > 63 ||
@@ -90,7 +91,7 @@ int battle_validate(const CoreWorld *w) {
            d->roar_remaining_milli < 0 || d->roar_remaining_milli > 30000 ||
            d->win_keep_hp_pct < 0 || d->win_keep_hp_pct > 100;
     if (d->state >= CORE_DRAGON_ACTIVE) {
-        bad += d->max_hp != (int[]){2500, 3600, 5000}[w->difficulty] || d->spawn_direction < 0 ||
+        bad += d->max_hp != (int[]){2500, 3600, 5000}[difficulty] || d->spawn_direction < 0 ||
                d->spawn_tick <= 0 || d->phase < 1 || d->x_milli < 0 || d->y_milli < 0 ||
                d->x_milli >= w->grid.width * 1000 || d->y_milli >= w->grid.height * 1000;
     }
@@ -100,6 +101,9 @@ int battle_validate(const CoreWorld *w) {
         bad += d->hp != 0 || !d->heart_owned || !d->reward_committed || !d->loot_created || !d->medal_owned;
     else
         bad += d->heart_owned || d->reward_committed || d->loot_created || d->medal_owned;
+    bad += d->arrived < 0 || d->arrived > 1 || d->elapsed_milli < 0 || d->flight_remainder < 0 || d->flight_remainder >= 10000;
+    if(d->state==CORE_DRAGON_ACTIVE) bad += d->hp<=0 || d->wyvern_limit!=(1<<difficulty) || d->wyvern_total_limit!=2*(1<<difficulty);
+    bad += s->spawn_cursor<0 || s->spawn_cursor>=361+2*w->grid.width+2*w->grid.height-4 || s->spawn_retry_milli<0 || s->spawn_retry_milli>10000;
     int alive = 0;
     for (int i = 0; i < CORE_MAX_WYVERNS; i++) {
         const CoreWyvernView *v = &s->wyverns[i];
@@ -107,12 +111,13 @@ int battle_validate(const CoreWorld *w) {
                v->cooldown_milli < 0 || v->sweep_cooldown_milli < 0 || v->attack_remaining_milli < 0;
         alive += v->alive;
         if (v->id) {
-            bad += v->id != 0x40000001 + i || v->max_hp != (int[]){160, 220, 300}[w->difficulty] ||
+            bad += v->id != 0x40000001 + i || v->max_hp != (int[]){160, 220, 300}[difficulty] ||
                    v->x_milli < 0 || v->y_milli < 0 || v->x_milli >= w->grid.width * 1000 ||
                    v->y_milli >= w->grid.height * 1000 || (v->alive && !v->hp);
         }
     }
     bad += alive != d->wyvern_alive || d->wyvern_pending < 0 || d->wyvern_total < 0 ||
+           d->wyvern_total > 8 || d->wyvern_limit < 0 || d->wyvern_limit > 4 || d->wyvern_total_limit < 0 || d->wyvern_total_limit > 8 ||
            d->wyvern_total > d->wyvern_total_limit || d->wyvern_alive > d->wyvern_limit ||
            d->wyvern_pending + d->wyvern_total > d->wyvern_total_limit;
     bad += s->history_cursor < 0 || s->history_cursor >= CORE_RAID_HISTORY ||
@@ -121,7 +126,23 @@ int battle_validate(const CoreWorld *w) {
            s->raids_survived < 0 || s->raids_full_clear < 0 || s->raids_full_clear > s->raids_survived ||
            s->wyvern_kills < 0 || s->wyvern_kills > 8;
     for (int r = 0; r < CORE_RES_COUNT; r++)
-        bad += s->storage[r] < 0;
+        bad += s->storage[r] < 0 || s->storage_production[r]<0 || s->storage_production[r]>s->storage[r];
+    bad += s->notice_count < 0 || s->notice_count > 16 || s->notice_ack_sequence < 0 ||
+           s->notice_ack_sequence > s->notice_count;
+    for (int i = 0; i < s->notice_count && i < 16; i++)
+        bad += s->notices[i].struct_size != sizeof(CoreBattleNoticeView) || s->notices[i].sequence != i + 1 ||
+               s->notices[i].kind < 1 || s->notices[i].kind > CORE_BATTLE_NOTICE_DEFEATED;
+    for (int i = 0; i < CORE_BATTLE_SHOTS; i++) {
+        const CoreBattleShotView *p = &s->shots[i];
+        if (!p->id) continue;
+        bad += p->id < 1 || p->id >= s->next_shot_id || p->damage < 1 || p->damage > 10000 ||
+               p->duration_milli < 1 || p->duration_milli > 10000 || p->remaining_milli < 1 ||
+               p->remaining_milli > p->duration_milli || p->source_kind < 1 || p->source_kind > 2 ||
+               p->target_kind < 1 || p->target_kind > 2 || p->from_x_milli < 0 || p->from_y_milli < 0 ||
+               p->from_x_milli >= w->grid.width * 1000 || p->from_y_milli >= w->grid.height * 1000 ||
+               p->to_x_milli < 0 || p->to_y_milli < 0 || p->to_x_milli >= w->grid.width * 1000 ||
+               p->to_y_milli >= w->grid.height * 1000;
+    }
     for (int i = 0; i < CORE_RAID_HISTORY; i++) {
         const CoreRaidResultView *r = &s->history[i];
         if (!r->raid_id)

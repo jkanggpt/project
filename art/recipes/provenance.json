@@ -536,6 +536,168 @@
       ],
       "original_document": "사용자 후속 요청: 농업·임업 등 작업 이펙트 직접 제작",
       "sha256": "b92569ff3541ab881673f2fbf0b725121d5523c12317abac0e96ce8126857855"
+    },
+    {
+      "id": "expansion.boss_fx",
+      "source": "art/sources/boss/boss_fx.png",
+      "original_text": "Use case: stylized-concept. Production game effects sprite sheet in the same crisp detailed medieval fantasy pixel-art style as the reference dragon. No creatures, no character bodies. True transparent RGBA background, no fog matte, no scenery, no text or grid. EXACT EIGHT columns x FOUR rows, 32 separate animation keyframes, generous gutters and effects fully within every equal cell. Row1: eight-stage directional dragon flame jet, starts at LEFT edge near cell center and travels RIGHT, orange/yellow core, red ember fringe, starts small, surges, fades; keep source mouth point consistent and beam horizontal. Row2: eight-stage golden aerial shock pulse, small bright ring expands and dissipates into sparks, no smoke background. Row3: eight-stage blue-gray wing storm spiral, crisp wind strokes expand as a circular gust and dissipate. Row4: eight-stage fireball and explosion, glowing orange orb with short trail to left in first frames, then centered starburst flame explosion expands and fades to embers. Deliberately distinct progressive frames per row. Sharp pixel clusters and tiny shaded flame tongues, not smooth vector, not photorealistic, no large blurry glow. Prefer regular 2048x1024 8x4 sheet; preserve alpha.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "references": [
+        "art/sources/boss/dragon_red_front.png"
+      ],
+      "original_document": "사용자 v1.3 및 드래곤 정면·후면·옆면 요청",
+      "sha256": "e381aecc9e8f4453958541669d97ea125fab34e2500083f2a700debfadf61985"
+    },
+    {
+      "id": "expansion.boss_tokens",
+      "source": "art/sources/boss/boss_tokens.png",
+      "original_text": "Use case: stylized-concept. Production medieval fantasy game inventory icons, detailed hand-painted pixel clusters and dark brown crisp outlines matching the reference dragon. Exactly FOUR columns x TWO rows, eight isolated static icons centered in equal square cells with generous transparent gutters. Top row left to right: 1 large faceted ruby DRAGON HEART with branching golden veins and a small dark scale base; 2 golden dragon victory medal hanging from dark crimson ribbon; 3 red dragon heraldic shield crest; 4 obsidian black dragon heraldic shield crest with thin lava-orange cracks. Bottom row left to right: 5 ancient brass alarm bell with subtle dragon engraving; 6 crossed anti-air crossbow and cannon emblem; 7 open medieval wooden loot chest with gold coins and violet mana gem; 8 ornate bronze hourglass with glowing crimson sand for final battle countdown. No letters, no numbers, no captions. True transparent RGBA background; no colored matte, haze, ground or drop shadows outside the actual objects. Mature, detailed medieval fantasy style, not cute and not photorealistic. Consistent icon scale and lighting, 4x2 regular grid, preferably 1536x768.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "references": [
+        "art/sources/boss/dragon_red_front.png"
+      ],
+      "original_document": "사용자 v1.3 및 드래곤 정면·후면·옆면 요청",
+      "sha256": "a0d0e44be008dc698fd886318831e1c49b38e4d3b3b91200aedaf98dd90df741"
+    },
+    {
+      "id": "expansion.dragon_ancient",
+      "source": "art/sources/boss/dragon_ancient.png",
+      "original_text": "Use case: identity-preserve and stylized-concept. Production sprite sheet edit. Input image is the edit target: the red dragon 8 columns by 7 rows animation sheet. Redraw it as the NORMAL difficulty ANCIENT DARK RED DRAGON skin, same individual anatomy, same exact 56 poses, same grid and center/scale in each square, no shifted body anchors. Keep scarlet and deep burgundy scales, but redraw layered charcoal black soot scales on the spine, shoulders and outer wing fingers, scarred ivory horns and smoky dark orange wing membranes with red vein highlights. It must read as a dark-red ancient dragon, visibly distinct from a bright red dragon AND distinct from an all-black lava dragon. Paint deliberate new scale highlights and scars; do not use a flat tint/filter or uniform palette swap. Preserve eight distinct progressive frames in each row: hovering wingbeat; roaring; breath windup; breath firing; wing storm; fireball cast; eight-step non-looping collapse death. Overhead 45 degree three-quarter view consistently facing lower right, detailed medieval pixel fantasy style. True transparent alpha background, no fog matte, no labels, no grid. Contain all wings, tails, flames inside their own cells with clear transparent separation, preserve anatomical body throughout action rows. Exactly 8 columns by 7 rows; do not add or remove any row or column.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "references": [
+        "art/sources/boss/dragon_red.png"
+      ],
+      "original_document": "사용자 v1.3 및 드래곤 정면·후면·옆면 요청",
+      "sha256": "730b586b484ae6ff01aeba11d5a0a4fa40eaf963526d009d231924a7a524c444"
+    },
+    {
+      "id": "expansion.dragon_ancient_back",
+      "source": "art/sources/boss/dragon_ancient_back.png",
+      "original_text": "Production detailed pixel sprite sheet edit. Image1 is exact REAR-facing RED DRAGON 8x7 animation edit target. Image2 is ANCIENT DARK RED DRAGON side-skin identity/color reference. Redraw image1 as same ancient dark red dragon, REAR view facing NORTH away from viewer at 45-degree overhead camera. We see dorsal back plates and back of horns, head points UP away, tail toward bottom, absolutely no front face/eyes toward viewer. Deep scarlet/burgundy scales, individually painted charcoal soot plates on spine/shoulders/wing fingers, scarred ivory horns and smoky red-orange wing membranes matching image2. Preserve all 56 poses and exact cell/body anchors, no flat filter. EIGHT columns x SEVEN rows, eight progressive poses per row: hovering wingbeat; roar aimed away; mouth glow windup toward top; breath flame straight UP; wing storm; fireball straight UP; nonlooping death collapse seen from behind, intact final body. Transparent RGBA background, complete wings/tails/flames fully within each cell with clear transparent gutters. No ground/shadows/backdrop haze/text/grid, crisp medieval fantasy pixel art, not photoreal or cute. Exact 8x7 grid.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "references": [],
+      "original_document": "사용자 v1.3 및 드래곤 정면·후면·옆면 요청",
+      "sha256": "7dbe1b6260b64fc407e972692bf2200d7cfddb8e052382bed60a4162edb635f0",
+      "reference_note": "참고 경로가 임시 생성 원장에 별도로 남지 않아 추정 경로를 기재하지 않습니다. 방향·체형·스타일은 기존 원화와 비교 검수했습니다."
+    },
+    {
+      "id": "expansion.dragon_ancient_front",
+      "source": "art/sources/boss/dragon_ancient_front.png",
+      "original_text": "Production spritesheet edit. Input image1 is exact front-facing dragon 8x7 layout and identity edit target; image2 is the NORMAL difficulty ANCIENT DARK RED DRAGON skin color/detail reference. Redraw image1 with deep scarlet/burgundy scales, individually painted black charcoal soot plates along spine, shoulders, wing fingers, scarred ivory horns, smoky orange-red wing membranes matching image2. Preserve front view facing SOUTH toward bottom, 45-degree overhead view, symmetric horns and wings. No side or diagonal poses. Do not use a flat filter or a simple uniform palette swap; carefully repaint soot scale edges and aged scars. Keep all 56 poses and cell/body anchors in exactly the same layout: 8 columns x 7 rows, eight distinct progressive frames per row: hover wingbeat, roar, breath windup, downward breath flame, wing storm, downward fireball, nonlooping collapse death. Never merge cells or cross cell boundaries with wings/tail/fire; large transparent gutters and complete bodies. Crisp detailed medieval pixel art with dark outlines, not realistic/cute. Genuine RGBA transparency, no ground/shadows/fog matte, no labels/grid. Exact 8x7 grid.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "references": [],
+      "original_document": "사용자 v1.3 및 드래곤 정면·후면·옆면 요청",
+      "sha256": "a5fc4736f28284aef692ab834c3a8586b6cfba03eab15fd43dd7bfe82c1cf68c",
+      "reference_note": "참고 경로가 임시 생성 원장에 별도로 남지 않아 추정 경로를 기재하지 않습니다. 방향·체형·스타일은 기존 원화와 비교 검수했습니다."
+    },
+    {
+      "id": "expansion.dragon_black",
+      "source": "art/sources/boss/dragon_black.png",
+      "original_text": "Production detailed medieval fantasy pixel-art sprite sheet, true transparent RGBA. Input is edit target and exact animation layout reference. Redraw the same dragon anatomy as HARSH difficulty BLACK LAVA DRAGON: obsidian charcoal armor scales, subtle orange-red glowing lava fissures carefully painted between selected scales, ivory horns dark at roots, near-black burgundy wing membranes with ember veins. Do not simply darken or tint the red image; paint new readable charcoal scale highlights and distinctive thin lava cracks, while preserving each body position and silhouette. EXACT 8 columns x 7 rows, all 56 poses, same cell and body anchors. Facing right in a 45-degree overhead side view. Rows: 8 distinct hovering wingbeat poses; 8 roar poses; 8 breath windup poses; 8 flame breath poses; 8 wing storm poses; 8 fireball casting poses; 8 non-looping collapsing death poses with final intact collapsed body. Each whole dragon must be fully inside its individual cell, including wings, tail, flames, with transparent gutters to adjacent cells. No background, no fog matte, no ground, no shadows, no captions or grid lines. Crisp hand-painted pixel clusters and dark outlines matching reference, not cute, not photorealistic. Maintain visible black silhouette against transparent background without large diffuse glow.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "references": [
+        "art/sources/boss/dragon_red.png"
+      ],
+      "original_document": "사용자 v1.3 및 드래곤 정면·후면·옆면 요청",
+      "sha256": "e574f7b1a5e5f83d51457e17d10b11611bd8d6d726d09e1ccd19650c1b59f2eb"
+    },
+    {
+      "id": "expansion.dragon_black_back",
+      "source": "art/sources/boss/dragon_black_back.png",
+      "original_text": "Production pixel-art spritesheet edit. Input1 is the REAR-facing red dragon animation sheet to edit; input2 is BLACK LAVA DRAGON skin identity/color reference. Redraw the same dragon entirely from the REAR, facing NORTH/UP away from viewer at a 45-degree overhead camera: back/dorsal plates, back of horns, tail trailing toward bottom, no visible front-facing face. Obsidian charcoal scales with painted gray rim highlights and thin orange-red lava fissures, black burgundy wing membranes with ember veins, aged ivory horns exactly matching black dragon reference. Preserve all 56 poses in EXACT 8 columns x 7 rows and shared anatomical centers: hovering wingbeat; roar away; breath windup above head; upward fiery breath; wing storm; upward fireball; nonlooping death collapse rear view. Eight distinct progressive drawings in every row. No uniform filter/recolor, carefully repaint scale lighting/cracks. Whole wings/tails/effects inside each cell, generous transparent gutters. True alpha RGBA background, no haze/ground/shadows/text/grid lines. Detailed medieval fantasy pixel clusters with dark outlines, not cute, not photorealistic. Exactly 8x7 regular grid.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "references": [],
+      "original_document": "사용자 v1.3 및 드래곤 정면·후면·옆면 요청",
+      "sha256": "6e35d5248db6192634f13a38471e07e19c8d61462d9160cafaae679bb34820a8",
+      "reference_note": "참고 경로가 임시 생성 원장에 별도로 남지 않아 추정 경로를 기재하지 않습니다. 방향·체형·스타일은 기존 원화와 비교 검수했습니다."
+    },
+    {
+      "id": "expansion.dragon_black_front",
+      "source": "art/sources/boss/dragon_black_front.png",
+      "original_text": "Production detailed pixel sprite sheet edit. Image1 is exact FRONT-facing RED DRAGON 8x7 animation edit target. Image2 is BLACK LAVA DRAGON side-skin identity/color reference. Redraw image1 as that black dragon from FRONT, facing SOUTH straight down toward viewer at 45-degree overhead camera. Charcoal obsidian scales with carefully painted warm gray highlights and thin orange-red lava cracks, scarred ivory horns, almost black burgundy wing membranes with ember veins. Preserve anatomical identity, full original 56 progressive poses and exact anchors; no filter or uniform recolor. Symmetric front horns/wings and breast, not side or diagonal. EIGHT columns x SEVEN rows, eight distinct poses per row: hovering wingbeat; roar; breath windup; downward fiery breath; wing storm; downward fireball; nonlooping death collapse with intact final body. True transparent background, clear gutters, whole wings/tails/flames fully inside individual cells, no labels/grid/ground/shadows/fog matte. Crisp medieval fantasy pixel clusters matching reference, no photoreal/cute rendering. Exactly 8x7.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "references": [],
+      "original_document": "사용자 v1.3 및 드래곤 정면·후면·옆면 요청",
+      "sha256": "fc699eddaf220cc4b0ceea2d5c03f8b03e919b76679e46478598f988ca7b7e27",
+      "reference_note": "참고 경로가 임시 생성 원장에 별도로 남지 않아 추정 경로를 기재하지 않습니다. 방향·체형·스타일은 기존 원화와 비교 검수했습니다."
+    },
+    {
+      "id": "expansion.dragon_red",
+      "source": "art/sources/boss/dragon_red.png",
+      "original_text": "Use case: stylized-concept. Asset type: production pixel-art game boss animation spritesheet, truly transparent RGBA background. Reference image is style reference only: match its detailed hand-painted medieval fantasy pixel art, dark crisp brown outlines, controlled pixel clusters, no photorealism, no baby/cute proportions. Create ONE RED DRAGON boss with bright scarlet scales, orange wing membranes, ivory horns, long tail, powerful four limbs and two wings, overhead 45 degree three-quarter camera, facing lower right consistently. Exact uniform grid: EIGHT columns by SEVEN rows, 56 isolated complete poses. Every cell same square size, subject scale and body center consistent; large transparent gutters, absolutely no labels, no grid lines, no scenery, no ground, no drop shadows, no text. All 8 poses in each row must be distinctly drawn progressive animation keyframes, not clones. Rows in order: 1 flying hovering full wingbeat cycle; 2 roar, neck lifts and jaws open, wings flare; 3 breath windup inhaling bright mouth glow intensifies; 4 breathing flame stream forward to lower right in an expanding then receding eight-pose cycle, retain dragon body each pose; 5 wing storm rapid wing sweep with sparse wind streaks; 6 fireball cast, glowing fireball grows near mouth and travels slightly away then extinguishes, body retained; 7 death, non-looping progressive wounded descent, wings fold, head lowers, body collapses; intact body remains in final frame, no gore. Same anatomical individual and same viewpoint, detailed scaled back and visible wings from above. Fully contain wing tips and tails in each cell. Prefer total sheet 2048x1792 or larger with this exact 8x7 grid. True alpha transparency around all 56 sprites, no colored matte, no fog.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "references": [
+        "art/sources/base/enemies.png"
+      ],
+      "original_document": "사용자 v1.3 및 드래곤 정면·후면·옆면 요청",
+      "sha256": "479215f7e9abfd9576505aac6d96c7ea99dcd9498061dc28913c8aee05ea38e3"
+    },
+    {
+      "id": "expansion.dragon_red_back",
+      "source": "art/sources/boss/dragon_red_back.png",
+      "original_text": "Production medieval fantasy pixel game animation spritesheet. Reference is dragon identity/style only. Draw the SAME SCARLET RED DRAGON from the REAR facing NORTH away from viewer, at 45-degree overhead camera. We see its back/dorsal spine, back of horns, folded hind legs and tail extending toward bottom; its head points toward TOP. Absolutely no front-facing face or eyes toward us, no diagonal or side viewpoint. Symmetric wings extend to left/right. Scarlet scale armor, orange leathery wing membranes, ivory horns, dark brown outlines and crisp detailed pixel clusters matching the reference. EXACT 8 columns by 7 rows of equal square cells. Each row 8 progressive and distinct poses: row1 hovering wingbeat; row2 roar with raised head aimed away; row3 breath windup with small mouth glow toward top; row4 fiery breath shooting straight UP away from us; row5 wing storm wings sweep/wind streaks; row6 fireball cast straight UP; row7 nonlooping death collapse, back view intact body at final pose, no gore. Consistent anatomical identity, chest anchor and scale across all cells. Complete wing tips/tails/fire must fit strictly inside each cell with generous transparent gutters. True transparent RGBA background, no ground, no shadows, no backdrop haze, no text or grid lines. Prefer 2048x1792 or larger, exactly 56 sprites, 8x7 regular grid.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "references": [],
+      "original_document": "사용자 v1.3 및 드래곤 정면·후면·옆면 요청",
+      "sha256": "98dc0477d51d0a41c5f4cb44e039603ed75ac03088611662d38b9334d9bf60bf",
+      "reference_note": "참고 경로가 임시 생성 원장에 별도로 남지 않아 추정 경로를 기재하지 않습니다. 방향·체형·스타일은 기존 원화와 비교 검수했습니다."
+    },
+    {
+      "id": "expansion.dragon_red_front",
+      "source": "art/sources/boss/dragon_red_front.png",
+      "original_text": "Use case: stylized-concept, production pixel game animation sheet. Reference is the identity/style of the scarlet dragon, NOT the viewpoint to copy. Draw the SAME RED DRAGON from the FRONT facing SOUTH toward the bottom of the image, at a 45 degree overhead game camera. Absolutely no right-facing or diagonal-facing poses: its head and breast face bottom center, its two horns and wings are symmetric left and right, tail behind toward top. Bright scarlet armor scales, orange leathery wing membranes, ivory horns, detailed crisp medieval fantasy pixel clusters, dark brown outlines, same grown threatening anatomy as reference. Exact EIGHT columns by SEVEN rows, 56 distinct progressive animation poses with square equal cells. In every cell leave generous transparent margin around whole wing tips, horns, tail and effects, never crossing a cell boundary. Scale and chest anchor consistent throughout all 56 cells. Rows in order: 1 full eight-frame hovering wingbeat; 2 eight-stage roaring neck lift; 3 eight-stage breath windup mouth charging; 4 eight-stage flame breath shooting straight DOWN, then fading; 5 eight-stage wing storm with wind streaks symmetric left and right; 6 eight-stage fireball cast directed straight DOWN; 7 eight-stage nonlooping collapse/death front view, ends with intact body lying down. Keep complete dragon visible in every pose, no gore. Truly transparent RGBA background, no ground, no shadows, no diffuse background haze, no labels or grid lines. This front view must be visibly different from the side-view reference. Output preferably 2048x1792 or larger, exactly 8x7 regular grid.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "references": [
+        "art/sources/boss/dragon_red.png"
+      ],
+      "original_document": "사용자 v1.3 및 드래곤 정면·후면·옆면 요청",
+      "sha256": "0ad3aac0419b20b52f04eed7ccc2271368779746b3dd416948051da0734e6adb"
+    },
+    {
+      "id": "expansion.wyvern",
+      "source": "art/sources/boss/wyvern.png",
+      "original_text": "Production game spritesheet, detailed medieval fantasy pixel art matching reference. References are style and related dragon anatomy, not pose/layout. Draw one SMALL GROUND WYVERN, a two-legged lesser dragon with folded leathery wings, long sweeping tail, strong hind legs, short horns, bronze and muted wine-red scales with tan wing membranes. It must look distinctly smaller/lighter than boss yet grown, not cute, not a baby, not humanoid. 45-degree overhead side view facing RIGHT. EXACT FOUR columns x TWO rows, eight isolated complete full-body sprites with generous transparent gutters. First row four distinct running-cycle keyframes: feet step on the ground, tail swings, folded wings bounce naturally, no flight. Second row four distinct attack keyframes: crouch anticipation; forward ground lunge with jaws wide; tail sweep with body twist; recover to grounded stance. Same individual, color, proportions and body size across all eight frames; fixed foot/chest anchor, all wings and tail contained in each cell. No death or hit sprites. Crisp detailed pixel clusters, dark outlines, hand-painted small scale shading. True transparent RGBA, no ground/shadows/backdrop haze, no text or grid. Prefer wide 1536x768 or similar exact 4x2 grid.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "references": [],
+      "original_document": "사용자 v1.3 및 드래곤 정면·후면·옆면 요청",
+      "sha256": "36a1d7032cf3f9a31d1c799c6e49352c52e1470dafb49f8f47476cff2333c690",
+      "reference_note": "참고 경로가 임시 생성 원장에 별도로 남지 않아 추정 경로를 기재하지 않습니다. 방향·체형·스타일은 기존 원화와 비교 검수했습니다."
+    },
+    {
+      "id": "expansion.curved_cold",
+      "source": "art/sources/nature/curved_cold.png",
+      "original_text": "Use case: stylized-concept. Production game terrain atlas. Original hand-painted pixel cluster art closely matching the reference classic overhead medieval farm game. Entire canvas exact FIVE columns by TWO rows of equally sized square panels, no gutters, no labels, no borders. Ten different material shoreline panels in reading order: grassy meadow with tiny white flowers; oak forest soil roots moss; dark taiga soil and bluegreen needles; gray mountain gravel stone; marsh rushes and wet soil; snow and frosted gravel; ochre desert sand; dark swamp moss and roots; golden savanna grasses; neutral sand/gravel mixed transition. Each panel shows a new beautifully DRAWN CURVING water-land interface from directly overhead: substantial land at left and upper left, water at right/bottom, a large organic convex rounded cape and concave inlet, uneven shoreline rocks, wet sand, submerged gravel and little foam. Not a straight vertical dividing strip; not a gradient only. All parts genuinely textured. Continuous smooth rounded topological curves, no cliffs, no elevated islands, no buildings, no animals. Match palette/detail scale/style reference, but draw new curved shapes. COLD water: deep desaturated slate/steel blue lake with muted pale ripples, clear cool shallows. Each material identical land identity to warm version. Opaque image.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "references": [
+        "art/sources/nature/shorelines_warm.png"
+      ],
+      "original_document": "사용자 v1.3 및 드래곤 정면·후면·옆면 요청",
+      "sha256": "5a42b2480afeceeed84fd8553ea5e0c126ffdc6df373d1f8e429afb68b4912b6"
+    },
+    {
+      "id": "expansion.curved_warm",
+      "source": "art/sources/nature/curved_warm.png",
+      "original_text": "Use case: stylized-concept. Production game terrain atlas. Original hand-painted pixel cluster art closely matching the reference classic overhead medieval farm game. Entire canvas exact FIVE columns by TWO rows of equally sized square panels, no gutters, no labels, no borders. Ten different material shoreline panels in reading order: grassy meadow with tiny white flowers; oak forest soil roots moss; dark taiga soil and bluegreen needles; gray mountain gravel stone; marsh rushes and wet soil; snow and frosted gravel; ochre desert sand; dark swamp moss and roots; golden savanna grasses; neutral sand/gravel mixed transition. Each panel shows a new beautifully DRAWN CURVING water-land interface from directly overhead: substantial land at left and upper left, water at right/bottom, a large organic convex rounded cape and concave inlet, uneven shoreline rocks, wet sand, submerged gravel and little foam. Not a straight vertical dividing strip; not a gradient only. All parts genuinely textured. Continuous smooth rounded topological curves, no cliffs, no elevated islands, no buildings, no animals. Match palette/detail scale/style reference, but draw new curved shapes. WARM water: rich teal/turquoise water and subtle warm caustic flecks. Snow material still snowy land. Opaque image.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "references": [
+        "art/sources/nature/shorelines_warm.png"
+      ],
+      "original_document": "사용자 v1.3 및 드래곤 정면·후면·옆면 요청",
+      "sha256": "4dad5614340fd30dd106dc1fd3c6a61afc0adfcacbce3cd8accefbdb0fa6ce2c"
     }
   ]
 }

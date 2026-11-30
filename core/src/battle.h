@@ -10,8 +10,11 @@ typedef struct BattleSaved {
     CoreBattleShotView shots[CORE_BATTLE_SHOTS];
     CoreRaidResultView current, history[CORE_RAID_HISTORY];
     int32_t history_cursor, settlement_sequence, loot_sequence, raids_survived, raids_full_clear, wyvern_kills;
-    int32_t storage[CORE_RES_COUNT];
+    int32_t storage[CORE_RES_COUNT], storage_production[CORE_RES_COUNT];
     int32_t rank_ready_previous, rank_ready_notice_day, victory_recorded;
+    CoreBattleNoticeView notices[16];
+    int32_t notice_count, notice_ack_sequence;
+    int32_t spawn_cursor, spawn_retry_milli;
 } BattleSaved;
 typedef struct BattleState {
     BattleSaved saved;
@@ -39,4 +42,5 @@ void battle_damage_dragon(CoreWorld *world, int damage);
 void battle_damage_wyvern(CoreWorld *world, int id, int damage);
 void battle_damage_person(CoreWorld *world, int id, int damage, int source);
 void battle_damage_building(CoreWorld *world, int id, int damage, int source);
+void battle_notify(CoreWorld *world, int kind, int value);
 #endif

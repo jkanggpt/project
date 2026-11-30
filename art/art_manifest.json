@@ -2776,7 +2776,7 @@
     },
     {
       "path": "art/sources/sprite_materials/catalog.txt",
-      "sha256": "47f98cd81d4da4b7c8bb1cd2990f97d76b88960c2ee7b0916b655a7a772859a9",
+      "sha256": "74832d080ac43d8f806d8fda081ba60a68607892021b151feaaeb931c67989e8",
       "producer": "Codex가 작성한 프레임 목록과 표면 추정 규약; 외부 그림 추가 없음",
       "license": "game/assets/licenses/generated-art.txt",
       "consumer": "castle_art_pipeline",
@@ -2970,6 +2970,118 @@
       "path": "art/sources/work_effects/logistics_culture.png",
       "sha256": "b92569ff3541ab881673f2fbf0b725121d5523c12317abac0e96ce8126857855",
       "producer": "내장 image_gen 신규 작업 동작 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "전체 재생성 출력 SHA256 일치"
+    },
+    {
+      "path": "art/sources/boss/boss_fx.png",
+      "sha256": "b237664379e16d0dcef9fe3d04bc19cc6d439ad837322c00d2cdd76feb364e64",
+      "producer": "내장 image_gen 신규 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "전체 재생성 출력 SHA256 일치"
+    },
+    {
+      "path": "art/sources/boss/boss_tokens.png",
+      "sha256": "cc8bf2b3a74e9ea1c371eb5293a115e2ad5861109813ecdceacdcc9eb9b92c2c",
+      "producer": "내장 image_gen 신규 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "전체 재생성 출력 SHA256 일치"
+    },
+    {
+      "path": "art/sources/boss/dragon_ancient.png",
+      "sha256": "124431e1c8aae67d5223ed10b42a416668fe7f730048316fa2ca72940aa976e9",
+      "producer": "내장 image_gen 신규 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "전체 재생성 출력 SHA256 일치"
+    },
+    {
+      "path": "art/sources/boss/dragon_ancient_back.png",
+      "sha256": "5d0eaddbe710fd1fd98ef30647fa7ccef27a61dd11a8c83c9d9da077dad149fd",
+      "producer": "내장 image_gen 신규 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "전체 재생성 출력 SHA256 일치"
+    },
+    {
+      "path": "art/sources/boss/dragon_ancient_front.png",
+      "sha256": "89adfc19893c96219a455d8134fa3b6caf539569130534b0f1aaaafddae8f736",
+      "producer": "내장 image_gen 신규 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "전체 재생성 출력 SHA256 일치"
+    },
+    {
+      "path": "art/sources/boss/dragon_black.png",
+      "sha256": "9d1f2a94fdd5ceb7b684a216c70674b266e38f1f6222bb7cd4335e977fb25c7c",
+      "producer": "내장 image_gen 신규 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "전체 재생성 출력 SHA256 일치"
+    },
+    {
+      "path": "art/sources/boss/dragon_black_back.png",
+      "sha256": "366fd367609ff2f1ba909ca10df00aeb44f0d5a94e4fe73ea04d5e2f92c96283",
+      "producer": "내장 image_gen 신규 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "전체 재생성 출력 SHA256 일치"
+    },
+    {
+      "path": "art/sources/boss/dragon_black_front.png",
+      "sha256": "16ff9685f02a1260ecae0128b1a2c67911d4986e3a1c737e4a8a9d2ed3be9ef2",
+      "producer": "내장 image_gen 신규 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "전체 재생성 출력 SHA256 일치"
+    },
+    {
+      "path": "art/sources/boss/dragon_red.png",
+      "sha256": "104f1097be8dd81cf6a8588e16c5d9d6e7e22278bf27973a0f2c7cd53d47c270",
+      "producer": "내장 image_gen 신규 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "전체 재생성 출력 SHA256 일치"
+    },
+    {
+      "path": "art/sources/boss/dragon_red_back.png",
+      "sha256": "b40ff68a7fdf37db830891da2958add26a9c756db32b47a9473c53165c08c9d8",
+      "producer": "내장 image_gen 신규 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "전체 재생성 출력 SHA256 일치"
+    },
+    {
+      "path": "art/sources/boss/dragon_red_front.png",
+      "sha256": "8dfcbd4300dac1f594a60b776058f1b6bef80c2e7722035f39eaa3b2775fa84b",
+      "producer": "내장 image_gen 신규 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "전체 재생성 출력 SHA256 일치"
+    },
+    {
+      "path": "art/sources/boss/wyvern.png",
+      "sha256": "b97beeaca28f07be88e9afda41b426dae6daa758b59dd9ca3c4ebee5440e4d77",
+      "producer": "내장 image_gen 신규 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "전체 재생성 출력 SHA256 일치"
+    },
+    {
+      "path": "art/sources/nature/curved_cold.png",
+      "sha256": "37f7dc6a2c771ba38fdd0e4895eb68c1f9f1cca175c774828dbd548ef5ea5349",
+      "producer": "내장 image_gen 신규 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "전체 재생성 출력 SHA256 일치"
+    },
+    {
+      "path": "art/sources/nature/curved_warm.png",
+      "sha256": "767cb3da516075e86c8b2fb98c94c23a869d3b5abbfcd07bc6f826f3fac2eb10",
+      "producer": "내장 image_gen 신규 원화",
       "license": "game/assets/licenses/generated-art.txt",
       "consumer": "castle_art_pipeline",
       "verification": "전체 재생성 출력 SHA256 일치"
@@ -3621,14 +3733,6 @@
       "output": "game/assets/terrain/biome_edges.png",
       "stage_file": "settlement/biome_edges.png",
       "sha256": "adce403bff3edfb338cc2cf5f113c8809f5d2acac66d097ee20cc8ec818a2c68",
-      "source_group": "art/sources",
-      "generation": "실제 ARTINPUT/ARTOUTPUT 추적 후 순서대로 재생성; 단계 의존성은 recipe 참조"
-    },
-    {
-      "id": "terrain.shores",
-      "output": "game/assets/terrain/shores.png",
-      "stage_file": "settlement/shores.png",
-      "sha256": "4ff8987d6d933901da4387efae10bebab2177583cc3b5be6299ce2449fca73ab",
       "source_group": "art/sources",
       "generation": "실제 ARTINPUT/ARTOUTPUT 추적 후 순서대로 재생성; 단계 의존성은 recipe 참조"
     },
@@ -17099,6 +17203,118 @@
       "sha256": "73edb3d446ed2bde63cd9ea5d30ef0439378534ae6a5dec24ad9b79be85b725d",
       "source_group": "art/sources/work_effects",
       "generation": "새 원화22종·88프레임; 동작별 공통 경계·축척; 투명 배경 정리"
+    },
+    {
+      "id": "boss.dragon_red_front",
+      "output": "game/assets/boss/dragon_red_front.png",
+      "stage_file": "settlement/dragon_red_front.png",
+      "sha256": "96c750faeafa16568a388b460ff5fd949e03fffe8c85229300ac88226a259e2d",
+      "source_group": "art/sources",
+      "generation": "castle_art_pipeline: boss / curved"
+    },
+    {
+      "id": "boss.dragon_red_side",
+      "output": "game/assets/boss/dragon_red.png",
+      "stage_file": "settlement/dragon_red.png",
+      "sha256": "90efd437cc0c58478ac58a0e7173490d02a28d5119a829dcc9b2cc7471d62458",
+      "source_group": "art/sources",
+      "generation": "castle_art_pipeline: boss / curved"
+    },
+    {
+      "id": "boss.dragon_red_back",
+      "output": "game/assets/boss/dragon_red_back.png",
+      "stage_file": "settlement/dragon_red_back.png",
+      "sha256": "4c9ff017362bd3e38f1136b3d375fdd0ea393015d0c1da96fda7e669d3da3e30",
+      "source_group": "art/sources",
+      "generation": "castle_art_pipeline: boss / curved"
+    },
+    {
+      "id": "boss.dragon_ancient_front",
+      "output": "game/assets/boss/dragon_ancient_front.png",
+      "stage_file": "settlement/dragon_ancient_front.png",
+      "sha256": "b0c8c9015179448c81efabc325cdc6ced66c3f0b20c34be861eff529b8518f11",
+      "source_group": "art/sources",
+      "generation": "castle_art_pipeline: boss / curved"
+    },
+    {
+      "id": "boss.dragon_ancient_side",
+      "output": "game/assets/boss/dragon_ancient.png",
+      "stage_file": "settlement/dragon_ancient.png",
+      "sha256": "a6cc2073ccb08095d6082caacc5bce94059639024fbf862eba0d9de28cc5fef2",
+      "source_group": "art/sources",
+      "generation": "castle_art_pipeline: boss / curved"
+    },
+    {
+      "id": "boss.dragon_ancient_back",
+      "output": "game/assets/boss/dragon_ancient_back.png",
+      "stage_file": "settlement/dragon_ancient_back.png",
+      "sha256": "274c67b445ea5010f8b0571bc83d2b2650e75cbdf04f3e071423eb7650f22c27",
+      "source_group": "art/sources",
+      "generation": "castle_art_pipeline: boss / curved"
+    },
+    {
+      "id": "boss.dragon_black_front",
+      "output": "game/assets/boss/dragon_black_front.png",
+      "stage_file": "settlement/dragon_black_front.png",
+      "sha256": "4fc220935a34bfb9ad3009d5624e34e1a9e103c1607c79aa55684f47924dfe35",
+      "source_group": "art/sources",
+      "generation": "castle_art_pipeline: boss / curved"
+    },
+    {
+      "id": "boss.dragon_black_side",
+      "output": "game/assets/boss/dragon_black.png",
+      "stage_file": "settlement/dragon_black.png",
+      "sha256": "59de75237fae394bb612df74d8ccb93d6ebf265fc33bff731b955fa3d707e07f",
+      "source_group": "art/sources",
+      "generation": "castle_art_pipeline: boss / curved"
+    },
+    {
+      "id": "boss.dragon_black_back",
+      "output": "game/assets/boss/dragon_black_back.png",
+      "stage_file": "settlement/dragon_black_back.png",
+      "sha256": "29ba609cfb1c5a50098541dce3bad122702c5eabde3325fc3ee4e1aed8260dc5",
+      "source_group": "art/sources",
+      "generation": "castle_art_pipeline: boss / curved"
+    },
+    {
+      "id": "boss.wyvern",
+      "output": "game/assets/boss/wyvern.png",
+      "stage_file": "settlement/wyvern.png",
+      "sha256": "a1fd7f50a3a46be6d4ad0865d7d8c383704a89ca9410cf5f50aabc007a0cbf6c",
+      "source_group": "art/sources",
+      "generation": "castle_art_pipeline: boss / curved"
+    },
+    {
+      "id": "boss.effects",
+      "output": "game/assets/boss/boss_fx.png",
+      "stage_file": "settlement/boss_fx.png",
+      "sha256": "36e3c901e3a3df65874cecdd1583c22e9710e103e5b02bb7763ac07ff18a1b52",
+      "source_group": "art/sources",
+      "generation": "castle_art_pipeline: boss / curved"
+    },
+    {
+      "id": "boss.tokens",
+      "output": "game/assets/boss/boss_tokens.png",
+      "stage_file": "settlement/boss_tokens.png",
+      "sha256": "c04bc11bb0a6f9aa1ff483c2251cc7d82e6424d52285f14d264a52bed3707faa",
+      "source_group": "art/sources",
+      "generation": "castle_art_pipeline: boss / curved"
+    },
+    {
+      "id": "terrain.curved_shores.0",
+      "output": "game/assets/terrain/curved_shores_0.png",
+      "stage_file": "settlement/curved_shores_0.png",
+      "sha256": "a43cd90182529036a8fa4678ade797b5b4163f287e60317aff34d39b8b97b8e9",
+      "source_group": "art/sources",
+      "generation": "castle_art_pipeline: boss / curved"
+    },
+    {
+      "id": "terrain.curved_shores.1",
+      "output": "game/assets/terrain/curved_shores_1.png",
+      "stage_file": "settlement/curved_shores_1.png",
+      "sha256": "05816b9ca33b474f3a13167447a7b8e98c5e5d042b2c971e3b23679864cf0b82",
+      "source_group": "art/sources",
+      "generation": "castle_art_pipeline: boss / curved"
     }
   ]
 }

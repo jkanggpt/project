@@ -9,6 +9,7 @@ extern "C" {
 #define CORE_MAX_WYVERNS 8
 #define CORE_RAID_HISTORY 8
 #define CORE_BATTLE_SHOTS 128
+#define CORE_DRAGON_ENTITY_ID 0x40000000
 enum CoreDragonState { CORE_DRAGON_NOT_YET, CORE_DRAGON_ANNOUNCED, CORE_DRAGON_ACTIVE,
                        CORE_DRAGON_DEFEATED, CORE_DRAGON_FAILED };
 enum CoreDragonAction { CORE_DRAGON_SHOCK, CORE_DRAGON_BREATH, CORE_DRAGON_STORM, CORE_DRAGON_FIREBALL };
@@ -17,6 +18,9 @@ enum CoreBattleTarget { CORE_BATTLE_DRAGON = 1, CORE_BATTLE_WYVERN = 2 };
 enum CoreRaidEndReason { CORE_RAID_NORMAL, CORE_RAID_FORCED, CORE_RAID_DEFEAT };
 enum CoreLootOrigin { CORE_LOOT_WILD = 1, CORE_LOOT_RAIDER, CORE_LOOT_RAID_BONUS,
                       CORE_LOOT_WYVERN, CORE_LOOT_DRAGON };
+enum CoreBattleNoticeKind { CORE_BATTLE_NOTICE_WARNING = 1, CORE_BATTLE_NOTICE_SPAWN,
+                            CORE_BATTLE_NOTICE_PHASE, CORE_BATTLE_NOTICE_DEFEATED };
+typedef struct CoreBattleNoticeView { int32_t struct_size, sequence, kind, value; } CoreBattleNoticeView;
 typedef struct CoreDragonRaidView {
     int32_t struct_size, state, difficulty, warning_mask, spawn_direction, spawn_tick;
     int32_t hp, max_hp, x_milli, y_milli, phase, phase_mask, arrived;
@@ -48,7 +52,7 @@ typedef struct CoreLootGrantedView {
     int32_t amounts[CORE_RES_COUNT], stored[CORE_RES_COUNT], heart;
 } CoreLootGrantedView;
 typedef struct CoreLootStorageView {
-    int32_t struct_size, amounts[CORE_RES_COUNT];
+    int32_t struct_size, amounts[CORE_RES_COUNT], nominal[CORE_RES_COUNT], overflow[CORE_RES_COUNT], nominal_total;
 } CoreLootStorageView;
 typedef struct CorePersonCombatView { int32_t damage, range, cooldown_minutes; } CorePersonCombatView;
 CORE_API int32_t core_person_combat(const CoreVillagerView *villager, int32_t workplace_type,
@@ -72,6 +76,8 @@ CORE_API int32_t core_claim_loot_storage(CoreWorld *world);
 CORE_API int32_t core_report_enemy_killed_at(CoreWorld *world, int32_t raid_id, int32_t enemy_id,
                                              int32_t x_milli, int32_t y_milli);
 CORE_API int32_t core_get_achievement_visibility(const CoreWorld *world, int32_t id, int32_t *visible);
+CORE_API int32_t core_get_battle_notice(const CoreWorld *world, CoreBattleNoticeView *out, int32_t out_size);
+CORE_API int32_t core_acknowledge_battle_notice(CoreWorld *world, int32_t sequence);
 #ifdef __cplusplus
 }
 #endif

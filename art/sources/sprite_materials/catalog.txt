@@ -1,5 +1,5 @@
 CASTLE_SPRITE_MATERIALS 1
-ASSETS 376
+ASSETS 390
 terrain.terrain painted/terrain.png 256 320 4 5 2 flat procedural
 roads.base painted/roads.png 128 64 2 1 2 flat procedural
 terrain.snow painted/snow.png 256 64 4 1 2 flat procedural
@@ -71,7 +71,6 @@ boats.fishing_large_boat.3 settlement/fishing_large_boat_3.png 512 128 4 1 2 boa
 boats.large_net.3 settlement/large_net_3.png 1024 128 8 1 2 flat baked
 terrain.trees settlement/trees.png 640 512 5 4 2 foliage baked
 terrain.biome_edges settlement/biome_edges.png 1024 768 16 12 2 flat procedural
-terrain.shores settlement/shores.png 3456 2560 108 80 2 flat procedural
 roads.connections settlement/road_connections_all.png 1024 3072 16 48 2 flat procedural
 animals.swim settlement/animal_swim_all.png 384 3744 4 39 4 animal baked
 animals.attack settlement/animal_attack.png 384 3744 4 39 4 animal baked
@@ -377,3 +376,17 @@ animals.variants.walk settlement/animal_variant_walk.png 384 960 4 10 4 animal b
 animals.variants.attack settlement/animal_variant_attack.png 384 864 4 9 4 animal baked
 animals.variants.swim settlement/animal_variant_swim.png 384 96 4 1 4 animal baked
 effects.work settlement/work_effects.png 256 1472 4 23 2 flat unlit
+boss.dragon_red_front settlement/dragon_red_front.png 1536 1344 8 7 2 actor procedural
+boss.dragon_red_side settlement/dragon_red.png 1536 1344 8 7 2 actor procedural
+boss.dragon_red_back settlement/dragon_red_back.png 1536 1344 8 7 2 actor procedural
+boss.dragon_ancient_front settlement/dragon_ancient_front.png 1536 1344 8 7 2 actor procedural
+boss.dragon_ancient_side settlement/dragon_ancient.png 1536 1344 8 7 2 actor procedural
+boss.dragon_ancient_back settlement/dragon_ancient_back.png 1536 1344 8 7 2 actor procedural
+boss.dragon_black_front settlement/dragon_black_front.png 1536 1344 8 7 2 actor procedural
+boss.dragon_black_side settlement/dragon_black.png 1536 1344 8 7 2 actor procedural
+boss.dragon_black_back settlement/dragon_black_back.png 1536 1344 8 7 2 actor procedural
+boss.wyvern settlement/wyvern.png 384 192 4 2 2 actor procedural
+boss.effects settlement/boss_fx.png 1024 512 8 4 2 flat unlit
+boss.tokens settlement/boss_tokens.png 256 128 4 2 2 flat unlit
+terrain.curved_shores.0 settlement/curved_shores_0.png 2016 2016 1 1 2 flat procedural
+terrain.curved_shores.1 settlement/curved_shores_1.png 2016 468 1 1 2 flat procedural

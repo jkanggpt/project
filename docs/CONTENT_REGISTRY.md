@@ -1,6 +1,6 @@
 # 현재 콘텐츠 레지스트리
 
-공개 API에서 추출한73건물·39동물·15자원·24연구·85교환·65업적입니다. 정의 수치의 정본은 core/src/buildings/catalog.c, core/src/ecology/population.c, core/src/buildings/progression.c, core/src/economy/wandering_merchant.c이며 리소스 경로 정본은 game/assets/assets_manifest.json입니다.
+공개 API에서 추출한73건물·39동물·15자원·24연구·85교환·100업적입니다. 정의 수치의 정본은 core/src/buildings/catalog.c, core/src/ecology/population.c, core/src/buildings/progression.c, core/src/economy/wandering_merchant.c이며 리소스 경로 정본은 game/assets/assets_manifest.json입니다.
 
 ## 건물
 
@@ -275,4 +275,4 @@
 
 ## 업적
 
-ID1~65는 `core/src/achievements/definitions.c`에 고정합니다. 개척지5·촌락10·마을11·도시12·성채12·왕성15개이며 첫5개는 보상0입니다. 전체 금화1917·마정석10을 수동 수령합니다. `core_achievement_list`는 읽기 전용이고 `core_achievement_claim`만 수령을 결산합니다.
+ID1~100은 `core/src/achievements/definitions.c`에 고정합니다. 원본 조건·등급·보상은 [업적 CSV](data/achievements.csv)와 같습니다. 첫5개는 보상0이며 전체 금화5104·마정석36을 수동 수령합니다. 잠긴 목록을 표시하지 않으며 `core_achievement_list`는 읽기 전용, `core_achievement_claim`만 수령을 결산합니다. 결전·습격·보관함 API는 core/include/castle_battle.h, 상세 규칙은 [FINAL_BATTLE.md](FINAL_BATTLE.md)를 따릅니다.

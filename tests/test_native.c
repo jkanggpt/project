@@ -8,6 +8,7 @@
 #include "sprite_layout.h"
 #include "storage.h"
 #include "realtime.h"
+#include "render/sky.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -850,6 +851,10 @@ static void real_clock_contract(void) {
 int main(int argc, char **argv) {
     if (argc != 2)
         return 2;
+    const int minutes[]={0,299,300,360,420,1020,1140,1260,1439};
+    const float light[]={.42f,.42f,.42f,.72f,1,1,.68f,.42f,.42f};
+    for(int i=0;i<9;i++)EXPECT(fabsf(game_light_multiplier((float)minutes[i])-light[i])<.00001f);
+    for(int m=0;m<1440;m++)EXPECT(fabsf(game_light_multiplier((float)m+.01f)-game_light_multiplier((float)m))<.001f);
     paths();
     real_clock_contract();
     combat_numbers();

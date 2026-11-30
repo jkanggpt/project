@@ -5,7 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { TARGET_NONE = 0, TARGET_ENEMY = 1, TARGET_BUILDING = 2, TARGET_VILLAGER = 3, TARGET_ANIMAL = 4 };
+enum { TARGET_NONE = 0, TARGET_ENEMY = 1, TARGET_BUILDING = 2, TARGET_VILLAGER = 3, TARGET_ANIMAL = 4,
+       TARGET_WYVERN = 5 };
 static int researched(const GameSession *s, int index) {
     CoreResearchView view;
     return core_get_research(s->world, index, &view) == CORE_OK && view.state == CORE_RSTATE_DONE;
@@ -388,6 +389,37 @@ static CoreAnimalView *hunt_target(GameSession *s, const CoreVillagerView *v, co
     }
     return best;
 }
+static CoreWyvernView *nearest_wyvern(GameSession *s, GamePoint position, float range) {
+    CoreWyvernView *found = NULL;
+    for (int i = 0; i < s->wyvern_count; i++) {
+        CoreWyvernView *v = &s->wyverns[i];
+        if (!v->alive) continue;
+        int x = v->x_milli / 1000, y = v->y_milli / 1000;
+        if (x < 0 || y < 0 || x >= s->summary.map_width || y >= s->summary.map_height ||
+            (s->visibility && s->visibility[y * s->summary.map_width + x] < 2)) continue;
+        float distance = game_distance(position, (GamePoint){v->x_milli / 1000.0f, v->y_milli / 1000.0f});
+        if (distance <= range) { found = v; range = distance; }
+    }
+    return found;
+}
+static int tower_battle_target(GameSession *s, CoreBuildingView *b, int range) {
+    if (s->dragon.state != CORE_DRAGON_ACTIVE)
+        return 0;
+    GamePoint from = center(b);
+    CoreWyvernView *wyvern = nearest_wyvern(s, from, (float)range);
+    int target = CORE_BATTLE_WYVERN, id = wyvern ? wyvern->id : 0;
+    float ground = wyvern ? game_distance(from, (GamePoint){wyvern->x_milli / 1000.0f, wyvern->y_milli / 1000.0f})
+                          : 1e9f;
+    float air = game_distance(from, (GamePoint){s->dragon.x_milli / 1000.0f, s->dragon.y_milli / 1000.0f});
+    if (core_building_can_hit_air(b->type) && air <= range && air <= ground) {
+        target = CORE_BATTLE_DRAGON;
+        id = CORE_DRAGON_ENTITY_ID;
+    }
+    if (!id || core_battle_attack(s->world, CORE_BATTLE_BUILDING, b->id, target, id) != CORE_OK)
+        return 0;
+    s->shots++;
+    return 1;
+}
 static void towers_step(GameSession *s, float minutes) {
     for (int i = 0; i < s->building_count; i++) {
         CoreBuildingView *b = &s->buildings[i];
@@ -416,6 +448,10 @@ static void towers_step(GameSession *s, float minutes) {
         state->cooldown = fmaxf(0, state->cooldown) - minutes;
         if (state->cooldown > 0)
             continue;
+        if (!hunting && tower_battle_target(s, b, range)) {
+            state->cooldown += cooldown;
+            continue;
+        }
         GameEnemy *enemy = hunting ? NULL : nearest_enemy(s, center(b), (float)range, 1, b);
         CoreAnimalView *animal = enemy     ? NULL
                                  : hunting ? hunt_target(s, NULL, b, center(b), (float)range)
@@ -467,6 +503,14 @@ static void guards_step(GameSession *s, float minutes) {
                     GameEnemy *e = game_enemy(s, a->attack_target);
                     if (e && e->hp > 0 && game_distance(a->position, e->actor.position) <= range)
                         hurt_enemy(s, e->actor.id, damage, 0, a->position);
+                } else if (a->attack_kind == TARGET_WYVERN) {
+                    for (int j = 0; j < s->wyvern_count; j++)
+                        if (s->wyverns[j].id == a->attack_target) {
+                            GamePoint to = {s->wyverns[j].x_milli / 1000.0f, s->wyverns[j].y_milli / 1000.0f};
+                            if (game_distance(a->position, to) <= range)
+                                game_hit_fx_direction(s, a->position, to, 0);
+                            break;
+                        }
                 } else
                     for (int j = 0; j < s->animal_count; j++) {
                         CoreAnimalView *animal = &s->animals[j];
@@ -486,16 +530,21 @@ static void guards_step(GameSession *s, float minutes) {
             continue;
         }
         GameEnemy *enemy = hunting ? NULL : nearest_enemy(s, a->position, 1e9f, 0, NULL);
-        CoreAnimalView *animal = enemy     ? NULL
+        CoreWyvernView *wyvern = hunting || enemy || s->dragon.state != CORE_DRAGON_ACTIVE
+                                    ? NULL : nearest_wyvern(s, a->position, 1e9f);
+        CoreAnimalView *animal = enemy || wyvern ? NULL
                                  : hunting ? hunt_target(s, v, base, a->position, sight)
                                            : nearest_animal(s, a->position, sight, NULL);
         GamePoint goal = enemy    ? enemy->actor.position
+                         : wyvern ? (GamePoint){wyvern->x_milli / 1000.0f, wyvern->y_milli / 1000.0f}
                          : animal ? (GamePoint){animal->x_milli / 1000.0f, animal->y_milli / 1000.0f}
                                   : (GamePoint){v->target_x + .5f, v->target_y + .5f};
         int kind = enemy    ? TARGET_ENEMY
+                   : wyvern ? TARGET_WYVERN
                    : animal ? TARGET_ANIMAL
                             : TARGET_NONE,
             id = enemy    ? enemy->actor.id
+                 : wyvern ? wyvern->id
                  : animal ? animal->id
                           : 0;
         if (!kind || (!hunting && s->dispatch_delay > 0)) {
@@ -506,6 +555,9 @@ static void guards_step(GameSession *s, float minutes) {
         a->facing = game_walk_facing(goal.x - a->position.x, goal.y - a->position.y, a->facing);
         if (game_distance(a->position, goal) <= range) {
             if (a->cooldown <= 0) {
+                if (kind == TARGET_WYVERN &&
+                    core_battle_attack(s->world, CORE_BATTLE_RESIDENT, v->id, CORE_BATTLE_WYVERN, id) != CORE_OK)
+                    continue;
                 a->cooldown += (float)stats.cooldown;
                 a->attack_serial++;
                 a->attack_elapsed = 0;

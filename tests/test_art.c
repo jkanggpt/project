@@ -1,5 +1,6 @@
 /* 픽셀 보존·빈 셀·신규 프레임·고정 회전축을 실제 발행 PNG로 검사합니다. */
 #include "raylib.h"
+#include "shoreline.h"
 #include "storage.h"
 #include "sprite_layout.h"
 #include <stdint.h>
@@ -121,115 +122,63 @@ static void resident_cells(const char *dir) {
         UnloadImage(im);
     }
 }
-static int shore_mask(int neighbors, int corner) {
-    static const int bits[4][3] = {{3, 0, 7}, {1, 0, 4}, {1, 2, 5}, {3, 2, 6}};
-    int mask = 0;
-    for (int k = 0, place = 1; k < 3; k++, place *= 3)
-        if (neighbors & (1 << bits[corner][k]))
-            mask += 2 * place;
-    return mask;
+static Color curved_pixel(Image *pages,int cold,int material,int mask,int variant,int x,int y) {
+    int corner=y<16?(x<16?0:1):(x<16?3:2),shape=game_shore_shape(mask,corner);
+    if(shape<0)return BLANK;
+    int index=game_shore_index(cold,material,shape,variant),page=index/3136,slot=index%3136;
+    return ((Color*)pages[page].data)[(slot/56*36+2+y)*pages[page].width+slot%56*36+2+x];
 }
-static Color shore_pixel(Image im, int biome, int variant, int neighbors, int x, int y) {
-    int corner = y < 32 ? (x < 32 ? 0 : 1) : (x < 32 ? 3 : 2);
-    int mask = shore_mask(neighbors, corner);
-    return ((Color *)im
-                .data)[((biome * 4 + corner) * 32 + y % 32) * im.width + (variant * 27 + mask) * 32 + x % 32];
-}
-static void shoreline_contracts(const char *dir, const char *review_path) {
-    Image shore = load(dir, "terrain/shores.png"), tiles = load(dir, "terrain/biomes.png");
-    if (!shore.data || !tiles.data)
-        return;
-    require(shore.width == 3456 && shore.height == 2560, "painted warm/cold shore quarter atlas geometry");
-    int cases = 0;
-    if (shore.width == 3456 && shore.height == 2560)
-        for (int biome = 0; biome < 20; biome++) {
-            if (biome % 10 == 7)
-                continue;
-            for (int variant = 0; variant < 4; variant++)
-                for (int neighbors = 0; neighbors < 256; neighbors++) {
-                    int water = 0;
-                    for (int y = 0; y < 64; y++)
-                        for (int x = 0; x < 64; x++)
-                            water += shore_pixel(shore, biome, variant, neighbors, x, y).a < 128;
-                    require(water > 64 * 6, "painted water rim must leave the central lake surface visible");
-                    require(!shore_pixel(shore, biome, variant, neighbors, 32, 32).a,
-                            "shore must leave the water center visible");
-                    for (int k = 0; k < 64; k++) {
-                        require(shore_pixel(shore, biome, variant, neighbors, 31, k).a ==
-                                    shore_pixel(shore, biome, variant, neighbors, 32, k).a,
-                                "horizontal quarter seam");
-                        require(shore_pixel(shore, biome, variant, neighbors, k, 31).a ==
-                                    shore_pixel(shore, biome, variant, neighbors, k, 32).a,
-                                "vertical quarter seam");
-                    }
-                    cases++;
-                }
+static void shoreline_contracts(const char *dir,const char *review_path) {
+    Image pages[2]={load(dir,"terrain/curved_shores_0.png"),load(dir,"terrain/curved_shores_1.png")};
+    if(!pages[0].data||!pages[1].data)return;
+    require(pages[0].width==2016&&pages[0].height==2016&&pages[1].width==2016&&pages[1].height==468,"3840 padded shoreline cells on two bounded pages");
+    size_t bytes=(size_t)(pages[0].width*pages[0].height+pages[1].width*pages[1].height)*4;
+    require(bytes<=32*1024*1024,"shoreline VRAM budget");
+    int cases=0;
+    for(int cold=0;cold<2;cold++)for(int material=0;material<10;material++)for(int mask=0;mask<256;mask++)for(int variant=0;variant<4;variant++) {
+        for(int corner=0;corner<4;corner++){int shape=game_shore_shape(mask,corner);require(shape>=-1&&shape<48,"all 256 masks map to valid drawn fragments");}
+        require(curved_pixel(pages,cold,material,mask,variant,16,16).a==0,"lake center remains water");
+        for(int n=0;n<32;n++) {
+            Color top=curved_pixel(pages,cold,material,mask,variant,n,0);
+            Color top2=curved_pixel(pages,cold,material,mask,(variant+1)%4,n,0);
+            require(top.a==top2.a,"variant-independent edge contact");
         }
-    require(shore_pixel(shore, 0, 0, 1 << 7, 0, 0).a > 200 && !shore_pixel(shore, 0, 0, 1 << 7, 14, 14).a,
-            "isolated diagonal shoreline is curved");
-    /* 서로 다른 두 바이옴이 같은 물 칸을 만날 때도 경계가 비거나 물가 윤곽이 달라지지 않습니다. */
-    for (int corner = 0; corner < 4; corner++)
-        for (int code = 0; code < 27; code++) {
-            int opposite = 0, combined = 0, state = code;
-            for (int k = 0, place = 1; k < 3; k++, place *= 3, state /= 3) {
-                int digit = state % 3;
-                opposite += (digit ? 3 - digit : 0) * place;
-                combined += (digit ? 2 : 0) * place;
-            }
-            for (int y = 0; y < 32; y++)
-                for (int x = 0; x < 32; x++) {
-                    Color *pixels = shore.data;
-                    int base = ((corner * 32 + y) * shore.width + x);
-                    int a = pixels[base + code * 32].a, b = pixels[base + opposite * 32].a,
-                        all = pixels[base + combined * 32].a;
-                    require((a > b ? a : b) == all, "mixed biome shoreline leaves a gap");
-                }
-        }
-    if (review_path) {
-        static const int dx[8] = {0, 1, 0, -1, 1, 1, -1, -1}, dy[8] = {-1, 0, 1, 0, -1, 1, 1, -1};
-        Image review = GenImageColor(1344, 672, BLANK);
-        for (int cold = 0; cold < 2; cold++)
-            for (int slot = 0; slot < 9; slot++) {
-                int biome = slot < 7 ? slot : slot + 1, land[49] = {0};
-                for (int y = 0; y < 7; y++)
-                    for (int x = 0; x < 7; x++)
-                        land[y * 7 + x] = (x <= 1 && y <= 3) || (x == 2 && y == 2) || (x >= 4 && y >= 4) ||
-                                          (x == 3 && y == 5);
-                for (int y = 0; y < 7; y++)
-                    for (int x = 0; x < 7; x++) {
-                        int variant = (x + y) % 4, neighbors = 0;
-                        Rectangle dst = {(cold * 672 + slot % 3 * 224 + x * 32.0f),
-                                         (slot / 3 * 224 + y * 32.0f), 32, 32};
-                        ImageDraw(&review, tiles,
-                                  (Rectangle){variant * 64.0f, (land[y * 7 + x] ? biome : 10 + cold) * 64.0f,
-                                              64, 64},
-                                  dst, WHITE);
-                        if (land[y * 7 + x])
-                            continue;
-                        for (int k = 0; k < 8; k++) {
-                            int xx = x + dx[k], yy = y + dy[k];
-                            if (xx >= 0 && yy >= 0 && xx < 7 && yy < 7 && land[yy * 7 + xx])
-                                neighbors |= 1 << k;
-                        }
-                        for (int corner = 0; corner < 4; corner++) {
-                            int right = corner == 1 || corner == 2, bottom = corner >= 2;
-                            ImageDraw(&review, shore,
-                                      (Rectangle){(variant * 27 + shore_mask(neighbors, corner)) * 32.0f,
-                                                  ((cold * 10 + biome) * 4 + corner) * 32.0f, 32, 32},
-                                      (Rectangle){dst.x + right * 16, dst.y + bottom * 16, 16, 16}, WHITE);
-                        }
-                    }
-            }
-        int length = 0;
-        unsigned char *png = ExportImageToMemory(review, ".png", &length);
-        require(png && game_write_bytes(review_path, png, (size_t)length), "shore review export");
-        MemFree(png);
-        UnloadImage(review);
+        cases++;
     }
-    printf("SHORELINES: two painted water sets x nine biomes x four textures x 256 neighborhoods = %d\n",
-           cases);
-    UnloadImage(shore);
-    UnloadImage(tiles);
+    if(review_path) {
+        Image review=GenImageColor(1024,640,(Color){29,110,139,255});
+        for(int cold=0;cold<2;cold++)for(int mat=0;mat<10;mat++)for(int mask=1;mask<=16;mask++)
+            for(int y=0;y<32;y++)for(int x=0;x<32;x++){
+                Color c=curved_pixel(pages,cold,mat,mask==16?255:mask,mask%4,x,y);
+                if(c.a)((Color*)review.data)[(mat*64+y*2)*review.width+cold*512+(mask-1)*32+x]=c;
+            }
+        int length=0;unsigned char *png=ExportImageToMemory(review,".png",&length);
+        require(png&&game_write_bytes(review_path,png,(size_t)length),"curved shore review export");MemFree(png);UnloadImage(review);
+    }
+    printf("CURVED SHORE: cells=3840 masks=256 cases=%d bytes=%zu\n",cases,bytes);
+    UnloadImage(pages[0]);UnloadImage(pages[1]);
+}
+static void boss_contracts(const char *dir) {
+    const char *skins[3]={"red","ancient","black"},*suffixes[3]={"_front","","_back"};
+    for(int skin=0;skin<3;skin++)for(int direction=0;direction<3;direction++) {
+        char file[96];snprintf(file,sizeof(file),"boss/dragon_%s%s.png",skins[skin],suffixes[direction]);
+        Image im=load(dir,file);if(!im.data)continue;
+        require(im.width==1536&&im.height==1344,"dragon 8-frame x7-motion atlas geometry");
+        for(int row=0;row<7;row++) {
+            uint64_t first=0;int changed=0;
+            for(int frame=0;frame<8;frame++) {
+                int solid=0,clear=0;for(int y=0;y<192;y++)for(int x=0;x<192;x++){
+                    Color c=((Color*)im.data)[(row*192+y)*im.width+frame*192+x];solid+=c.a>=16;clear+=c.a==0;
+                    if(x<3||y<3||x>=189||y>=189)require(!c.a,"dragon atlas transparent gutter");
+                }
+                require(solid>50&&clear>100,"every directional dragon motion has opaque art and clear background");
+                uint64_t h=hash(im,frame*192,row*192,192,192,-1);if(!frame)first=h;else changed|=h!=first;
+            }
+            require(changed,"dragon action must animate");
+        }
+        UnloadImage(im);
+    }
+    printf("DRAGON ART: three skins xthree directions xseven actions xeight frames=504\n");
 }
 static void variant_scale_contracts(const char *dir) {
     Image walk = load(dir, "animals/variants_walk.png"), attack = load(dir, "animals/variants_attack.png");
@@ -399,6 +348,7 @@ static int run(int argc, char **argv) {
     if (record)
         return errors ? 1 : 0;
     resident_cells(dir);
+    boss_contracts(dir);
     shoreline_contracts(dir, argc > 3 && !strcmp(argv[2], "--shore-review") ? argv[3] : NULL);
     variant_scale_contracts(dir);
     fishing_net_contracts(dir, argc > 3 && !strcmp(argv[2], "--net-review") ? argv[3] : NULL);

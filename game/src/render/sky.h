@@ -16,4 +16,5 @@ typedef struct GameSky {
 
 /* day_of_year: 봄 첫날 0부터 year_days-1까지, minute: 0~1440(소수 허용), absolute_day: 1일째 0부터. */
 GameSky game_sky(int day_of_year, int year_days, int absolute_day, float minute);
+float game_light_multiplier(float minute);
 #endif
