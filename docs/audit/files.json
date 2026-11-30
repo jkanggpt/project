@@ -29013,7 +29013,7 @@
       ],
       "dynamic_reference": true,
       "status": "MOVE",
-      "target_path": "game/assets/terrain/shores.png",
+      "target_path": "game/assets/terrain/curved_shores_0.png,game/assets/terrain/curved_shores_1.png",
       "target_symbol": null,
       "reason": "활성 소비자·CMake·매니페스트를 역할 경로로 이전",
       "evidence": [
@@ -29027,7 +29027,8 @@
       "build_verified": true,
       "runtime_verified": true,
       "package_verified": true,
-      "delete_approved": true
+      "delete_approved": true,
+      "note": "; 현재 곡선 물가3840셀2페이지로 대체"
     },
     {
       "current_path": "game/assets/expansion/small_net_0.png",

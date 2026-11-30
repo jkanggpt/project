@@ -32,6 +32,13 @@ static void print_summary(CoreWorld *world) {
         air+=b->state==CORE_BSTATE_ACTIVE && core_building_can_hit_air(b->type) && expansion_working_count(world,b)>0;
     }
     for(int j=0;j<CORE_ACHIEVEMENT_COUNT;j++)claims+=world->achievements.claimed[j]!=0;
+    printf("BATTLE_TIME,%d,%d,%d,%d,%d,%d,%d\n",dragon.elapsed_milli,dragon.spawn_direction,dragon.spawn_tick,s.keep_x,s.keep_y,s.map_width,s.map_height);
+    int settled=0,net_gold=0;
+    for(int j=0;j<CORE_RAID_HISTORY;j++) {
+        const CoreRaidResultView *report=&world->battle.saved.history[j];
+        if(report->raid_id){settled++;net_gold+=report->loot[CORE_RES_GOLD]+report->bonus[CORE_RES_GOLD]-report->stolen[CORE_RES_GOLD];}
+    }
+    printf("BATTLE_RAID,%d,%d\n",settled,net_gold);
     printf("BATTLE,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n",s.day,s.rank,world_keep(world)->hp,world_keep_max_hp(s.rank),dragon.state,dragon.hp,dragon.max_hp,dragon.phase,world->battle.saved.wyvern_kills,air,claims,world->battle.saved.victory_recorded);
     printf("nature=%d disaster_day=%d alarm=%d\n", world->nature.event, world->expansion->disaster_day,
            world->expansion->alarm);

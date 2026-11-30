@@ -13,11 +13,9 @@ static inline int game_shore_shape(int mask, int corner) {
     return code?16+corner*8+code:-1;
 }
 static inline int game_shore_mask(int shape) {
-    if(shape<16) return shape;
-    static const int bits[4][3]={{3,0,7},{1,0,4},{1,2,5},{3,2,6}};
-    int corner=(shape-16)/8, code=(shape-16)%8,mask=0;
-    for(int k=0;k<3;k++) if(code&(1<<k)) mask|=1<<bits[corner][k];
-    return mask;
+    /* 각 조각의 사용 사분면을 보존하면서 전체48셀에도 서로 다른 해안 윤곽을 둡니다. */
+    static const unsigned char masks[48]={145,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,86,90,83,75,212,156,225,141,204,78,77,139,216,154,89,27,201,195,29,135,232,51,45,39,147,153,166,30,209,202,102,108};
+    return shape>=0&&shape<48?masks[shape]:0;
 }
 static inline float game_shore_field(int mask, float x, float y) {
     int right=x>=16, bottom=y>=16,corner=bottom?(right?2:3):(right?1:0);

@@ -134,6 +134,20 @@ static void shoreline_contracts(const char *dir,const char *review_path) {
     require(pages[0].width==2016&&pages[0].height==2016&&pages[1].width==2016&&pages[1].height==468,"3840 padded shoreline cells on two bounded pages");
     size_t bytes=(size_t)(pages[0].width*pages[0].height+pages[1].width*pages[1].height)*4;
     require(bytes<=32*1024*1024,"shoreline VRAM budget");
+    for(int cold=0;cold<2;cold++)for(int material=0;material<10;material++)for(int shape=0;shape<48;shape++)for(int variant=0;variant<4;variant++) {
+        int index=game_shore_index(cold,material,shape,variant),page=index/3136,slot=index%3136,solid=0,clear=0;
+        for(int y=0;y<32;y++)for(int x=0;x<32;x++) {
+            Color c=((Color*)pages[page].data)[(slot/56*36+2+y)*pages[page].width+slot%56*36+2+x];
+            solid+=c.a>0;clear+=c.a==0;
+        }
+        require(solid>=8&&clear>=8,"every one of3840 shore cells has drawn coast and open water");
+    }
+    for(int corner=0;corner<4;corner++) {
+        static const int diagonals[4]={7,4,5,6};int mask=1<<diagonals[corner],count=0;
+        int left=corner==1||corner==2?16:0,top=corner>=2?16:0;
+        for(int y=top;y<top+16;y++)for(int x=left;x<left+16;x++)count+=curved_pixel(pages,0,0,mask,0,x,y).a>0;
+        require(count>=8,"isolated diagonal land must draw a visible curved shoreline");
+    }
     int cases=0;
     for(int cold=0;cold<2;cold++)for(int material=0;material<10;material++)for(int mask=0;mask<256;mask++)for(int variant=0;variant<4;variant++) {
         for(int corner=0;corner<4;corner++){int shape=game_shore_shape(mask,corner);require(shape>=-1&&shape<48,"all 256 masks map to valid drawn fragments");}

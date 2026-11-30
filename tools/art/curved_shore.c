@@ -16,7 +16,7 @@ int art_curved_shore(const char *input,const char *output) {
                 /* 변형은 칸 내부에서만 적용해 공유 가장자리의 연결점을 고정합니다. */
                 float wave=sinf((x+variant*5)*.35f)*sinf(y*.29f)*sinf(x*PI/31)*sinf(y*PI/31)*.018f;
                 float amount=field+wave;
-                if(amount<.24f)continue;
+                if(amount<.18f)continue;
                 float v=fmodf((y+x*.19f)/32.0f+variant*.217f,1.0f);
                 float curve=.59f+.09f*sinf(v*PI*2);
                 float u=fminf(.91f,fmaxf(.06f,curve+(.31f-amount)*1.4f));

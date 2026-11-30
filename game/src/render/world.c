@@ -305,8 +305,14 @@ static void terrain(GameApp *a) {
                         for(int corner=0;corner<4;corner++) {
                             int shape=game_shore_shape(mask,corner);if(shape<0)continue;
                             static const int dirs[4][3]={{3,0,7},{1,0,4},{1,2,5},{3,2,6}};
-                            int material=-1;for(int k=0;k<3&&material<0;k++)material=materials[dirs[corner][k]];
-                            if(material<0)material=9;
+                            int material=-1,mixed=0;
+                            for(int k=0;k<3;k++) {
+                                int candidate=materials[dirs[corner][k]];
+                                if(candidate<0)continue;
+                                if(material<0)material=candidate;
+                                else if(material!=candidate)mixed=1;
+                            }
+                            if(material<0||mixed)material=9;
                             int index=game_shore_index(cold,material,shape,(int)(tile_noise(x,y)%4));
                             int page=index/3136,slot=index%3136,right=corner==1||corner==2,lower=corner>=2;
                             sprite(a->assets.curved_shores[page],(Rectangle){slot%56*36+2+right*16.0f,slot/56*36+2+lower*16.0f,16,16},

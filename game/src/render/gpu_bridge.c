@@ -408,7 +408,7 @@ int game_gpu_begin(GameApp *app) {
         float base=game_light_multiplier(s->summary.minute_of_day+s->tick_minutes);
         /* 재질 조명은 제곱근 응답과 접촉 차폐를 거칩니다. 비광원 지면의 밤/낮 비0.42에 맞춥니다. */
         float dusk=(1-base)/.58f;
-        sky.ambient=base*base*(1+.60f*dusk);
+        sky.ambient=base*base*(.50f+.60f*dusk);
         sky.intensity*=base;
     }
     int sun_enabled = sky.intensity > .002f;
