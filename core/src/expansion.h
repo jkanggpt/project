@@ -16,6 +16,8 @@ typedef struct ExpansionState {
     uint8_t *visible, *static_visible, *work_visible, *protected_cells, *connected;
     uint64_t work_visibility_signature;
     int32_t *distance, *queue, *water_area;
+    Building *production_owner; /* 입출금 귀속만을 위한 일시 문맥: 저장·해시 제외 */
+    int32_t production_day_override;
     int32_t cells, water_count, dirty, alarm, tax, tax_day, fuel_milli, magic_logs_milli, error;
     int32_t fractional[CORE_RES_COUNT], trade_stock[CORE_RES_COUNT], trade_used;
     int32_t starter_waves, immigration_day, disaster_day, next_person_id, candidate_day;
@@ -141,6 +143,12 @@ int expansion_trade(World *world, int resource, int units, int *gold, int *reaso
 int expansion_save(FILE *file, const World *world);
 int expansion_load_line(World *world, const char *key, char *value);
 int expansion_finish_load(World *world);
+#define EXPANSION_COAL_FUEL_MILLI 2500
+void expansion_production_roll(World *world);
+void expansion_record_roll(CoreBuildingProductionView *record, int day);
+void expansion_record_add(CoreBuildingProductionView *record, int day, int resource, int amount);
+void expansion_production_work(World *world, Building *building, int minutes);
+int expansion_bank_add_from_building(World *world, Building *building, int resource, int amount, int category);
 int expansion_bank_add(World *world, int resource, int amount_milli, int category);
 int expansion_bank_have(const World *world, int resource);
 int expansion_fuel(World *world, int requested_milli, int consume);

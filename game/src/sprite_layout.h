@@ -27,7 +27,8 @@ typedef enum GameDrawKind {
     DRAW_MERCHANT,
     DRAW_BRIDGE_RAIL,
     DRAW_WYVERN,
-    DRAW_PEST
+    DRAW_PEST,
+    DRAW_DRAGON
 } GameDrawKind;
 typedef struct GameDrawItem {
     float depth;

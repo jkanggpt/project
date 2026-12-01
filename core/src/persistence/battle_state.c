@@ -6,8 +6,11 @@
 #include <stdlib.h>
 #include <string.h>
 #define DRAGON_V16_BYTES offsetof(CoreDragonRaidView, air_state)
+#define DRAGON_V17_BYTES offsetof(CoreDragonRaidView, raid_balance_revision)
+#define DRAGON_V18_BYTES (sizeof(CoreDragonRaidView)-DRAGON_V17_BYTES)
 #define DRAGON_NEW_BYTES (sizeof(CoreDragonRaidView)-DRAGON_V16_BYTES)
 #define BATTLE_V16_WORDS ((int)((offsetof(BattleSaved, notice_ack_bits)-DRAGON_NEW_BYTES)/4))
+#define BATTLE_V17_WORDS ((int)((sizeof(BattleSaved)-DRAGON_V18_BYTES)/4))
 #define BATTLE_WORDS ((int)(sizeof(BattleSaved) / sizeof(int32_t)))
 _Static_assert(sizeof(BattleSaved) % sizeof(int32_t) == 0, "battle state must contain integer words");
 
@@ -21,6 +24,7 @@ void battle_init(CoreWorld *w) {
     s->dragon.difficulty = w->difficulty;
     s->dragon.spawn_direction = -1;
     s->dragon.speed_milli = 2400;
+    s->dragon.raid_balance_revision=2;
 }
 void battle_save(FILE *file, const CoreWorld *w) {
     const unsigned char *bytes = (const unsigned char *)&w->battle.saved;
@@ -52,7 +56,7 @@ int battle_load(CoreWorld *w, const char *key, const char *value) {
     if (strcmp(key, "chunk"))
         return CORE_ERR_FORMAT;
     int expected = w->battle.loaded_words < 0 ? 0 : w->battle.loaded_words;
-    int words=w->load_version==16?BATTLE_V16_WORDS:BATTLE_WORDS;
+    int words=w->load_version==16?BATTLE_V16_WORDS:w->load_version==17?BATTLE_V17_WORDS:BATTLE_WORDS;
     int32_t offset;
     const char *cursor = value;
     if (!number(&cursor, &offset) || offset != expected || offset >= words)
@@ -65,6 +69,7 @@ int battle_load(CoreWorld *w, const char *key, const char *value) {
             return CORE_ERR_FORMAT;
         size_t target=(size_t)i*4;
         if(w->load_version==16 && target>=DRAGON_V16_BYTES)target+=DRAGON_NEW_BYTES;
+        else if(w->load_version==17 && target>=DRAGON_V17_BYTES)target+=DRAGON_V18_BYTES;
         memcpy(bytes + target, &n, sizeof(n));
     }
     if (*cursor)
@@ -84,6 +89,14 @@ int battle_load(CoreWorld *w, const char *key, const char *value) {
            w->battle.saved.notice_ack_sequence<0 || w->battle.saved.notice_ack_sequence>w->battle.saved.notice_count)
             return CORE_ERR_FORMAT;
         w->battle.saved.notice_ack_bits=(1 << w->battle.saved.notice_ack_sequence)-1;
+        d->raid_balance_revision=1;
+        w->battle.loaded_words=BATTLE_WORDS;
+    }
+    if(w->load_version==17 && end==words) {
+        CoreDragonRaidView *d=&w->battle.saved.dragon;
+        if(d->struct_size!=DRAGON_V17_BYTES)return CORE_ERR_FORMAT;
+        d->struct_size=sizeof(*d);
+        d->raid_balance_revision=1;
         w->battle.loaded_words=BATTLE_WORDS;
     }
     return CORE_OK;
@@ -115,10 +128,11 @@ int battle_validate(const CoreWorld *w) {
            d->roar_remaining_milli < 0 || d->roar_remaining_milli > 30000 ||
            d->win_keep_hp_pct < 0 || d->win_keep_hp_pct > 100;
     if (d->state >= CORE_DRAGON_ACTIVE) {
-        bad += d->max_hp != (int[]){2500, 3600, 5000}[difficulty] || d->spawn_direction < 0 ||
+        bad += d->max_hp != (d->raid_balance_revision>=2?(int[]){5000,7200,10000}[difficulty]:(int[]){2500, 3600, 5000}[difficulty]) || d->spawn_direction < 0 ||
                d->spawn_tick <= 0 || d->phase < 1 || d->x_milli < 0 || d->y_milli < 0 ||
                d->x_milli >= w->grid.width * 1000 || d->y_milli >= w->grid.height * 1000;
     }
+    bad += d->raid_balance_revision<1 || d->raid_balance_revision>2 || d->medal_disqualified<0 || d->medal_disqualified>1;
     bad += d->heart_owned < 0 || d->heart_owned > 1 || d->medal_owned < 0 || d->medal_owned > 1 ||
            d->reward_committed < 0 || d->reward_committed > 1 || d->loot_created < 0 || d->loot_created > 1;
     if (d->state == CORE_DRAGON_DEFEATED)

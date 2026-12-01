@@ -1,5 +1,5 @@
 # 화면과 분리된 C 실행 계층은 그래픽 라이브러리 없이도 테스트합니다.
-add_library(castle_frontend STATIC src/runtime/path.c src/runtime/session.c src/runtime/combat.c src/runtime/storage.c src/render/sprite_layout.c src/render/effects.c src/runtime/loop.c src/render/sky.c)
+add_library(castle_frontend STATIC src/runtime/path.c src/runtime/session.c src/runtime/combat.c src/runtime/storage.c src/runtime/dragon_profile.c src/render/sprite_layout.c src/render/effects.c src/runtime/loop.c src/render/sky.c)
 target_include_directories(castle_frontend PUBLIC src PRIVATE ${PROJECT_SOURCE_DIR}/core/src)
 target_link_libraries(castle_frontend PUBLIC castle_core_static PRIVATE castle_warnings)
 if(NOT WIN32)

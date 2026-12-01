@@ -42,9 +42,9 @@ CORE_API int32_t core_expansion_daily_requirements(const CoreWorld *w, int32_t o
         }
     }
     fuel = exp_clamp(fuel - w->expansion->fuel_milli, 0, INT32_MAX);
-    int coal = exp_clamp((fuel + 1999) / 2000, 0, w->bank.amount[CORE_RES_COAL]);
+    int coal = exp_clamp((fuel + EXPANSION_COAL_FUEL_MILLI - 1) / EXPANSION_COAL_FUEL_MILLI, 0, w->bank.amount[CORE_RES_COAL]);
     out[CORE_RES_COAL] = coal * 1000;
-    fuel = exp_clamp(fuel - coal * 2000, 0, INT32_MAX);
+    fuel = exp_clamp(fuel - coal * EXPANSION_COAL_FUEL_MILLI, 0, INT32_MAX);
     int logs = exp_clamp((fuel + 999) / 1000, 0, w->bank.amount[CORE_RES_LOGS]);
     out[CORE_RES_LOGS] = logs * 1000;
     fuel = exp_clamp(fuel - logs * 1000, 0, INT32_MAX);

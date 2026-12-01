@@ -135,6 +135,8 @@ struct Building {
     int32_t forecast_meta[24][4];
     int32_t forecast_day, forecast_horizon, forecast_count, forecast_entries[24][4];
 
+    CoreBuildingProductionView production;
+
     Villager **workers; /* 일꾼 (id 순으로 정렬) */
     int32_t worker_count;
     int32_t worker_capacity;

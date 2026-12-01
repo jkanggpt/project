@@ -6,6 +6,56 @@
 #include <stdio.h>
 #include <string.h>
 
+/* 실적과 예측은 명확히 나누고, 기록이 없던 이전 저장에 가짜 0을 표시하지 않습니다. */
+float game_production_details(GameApp *a,const CoreBuildingView *b,float x,float y,float width) {
+    if(a->production_building!=b->id) {a->production_building=b->id;a->production_collapsed=(b->kind_flags&(CORE_EXP_ROAD|CORE_EXP_WALL|CORE_EXP_GATE))!=0;a->livestock_scroll=0;}
+    if(ui_button(&a->ui,(Rectangle){x,y,width,28},a->production_collapsed?u8"+ 생산·운용":u8"− 생산·운용",1,0,u8"실제 입출금 기록 · 저장공간 제한 반영"))a->production_collapsed=!a->production_collapsed;
+    y+=34;if(a->production_collapsed)return y;
+    CoreBuildingProductionView p;
+    if(core_expansion_building_production(a->session.world,b->id,&p,sizeof(p))!=CORE_OK)return y;
+    ui_small(&a->ui,x,y,UI_MUTED,u8"실제 오늘 / 전일 · 단위 자원");y+=24;
+    if(!p.valid_today && !p.valid_yesterday){ui_small(&a->ui,x,y,UI_MUTED,u8"기록 없음 · 기록 수집 전");y+=24;}
+    int entries=0;
+    for(int d=0;d<CORE_RES_COUNT;d++){int r=core_expansion_display_resource(d);
+        if(!(p.output_today[r]||p.output_yesterday[r]||p.input_today[r]||p.input_yesterday[r]))continue;
+        char yesterday[80];
+        if(p.valid_yesterday)snprintf(yesterday,sizeof(yesterday),u8"+%.2f / −%.2f",p.output_yesterday[r]/1000.0,p.input_yesterday[r]/1000.0);
+        else snprintf(yesterday,sizeof(yesterday),u8"기록 없음");
+        ui_small(&a->ui,x,y,UI_TEXT,u8"%s +%.2f / −%.2f",fmt_resource_name(r),p.output_today[r]/1000.0,p.input_today[r]/1000.0);y+=21;
+        ui_small(&a->ui,x+12,y,UI_MUTED,u8"전일 %s",yesterday);y+=22;entries++;
+    }
+    if(!entries && p.valid_today){ui_small(&a->ui,x,y,UI_MUTED,u8"오늘 실제 입출금 없음");y+=23;}
+    ui_small(&a->ui,x,y,UI_TEXT,u8"소비 연료 %.2f FU · 근무 %d분",p.fuel_today/1000.0,p.worked_minutes_today);y+=24;
+    if(p.valid_yesterday)ui_small(&a->ui,x,y,UI_MUTED,u8"전일 연료 %.2f FU · 근무 %d분",p.fuel_yesterday/1000.0,p.worked_minutes_yesterday);
+    else ui_small(&a->ui,x,y,UI_MUTED,u8"전일 운용 기록 없음");
+    y+=26;
+    if(core_expansion_livestock_capacity(b->type)) {
+        int order[CORE_EXP_MAX_ANIMALS],count=0;
+        for(int i=0;i<a->session.animal_count;i++)if(a->session.animals[i].alive && a->session.animals[i].owner==b->id) {
+            int j=count++;while(j && (a->session.animals[order[j-1]].kind>a->session.animals[i].kind || (a->session.animals[order[j-1]].kind==a->session.animals[i].kind && a->session.animals[order[j-1]].id>a->session.animals[i].id))){order[j]=order[j-1];j--;}order[j]=i;
+        }
+        Rectangle list={x,y,width,248};
+        if(CheckCollisionPointRec(GetMousePosition(),list)){a->livestock_scroll-=(int)(GetMouseWheelMove()*62);a->inspector_scroll+=(int)(GetMouseWheelMove()*50);}
+        int max=count*62-248;if(max<0)max=0;a->livestock_scroll=a->livestock_scroll<0?0:a->livestock_scroll>max?max:a->livestock_scroll;
+        /* 부모 검사창의 클립 안에서 4행만 그려 중첩 scissor 상태를 바꾸지 않습니다. */
+        int first=a->livestock_scroll/62;
+        for(int row=0;row<4 && first+row<count;row++) {
+            CoreAnimalView *v=&a->session.animals[order[first+row]];CoreLivestockInfo info;CoreAnimalInfo species;
+            core_expansion_livestock_info(v->kind,b->type,&info);core_expansion_animal_info(v->kind,&species);
+            float yy=y+row*62.0f;int young=v->age<info.mature_days;
+            int portrait=v->kind==8?1:v->kind==9?2:info.slot;
+            DrawTexturePro(a->assets.livestock_portraits,(Rectangle){portrait*64.0f,young*64.0f,64,64},(Rectangle){x,yy+4,40,40},(Vector2){0,0},0,WHITE);
+            ui_small(&a->ui,x+45,yy,UI_TEXT,u8"%s #%d · %d일 · HP%d",species.name,v->id,v->age,v->hp);
+            int resource=0,output=0,feed=0;core_expansion_livestock_prediction(a->session.world,v->id,&resource,&output,&feed);
+            ui_small(&a->ui,x+45,yy+20,UI_MUTED,u8"예상 %s %.2f · 사료 %.2f",fmt_resource_name(resource),output/1000.0,feed/1000.0);
+            if(v->production.valid_yesterday)ui_small(&a->ui,x+45,yy+40,v->starve_days?UI_BAD:UI_MUTED,u8"전일 %.2f · 굶음%d일",v->production.output_yesterday[resource]/1000.0,v->starve_days);
+            else ui_small(&a->ui,x+45,yy+40,UI_MUTED,u8"전일 기록 없음 · 굶음%d일",v->starve_days);
+        }
+        if(!count)ui_small(&a->ui,x,y,UI_MUTED,u8"소유 가축 없음");
+        y+=254;
+    }
+    return y;
+}
 float game_ui_facility_details(GameApp *a, const CoreBuildingView *b, float x, float y, float width) {
     CoreMedicalView med;
     if (core_expansion_medical(a->session.world, b->id, &med) == CORE_OK) {

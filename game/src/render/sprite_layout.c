@@ -29,18 +29,22 @@ int game_work_effect_kind(int type) {
         return 7;
     case CORE_BLD_MINE:
     case CORE_BLD_MANA_MINE:
+    case CORE_BLD_ULTRADEEP_MINE:
         return 8;
     case CORE_BLD_CLAY_PIT:
         return 9;
+    case CORE_BLD_HERB_GARDEN:
     case CORE_BLD_GATHERER:
         return 10;
     case CORE_BLD_RANCH:
     case CORE_BLD_PASTURE:
+    case CORE_BLD_BREEDING_CENTER:
         return 11;
     case CORE_BLD_SAWMILL:
         return 12;
     case CORE_BLD_KILN:
         return 13;
+    case CORE_BLD_BLAST_FURNACE:
     case CORE_BLD_SMELTER:
         return 14;
     case CORE_BLD_MAGIC_WORKSHOP:

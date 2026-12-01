@@ -18,7 +18,7 @@
 typedef struct Options {
     const char *data, *assets, *save_dir, *screenshot, *screen, *render_audit;
     int seed, difficulty, days, smoke, stress, probe, frames, no_audio, width, height, autoplay, wildlife;
-    int gpu_transitions, test_tools_checks, graphics;
+    int gpu_transitions, test_tools_checks, graphics, debug_dragon_visuals;
     int review, review_phase, review_view, review_azimuth, review_elevation, crowd, review_zoom, review_clean;
     int review_day, review_minute;
     int review_benchmark, zoom, review_weather;
@@ -45,7 +45,7 @@ static void help(void) {
          "                                         조명 검수 장면 (저장하지 않음)\n"
          "  --screenshot file.png [--screen "
          "title|tutorial|tutorial_build|game|villagers|uniforms|farms|population|rotations|connections|"
-         "research|research_defense|tower_stats|rank|market|load|graphics|achievements|context|placement|"
+        "research|research_defense|tower_stats|rank|market|load|graphics|achievements|production|context|placement|"
          "repair|wildlife]\n"
          "  --frames N --autoplay --no-audio --width 1440 --height 900\n"
          u8"  --gpu-transitions N                  GPU 화면·자원 반복 검사\n"
@@ -87,6 +87,7 @@ static int options(int argc, char **argv, Options *o) {
     o->review_elevation = 42;
     for (i = 1; i < argc; i++) {
         const char *arg = argv[i];
+        if (!strcmp(arg,"--debug-dragon-visuals")) {o->debug_dragon_visuals=1;continue;}
         if (!strcmp(arg, "--smoke-test") || !strcmp(arg, "--headless")) {
             o->smoke = 1;
             continue;
@@ -236,7 +237,7 @@ static int options(int argc, char **argv, Options *o) {
         strcmp(o->screen, "trade") && strcmp(o->screen, "skills") && strcmp(o->screen, "tools") &&
         strcmp(o->screen, "tools_time") && strcmp(o->screen, "tools_build") &&
         strcmp(o->screen, "tools_people") && strcmp(o->screen, "tools_world") &&
-        strcmp(o->screen, "tools_setup"))
+        strcmp(o->screen, "tools_setup") && strcmp(o->screen,"production"))
         return 0;
     return 1;
 }
@@ -257,6 +258,8 @@ void game_app_notice(GameApp *a, const char *text) {
     memcpy(n->text, text, length);
 }
 void game_app_result(GameApp *a, int result, int reason, int placement) {
+    /* 같은 틱의 구매·철거·설정도 일시정지 화면에 즉시 반영합니다. */
+    if(result>=0)a->session.exp_tick=-1;
     const char *message = result == CORE_ERR_REJECTED
                               ? (placement ? fmt_place_result(reason) : fmt_deny_reason(reason))
                               : fmt_result_message(result);
@@ -309,6 +312,8 @@ static void enter_game(GameApp *a) {
     a->camera.target = (Vector2){a->session.summary.keep_x * 16.0f, a->session.summary.keep_y * 16.0f};
     a->camera.zoom = 3;
     a->real_clock = (GameRealClock){0};
+    a->simulation_debt=0;
+    a->simulation_epoch++;
     a->autosave_day = a->session.summary.day;
     a->autosave_pending = 0;
     a->notice_count = 0;
@@ -981,6 +986,33 @@ static void screenshot_screen(GameApp *a, const Options *o) {
     }
     (void)game_session_new(&a->session, u8"바람언덕", o->seed, o->difficulty);
     enter_game(a);
+    if(!strcmp(o->screen,"production")) {
+        World *w=a->session.world;int ox=w->keep_x-32,oy=w->keep_y-25,chosen=0;
+        const int kinds[6]={CORE_BLD_HERB_GARDEN,CORE_BLD_BLAST_FURNACE,CORE_BLD_BREEDING_CENTER,CORE_BLD_ULTRADEEP_MINE,CORE_BLD_HUNTING_LODGE,CORE_BLD_ARCANE_TOWER};
+        w->rank=5;world_refresh_keep_definitions(w);world_keep(w)->hp=6000;
+        for(int yy=oy-8;yy<oy+20;yy++)for(int xx=ox-5;xx<ox+26;xx++) {
+            int p=grid_index(&w->grid,xx,yy);w->grid.terrain[p]=CORE_TERRAIN_GRASS;
+            w->expansion->tiles[p].tree_kind=w->expansion->tiles[p].rock_variant=0;w->expansion->tiles[p].biome=CORE_BIOME_GRASS;
+            w->expansion->tiles[p].explored=1;
+        }
+        for(int i=0;i<6;i++) {
+            Building *b=entity_add_building(w,kinds[i]);const ExpansionBuildingSpec *s=expansion_spec(kinds[i]);
+            if(!b)continue;b->x=ox+i%3*8;b->y=oy+i/3*9;b->rotation=o->review_view%4;
+            b->w=b->rotation&1?s->h:s->w;b->h=b->rotation&1?s->w:s->h;
+            b->door_x=b->x+b->w/2;b->door_y=b->y+b->h;b->hp=s->hp;b->state=CORE_BSTATE_ACTIVE;b->auto_assign=0;
+            if(o->review_phase==i+1)chosen=b->id;
+            if(b->type==CORE_BLD_BREEDING_CENTER) {
+                w->bank.amount[CORE_RES_GOLD]=10000;
+                const int species[7]={7,8,9,10,32,33,34};
+                for(int k=0;k<7;k++)(void)core_expansion_buy_animal(w,b->id,species[k]);
+            }
+        }
+        expansion_ensure_building_serials(w);expansion_rebuild(w);a->session.exp_tick=-1;a->session.grid_revision=-1;game_session_refresh(&a->session);
+        memset(a->session.visibility,2,(size_t)a->session.cells);a->in_game=1;a->panel=PANEL_NONE;a->speed=0;
+        a->camera=(Camera2D){{(GetScreenWidth()-350)/2.0f,(GetScreenHeight()-116)/2.0f},{(ox+10)*16.0f,(oy+7)*16.0f},0,2};
+        if(chosen)game_select(a,1,chosen);
+        return;
+    }
     if(!strcmp(o->screen,"pests")){
         World *w=a->session.world;w->rank=3;world_refresh_keep_definitions(w);
         w->clock.tick=3*144+60;
@@ -1005,10 +1037,12 @@ static void screenshot_screen(GameApp *a, const Options *o) {
         w->rank=4;world_refresh_keep_definitions(w);world_keep(w)->hp=4600;
         w->clock.tick=228*144+72;battle_tick(w);
         CoreDragonRaidView *d=&w->battle.saved.dragon;
-        d->x_milli=(w->keep_x+4)*1000+500;d->y_milli=(w->keep_y+1)*1000+500;d->arrived=1;
+        d->x_milli=(w->keep_x+2)*1000+8999;d->y_milli=(w->keep_y+2)*1000;d->arrived=1;
         if(!strcmp(o->screen,"dragon_phase"))battle_damage_dragon(w,d->max_hp*7/10);
         if(!strcmp(o->screen,"dragon_win"))battle_damage_dragon(w,d->max_hp);
         if(!strcmp(o->screen,"dragon_attack")){d->action=CORE_DRAGON_BREATH;d->action_stage=1;d->windup_remaining_milli=18000;}
+        if(!strcmp(o->screen,"dragon_ground")){d->air_state=CORE_DRAGON_GROUNDED;d->animation_progress_milli=1000;d->x_milli=(w->keep_x+8)*1000+500;}
+        if(!strcmp(o->screen,"dragon_takeoff")){d->air_state=CORE_DRAGON_ASCENDING;d->animation_progress_milli=500;}
         if(!strcmp(o->screen,"raid_result")) {
             d->state=CORE_DRAGON_NOT_YET;w->clock.tick=144;
             (void)threat_debug_raid(w,1,0,8);battle_raid_started(w);
@@ -1290,6 +1324,7 @@ static int run(int argc, char **argv) {
     a->automated = o.render_audit || o.smoke || o.screenshot || o.frames || o.probe || o.review_benchmark;
     a->stress = o.stress;
     a->review = o.review;
+    a->debug_dragon_visuals=o.debug_dragon_visuals;
     a->build_type = -1;
     a->category = CORE_CAT_AGRICULTURE;
     a->difficulty = o.difficulty;
@@ -1448,9 +1483,13 @@ static int run(int argc, char **argv) {
     if(o.render_audit) { (void)game_app_start(a); if(!game_render_audit_start(a,o.render_audit)){game_app_notice(a,u8"세계 표시 검사 시작 실패");status=1;} }
     if (o.gpu_transitions)
         recovery_target = LoadRenderTexture(16, 16);
+    int prior_clock_running=0;
+    unsigned prior_epoch=a->simulation_epoch;
     while (!a->quit) {
+        unsigned frame_epoch=a->simulation_epoch;
         double frame_started = GetTime(), sim_ms = 0, render_started = 0, render_ms = 0;
-        float delta = o.probe ? 1.0f / 60 : fminf(GetFrameTime(), 0.1f);
+        float elapsed = o.probe ? 1.0f / 60 : GetFrameTime();
+        float delta = fminf(elapsed, 0.1f);
         int i;
         unsigned long shots = a->session.shots;
         if (WindowShouldClose()) {
@@ -1508,10 +1547,15 @@ static int run(int argc, char **argv) {
         game_battle_update_visual(a, delta);
         if (a->in_game && a->panel == PANEL_NONE && a->speed > 0 &&
             a->session.summary.outcome != CORE_OUTCOME_LOST) {
-            float minutes = game_real_clock_minutes(&a->real_clock, delta, a->speed,
+            /* 정지·월드 로딩 프레임은 다음 재생 프레임에 시간을 넘기지 않습니다. */
+            float clock_elapsed=prior_clock_running && prior_epoch==a->simulation_epoch?elapsed:0;
+            float minutes = game_real_clock_minutes(&a->real_clock, clock_elapsed, a->speed,
                                                      a->test_tools.active ? a->test_tools.multiplier : 1);
+            a->simulation_debt+=minutes;
+            float batch=(float)fmin(a->simulation_debt,120.0);
+            a->simulation_debt-=batch;
             double sim_started = GetTime();
-            status = game_session_step(&a->session, minutes);
+            status = game_session_step(&a->session, batch);
             sim_ms = (GetTime() - sim_started) * 1000;
             if (status != CORE_OK && status != CORE_ERR_REJECTED) {
                 game_app_result(a, status, 0, 0);
@@ -1651,6 +1695,9 @@ static int run(int argc, char **argv) {
             status = 1;
             break;
         }
+        prior_clock_running=a->in_game && a->panel==PANEL_NONE && a->speed>0 &&
+                            a->session.summary.outcome!=CORE_OUTCOME_LOST && frame_epoch==a->simulation_epoch;
+        prior_epoch=a->simulation_epoch;
         if (o.frames && frame >= o.frames)
             break;
     }

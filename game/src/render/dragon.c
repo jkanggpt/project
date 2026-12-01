@@ -2,6 +2,7 @@
 #include "app.h"
 #include "gpu_bridge.h"
 #include "gpu.h"
+#include "dragon_anchors.h"
 #include <math.h>
 
 static int visible(GameApp *a, int x, int y) {
@@ -21,7 +22,7 @@ void game_render_wyvern(GameApp *a, int index) {
     int frame = attacking ? (6000 - v->attack_remaining_milli) * 4 / 6000 : v->walk_milli / 220 % 4;
     frame = frame < 0 ? 0 : frame > 3 ? 3 : frame;
     draw(a->assets.wyvern, (Rectangle){frame*96.0f,attacking*96.0f,v->facing==3?-96.0f:96.0f,96},
-         (Rectangle){v->x_milli*.016f-16,v->y_milli*.016f-27,32,32}, WHITE);
+         (Rectangle){v->x_milli*.016f-24,v->y_milli*.016f-44,48,48}, WHITE);
 }
 static void effect(GameApp *a, int row, int frame, Vector2 position, float width, float height, float angle) {
     Texture2D t = a->assets.boss_fx;
@@ -31,7 +32,9 @@ static void effect(GameApp *a, int row, int frame, Vector2 position, float width
 }
 static Vector2 aim(GameApp *a) {
     const CoreDragonRaidView *d=&a->session.dragon;
-    Vector2 target={(a->session.summary.keep_x+.5f)*16,(a->session.summary.keep_y+.5f)*16};
+    CoreDragonAttackGeometry geometry;
+    core_dragon_attack_geometry(a->session.world,&geometry,sizeof(geometry));
+    Vector2 target={geometry.keep_x_milli*.016f,geometry.keep_y_milli*.016f};
     if(d->air_state==CORE_DRAGON_GROUNDED && d->ground_target_id){
         if(d->ground_target_kind==CORE_BATTLE_BUILDING){CoreBuildingView *b=game_building(&a->session,d->ground_target_id);if(b)target=(Vector2){(b->x+b->w*.5f)*16,(b->y+b->h*.5f)*16};}
         else {GameActor *v=game_actor(&a->session,d->ground_target_id);if(v)target=(Vector2){v->position.x*16,v->position.y*16};}
@@ -51,7 +54,9 @@ void game_render_dragon_ground(GameApp *a) {
     Vector2 k=aim(a);
     float angle=atan2f(k.y-p.y,k.x-p.x)*RAD2DEG-90;
     int shadow=(int)(a->battle.anim_clock*5)%8/2;
-    ground_decal(a->assets.dragon_shadow,256,shadow,(Rectangle){p.x-120,p.y-36,240,72},(Color){255,255,255,95},angle);
+    float grounded=d->air_state==CORE_DRAGON_GROUNDED?1:d->air_state==CORE_DRAGON_DESCENDING?d->animation_progress_milli*.001f:d->air_state==CORE_DRAGON_ASCENDING?1-d->animation_progress_milli*.001f:0;
+    float sw=240-64*grounded,sh=72-16*grounded;
+    ground_decal(a->assets.dragon_shadow,256,shadow,(Rectangle){p.x-sw*.5f,p.y-sh*.5f,sw,sh},(Color){255,255,255,95},angle);
     if(d->air_state==CORE_DRAGON_DESCENDING && d->animation_progress_milli>=500){
         int f=(d->animation_progress_milli-500)*8/500;if(f>7)f=7;
         ground_decal(a->assets.dragon_ground_fx[0],128,f,(Rectangle){p.x-64,p.y-32,128,64},WHITE,0);
@@ -66,13 +71,14 @@ void game_render_dragon_ground(GameApp *a) {
     if (d->action_stage != 1) return;
     Color warning = (Color){255,95,30,65};
     if (d->action == CORE_DRAGON_BREATH) {
-        float dx=k.x-p.x,dy=k.y-p.y,len=sqrtf(dx*dx+dy*dy);
-        if (len>0) { Vector2 end={k.x+dx/len*16,k.y+dy/len*16};
-            DrawLineEx(p,end,32,warning); DrawLineEx(p,end,1,ORANGE); }
+        CoreDragonAttackGeometry g;core_dragon_attack_geometry(a->session.world,&g,sizeof(g));
+        Vector2 start={g.start_x_milli*.016f,g.start_y_milli*.016f},end={g.end_x_milli*.016f,g.end_y_milli*.016f};
+        DrawLineEx(start,end,g.half_width_milli*.032f,warning);DrawLineEx(start,end,1,ORANGE);
     } else if (d->action == CORE_DRAGON_STORM) {
         DrawCircleV(p,48,warning); DrawCircleLinesV(p,48,ORANGE);
     } else if (d->action == CORE_DRAGON_FIREBALL) {
-        DrawCircleV(k,40,warning); DrawCircleLinesV(k,40,ORANGE);
+        CoreDragonAttackGeometry g;core_dragon_attack_geometry(a->session.world,&g,sizeof(g));
+        DrawCircleV(k,g.fireball_radius_milli*.016f,warning); DrawCircleLinesV(k,g.fireball_radius_milli*.016f,ORANGE);
     } else DrawCircleLinesV(k,12,ORANGE);
 }
 void game_render_dragon_air(GameApp *a) {
@@ -105,6 +111,10 @@ void game_render_dragon_air(GameApp *a) {
         frame=(duration-d->windup_remaining_milli)*4/duration;
     }else if(impact>=0 && impact<1.2f){motion=a->battle.impact_action==CORE_DRAGON_BREATH || a->battle.impact_action==CORE_DRAGON_FIREBALL?5:6;frame=4+(int)(impact*4/1.2f);}
     frame=frame<0?0:frame>7?7:frame;
+    int skin=a->session.summary.difficulty;
+    const DragonFrameAnchor *anchor=&DRAGON_ANCHORS[skin][facing][motion][frame];
+    float grounded=d->air_state==CORE_DRAGON_GROUNDED?1:d->air_state==CORE_DRAGON_DESCENDING?d->animation_progress_milli*.001f:d->air_state==CORE_DRAGON_ASCENDING?1-d->animation_progress_milli*.001f:0;
+    float width=256-32*grounded,scale=width/320,height=256*scale;
     float altitude=24;
     if(motion==0)altitude+=1-cosf(a->battle.anim_clock*2*PI/1.6f);
     if(d->air_state==CORE_DRAGON_GROUNDED)altitude=0;
@@ -112,14 +122,26 @@ void game_render_dragon_air(GameApp *a) {
     else if(d->air_state==CORE_DRAGON_ASCENDING)altitude*=d->animation_progress_milli*.001f;
     /* 모든 프레임은 320×256 전신 원화이며 발판 중심을 같은 위치에 둡니다. */
     game_gpu_object(GPU_MATERIAL_ACTOR,0x71000000u,p.y);
-    draw(a->assets.dragon[facing][motion],(Rectangle){frame*320.0f,0,facing==1&&dx<0?-320.0f:320.0f,256},
-         (Rectangle){p.x-128,p.y-148.48f-altitude+(dying?death*12:0),256,204.8f},WHITE);
+    Rectangle body={p.x-width*.5f,p.y-anchor->foot_y*scale-altitude+(dying?death*12:0),width,height};
+    int flip=facing==1&&dx<0;
+    draw(a->assets.dragon[facing][motion],(Rectangle){frame*320.0f,0,flip?-320.0f:320.0f,256},body,WHITE);
+    int mx=DRAGON_MOUTH[skin][facing][frame][0],my=DRAGON_MOUTH[skin][facing][frame][1];
+    Vector2 mouth={body.x+(flip?320-mx:mx)*scale,body.y+my*scale};
+    if(a->debug_dragon_visuals){
+        DrawRectangleLinesEx((Rectangle){p.x-16,p.y-16,32,32},1,GREEN);DrawCircleV(p,2,GREEN);DrawCircleV(mouth,2,YELLOW);
+        int left=flip?320-anchor->bbox[2]:anchor->bbox[0];
+        DrawRectangleLinesEx((Rectangle){body.x+left*scale,body.y+anchor->bbox[1]*scale,(anchor->bbox[2]-anchor->bbox[0])*scale,(anchor->bbox[3]-anchor->bbox[1])*scale},1,MAGENTA);
+        CoreDragonAttackGeometry g;core_dragon_attack_geometry(a->session.world,&g,sizeof(g));
+        DrawCircleLinesV((Vector2){g.keep_x_milli*.016f,g.keep_y_milli*.016f},g.hover_radius_milli*.016f,GREEN);
+        DrawLineEx((Vector2){g.start_x_milli*.016f,g.start_y_milli*.016f},(Vector2){g.end_x_milli*.016f,g.end_y_milli*.016f},g.half_width_milli*.032f,Fade(ORANGE,.2f));
+        DrawCircleLinesV(k,g.fireball_radius_milli*.016f,ORANGE);
+    }
     if (!dying && impact>=0 && impact<1.2f) {
         int action=a->battle.impact_action,f=(int)(impact*8/1.2f);
         if (action==CORE_DRAGON_BREATH) {
-            float len=sqrtf(dx*dx+dy*dy);
-            if (len>0) { Vector2 middle={p.x+dx/len*(len+16)*.5f,p.y+dy/len*(len+16)*.5f};
-                effect(a,0,f,middle,len+16,32,atan2f(dy,dx)*RAD2DEG); }
+            CoreDragonAttackGeometry g;core_dragon_attack_geometry(a->session.world,&g,sizeof(g));
+            Vector2 end={g.end_x_milli*.016f,g.end_y_milli*.016f};float ex=end.x-mouth.x,ey=end.y-mouth.y,len=hypotf(ex,ey);
+            if(len>0){Vector2 middle={(mouth.x+end.x)*.5f,(mouth.y+end.y)*.5f};effect(a,0,f,middle,len,g.half_width_milli*.032f,atan2f(ey,ex)*RAD2DEG);}
         } else effect(a,action==CORE_DRAGON_STORM?2:action==CORE_DRAGON_FIREBALL?3:1,f,
                       action==CORE_DRAGON_STORM?p:k,action==CORE_DRAGON_STORM?96.0f:80.0f,action==CORE_DRAGON_STORM?96.0f:80.0f,0);
     }

@@ -32,10 +32,10 @@ static void settlement_case(int test) {
         World *w=fx_town_world(13131);CHECK(w);int kind=73+test/2;
         CoreExpansionBuildingInfo info;CHECK_EQ(core_expansion_building_info(kind,&info),CORE_OK);
         CHECK_EQ(info.hp,((int[]){720,560,340}[kind-73]));
-        CHECK_EQ(info.rank,((int[]){4,4,3}[kind-73]));
+        CHECK_EQ(info.rank,((int[]){4,4,2}[kind-73]));
         CHECK_EQ(info.workers,((int[]){0,4,2}[kind-73]));
         CHECK_EQ(info.residents,kind==73?15:0);
-        CHECK_EQ(info.cost[CORE_RES_GOLD],((int[]){210,170,100}[kind-73]));
+        CHECK_EQ(info.cost[CORE_RES_GOLD],((int[]){210,170,75}[kind-73]));
         Building *b=fx_town_building(w,kind,0);CHECK(b);
         b->rotation=test%2;b->w=test%2?info.h:info.w;b->h=test%2?info.w:info.h;
         placement_rebuild_layers(w);expansion_water_bodies(w);CHECK_EQ(core_validate(w),0);
@@ -66,7 +66,7 @@ CHECK_EQ(world_state_hash(w),world_state_hash(copy));core_destroy(copy);core_des
             if(test==20){setup_ground(w);d->x_milli=v->current_x_milli;d->y_milli=v->current_y_milli;CHECK_EQ(core_battle_attack(w,2,v->id,1,CORE_DRAGON_ENTITY_ID),CORE_OK);d->air_state=CORE_DRAGON_ASCENDING;d->landing_until_milli=20000;int hp=d->hp;minutes(w,3);CHECK_EQ(d->hp,hp);}}
         if(test==21){d->arrived=d->has_been_spotted=1;d->air_state=CORE_DRAGON_FLY_SLOW;d->next_landing_milli=0;for(int i=0;i<w->expansion->cells;i++)w->grid.cost[i]=0;minutes(w,1);CHECK_EQ(d->air_state,CORE_DRAGON_FLY_SLOW);CHECK_EQ(d->next_landing_milli,30000);}
         if(test==22){setup_ground(w);minutes(w,79);CHECK_EQ(d->air_state,CORE_DRAGON_GROUNDED);minutes(w,1);CHECK_EQ(d->air_state,CORE_DRAGON_ASCENDING);minutes(w,20);CHECK_EQ(d->air_state,CORE_DRAGON_FLY_SLOW);}
-        if(test==23){setup_ground(w);d->landing_elapsed_milli=30000;d->landings_total=1;d->landing_started_milli=d->elapsed_milli;int until=d->landing_until_milli;battle_damage_dragon(w,1100);CHECK_EQ(d->landing_until_milli,until);CHECK_EQ(d->next_landing_milli,460000);}
+        if(test==23){setup_ground(w);d->landing_elapsed_milli=30000;d->landings_total=1;d->landing_started_milli=d->elapsed_milli;int until=d->landing_until_milli;battle_damage_dragon(w,2200);CHECK_EQ(d->landing_until_milli,until);CHECK_EQ(d->next_landing_milli,460000);}
         core_destroy(w);return;
     }
     if(test>=24 && test<=28) {
@@ -92,7 +92,7 @@ CHECK_EQ(world_state_hash(w),world_state_hash(copy));core_destroy(copy);core_des
         core_destroy(w);return;
     }
     if(test==34){World *w=boss();CHECK(w);setup_ground(w);w->battle.saved.dragon.landing_elapsed_milli=35000;for(int i=0;i<192;i++)rat(w,i,w->keep_x+4+i%3,w->keep_y);CHECK_EQ(core_save(w,"settlement_pests.sav"),CORE_OK);World *copy=NULL;int line=0;CHECK_EQ(core_load("settlement_pests.sav",NULL,&copy,&line),CORE_OK);CHECK_EQ(world_state_hash(w),world_state_hash(copy));minutes(w,10);minutes(copy,10);CHECK_EQ(world_state_hash(w),world_state_hash(copy));core_destroy(copy);core_destroy(w);remove("settlement_pests.sav");remove("settlement_pests.sav.bak");return;}
-    if(test==35){const char *source=CASTLE_SOURCE_DIR "/tests/fixtures/v16/settlement.sav";const char *path="migration_v16.sav";CHECK_EQ(platform_copy_file(source,path),0);World *copy=NULL;int line=0;CHECK_EQ(core_load(path,NULL,&copy,&line),CORE_OK);CHECK(copy);CHECK_EQ(save_peek_version(path),17);CHECK_EQ(save_peek_version("migration_v16.sav.v16.bak"),16);CHECK_EQ(copy->pests.saved.next_id,1);CHECK_EQ(copy->pests.saved.version,1);CHECK(!copy->battle.saved.dragon.has_been_spotted);CHECK_EQ(core_validate(copy),0);core_destroy(copy);remove(path);remove("migration_v16.sav.bak");remove("migration_v16.sav.v16.bak");return;}
+    if(test==35){const char *source=CASTLE_SOURCE_DIR "/tests/fixtures/v16/settlement.sav";const char *path="migration_v16.sav";CHECK_EQ(platform_copy_file(source,path),0);World *copy=NULL;int line=0;CHECK_EQ(core_load(path,NULL,&copy,&line),CORE_OK);CHECK(copy);CHECK_EQ(save_peek_version(path),18);CHECK_EQ(save_peek_version("migration_v16.sav.v16.bak"),16);CHECK_EQ(copy->pests.saved.next_id,1);CHECK_EQ(copy->pests.saved.version,1);CHECK(!copy->battle.saved.dragon.has_been_spotted);CHECK_EQ(core_validate(copy),0);core_destroy(copy);remove(path);remove("migration_v16.sav.bak");remove("migration_v16.sav.v16.bak");return;}
 }
 
 void test_settlement_00(void) { settlement_case(0); }

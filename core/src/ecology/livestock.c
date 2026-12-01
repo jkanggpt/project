@@ -11,6 +11,10 @@ static const int KINDS[7] = {7, 9, 8, 10, 32, 33, 34}, FEED[7] = {600, 450, 350,
 static const int OUTPUT[7] = {1000, 0, 450, 350, 500, 200, 250}, MEAT[7] = {30, 18, 12, 2, 14, 18, 7};
 static const int LEATHER[7] = {6, 3, 3, 0, 3, 5, 1}, PRICE[7] = {35, 14, 18, 5, 20, 27, 9};
 static const int ALLOWED[2][7] = {{0, 1, 1, 1, 0, 0, 1}, {1, 0, 1, 0, 1, 1, 1}};
+CORE_API int32_t core_expansion_livestock_capacity(int32_t type) {
+    return type==CORE_BLD_RANCH?6:type==CORE_BLD_PASTURE?16:type==CORE_BLD_BREEDING_CENTER?14:0;
+}
+static int allowed(int type,int k) {return type==CORE_BLD_BREEDING_CENTER?1:type==CORE_BLD_RANCH?ALLOWED[0][k]:type==CORE_BLD_PASTURE?ALLOWED[1][k]:0;}
 int expansion_livestock_slot(int kind) {
     for (int i = 0; i < CORE_EXP_LIVESTOCK; i++)
         if (KINDS[i] == kind)
@@ -34,13 +38,13 @@ int expansion_animal_feed(const World *w, const CoreAnimalView *a, const Buildin
         if (grass >= 12)
             feed = k == 6 ? (feed * 850 + 999) / 1000 : (feed + 1) / 2;
     }
-    return feed;
+    return b->type==CORE_BLD_BREEDING_CENTER?(feed*1200+999)/1000:feed;
 }
 CORE_API int32_t core_expansion_livestock_info(int32_t kind, int32_t type, CoreLivestockInfo *out) {
     if (!out)
         return CORE_ERR_NULL_ARG;
     int k = livestock(kind);
-    if (k < 0 || (type != CORE_BLD_RANCH && type != CORE_BLD_PASTURE))
+    if (k < 0 || !core_expansion_livestock_capacity(type))
         return CORE_ERR_INVALID_ARG;
     *out = (CoreLivestockInfo){kind,
                                k,
@@ -54,7 +58,7 @@ CORE_API int32_t core_expansion_livestock_info(int32_t kind, int32_t type, CoreL
                                MEAT[k],
                                LEATHER[k],
                                PRICE[k],
-                               ALLOWED[type == CORE_BLD_PASTURE][k]};
+                               allowed(type,k)};
     return CORE_OK;
 }
 CORE_API int32_t core_expansion_hit_animal(CoreWorld *w, int32_t id, int32_t damage, int32_t source_kind,
@@ -124,17 +128,42 @@ static int occupancy(const ExpansionState *e, int owner) {
             count++;
     return count;
 }
+static int daily_output(const CoreAnimalView *a,const Building *b,int k,int labor,int fed) {
+    if(a->age<MATURE[k])return 0;
+    int age=exp_clamp((a->age-MATURE[k])*1000/(LIFE[k]-MATURE[k]),0,1000);
+    int64_t out=(int64_t)OUTPUT[k]*(1000+age*3/4)*labor*fed/1000000000LL;
+    if(b->type==CORE_BLD_BREEDING_CENTER)out=out*2100/1000;
+    return out>INT32_MAX?INT32_MAX:(int)out;
+}
+static int animal_bank(World *w,CoreAnimalView *a,int resource,int amount,int category) {
+    Building *b=entity_find_building(w,a->owner);
+    int actual=expansion_bank_add_from_building(w,b,resource,amount,category);
+    if(!a->production.day_serial)expansion_record_roll(&a->production,exp_day(w));
+    int day=w->expansion->production_day_override?w->expansion->production_day_override:exp_day(w);
+    expansion_record_add(&a->production,day,resource,actual);a->production_owner=a->owner;return actual;
+}
+CORE_API int32_t core_expansion_livestock_prediction(const CoreWorld *w,int32_t id,int32_t *res,int32_t *out,int32_t *feed) {
+    if(!w || !res || !out || !feed)return CORE_ERR_NULL_ARG;
+    for(int i=0;i<w->expansion->animal_count;i++) {
+        const CoreAnimalView *a=&w->expansion->animals[i];if(a->id!=id || !a->alive)continue;
+        const Building *b=entity_find_building(w,a->owner);int k=livestock(a->kind);
+        if(!b || k<0)return CORE_ERR_REJECTED;
+        *res=k==5?CORE_RES_LEATHER:CORE_RES_FOOD;*feed=expansion_animal_feed(w,a,b);
+        int fed=a->starve_days?0:1000;*out=daily_output(a,b,k,expansion_labor_milli(w,b),fed);return CORE_OK;
+    }
+    return CORE_ERR_NOT_FOUND;
+}
 static void slaughter(World *w, CoreAnimalView *a) {
     int k = livestock(a->kind);
     if (k < 0)
         return;
     a->alive = 0;
-    (void)expansion_bank_add(
-        w, CORE_RES_FOOD,
+    (void)animal_bank(
+        w, a, CORE_RES_FOOD,
         MEAT[k] * 1000 * (1000 + exp_clamp((a->age - MATURE[k]) * 1000 / (LIFE[k] - MATURE[k]), 0, 1000)) /
             1000,
         CORE_LEDGER_PRODUCTION);
-    (void)expansion_bank_add(w, CORE_RES_LEATHER, LEATHER[k] * 1000, CORE_LEDGER_PRODUCTION);
+    (void)animal_bank(w, a, CORE_RES_LEATHER, LEATHER[k] * 1000, CORE_LEDGER_PRODUCTION);
 }
 void expansion_animal_daily(World *w) {
     ExpansionState *e = w->expansion;
@@ -159,7 +188,7 @@ void expansion_animal_daily(World *w) {
         }
         int feed = expansion_animal_feed(w, a, b);
         int paid = exp_clamp(expansion_bank_have(w, CORE_RES_FOOD), 0, feed);
-        (void)expansion_bank_add(w, CORE_RES_FOOD, -paid, CORE_LEDGER_CONSUMPTION);
+        (void)animal_bank(w, a, CORE_RES_FOOD, -paid, CORE_LEDGER_CONSUMPTION);
         b->feed_milli += paid;
         fed[i] = (uint16_t)(paid * 1000 / feed);
         a->age++;
@@ -182,21 +211,19 @@ void expansion_animal_daily(World *w) {
         if (k < 0)
             continue;
         if (a->age >= MATURE[k]) {
-            int age = exp_clamp((a->age - MATURE[k]) * 1000 / (LIFE[k] - MATURE[k]), 0, 1000);
-            int out = (int)((int64_t)OUTPUT[k] * (1000 + age * 3 / 4) * factor * fed[i] / 1000000000LL);
-            (void)expansion_bank_add(w, k == 5 ? CORE_RES_LEATHER : CORE_RES_FOOD, out,
-                                     CORE_LEDGER_PRODUCTION);
+            int out=daily_output(a,b,k,factor,fed[i]);
+            (void)animal_bank(w,a,k==5?CORE_RES_LEATHER:CORE_RES_FOOD,out,CORE_LEDGER_PRODUCTION);
         }
         if (a->age >= LIFE[k])
             slaughter(w, a);
     }
     for (int j = 0; j < w->building_count; j++) {
         Building *b = w->buildings[j];
-        if (b->state != CORE_BSTATE_ACTIVE || (b->type != CORE_BLD_RANCH && b->type != CORE_BLD_PASTURE))
+        if (b->state != CORE_BSTATE_ACTIVE || !core_expansion_livestock_capacity(b->type))
             continue;
-        int factor = expansion_labor_milli(w, b), cap = b->type == CORE_BLD_RANCH ? 6 : 16;
+        int factor = expansion_labor_milli(w, b), cap = core_expansion_livestock_capacity(b->type);
         for (int k = 0; k < CORE_EXP_LIVESTOCK; k++) {
-            if (!ALLOWED[b->type == CORE_BLD_PASTURE][k])
+            if (!allowed(b->type,k))
                 continue;
             int adults = 0, full = 1;
             for (int i = 0; i < initial; i++)
@@ -207,7 +234,7 @@ void expansion_animal_daily(World *w) {
             if (adults < 2 || !full || !factor)
                 continue;
             b->breeding_progress[k] =
-                exp_clamp(b->breeding_progress[k] + exp_clamp(expansion_sqrt_milli(factor), 0, 2500), 0,
+                exp_clamp(b->breeding_progress[k] + exp_clamp(expansion_sqrt_milli(factor), 0, 2500) * (b->type==CORE_BLD_BREEDING_CENTER?1900:1000) / 1000, 0,
                           PERIOD[k] * 1000);
             if (b->breeding_progress[k] < PERIOD[k] * 1000 || cap - occupancy(e, b->id) < BABIES[k])
                 continue;
@@ -500,9 +527,9 @@ CORE_API int32_t core_expansion_buy_animal(CoreWorld *w, int32_t id, int32_t kin
     b = entity_find_building(w, id);
     if (!b)
         return CORE_ERR_NOT_FOUND;
-    if ((b->type != CORE_BLD_RANCH && b->type != CORE_BLD_PASTURE) || b->state != CORE_BSTATE_ACTIVE ||
-        occupancy(w->expansion, id) >= (b->type == CORE_BLD_RANCH ? 6 : 16) ||
-        !ALLOWED[b->type == CORE_BLD_PASTURE][k] || expansion_bank_have(w, CORE_RES_GOLD) < PRICE[k] * 1000)
+    if (!core_expansion_livestock_capacity(b->type) || b->state != CORE_BSTATE_ACTIVE ||
+        occupancy(w->expansion, id) >= core_expansion_livestock_capacity(b->type) ||
+        !allowed(b->type,k) || expansion_bank_have(w, CORE_RES_GOLD) < PRICE[k] * 1000)
         return CORE_ERR_REJECTED;
     a = new_animal(w, kind, id, 0);
     if (!a)

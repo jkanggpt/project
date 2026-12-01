@@ -62,7 +62,7 @@ static void combat_numbers(void) {
     c = game_person_combat(&person, CORE_BLD_HUNTER_CAMP);
     EXPECT(c.damage == 3 && c.range == 3 && c.cooldown == 30);
     c = game_person_combat(&person, CORE_BLD_HUNTING_LODGE);
-    EXPECT(c.damage == 5 && c.range == 4 && c.cooldown == 25);
+    EXPECT(c.damage == 6 && c.range == 4 && c.cooldown == 25);
     EXPECT(game_person_combat(&person, CORE_BLD_HOUSE).damage == 0);
     GameSession *s = calloc(1, sizeof(*s));
     GameEnemy enemies[2] = {0};

@@ -105,7 +105,7 @@ void test_victory_at_royal_castle(void) {
     CHECK_EQ(reason, CORE_DENY_REQUIREMENTS);
     w->clock.tick = 228 * 144 + 72;
     battle_tick(w);
-    battle_damage_dragon(w, 5000);
+    battle_damage_dragon(w, w->battle.saved.dragon.hp);
     CHECK_EQ(w->outcome, CORE_OUTCOME_NONE);
     CHECK_EQ(w->battle.saved.dragon.heart_owned, 1);
     CHECK_EQ(core_rank_up(w, &reason), CORE_OK);

@@ -133,7 +133,8 @@ static const Field BUILDING[] = {F(Building, rotation, 1),
                                  F(Building, annual_harvest_released, 1),
                                  F(Building, annual_harvest_year, 1),
                                  F(Building, annual_harvest_day, 1),
-                                 F(Building, forecast_meta, 96)};
+                                 F(Building, forecast_meta, 96),
+                                 F(Building, production, sizeof(CoreBuildingProductionView)/4)};
 static const Field VILLAGER[] = {F(Villager, stats.agility, 1),
                                  F(Villager, initial_stats, 5),
                                  F(Villager, stat_xp, 5),
@@ -251,7 +252,9 @@ static const Field ANIMAL[] = {F(CoreAnimalView, id, 1),
                                F(CoreAnimalView, attacker_id, 1),
                                F(CoreAnimalView, retaliation_until, 1),
                                F(CoreAnimalView, phantom_slot, 1),
-                               F(CoreAnimalView, last_land_biome, 1)};
+                               F(CoreAnimalView, last_land_biome, 1),
+                               F(CoreAnimalView, production, sizeof(CoreBuildingProductionView)/4),
+                               F(CoreAnimalView, production_owner, 1)};
 static const Field CANDIDATE[] = {F(CoreCandidateView, person_id, 1), F(CoreCandidateView, fee, 1),
                                   F(CoreCandidateView, field, 1),     F(CoreCandidateView, age, 1),
                                   F(CoreCandidateView, stats, 5),     F(CoreCandidateView, initial, 5),
@@ -402,7 +405,7 @@ int expansion_load_line(World *w, const char *key, char *value) {
         return CORE_ERR_FORMAT;
     if (strcmp(key, "state") == 0) {
         if (e->load_mask || index != 1 || !read_fields(&cursor, e, STATE, COUNT(STATE)-1) ||
-            !read_fields(&cursor, e, (Field[]){{offsetof(ExpansionState, next_type_serial), w->load_version == 16 ? 73 : CORE_BLD_COUNT}}, 1) || *cursor)
+            !read_fields(&cursor, e, (Field[]){{offsetof(ExpansionState, next_type_serial), w->load_version == 16 ? 73 : w->load_version == 17 ? 76 : CORE_BLD_COUNT}}, 1) || *cursor)
             return CORE_ERR_FORMAT;
         if (e->animal_count < 0 || e->animal_count > CORE_EXP_MAX_ANIMALS || e->candidate_count < 0 ||
             e->candidate_count > 15 || e->archive_count < 0 || e->archive_count > 64 || e->boat_count < 0 ||
@@ -460,8 +463,9 @@ int expansion_load_line(World *w, const char *key, char *value) {
     }
     if (strcmp(key, "building") == 0) {
         Building *b = entity_find_building(w, index);
-        if (!b || b->expansion_loaded || !read_fields(&cursor, b, BUILDING, COUNT(BUILDING)) || *cursor)
+        if (!b || b->expansion_loaded || !read_fields(&cursor, b, BUILDING, COUNT(BUILDING)-(w->load_version<18?1:0)) || *cursor)
             return CORE_ERR_FORMAT;
+        if(w->load_version<18)memset(&b->production,0,sizeof(b->production));
         b->expansion_loaded = 1;
         e->loaded_buildings++;
         return CORE_OK;
@@ -476,7 +480,7 @@ int expansion_load_line(World *w, const char *key, char *value) {
     }
     if (strcmp(key, "animal") == 0) {
         if (index != e->loaded_animals || index >= e->animal_count ||
-            !read_fields(&cursor, &e->animals[index], ANIMAL, COUNT(ANIMAL)) || *cursor)
+            !read_fields(&cursor, &e->animals[index], ANIMAL, COUNT(ANIMAL)-(w->load_version<18?2:0)) || *cursor)
             return CORE_ERR_FORMAT;
         e->loaded_animals++;
         return CORE_OK;
@@ -547,6 +551,12 @@ uint64_t expansion_hash(const World *w, uint64_t hash) {
         }
     }
     return hash;
+}
+static int validate_production(const CoreBuildingProductionView *p) {
+    const unsigned char *bytes=(const unsigned char *)p;int bad=0;
+    for(size_t i=0;i<sizeof(*p);i+=4){int32_t n;memcpy(&n,bytes+i,4);bad+=n<0;}
+    bad+=p->valid_today>1 || p->valid_yesterday>1 || p->operate_minutes_today>1440 || p->operate_minutes_yesterday>1440;
+    return bad;
 }
 int expansion_validate(const World *w) {
     const ExpansionState *e = w->expansion;
@@ -633,7 +643,7 @@ int expansion_validate(const World *w) {
            ((e->economic_event == 0) != (e->economic_days == 0)) || e->trade_capacity_milli < 0 ||
            e->trade_capacity_milli > 260000 || e->trade_capacity_carry < 0 ||
            e->trade_capacity_carry >= 1360800 || e->next_raid_tick < 0;
-    bad += e->tax < 1 || e->tax > 4 || e->fuel_milli < 0 || e->fuel_milli >= 2000 ||
+    bad += e->tax < 1 || e->tax > 4 || e->fuel_milli < 0 || e->fuel_milli >= EXPANSION_COAL_FUEL_MILLI ||
            e->magic_logs_milli < 0 || e->magic_logs_milli > expansion_bank_have(w, CORE_RES_LOGS);
     bad += e->last_arrival_day < 0 || e->refill_day < 0 || e->pending_arrivals < 0 ||
            e->pending_arrivals > 7 || e->pending_total < 0 || e->pending_total > 7 || e->pending_type < 0 ||
@@ -692,6 +702,7 @@ int expansion_validate(const World *w) {
                b->agriculture_work_milli < 0 || b->service_credit_milli < 0 ||
                b->service_credit_milli > 1000000 || b->service_carry < 0 || b->service_carry >= 1360800 ||
                b->forestry_carry_milli < 0 || b->forestry_carry_milli >= 1000 || b->feed_milli < 0;
+        bad+=validate_production(&b->production);
         for (j = 0; j < CORE_EXP_LIVESTOCK; j++)
             bad += b->breeding_progress[j] < 0 ||
                    b->breeding_progress[j] > (int[]){24, 12, 16, 8, 16, 20, 12}[j] * 1000;
@@ -750,6 +761,7 @@ int expansion_validate(const World *w) {
     }
     for (i = 0; i < e->animal_count && i < CORE_EXP_MAX_ANIMALS; i++) {
         const CoreAnimalView *a = &e->animals[i];
+        bad+=validate_production(&a->production) || a->production_owner<0;
         bad += a->kind < 0 || a->kind >= CORE_PEST_RAT || a->id <= 0 || a->alive < 0 || a->alive > 1 ||
                a->x_milli < 0 || a->y_milli < 0 || a->x_milli >= w->grid.width * 1000 ||
                a->y_milli >= w->grid.height * 1000 || (a->owner && !entity_find_building(w, a->owner));

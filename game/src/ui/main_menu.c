@@ -75,6 +75,8 @@ static int background(GameApp *a) {
 }
 
 void game_main_menu_enter(GameApp *a) {
+    game_battle_profile_sync(a);
+    if(a->dragon_medal_new_mask){a->dragon_medal_glow_mask=a->dragon_medal_new_mask;a->dragon_medal_new_mask=0;a->dragon_medal_glow_until=GetTime()+.7;}
     a->menu.background_ready = 0;
     a->menu.saves_checked = 0;
     a->menu.preview_ready = 0;
@@ -261,6 +263,18 @@ void game_main_menu_title(GameApp *a) {
     m->preview_ready = 0;
     m->preview_delay = 0;
     float w = (float)GetScreenWidth(), h = (float)GetScreenHeight();
+    game_battle_profile_sync(a);
+    for(int d=0;d<3;d++) {
+        Rectangle medal={w-20-148+d*52.0f,18,44,44};int owned=(a->dragon_profile.mask&(1u<<d))!=0;
+        DrawTexturePro(a->assets.dragon_medals,(Rectangle){d*64.0f,0,64,64},medal,(Vector2){0,0},0,owned?WHITE:(Color){85,85,85,160});
+        if((a->dragon_medal_glow_mask&(1<<d)) && GetTime()<a->dragon_medal_glow_until)DrawRectangleLinesEx(medal,2,Fade(UI_GOLD,(float)((a->dragon_medal_glow_until-GetTime())/.7)));
+        if(CheckCollisionPointRec(GetMousePosition(),medal)) {
+            char date[80];int day=a->dragon_profile.first_day[d];
+            if(day)snprintf(date,sizeof(date),u8"%d년 %s %d일",(day-1)/48+1,fmt_season_name((day-1)/12%4),(day-1)%12+1);
+            else snprintf(date,sizeof(date),u8"기록 없음");
+            snprintf(u->tooltip,sizeof(u->tooltip),u8"%s 난이도 · %s\n최초 영지: %s\n최초 토벌: %s",(const char *[]){u8"평화",u8"보통",u8"가혹"}[d],owned?u8"획득":u8"미획득",a->dragon_profile.castle[d][0]?a->dragon_profile.castle[d]:u8"기록 없음",date);
+        }
+    }
     float x = fmaxf(32, w * .06f), width = fminf(360, w * .39f);
     float top = fmaxf(32, h * .10f), row = fminf(48, h * .06f), gap = 6;
     float y = top + 112;

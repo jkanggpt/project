@@ -35,9 +35,9 @@ extern "C" {
 #endif
 
 /* 외부 호출자가 확인하는 API 계약 번호입니다. */
-#define CORE_ABI_VERSION 18
+#define CORE_ABI_VERSION 19
 /* 지금 세이브 파일 형식의 버전 (첫 줄 "MAGICCASTLE_SAVE <버전>") */
-#define CORE_SAVE_VERSION 17
+#define CORE_SAVE_VERSION 18
 #define CORE_ACHIEVEMENT_COUNT 100
 
 /* 성채·주민 이름 버퍼 크기 (UTF-8 바이트, 끝의 '\0' 포함) */
@@ -184,7 +184,11 @@ typedef enum CoreBuildingType {
     CORE_BLD_GREAT_MANOR = 73,
     CORE_BLD_LOGGING_BASE = 74,
     CORE_BLD_PEST_CONTROL = 75,
-    CORE_BLD_COUNT = 76
+    CORE_BLD_HERB_GARDEN = 76,
+    CORE_BLD_BLAST_FURNACE = 77,
+    CORE_BLD_BREEDING_CENTER = 78,
+    CORE_BLD_ULTRADEEP_MINE = 79,
+    CORE_BLD_COUNT = 80
 } CoreBuildingType;
 
 typedef enum CoreBuildingState {
@@ -623,6 +627,15 @@ typedef struct CoreGuideView {
 /* ---- 뷰 구조체 (외부 호출자 와 필드 순서·크기가 같아야 함) ------------ */
 
 /* 새 게임 설정 */
+/* 실제 입출금의 일일 기록. 금액은 1/1000 단위이며 미관측 전일은 valid 비트가 0입니다. */
+typedef struct CoreBuildingProductionView {
+    int32_t building_id, day_serial, previous_day, valid_today, valid_yesterday;
+    int32_t output_today[CORE_RES_COUNT], output_yesterday[CORE_RES_COUNT];
+    int32_t input_today[CORE_RES_COUNT], input_yesterday[CORE_RES_COUNT];
+    int32_t fuel_today, fuel_yesterday, worked_minutes_today, worked_minutes_yesterday;
+    int32_t operate_minutes_today, operate_minutes_yesterday, blocked_reason, last_output_day;
+    int32_t settled_day, last_work_tick;
+} CoreBuildingProductionView;
 typedef struct CoreNewGameParams {
     char castle_name[CORE_NAME_BYTES]; /* UTF-8, '\0'으로 끝남. 1바이트 이상, 제어 문자 없음 */
     int32_t seed;                      /* 0 이상. 같은 시드 → 같은 지도 */

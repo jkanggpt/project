@@ -48,6 +48,8 @@ CORE_API int32_t core_test_configure(CoreWorld *w, int32_t flags, int32_t weathe
         (!flags && weather != -1))
         return CORE_ERR_INVALID_ARG;
     w->test_flags = flags;
+    /* 단순 검사 모드 열기는 일반 세계의 상태/해시를 바꾸지 않습니다. */
+    if((flags & ~CORE_TEST_ENABLED) || weather>=0)w->battle.saved.dragon.medal_disqualified=1;
     w->test_weather = weather;
     test_tools_maintain(w);
     expansion_visibility(w);
@@ -72,6 +74,7 @@ CORE_API int32_t core_test_resource(CoreWorld *w, int32_t r, int32_t amount) {
     int64_t total = (int64_t)w->ledger.today[r][CORE_LEDGER_OTHER] + delta;
     if (total < INT32_MIN || total > INT32_MAX)
         return CORE_ERR_INVALID_ARG;
+    if(delta)w->battle.saved.dragon.medal_disqualified=1;
     w->bank.amount[r] = amount;
     w->ledger.today[r][CORE_LEDGER_OTHER] = (int32_t)total;
     w->expansion->fractional[r] = 0;
@@ -89,6 +92,7 @@ CORE_API int32_t core_test_clock(CoreWorld *w, int32_t day, int32_t minute) {
     int tick = (day - 1) * CLOCK_TICKS_PER_DAY + minute / CLOCK_MINUTES_PER_TICK;
     if (tick < w->clock.tick)
         return CORE_ERR_REJECTED;
+    if(tick!=w->clock.tick)w->battle.saved.dragon.medal_disqualified=1;
     w->clock.tick = tick;
     memset(w->expansion->frontend_clock, 0, sizeof(w->expansion->frontend_clock));
     expansion_visibility(w);
@@ -102,6 +106,7 @@ CORE_API int32_t core_test_rank(CoreWorld *w, int32_t rank) {
     if (rank < 0 || rank >= CORE_RANK_COUNT)
         return CORE_ERR_INVALID_ARG;
     int damage = world_keep_max_hp(w->rank) - world_keep(w)->hp;
+    if(rank!=w->rank)w->battle.saved.dragon.medal_disqualified=1;
     w->rank = rank;
     world_keep(w)->hp = exp_clamp(world_keep_max_hp(rank) - (damage > 0 ? damage : 0), 1,
                                   world_keep_max_hp(rank));
@@ -120,6 +125,7 @@ CORE_API int32_t core_test_research(CoreWorld *w, int32_t index) {
         return rc;
     if (index < -1 || index >= w->defs.research_count)
         return CORE_ERR_INVALID_ARG;
+    w->battle.saved.dragon.medal_disqualified=1;
     if (index < 0)
         w->research.done = (UINT32_C(1) << w->defs.research_count) - 1;
     else {
@@ -149,6 +155,7 @@ CORE_API int32_t core_test_finish_buildings(CoreWorld *w) {
         Building *b = w->buildings[i];
         if (b->state != CORE_BSTATE_CONSTRUCTING)
             continue;
+        w->battle.saved.dragon.medal_disqualified=1;
         b->state = CORE_BSTATE_ACTIVE;
         b->build_progress = world_building_def(w, b->type)->build_ticks;
         b->completed_day = exp_day(w);
@@ -166,6 +173,7 @@ CORE_API int32_t core_test_restore(CoreWorld *w) {
     int rc = allowed(w);
     if (rc != CORE_OK)
         return rc;
+    w->battle.saved.dragon.medal_disqualified=1;
     restore_people(w);
     for (int i = 0; i < w->building_count; i++) {
         Building *b = w->buildings[i];
@@ -188,6 +196,7 @@ CORE_API int32_t core_test_population(CoreWorld *w, int32_t count) {
         return rc;
     if (count < 1 || count > 300)
         return CORE_ERR_INVALID_ARG;
+    if(count!=w->villager_count)w->battle.saved.dragon.medal_disqualified=1;
     while (w->villager_count < count)
         if (!population_create(w, w->keep_x, w->keep_y + 3))
             return CORE_ERR_OUT_OF_MEMORY;

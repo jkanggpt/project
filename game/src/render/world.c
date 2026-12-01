@@ -235,8 +235,8 @@ static void land_blend(GameApp *a,int x,int y,Rectangle dest,Color tint) {
     }
     if(band<0)return;
     unsigned n=tile_noise(x,y)^(unsigned)s->summary.seed*0x9e3779b9u^(unsigned)band*0x85ebca6bu;
-    n^=n>>16;int variant=(int)(n%4);
-    if(mask)land_cell(a,(((m*16+mask)*4+variant)*2+band),dest,tint);
+    n^=n>>16;int variant=(int)(tile_noise(x,y)%4);
+    if(mask){land_cell(a,(((m*16+mask)*4+variant)*2+band),dest,tint);return;}
     int selected=-1,pair_mask=0;
     static const int pairs[4][2]={{1,4},{0,6},{1,8},{2,5}};
     for(int p=0;p<4;p++)if(biome==pairs[p][0] || biome==pairs[p][1]) {
@@ -244,7 +244,7 @@ static void land_blend(GameApp *a,int x,int y,Rectangle dest,Color tint) {
             if(xx>=0&&yy>=0&&xx<s->summary.map_width&&yy<s->summary.map_height&&s->exp_tiles[yy*s->summary.map_width+xx].biome==(biome==pairs[p][0]?pairs[p][1]:pairs[p][0]))bits|=1<<d;}
         if(bits){selected=p;pair_mask=bits;break;}
     }
-    if(selected>=0)land_cell(a,1368+(selected*16+pair_mask)*4+variant,dest,tint);
+    if(selected>=0 && !corners){land_cell(a,1368+(selected*16+pair_mask)*4+variant,dest,tint);return;}
     if(!mask)for(int corner=0;corner<4;corner++)if(corners&(1<<corner)){
         int index=1152+(((m*4+corner)*3+(int)(n%3))*2+band);
         int right=corner==1 || corner==2,lower=corner>=2;
@@ -289,7 +289,7 @@ static void terrain(GameApp *a) {
                             mask |= 1 << k;
                     }
                     if (s->roads[i] == 3) {
-                        int row = s->terrain[i] == CORE_TERRAIN_WATER ? 0 : 1;
+                        int row = 1; /* 바닥은 항상 이어지는 판자이며 난간은 물 접촉면에만 따로 그립니다. */
                         sprite(a->assets.bridge_parts, (Rectangle){variant * 128.0f, row * 128.0f, 128, 128},
                                dest, WHITE);
                         int rail = core_expansion_bridge_mask(s->world, x, y);
@@ -298,15 +298,6 @@ static void terrain(GameApp *a) {
                                 if (d == 0 || d == 3)
                                     sprite(a->assets.bridge_parts, (Rectangle){d * 128.0f, 384, 128, 128},
                                            (Rectangle){dest.x, dest.y - 5, 16, 21}, WHITE);
-                        if (s->terrain[i] == CORE_TERRAIN_WATER)
-                            for (int d = 0; d < 4; d++) {
-                                int xx = x + dx[d], yy = y + dy[d];
-                                if (xx >= 0 && yy >= 0 && xx < w && yy < h &&
-                                    s->terrain[yy * w + xx] != CORE_TERRAIN_WATER && s->cost[yy * w + xx] &&
-                                    !(rail & (1 << d)))
-                                    sprite(a->assets.bridge_parts, (Rectangle){d * 128.0f, 256, 128, 128},
-                                           dest, WHITE);
-                            }
                     } else
                         sprite(
                             a->assets.road_tiles,
@@ -910,7 +901,7 @@ static int draw_queue(GameApp *a) {
     GameSession *s = &a->session;
     int count = 0, i, x, y, w = s->summary.map_width, h = s->summary.map_height;
     int needed = s->cells + s->building_count + s->villager_count + s->enemy_count + s->animal_count + 160 +
-                 s->boat_count + s->cells + 1 + CORE_MAX_WYVERNS + CORE_MAX_PESTS;
+                 s->boat_count + s->cells + 2 + CORE_MAX_WYVERNS + CORE_MAX_PESTS;
     Vector2 top = GetScreenToWorld2D((Vector2){0, 0}, game_gpu_screen_camera(a)),
             bottom = GetScreenToWorld2D((Vector2){(float)GetScreenWidth(), (float)GetScreenHeight()},
                                         game_gpu_screen_camera(a));
@@ -1037,6 +1028,8 @@ static int draw_queue(GameApp *a) {
         if(s->visibility && s->visibility[py*w+px]<2)continue;
         a->draw_items[count++]=(GameDrawItem){s->pest_actors[i].position.y*16,DRAW_PEST,i,p->id};
     }
+    if(s->dragon.state==CORE_DRAGON_ACTIVE && s->dragon.air_state==CORE_DRAGON_GROUNDED)
+        a->draw_items[count++]=(GameDrawItem){s->dragon.y_milli*.016f,DRAW_DRAGON,0,CORE_DRAGON_ENTITY_ID};
     qsort(a->draw_items, (size_t)count, sizeof(*a->draw_items), game_draw_compare);
     return count;
 }
@@ -1180,6 +1173,9 @@ static void objects(GameApp *a) {
         case DRAW_WYVERN:
             game_render_wyvern(a, item->index);
             break;
+        case DRAW_DRAGON:
+            game_render_dragon_air(a);
+            break;
         case DRAW_MERCHANT:
             merchant_sprite(a);
             break;
@@ -1216,6 +1212,7 @@ static void objects(GameApp *a) {
             CoreAnimalInfo info;
             core_expansion_animal_info(animal->kind, &info);
             float width = info.width_milli * 16 / 1000.0f, height = info.height_milli * 16 / 1000.0f;
+            if(animal->kind==13)height*=1.45f;
             GameAnimalActor *unit = &a->session.animal_actors[item->index];
             float x = unit->position.x * 16, y = unit->position.y * 16;
             int moving = unit->remaining > 0 && a->speed > 0 && a->panel == PANEL_NONE;
@@ -1336,7 +1333,7 @@ static void livestock_proxies(GameApp *a) {
     static const int kinds[7] = {7, 9, 8, 10, 32, 33, 34};
     for (int b = 0; b < s->building_count; b++) {
         CoreBuildingView *farm = &s->buildings[b];
-        if ((farm->type != CORE_BLD_RANCH && farm->type != CORE_BLD_PASTURE) ||
+        if (!core_expansion_livestock_capacity(farm->type) ||
             farm->state != CORE_BSTATE_ACTIVE)
             continue;
         if (s->visibility && s->visibility[farm->y * s->summary.map_width + farm->x] < 2)
@@ -1703,7 +1700,8 @@ void game_render_world(GameApp *a) {
     terrain(a);
     game_render_dragon_ground(a);
     objects(a);
-    game_render_dragon_air(a);
+    if(a->session.dragon.air_state!=CORE_DRAGON_GROUNDED || a->session.dragon.state!=CORE_DRAGON_ACTIVE)
+        game_render_dragon_air(a);
     livestock_proxies(a);
     corpses(a);
     EndMode2D();
@@ -1820,6 +1818,8 @@ void game_world_input(GameApp *a, float delta) {
         a->speed = 2;
     if (IsKeyPressed(KEY_THREE))
         a->speed = 3;
+    if (IsKeyPressed(KEY_FOUR))a->speed=4;
+    if (IsKeyPressed(KEY_FIVE))a->speed=5;
     if (IsKeyPressed(KEY_V))
         game_app_open(a, PANEL_VILLAGERS);
     if (IsKeyPressed(KEY_R)) {

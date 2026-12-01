@@ -61,6 +61,7 @@ Building *entity_add_building(World *world, int32_t type) {
     }
     building->id = world->next_building_id++;
     building->type = type;
+    expansion_record_roll(&building->production,exp_day(world));
     building->auto_assign = 1;
     building->productivity = 100;
     world->buildings[world->building_count++] = building;

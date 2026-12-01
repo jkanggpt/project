@@ -79,7 +79,7 @@ static void life_icons(GameApp *a, float x, float y, int icon, int count, float 
         }
     }
 }
-static const char *const fields[12] = {u8"농업", u8"임업", u8"광업", u8"축산", u8"어업", u8"수렵",
+static const char *const fields[12] = {u8"농업", u8"임업", u8"광업", u8"축산", u8"어업", u8"채렵",
                                        u8"가공", u8"경비", u8"의료", u8"교역", u8"학술", u8"마법"};
 static const char *const skill_names[4] = {u8"초보", u8"도제", u8"직인", u8"장인"};
 static Color skill_color(int level) {
@@ -135,14 +135,16 @@ float game_person_details(GameApp *a, const CoreVillagerView *v, float x, float 
             limit = CORE_EXP_STAT_LIMIT;
         int maximum = value >= limit, threshold = core_expansion_stat_xp_threshold(value);
         Color color = game_stat_color(value);
-        ui_small(u, x, y, color, u8"%s %d/%d", names[i], value, limit);
+        ui_small(u, x, y, color, u8"%s %d", names[i], value);
+        if(CheckCollisionPointRec(GetMousePosition(),area(x,y,width,24)))
+            snprintf(u->tooltip,sizeof(u->tooltip),u8"%s 개인 성장 한도 %d · 최초 능력치 +3, 최대10",names[i],limit);
         if (maximum)
             ui_small(u, x + 150, y, UI_MUTED, "MAX");
         else
             ui_small(u, x + 116, y, UI_MUTED, "%.1f/%.0f XP", v->stat_xp[i] / 1000.0, threshold / 1000.0);
         y += 24;
-        for (int n = 0; n < limit; n++)
-            DrawRectangleRec(area(x + n * width / limit, y, width / limit - 2, 7), n < value ? color : UI_BG);
+        for (int n = 0; n < 10; n++)
+            DrawRectangleRec(area(x + n * width / 10, y, width / 10 - 2, 7), n < value ? color : UI_BG);
         y += 10;
         ui_bar(area(x, y, width, 3), maximum || !threshold ? 1 : v->stat_xp[i] / (float)threshold,
                maximum ? UI_MUTED : color);
@@ -441,6 +443,15 @@ int game_unit_details(GameApp *a, float x, float *yp, float width) {
             CoreLivestockInfo husbandry = {0};
             core_expansion_livestock_info(animal->kind, owner ? owner->type : CORE_BLD_RANCH, &husbandry);
             int mature = husbandry.mature_days;
+            int resource=0,output=0,feed=0;
+            core_expansion_livestock_prediction(s->world,animal->id,&resource,&output,&feed);
+            int portrait=animal->kind==8?1:animal->kind==9?2:husbandry.slot;
+            DrawTexturePro(a->assets.livestock_portraits,area(portrait*64.0f,animal->age<mature?64.0f:0,64,64),area(x,y,52,52),(Vector2){0,0},0,WHITE);
+            ui_small(&a->ui,x+60,y,UI_TEXT,u8"예상 %s %.2f/일",fmt_resource_name(resource),output/1000.0);
+            ui_small(&a->ui,x+60,y+21,UI_MUTED,u8"사료 %.2f/일",feed/1000.0);
+            if(animal->production.valid_yesterday)ui_small(&a->ui,x+60,y+42,UI_MUTED,u8"전일 실제 %.2f",animal->production.output_yesterday[resource]/1000.0);
+            else ui_small(&a->ui,x+60,y+42,UI_MUTED,u8"전일 기록 없음");
+            y+=66;
             size_t n = strlen(text);
             snprintf(text + n, sizeof(text) - n, u8"\n소속 %s · 사료: 식량\n굶은 날 %d · %s · 성숙까지 %d일",
                      home, animal->starve_days, animal->age >= mature ? u8"성체" : u8"유년",

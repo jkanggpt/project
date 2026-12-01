@@ -35,7 +35,22 @@ void game_battle_update_visual(GameApp *a, float delta) {
         if(d->action_stage==3)a->battle.impact_started = a->battle.anim_clock;
     }
 }
+void game_battle_profile_sync(GameApp *a) {
+    if(a->automated || a->review || a->stress)return;
+    char dir[GAME_PATH_BYTES];if(!game_join_path(dir,sizeof(dir),a->user_dir,"profile"))return;
+    if(!a->dragon_profile_loaded){(void)game_dragon_profile_load(&a->dragon_profile,dir);a->dragon_profile_loaded=1;}
+    CoreDragonRaidView *d=&a->session.dragon;
+    if(a->in_game && d->state==CORE_DRAGON_DEFEATED && d->medal_owned && !d->medal_disqualified && !(a->test_tools.flags&CORE_TEST_ENABLED)) {
+        int difficulty=a->session.summary.difficulty;
+        if(game_dragon_profile_award(&a->dragon_profile,difficulty,d->raid_balance_revision<2?"":a->session.summary.castle_name,d->raid_balance_revision<2?0:a->session.summary.day,1)) {a->dragon_profile_dirty=1;a->dragon_medal_new_mask|=1<<difficulty;}
+    }
+    if(a->dragon_profile_dirty && GetTime()>=a->dragon_profile_retry_after){
+        if(game_dragon_profile_save(&a->dragon_profile,dir))a->dragon_profile_dirty=0;
+        else a->dragon_profile_retry_after=GetTime()+5;
+    }
+}
 void game_battle_sync(GameApp *a) {
+    game_battle_profile_sync(a);
     if (!a->in_game || !a->session.world || a->automated || a->review || a->stress ||
         a->panel == PANEL_TEST_TOOLS || a->panel == PANEL_OUTCOME ||
         a->session.summary.outcome == CORE_OUTCOME_LOST)
@@ -79,6 +94,7 @@ void game_battle_sync(GameApp *a) {
         if (a->battle.mode != 1 || a->battle.notice.sequence != notice.sequence)
             a->battle.scroll = 0;
         a->battle.mode = 1;
+        if(a->battle.notice.sequence!=notice.sequence)a->battle.notice_started=GetTime();
         a->battle.notice = notice;
         if (notice.kind == CORE_BATTLE_NOTICE_SPAWN)
             a->camera.target = (Vector2){a->session.dragon.x_milli * .016f, a->session.dragon.y_milli * .016f};
@@ -170,14 +186,24 @@ static void notice_panel(GameApp *a, Rectangle box) {
         title = u8"드래곤 토벌 · 용의 심장 획득";
         description = u8"이제 왕성 승급에 필요한 심장을 갖췄습니다. 나머지 승급 조건을 채우고 왕성으로 올라가세요.";
     }
-    ui_text(&a->ui, box.x + 28, box.y + 22, UI_GOLD, "%s", title);
+    int level=a->battle.automatic && n->kind==CORE_BATTLE_NOTICE_WARNING?n->value:0;
+    float icon_size=level?(float[]){48,52,56,60,64,72}[level-1]:n->kind==CORE_BATTLE_NOTICE_SPAWN?80.0f:n->kind==CORE_BATTLE_NOTICE_DEFEATED?72.0f:56.0f;
+    float title_size=level?(float[]){22,24,26,28,30,32}[level-1]:n->kind==CORE_BATTLE_NOTICE_SPAWN?34.0f:28.0f;
+    float elapsed=(float)(GetTime()-a->battle.notice_started),duration=level==1?.25f:level>=5?.6f:.45f;
+    float fade=a->battle.automatic?fminf(1,elapsed/duration):1;
+    float scale=fmaxf(.75f,fminf(1,box.width/800));icon_size*=scale;title_size*=scale;
+    float pulse=level==2 && elapsed<.45f?1+.05f*sinf(elapsed/.45f*PI):1;
+    DrawTexturePro(a->assets.dragon_raid_icon,(Rectangle){0,0,96,96},(Rectangle){box.x+24,box.y+18,icon_size*pulse,icon_size*pulse},(Vector2){0,0},0,Fade(WHITE,fade));
+    DrawTextEx(a->assets.font,title,(Vector2){box.x+36+icon_size,box.y+25},title_size,0,Fade(UI_GOLD,fade));
+    if(level>=3 && elapsed<duration)DrawRectangleLinesEx(box,level>=5?3.0f:1.5f,Fade(level>=5?MAROON:UI_GOLD,(1-fade)*.65f));
     Texture2D image = a->assets.dragon[0][0];
     if (image.id)
         DrawTexturePro(image, (Rectangle){image.width / 8.0f, 0, image.width / 8.0f, (float)image.height},
                        (Rectangle){box.x + box.width - 185, box.y + 70, 144, 115.2f}, (Vector2){0, 0}, 0, WHITE);
-    float width = box.width - (image.id ? 225 : 56), y = box.y + 85;
+    float content_top=fmaxf(85,icon_size+32);
+    float width = box.width - (image.id ? 225 : 56), y = box.y + content_top;
     y = ui_wrap_height(&a->ui, width, description) + y;
-    ui_wrap(&a->ui, (Rectangle){box.x + 28, box.y + 85, width, y - box.y}, UI_TEXT, description);
+    ui_wrap(&a->ui, (Rectangle){box.x + 28, box.y + content_top, width, y - box.y}, UI_TEXT, description);
     y += 30;
     if (d->state < CORE_DRAGON_ACTIVE)
         ui_small(&a->ui, box.x + 28, y, UI_GOLD, u8"결전까지 %d일 %02d시간 %02d분 · 방향 미공개",
@@ -288,10 +314,10 @@ void game_battle_panel(GameApp *a) {
     float old_font = a->ui.font_size;
     a->ui.font_size = 16;
     if (!a->battle.automatic) {
-        for (int i = 0; i < 3; i++)
-            if (ui_button(&a->ui, (Rectangle){box.x + 24 + i * 170.0f, box.y + height - 112, 162, 32},
-                           (const char *[]){u8"최종 결전", u8"습격 기록", u8"전리품 보관함"}[i], 1,
-                           a->battle.tab == i, NULL)) a->battle.tab = i;
+        int first=(a->session.dragon.warning_mask&1)?0:1;
+        if(a->battle.tab<first)a->battle.tab=first;
+        for(int i=first;i<3;i++)
+            if(ui_button(&a->ui,(Rectangle){box.x+24+(i-first)*170.0f,box.y+height-112,162,32},(const char *[]){u8"최종 결전",u8"습격 기록",u8"전리품 보관함"}[i],1,a->battle.tab==i,NULL))a->battle.tab=i;
         if (a->battle.tab == 1) report_panel(a, box);
         else if (a->battle.tab == 2) storage_panel(a, box);
         else notice_panel(a, box);
@@ -359,30 +385,32 @@ void game_battle_hud(GameApp *a) {
     DrawRectangleLinesEx(box, 1, active ? UI_BAD : UI_GOLD);
     float old_font = a->ui.font_size;
     a->ui.font_size = 16;
+    float icon_size=active?40.0f:28.0f;
+    DrawTexturePro(a->assets.dragon_raid_icon,(Rectangle){0,0,96,96},(Rectangle){22,box.y+6,icon_size,icon_size},(Vector2){0,0},0,WHITE);
     if (!active) {
-        ui_small(&a->ui, 22, box.y + 12, UI_GOLD, u8"드래곤의 전조 · 결전까지 %d일 %02d:%02d · 대공 방어탑을 준비하세요.",
+        ui_small(&a->ui, 60, box.y + 12, UI_GOLD, u8"드래곤의 전조 · 결전까지 %d일 %02d:%02d · 대공 방어탑을 준비하세요.",
                  d->countdown_ticks / 144, d->countdown_ticks % 144 / 6, d->countdown_ticks % 6 * 10);
     } else {
-        float text_width = box.width - h - 45;
+        float text_width = box.width - h - 95;
         int keep_hp = 0, keep_max = 1;
         for (int i = 0; i < a->session.building_count; i++)
             if (a->session.buildings[i].type == CORE_BLD_KEEP) {
                 keep_hp = a->session.buildings[i].hp; keep_max = a->session.buildings[i].max_hp; break;
             }
-        ui_small(&a->ui, 22, box.y + 7, UI_GOLD, u8"최종 결전 · %s %d/%d · P%d    영주관 %d/%d",
+        ui_small(&a->ui, 72, box.y + 7, UI_GOLD, u8"최종 결전 · %s %d/%d · P%d    영주관 %d/%d",
                  dragon_name(d->difficulty), d->hp, d->max_hp, d->phase, keep_hp, keep_max);
         static const char *const states[5]={u8"비행 접근",u8"비행",u8"착륙 중",u8"착지",u8"이륙 중"};
-        Rectangle bar = {22, box.y + 31, text_width, 7};
+        Rectangle bar = {72, box.y + 31, text_width, 7};
         ui_bar(bar, d->max_hp ? d->hp / (float)d->max_hp : 0, UI_BAD);
         DrawLine((int)(bar.x + bar.width * .7f), (int)bar.y - 2, (int)(bar.x + bar.width * .7f), (int)bar.y + 9, UI_GOLD);
         DrawLine((int)(bar.x + bar.width * .35f), (int)bar.y - 2, (int)(bar.x + bar.width * .35f), (int)bar.y + 9, UI_GOLD);
-        ui_small(&a->ui, 22, box.y + 45, d->action_stage == 1 ? UI_BAD : UI_TEXT,
+        ui_small(&a->ui, 72, box.y + 45, d->action_stage == 1 ? UI_BAD : UI_TEXT,
                  u8"%s · %s%s %.1f분 · 와이번%d/%d · 누적%d/%d · 대기%d",
                  states[d->air_state],
                  d->action_stage == 1 ? action_name(d->action) : u8"체공",
                  d->action_stage == 1 ? u8" 준비 중" : "", d->action_stage == 1 ? d->windup_remaining_milli / 1000.0 : 0,
                  d->wyvern_alive, d->wyvern_limit, d->wyvern_total, d->wyvern_total_limit, d->wyvern_pending);
-        if (h > 80) ui_small(&a->ui, 22, box.y + 76, UI_MUTED,
+        if (h > 80) ui_small(&a->ui, 72, box.y + 76, UI_MUTED,
                              u8"드래곤: 영주관·대공탑 / 착지 중 군사 유효 | 와이번: 지상");
         minimap(a, (Rectangle){box.x + box.width - h + 5, box.y + 5, h - 10, h - 10});
     }

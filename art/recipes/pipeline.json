@@ -62,6 +62,12 @@
       "policy": "육지접합1624셀·GPU질감36셀; 기존 수역 PNG 유지"
     },
     {
+      "role": "production_update",
+      "implementation": "tools/art/production_update.c",
+      "input": "art/sources/production_update",
+      "policy": "4신규+2교체 건물4방향·가축14/휘장3/경보1 UI셀·물 접촉 교량"
+    },
+    {
       "role": "sprite_materials",
       "implementation": "tools/art/sprite_materials.c",
       "recipe": "art/recipes/sprite_materials.json",

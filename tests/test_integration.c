@@ -311,8 +311,8 @@ void test_lifecycle_rules_and_save(void) {
     CHECK_EQ(test_create_settlement(&p, &w), CORE_OK);
     if (!w)
         return;
-    CHECK_EQ(CORE_BLD_COUNT, 76);
-    CHECK_EQ(CORE_SAVE_VERSION, 17);
+    CHECK_EQ(CORE_BLD_COUNT, 80);
+    CHECK_EQ(CORE_SAVE_VERSION, 18);
     CHECK_EQ(core_expansion_tree_mature_age(3), 48000);
     CHECK_EQ(expansion_spec(CORE_BLD_COTTAGE)->w, 2);
     CHECK_EQ(expansion_spec(CORE_BLD_COTTAGE)->h, 3);

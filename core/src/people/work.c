@@ -84,6 +84,7 @@ int expansion_begin_work(World *w, Villager *v, Building *b) {
     v->work_day_minutes += minutes;
     if (previous_minutes / 180 < v->work_day_minutes / 180 && v->work_day_minutes <= 360)
         expansion_mood_event(w, v, 7, 1, b->id, 1, 2);
+    expansion_production_work(w, b, minutes);
     b->actual_work_milli += minutes * 1000;
     b->daily_work_milli += effective;
     if (b->type == CORE_BLD_OBSERVATORY)

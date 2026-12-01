@@ -18,6 +18,7 @@ int art_stage_services(int argc, char **argv);
 int art_stage_production(int argc, char **argv);
 int art_stage_wildlife(int argc, char **argv);
 int art_curved_shore(const char *in, const char *out);
+int art_production_update(const char *input,const char *output);
 int art_land_blend(const char *input,const char *output);
 int art_settlement(const char *input, const char *output, int flags);
 int art_boss(const char *in, const char *out);

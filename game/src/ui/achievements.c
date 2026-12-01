@@ -37,7 +37,7 @@ void game_achievements_panel(GameApp *a) {
     ui_text(&a->ui, box.x + 24, box.y + 20, UI_GOLD, u8"활성 %d개 · 완료 %d개 · 수령 대기 %d개",
              visible, completed, pending);
     uint32_t signature = 2166136261u;
-    for (int i = 0; i < count; i++) signature = (signature ^ (uint32_t)entries[i].id) * 16777619u;
+    for (int i = 0; i < count; i++) { signature=(signature^(uint32_t)entries[i].id)*16777619u;signature=(signature^(uint32_t)entries[i].state)*16777619u; }
     if (a->achievement_signature && signature != a->achievement_signature)
         for (int i = 0; i < count; i++)
             if (entries[i].id == a->achievement_anchor_id)
@@ -78,6 +78,8 @@ void game_achievements_panel(GameApp *a) {
             game_app_result(a, rc, reason, 0);
             game_session_refresh(&a->session);
             game_session_events(&a->session);
+            a->ui.consumed=1;
+            break;
         }
     }
     ui_clip_end();

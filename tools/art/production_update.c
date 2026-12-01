@@ -1,0 +1,40 @@
+/* 같은 건물의 4방향 원화와 UI를 패킹합니다. 색상 키로 배경을 제거하지 않습니다. */
+#include "image_ops.h"
+#include "pipeline.h"
+static Image fit_cell(Image src,int col,int row,int cols,int rows,int w,int h) {
+    Image cell=art_cut(src,col,row,cols,rows);ImageAlphaCrop(&cell,.05f);
+    float scale=fminf((w-8.0f)/cell.width,(h-8.0f)/cell.height);
+    int ww=(int)lroundf(cell.width*scale),hh=(int)lroundf(cell.height*scale);
+    ImageResizeNN(&cell,ww,hh);Image out=GenImageColor(w,h,BLANK);
+    ImageDraw(&out,cell,(Rectangle){0,0,(float)ww,(float)hh},(Rectangle){(w-ww)*.5f,h-hh-4.0f,(float)ww,(float)hh},WHITE);
+    UnloadImage(cell);return out;
+}
+int art_production_update(const char *in,const char *out) {
+    const char *keys[6]={"herb_garden","blast_furnace","breeding_center","ultradeep_mine","hunting_lodge","arcane_tower"};
+    const int widths[6]={256,256,384,320,256,256};
+    const int heights[6][4]={{256,256,256,256},{320,320,320,320},{320,320,320,320},{320,320,320,320},{322,348,311,344},{338,374,347,366}};
+    int failed=0;
+    for(int b=0;b<6;b++) {
+        char file[128];snprintf(file,sizeof(file),"%s.png",keys[b]);Image src=art_read_png(in,file);if(!src.data){failed=1;continue;}
+        for(int d=0;d<4;d++) {Image im=fit_cell(src,d%2,d/2,2,2,widths[b],heights[b][d]);snprintf(file,sizeof(file),"%s_%d.png",keys[b],d);art_save_png(out,file,im);UnloadImage(im);}
+        UnloadImage(src);
+    }
+    const char *ui[3]={"livestock_portraits","dragon_medals","icon_dragon_raid"};
+    const int cols[3]={7,3,1},rows[3]={2,1,1},sizes[3]={64,64,96};
+    for(int k=0;k<3;k++) {
+        char file[128];snprintf(file,sizeof(file),"%s.png",ui[k]);Image src=art_read_png(in,file);if(!src.data){failed=1;continue;}
+        Image atlas=GenImageColor(cols[k]*sizes[k],rows[k]*sizes[k],BLANK);
+        for(int r=0;r<rows[k];r++)for(int c=0;c<cols[k];c++) {Image cell=fit_cell(src,c,r,cols[k],rows[k],sizes[k],sizes[k]);ImageDraw(&atlas,cell,(Rectangle){0,0,(float)sizes[k],(float)sizes[k]},(Rectangle){c*(float)sizes[k],r*(float)sizes[k],(float)sizes[k],(float)sizes[k]},WHITE);UnloadImage(cell);}
+        art_save_png(out,file,atlas);UnloadImage(src);UnloadImage(atlas);
+    }
+    Image src=art_read_png(in,"bridges.png"),atlas=GenImageColor(512,512,BLANK);
+    if(!src.data)failed=1;else {
+        for(int d=0;d<4;d++) {
+            Image deck=art_cut(src,d,0,4,2);ImageAlphaCrop(&deck,.1f);ImageCrop(&deck,(Rectangle){3,3,deck.width-6.0f,deck.height-6.0f});ImageResizeNN(&deck,128,128);
+            for(int row=0;row<2;row++)ImageDraw(&atlas,deck,(Rectangle){0,0,128,128},(Rectangle){d*128.0f,row*128.0f,128,128},WHITE);UnloadImage(deck);
+            Image rail=art_cut(src,d,1,4,2);ImageAlphaCrop(&rail,.05f);int horizontal=(d%2)==0;ImageResizeNN(&rail,horizontal?128:32,horizontal?36:128);
+            float xx=d==1?96.0f:0,yy=d==2?92.0f:0;
+            ImageDraw(&atlas,rail,(Rectangle){0,0,(float)rail.width,(float)rail.height},(Rectangle){d*128.0f+xx,384+yy,(float)rail.width,(float)rail.height},WHITE);UnloadImage(rail);
+        }UnloadImage(src);art_save_png(out,"bridge_parts.png",atlas);
+    }UnloadImage(atlas);return failed || art_errors;
+}

@@ -31,7 +31,7 @@ CORE_API int32_t core_person_combat(const CoreVillagerView *v, int32_t type, Cor
     if (!hunting && !expansion_military(type))
         return CORE_ERR_REJECTED;
     int efficiency = exp_clamp(v->work_efficiency, 0, 10000);
-    int base = hunting ? (type == CORE_BLD_HUNTER_CAMP ? 4 : 6) : type == CORE_BLD_GARRISON ? 13 : 10;
+    int base = hunting ? (type == CORE_BLD_HUNTER_CAMP ? 4 : 7) : type == CORE_BLD_GARRISON ? 13 : 10;
     out->damage = (base * ((hunting ? 8000 : 7000) + (hunting ? 20 : 30) * efficiency) + 5000) / 10000;
     out->range = hunting ? (type == CORE_BLD_HUNTER_CAMP ? 3 : 4) : 1;
     int denominator = 9000 + 10 * efficiency;
@@ -186,17 +186,19 @@ void battle_damage_dragon(CoreWorld *w, int damage) {
 static void spawn(World *w, int direction) {
     CoreDragonRaidView *d = &w->battle.saved.dragon;
     expansion_finish_events(w);
+    d->raid_balance_revision=2;
     d->state = CORE_DRAGON_ACTIVE;
     d->air_state = CORE_DRAGON_FLY_FAST;
     d->speed_milli = 2400;
     d->spawn_direction = direction < 0 ? rng_range(&w->rng, 0, 3) : direction;
     d->spawn_tick = w->clock.tick > 0 ? w->clock.tick : 1;
-    d->max_hp = d->hp = (int[]){2500, 3600, 5000}[w->difficulty];
+    d->max_hp = d->hp = (int[]){5000, 7200, 10000}[w->difficulty];
     d->phase = 1;
     d->wyvern_limit = (int[]){1, 2, 4}[w->difficulty];
     d->wyvern_total_limit = 2 * d->wyvern_limit;
-    d->x_milli = w->keep_x * 1000 + 500;
-    d->y_milli = w->keep_y * 1000 + 500;
+    Building *keep=world_keep(w);
+    d->x_milli = keep->x * 1000 + keep->w * 500;
+    d->y_milli = keep->y * 1000 + keep->h * 500;
     if (d->spawn_direction == CORE_DIR_NORTH) d->y_milli = 500;
     if (d->spawn_direction == CORE_DIR_EAST) d->x_milli = w->grid.width * 1000 - 500;
     if (d->spawn_direction == CORE_DIR_SOUTH) d->y_milli = w->grid.height * 1000 - 500;
@@ -221,6 +223,7 @@ int battle_debug_dragon(World *w, int direction, int active) {
     d->struct_size = sizeof(*d);
     d->difficulty = w->difficulty;
     d->warning_mask = 63;
+    d->medal_disqualified=1;
     d->preparation_notified = 1;
     /* 창작 도구의 반복 출현은 이전 시험의 경보를 새 결전에 섞지 않습니다. */
     s->notice_count = s->notice_ack_sequence = s->notice_ack_bits = 0;
@@ -258,27 +261,38 @@ static void choose_action(World *w) {
         return;
     }
 }
-static int in_area(const CoreDragonRaidView *d, int action, int x, int y, int kx, int ky) {
-    if (action == CORE_DRAGON_FIREBALL)
-        return distance(x, y, kx, ky) <= 2500;
-    if (action == CORE_DRAGON_STORM)
-        return distance(x, y, d->x_milli, d->y_milli) <= 3000;
-    double dx = (double)kx - d->x_milli, dy = (double)ky - d->y_milli;
-    double length = sqrt(dx * dx + dy * dy);
-    if (length < 1)
-        return 0;
-    double along = ((x - d->x_milli) * dx + (y - d->y_milli) * dy) / length;
-    double across = fabs((x - d->x_milli) * dy - (y - d->y_milli) * dx) / length;
-    return along >= 0 && along <= length + 1000 && across <= 1000;
+CORE_API int32_t core_dragon_attack_geometry(const CoreWorld *w,CoreDragonAttackGeometry *g,int32_t size) {
+    if(!w || !g)return CORE_ERR_NULL_ARG;
+    if(size<(int32_t)sizeof(*g))return CORE_ERR_BUFFER_TOO_SMALL;
+    const CoreDragonRaidView *d=&w->battle.saved.dragon;const Building *k=world_keep(w);
+    int modern=d->raid_balance_revision>=2;
+    int kx=modern && k?k->x*1000+k->w*500:w->keep_x*1000+500;
+    int ky=modern && k?k->y*1000+k->h*500:w->keep_y*1000+500;
+    double dx=(double)kx-d->x_milli,dy=(double)ky-d->y_milli,len=hypot(dx,dy);
+    if(len<1)len=1;
+    *g=(CoreDragonAttackGeometry){d->x_milli+(int)lround(dx/len*(modern?2000:0)),d->y_milli+(int)lround(dy/len*(modern?2000:0)),kx+(int)lround(dx/len*1000),ky+(int)lround(dy/len*1000),modern?1750:1000,modern?3000:2500,kx,ky,modern?9000:3500};
+    return CORE_OK;
 }
+static int in_area(const World *w,int action,int x,int y) {
+    const CoreDragonRaidView *d=&w->battle.saved.dragon;CoreDragonAttackGeometry g;
+    (void)core_dragon_attack_geometry(w,&g,sizeof(g));
+    if(action==CORE_DRAGON_FIREBALL)return distance(x,y,g.keep_x_milli,g.keep_y_milli)<=g.fireball_radius_milli;
+    if(action==CORE_DRAGON_STORM)return distance(x,y,d->x_milli,d->y_milli)<=3000;
+    double dx=(double)g.end_x_milli-g.start_x_milli,dy=(double)g.end_y_milli-g.start_y_milli;
+    double len=hypot(dx,dy);if(len<1)return 0;
+    double along=((x-g.start_x_milli)*dx+(y-g.start_y_milli)*dy)/len;
+    double across=fabs((x-g.start_x_milli)*dy-(y-g.start_y_milli)*dx)/len;
+    return along>=0 && along<=len && across<=g.half_width_milli;
+}
+
 static void impact(World *w) {
     CoreDragonRaidView *d = &w->battle.saved.dragon;
     Building *keep = world_keep(w);
     int phase = d->phase, action = d->action;
-    int kx = w->keep_x * 1000 + 500, ky = w->keep_y * 1000 + 500;
-    int base = action == CORE_DRAGON_SHOCK ? (int[]){45, 55, 65}[phase - 1]
-               : action == CORE_DRAGON_BREATH ? (int[]){125, 150, 185}[phase - 1]
-               : action == CORE_DRAGON_FIREBALL ? 70 : 0;
+    int modern=d->raid_balance_revision>=2;
+    int base = action == CORE_DRAGON_SHOCK ? (modern?(int[]){80,95,115}[phase-1]:(int[]){45,55,65}[phase-1])
+               : action == CORE_DRAGON_BREATH ? (modern?(int[]){220,265,325}[phase-1]:(int[]){125,150,185}[phase-1])
+               : action == CORE_DRAGON_FIREBALL ? (modern?125:70) : 0;
     d->impact_action = action;
     d->impact_serial++;
     d->action_stage = 3;
@@ -289,13 +303,13 @@ static void impact(World *w) {
         battle_damage_building(w, keep->id, scaled_damage(w, base), DRAGON_SOURCE_ID);
     if (action == CORE_DRAGON_SHOCK || w->outcome == CORE_OUTCOME_LOST)
         return;
-    int splash = action == CORE_DRAGON_BREATH ? (int[]){44, 53, 74}[phase - 1]
-                 : action == CORE_DRAGON_FIREBALL ? 25 : 20;
+    int splash = action == CORE_DRAGON_BREATH ? (modern?(int[]){70,85,120}[phase-1]:(int[]){44,53,74}[phase-1])
+                 : action == CORE_DRAGON_FIREBALL ? (modern?40:25) : (modern?35:20);
     if (action != CORE_DRAGON_STORM)
         for (int i = 0; i < w->building_count; i++) {
             Building *b = w->buildings[i];
             if (b->type != CORE_BLD_KEEP && b->state != CORE_BSTATE_RUINED &&
-                in_area(d, action, b->x * 1000 + b->w * 500, b->y * 1000 + b->h * 500, kx, ky))
+                in_area(w, action, b->x * 1000 + b->w * 500, b->y * 1000 + b->h * 500))
                 battle_damage_building(w, b->id, scaled_damage(w, splash), DRAGON_SOURCE_ID);
         }
     for (int i = w->villager_count - 1; i >= 0; i--) {
@@ -305,7 +319,7 @@ static void impact(World *w) {
         int x = v->current_x_milli, y = v->current_y_milli;
         Building *inside = entity_find_building(w, v->inside_building);
         if (inside) { x = inside->x * 1000 + inside->w * 500; y = inside->y * 1000 + inside->h * 500; }
-        if (in_area(d, action, x, y, kx, ky)) {
+        if (in_area(w, action, x, y)) {
             if (action == CORE_DRAGON_STORM)
                 v->slow_until_tick = w->clock.tick + 2;
             battle_damage_person(w, v->id, scaled_damage(w, splash), DRAGON_SOURCE_ID);

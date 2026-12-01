@@ -541,9 +541,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "5d7c9459734426a2c6a4bfc8b2f1ec6430e24bfd98b4ae37f6c848196865b438",
+      "sha256": "f2fcecdca4ad6847406c3e5416c30fd488149784e00852557f276c6b647bb895",
       "stage_file": "settlement/bridge_parts.png",
-      "crc32": 2595595222,
+      "crc32": 867089791,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/roads/bridges.png",
@@ -8369,9 +8369,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "71e5e1a05bd4c1c24b7169d29b791b58787d70d4256619bd5e7fe7f10851ae5b",
+      "sha256": "da0ec25894728491df22502e7447e7f6c639c710645222d5345030d2732edd9b",
       "stage_file": "settlement/arcane_tower_0.png",
-      "crc32": 3883620385,
+      "crc32": 692111171,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/arcane_tower_0.png",
@@ -8400,9 +8400,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "f2d2a456c3b95e2784bb018753cd01c7225ebb0ee42af8859de046d00f53fcf2",
+      "sha256": "1179dd26fb256d0ce0bcee0f9828699069217a9d67c781132b67925c4c865a00",
       "stage_file": "settlement/arcane_tower_1.png",
-      "crc32": 790844378,
+      "crc32": 3181506749,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/arcane_tower_1.png",
@@ -8431,9 +8431,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "8d9a9927523b147b48d26e0d751cd6d89ec9cd3c526ff5396187e19eee8bc2c4",
+      "sha256": "6c8d8eca4a9089fad6e645ec9d59706a0ed9b6434bda2cb4c3198b6debb52fdf",
       "stage_file": "settlement/arcane_tower_2.png",
-      "crc32": 3465763352,
+      "crc32": 1462922694,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/arcane_tower_2.png",
@@ -8462,9 +8462,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "8ee1d67562153d242dddef32028afe026b8489b84cdc22770cfb1dbae7a916ca",
+      "sha256": "e4c1e0506592e7aa57c574ad486c233ad5326924e5e000114dee548ec1ee2519",
       "stage_file": "settlement/arcane_tower_3.png",
-      "crc32": 2789065203,
+      "crc32": 83045815,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/arcane_tower_3.png",
@@ -10849,9 +10849,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "3d07898bbf552fc323eaae7272c627cba8e588216def3ecaba7b6aad286ff712",
+      "sha256": "799662dfb25858790d6119f71eb6e3cfaa238a2fac2171973ad7f4c2c4c6a4bc",
       "stage_file": "settlement/hunting_lodge_0.png",
-      "crc32": 3274581337,
+      "crc32": 1043621486,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/hunting_lodge_0.png",
@@ -10880,9 +10880,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "f8b3046d3ab3ba030d326121e86cf6ec407eaf8805007ab025ed4a8461f978ed",
+      "sha256": "9817df2701bb1b41ae5f1c81314507118d72435284dc2367b5449388b884d30b",
       "stage_file": "settlement/hunting_lodge_1.png",
-      "crc32": 637099914,
+      "crc32": 3958566087,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/hunting_lodge_1.png",
@@ -10911,9 +10911,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "d62dac7bb8f3d36928478c126aa587b218f63c0641eadff5175d2b247d684aff",
+      "sha256": "f2c34120b7bfbc26dcf1d02b3352e5f8abfdf20053a470a5ab3810b26275f633",
       "stage_file": "settlement/hunting_lodge_2.png",
-      "crc32": 1954914248,
+      "crc32": 4208649249,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/hunting_lodge_2.png",
@@ -10942,9 +10942,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "6334db90aa99acc6048637828d72366423125b02c90cd5b25095e39b86b42cf3",
+      "sha256": "35d7560ff182f953557ade8b4d4b39fb212751e68a5e10bc9338f29f53d18beb",
       "stage_file": "settlement/hunting_lodge_3.png",
-      "crc32": 1149768766,
+      "crc32": 6885113,
       "lighting": {
         "mode": "baked",
         "albedo": "materials/albedo/buildings/hunting_lodge_3.png",
@@ -13681,9 +13681,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "a84442a84c1300ae10fdd07436fbb5fa495269c076a05bb62524c0e8d9d76391",
+      "sha256": "66d0666f8499596a33df05c4466d90abc69f1be44ba638a646636aebc46bec98",
       "stage_file": "materials/albedo/roads/bridges.png",
-      "crc32": 827315066
+      "crc32": 4120738917
     },
     {
       "id": "materials.normals.roads.bridges",
@@ -13703,9 +13703,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "68fda5f0733ec14ee836c82dffbc9a41f89cde9b466125a1985f55408aaec58f",
+      "sha256": "3b6ed6ed60bcabc7545dc03e6e6a2c78d1bf9982d83e7fe6d0648d820d8284a5",
       "stage_file": "materials/normals/roads/bridges.png",
-      "crc32": 4258758739
+      "crc32": 3986300148
     },
     {
       "id": "materials.surface.roads.bridges",
@@ -13725,9 +13725,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "08890d4ed7e7ee267328813b4381fd399d94a4b7ded2de19b17fdc62f06bbc32",
+      "sha256": "4996a019076bee94e8cf436ff0d8cf308211e41cb42953ce22b16fb9198add2d",
       "stage_file": "materials/surface/roads/bridges.png",
-      "crc32": 3606778797
+      "crc32": 1221240131
     },
     {
       "id": "materials.albedo.terrain.ore_soil",
@@ -28267,9 +28267,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "a98402bb4461d3f020f66c302b39bd0bee9699f8e01c16dc8b3c5365783aad81",
+      "sha256": "f4b47d5175fbe5915082b8191b51ba440c89521875379481ac56f2fa58cdb177",
       "stage_file": "materials/albedo/buildings/arcane_tower_0.png",
-      "crc32": 3175423470
+      "crc32": 4021031656
     },
     {
       "id": "materials.normals.buildings.arcane_tower.0",
@@ -28289,9 +28289,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "5bf08e1737b58c9a0f18cac7f2349b22fc58a4bb7ef21b0ee14ae5884c7e1be8",
+      "sha256": "1a5a20ef737b1743770f7715993bb1349f0ecac69c7eb82319a6b69ff161f2cb",
       "stage_file": "materials/normals/buildings/arcane_tower_0.png",
-      "crc32": 4241971169
+      "crc32": 2356095698
     },
     {
       "id": "materials.surface.buildings.arcane_tower.0",
@@ -28311,9 +28311,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "b5e883ddbaed311fc3872a550950dcf568ae3e43fb962ad9949f15dac7efd48a",
+      "sha256": "c82b34d2ef79c34a17c6c9100aacdeae2d3981c50b0de64ac963ae69a118b2da",
       "stage_file": "materials/surface/buildings/arcane_tower_0.png",
-      "crc32": 4098817957
+      "crc32": 190916509
     },
     {
       "id": "materials.albedo.buildings.arcane_tower.1",
@@ -28333,9 +28333,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "d37cf4ef3cd6dc8bb8d811c7d80d80ce14c80375f97a81658c34386e1149aa86",
+      "sha256": "0c6eee321edd90be5ee8cf10be84bc2df16cbc28669cc3df946e9eb77f525840",
       "stage_file": "materials/albedo/buildings/arcane_tower_1.png",
-      "crc32": 2948493580
+      "crc32": 772146035
     },
     {
       "id": "materials.normals.buildings.arcane_tower.1",
@@ -28355,9 +28355,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "71277b63802fe937506c5273d1d42146c3c703155a2b475c420f9b020238d135",
+      "sha256": "de466b4399394a0159817c234a037e086e354db07b218b267deb36694397c2e8",
       "stage_file": "materials/normals/buildings/arcane_tower_1.png",
-      "crc32": 2293339629
+      "crc32": 3135522276
     },
     {
       "id": "materials.surface.buildings.arcane_tower.1",
@@ -28377,9 +28377,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "7ca09f01b30852248c2d4bd3be67d509bf7ae6866e2d8ca22397a0bd9ee9cf8f",
+      "sha256": "c5dc9bcee6be7f0d46f334221c151ec34ec1c87206612efd356a4981bbc1cbca",
       "stage_file": "materials/surface/buildings/arcane_tower_1.png",
-      "crc32": 3668059650
+      "crc32": 2447047998
     },
     {
       "id": "materials.albedo.buildings.arcane_tower.2",
@@ -28399,9 +28399,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "c0443beac7ca16e8bde0529ba5a98db4d2bfb664c41d7a163e1fb3aab4c9726f",
+      "sha256": "5df4d6464cbdea7c2f7d4fc3ae0e75d290f5ac34176a69ce4bd296d142d7d52b",
       "stage_file": "materials/albedo/buildings/arcane_tower_2.png",
-      "crc32": 2471733198
+      "crc32": 241061235
     },
     {
       "id": "materials.normals.buildings.arcane_tower.2",
@@ -28421,9 +28421,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "1a8cfbf709fdf759d2cb27c733688fae036092de13b3395670c92166b1da4bac",
+      "sha256": "e91604566cdc61247db10a1f8e9b725de4fb388565cbbc51a532a56113f3ed29",
       "stage_file": "materials/normals/buildings/arcane_tower_2.png",
-      "crc32": 4251910388
+      "crc32": 4162938057
     },
     {
       "id": "materials.surface.buildings.arcane_tower.2",
@@ -28443,9 +28443,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "92917989fb9c56d57afd8cc89e717e8b10dd3fce91129aa3f4d5870cae0e75b6",
+      "sha256": "0caf0b92d22fb6eae2971d8129ce098291a6e95fa63c7c48bbfe2e1fc7f8236e",
       "stage_file": "materials/surface/buildings/arcane_tower_2.png",
-      "crc32": 3963231970
+      "crc32": 2929714236
     },
     {
       "id": "materials.albedo.buildings.arcane_tower.3",
@@ -28465,9 +28465,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "9355c7e5d3f11f624c2e236061bd5017a3fcb933d66ae7087092923111169e1d",
+      "sha256": "aaf4588cf5d112f7111e5a62ebde8838d890f50da18655542c816d548f284e4d",
       "stage_file": "materials/albedo/buildings/arcane_tower_3.png",
-      "crc32": 1224003501
+      "crc32": 2134342996
     },
     {
       "id": "materials.normals.buildings.arcane_tower.3",
@@ -28487,9 +28487,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "46c2d00dbd310ae4a43d40d1d79d93dc4e900d3ae4bcc8157c2131159628b91a",
+      "sha256": "b1e2440b532adba1f0add2e7747e9d1e993dace51be66b2e81fa0ad0230abc03",
       "stage_file": "materials/normals/buildings/arcane_tower_3.png",
-      "crc32": 2516461932
+      "crc32": 3216832802
     },
     {
       "id": "materials.surface.buildings.arcane_tower.3",
@@ -28509,9 +28509,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "158c7488c9022fd8021e8dd3c7ebe9a4f42516f785bb44b5cdc46d090a8f99bf",
+      "sha256": "af15b9b532d1e554a7869b3b51f3eaddd15592884a9dd580cdeb5e762d74d684",
       "stage_file": "materials/surface/buildings/arcane_tower_3.png",
-      "crc32": 310163485
+      "crc32": 699076997
     },
     {
       "id": "materials.albedo.buildings.stall.0",
@@ -33547,9 +33547,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "0adb72307913859f4cc5dd4a3292464bc428367cf7c31223647819d64b76e53c",
+      "sha256": "8b6517087b2c9b41b5d0659d280c09f016e986d98af879235cb45171b3297d87",
       "stage_file": "materials/albedo/buildings/hunting_lodge_0.png",
-      "crc32": 2304483495
+      "crc32": 2509234451
     },
     {
       "id": "materials.normals.buildings.hunting_lodge.0",
@@ -33569,9 +33569,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "86b3c0a95faf370facb2fb3f0f392b0a4d25ee6834bd3dbb090c0d8874127f5f",
+      "sha256": "fe4a49f3957e46bb7bd20294dbcfc8df784bcdda3681ee1c8450d51cfaf40001",
       "stage_file": "materials/normals/buildings/hunting_lodge_0.png",
-      "crc32": 406743425
+      "crc32": 721571644
     },
     {
       "id": "materials.surface.buildings.hunting_lodge.0",
@@ -33591,9 +33591,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "73356803ff90c98d8d9638d6fbf34a3b91b771b8f359ade95c6e66d1ec6d3f00",
+      "sha256": "aff192df2d5de9ac3835c9e206aca423e78b9d598f9bbea8661419a1d34deb9e",
       "stage_file": "materials/surface/buildings/hunting_lodge_0.png",
-      "crc32": 820268154
+      "crc32": 3106208601
     },
     {
       "id": "materials.albedo.buildings.hunting_lodge.1",
@@ -33613,9 +33613,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "cb1725eb1e1d0c600a61bb78961062aeb8ea522cc86c2cd13a0599308f557801",
+      "sha256": "abb067ee18b43da2b870342d1778d4e9f576af8cae18c009f21e32f192ff60c3",
       "stage_file": "materials/albedo/buildings/hunting_lodge_1.png",
-      "crc32": 133419830
+      "crc32": 981636923
     },
     {
       "id": "materials.normals.buildings.hunting_lodge.1",
@@ -33635,9 +33635,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "db77a40571560e22fb31f316e2703d0c68b55b4fb0605949831bcc7b21e53508",
+      "sha256": "74199ea446687ba12d77371b5a3abd4e5e241790e5f77592dff92bd91e8baa8b",
       "stage_file": "materials/normals/buildings/hunting_lodge_1.png",
-      "crc32": 2086871160
+      "crc32": 1811773383
     },
     {
       "id": "materials.surface.buildings.hunting_lodge.1",
@@ -33657,9 +33657,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "d0fda47f263d999ba0d5bceba0a3a9e8be20367926752671500e072dd99ab23f",
+      "sha256": "6f57597f51c3e127a82fd8dcacd3b51ae790455d55b9079f54714698250f3860",
       "stage_file": "materials/surface/buildings/hunting_lodge_1.png",
-      "crc32": 3581954066
+      "crc32": 273328618
     },
     {
       "id": "materials.albedo.buildings.hunting_lodge.2",
@@ -33679,9 +33679,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "ca5cc2d5866bee90094cb3aea77cba22468f727d9ad634f96825604bf5fa70dc",
+      "sha256": "b640fff75dd7898508cb0e2040833364ffaf47ba32e96009bc4c67843fb96dc7",
       "stage_file": "materials/albedo/buildings/hunting_lodge_2.png",
-      "crc32": 3360845453
+      "crc32": 1219817218
     },
     {
       "id": "materials.normals.buildings.hunting_lodge.2",
@@ -33701,9 +33701,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "044e095dd22e80edb9bcdc6bf6d9a87106565752a96f92abd94d85d11a0dbff1",
+      "sha256": "4d1aa1bf022e973bd3acbcd597563692e7ff6d90d32c75adf875f5a35cd591e1",
       "stage_file": "materials/normals/buildings/hunting_lodge_2.png",
-      "crc32": 3164001166
+      "crc32": 3372452935
     },
     {
       "id": "materials.surface.buildings.hunting_lodge.2",
@@ -33723,9 +33723,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "d1238cd14d4db21a32317f8382d233dededdd1f5a84732e11d012b1978693822",
+      "sha256": "18ad759b29cbc4d074125326b39e639121a47fe31b9ab3ceb8739c03c96be314",
       "stage_file": "materials/surface/buildings/hunting_lodge_2.png",
-      "crc32": 5545014
+      "crc32": 3191831265
     },
     {
       "id": "materials.albedo.buildings.hunting_lodge.3",
@@ -33745,9 +33745,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "ed0712a8ea389fb7dc11915553094fa473310ea54d6679c9cde3cd64b21f8f21",
+      "sha256": "b5427d5ea8c2e7945fe853953d07705cf1d155d9c7d5421bb998e8db08bef7a6",
       "stage_file": "materials/albedo/buildings/hunting_lodge_3.png",
-      "crc32": 2640535387
+      "crc32": 573969288
     },
     {
       "id": "materials.normals.buildings.hunting_lodge.3",
@@ -33767,9 +33767,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "ce60e00301dfde0e1ab7c596c19a96b845819c02193a8411be19313e87f65e14",
+      "sha256": "b934f9571c13e8073165020f9089150b5c8ff5bf1b78e64b2579b240d3b00f37",
       "stage_file": "materials/normals/buildings/hunting_lodge_3.png",
-      "crc32": 3638417153
+      "crc32": 3984333921
     },
     {
       "id": "materials.surface.buildings.hunting_lodge.3",
@@ -33789,9 +33789,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GPU Bridge / game_gpu_shutdown",
       "validation": "exact-size;point-filter;frame-isolated;source-alpha;world-normal",
-      "sha256": "5b346f7e4259ed1b10d661644ca87285396cc483be821e5da07bf94e09df6c4d",
+      "sha256": "4cbe0960977aa35919ead698637f149e83ebce013f42167f703358f36c17e275",
       "stage_file": "materials/surface/buildings/hunting_lodge_3.png",
-      "crc32": 3118211927
+      "crc32": 528309273
     },
     {
       "id": "materials.albedo.buildings.stone_road.0",
@@ -46002,9 +46002,9 @@
       "license": "licenses/generated-art.txt",
       "runtime_owner": "GameAssets / game_assets_free",
       "validation": "exact-size;point-filter;alpha-cells",
-      "sha256": "eeb9d03b4d5b75aedd1d0cc3595fbb94b1077aa3b40fa2f5e29720452569ecb3",
+      "sha256": "8caee9a8382388e5be8b92467de42a9b827991e9e914293a4f33d518cf2fa74d",
       "stage_file": "settlement/land_shore_blend_0.png",
-      "crc32": 1126673052,
+      "crc32": 3151113941,
       "lighting": {
         "mode": "procedural",
         "albedo": "",
@@ -46347,6 +46347,592 @@
       "crc32": 4091622267,
       "lighting": {
         "mode": "procedural",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 1,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "buildings.herb_garden.0",
+      "path": "buildings/herb_garden_0.png",
+      "kind": "texture",
+      "required": true,
+      "width": 256,
+      "height": 256,
+      "columns": 1,
+      "rows": 1,
+      "frames": 1,
+      "content_keys": [
+        "building:76",
+        "rotation:0"
+      ],
+      "source": "art/art_manifest.json#buildings.herb_garden.0",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "de0aba44bb77f25e471c280300fa3224fdac92c21dc9ee7b30109883f8cf4941",
+      "stage_file": "settlement/herb_garden_0.png",
+      "crc32": 1840086531,
+      "lighting": {
+        "mode": "procedural",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 1,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "buildings.herb_garden.1",
+      "path": "buildings/herb_garden_1.png",
+      "kind": "texture",
+      "required": true,
+      "width": 256,
+      "height": 256,
+      "columns": 1,
+      "rows": 1,
+      "frames": 1,
+      "content_keys": [
+        "building:76",
+        "rotation:1"
+      ],
+      "source": "art/art_manifest.json#buildings.herb_garden.1",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "3a96095e214ec102f0fb3827f4eae106d6d009a1c70fb6247241cb6fb90d654c",
+      "stage_file": "settlement/herb_garden_1.png",
+      "crc32": 3270690354,
+      "lighting": {
+        "mode": "procedural",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 1,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "buildings.herb_garden.2",
+      "path": "buildings/herb_garden_2.png",
+      "kind": "texture",
+      "required": true,
+      "width": 256,
+      "height": 256,
+      "columns": 1,
+      "rows": 1,
+      "frames": 1,
+      "content_keys": [
+        "building:76",
+        "rotation:2"
+      ],
+      "source": "art/art_manifest.json#buildings.herb_garden.2",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "8bda3e811fe244d744e82e852ad122835572c886a206c1f70306299ce22b43b5",
+      "stage_file": "settlement/herb_garden_2.png",
+      "crc32": 2506962381,
+      "lighting": {
+        "mode": "procedural",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 1,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "buildings.herb_garden.3",
+      "path": "buildings/herb_garden_3.png",
+      "kind": "texture",
+      "required": true,
+      "width": 256,
+      "height": 256,
+      "columns": 1,
+      "rows": 1,
+      "frames": 1,
+      "content_keys": [
+        "building:76",
+        "rotation:3"
+      ],
+      "source": "art/art_manifest.json#buildings.herb_garden.3",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "d71687732105fcdb0decb5c44424b21784e591baef7329e084ba5fc857c41962",
+      "stage_file": "settlement/herb_garden_3.png",
+      "crc32": 1185380553,
+      "lighting": {
+        "mode": "procedural",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 1,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "buildings.blast_furnace.0",
+      "path": "buildings/blast_furnace_0.png",
+      "kind": "texture",
+      "required": true,
+      "width": 256,
+      "height": 320,
+      "columns": 1,
+      "rows": 1,
+      "frames": 1,
+      "content_keys": [
+        "building:77",
+        "rotation:0"
+      ],
+      "source": "art/art_manifest.json#buildings.blast_furnace.0",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "af27e84b155077360714cc904fdc1c1754a513a0a5d2fba99bae631cce462a16",
+      "stage_file": "settlement/blast_furnace_0.png",
+      "crc32": 4054410179,
+      "lighting": {
+        "mode": "procedural",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 1,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "buildings.blast_furnace.1",
+      "path": "buildings/blast_furnace_1.png",
+      "kind": "texture",
+      "required": true,
+      "width": 256,
+      "height": 320,
+      "columns": 1,
+      "rows": 1,
+      "frames": 1,
+      "content_keys": [
+        "building:77",
+        "rotation:1"
+      ],
+      "source": "art/art_manifest.json#buildings.blast_furnace.1",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "d46068280c6429ae6b04f2bf5ae765fc487d2cd753f604f4c2d3893459f45e99",
+      "stage_file": "settlement/blast_furnace_1.png",
+      "crc32": 954316807,
+      "lighting": {
+        "mode": "procedural",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 1,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "buildings.blast_furnace.2",
+      "path": "buildings/blast_furnace_2.png",
+      "kind": "texture",
+      "required": true,
+      "width": 256,
+      "height": 320,
+      "columns": 1,
+      "rows": 1,
+      "frames": 1,
+      "content_keys": [
+        "building:77",
+        "rotation:2"
+      ],
+      "source": "art/art_manifest.json#buildings.blast_furnace.2",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "1a20e13623ffed0dc7fb40e0b59ada5ca9d5d7922355e72afd2e08344047ba52",
+      "stage_file": "settlement/blast_furnace_2.png",
+      "crc32": 3772614760,
+      "lighting": {
+        "mode": "procedural",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 1,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "buildings.blast_furnace.3",
+      "path": "buildings/blast_furnace_3.png",
+      "kind": "texture",
+      "required": true,
+      "width": 256,
+      "height": 320,
+      "columns": 1,
+      "rows": 1,
+      "frames": 1,
+      "content_keys": [
+        "building:77",
+        "rotation:3"
+      ],
+      "source": "art/art_manifest.json#buildings.blast_furnace.3",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "38fc5848aeddd216547b3d2f2e8b85c75fc830db884457daa9543cff5d85edd2",
+      "stage_file": "settlement/blast_furnace_3.png",
+      "crc32": 1986728906,
+      "lighting": {
+        "mode": "procedural",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 1,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "buildings.breeding_center.0",
+      "path": "buildings/breeding_center_0.png",
+      "kind": "texture",
+      "required": true,
+      "width": 384,
+      "height": 320,
+      "columns": 1,
+      "rows": 1,
+      "frames": 1,
+      "content_keys": [
+        "building:78",
+        "rotation:0"
+      ],
+      "source": "art/art_manifest.json#buildings.breeding_center.0",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "475927c428d5224390469af5bf6e0c12027dcb23c586f137734a46c7a86c5a68",
+      "stage_file": "settlement/breeding_center_0.png",
+      "crc32": 1156108262,
+      "lighting": {
+        "mode": "procedural",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 1,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "buildings.breeding_center.1",
+      "path": "buildings/breeding_center_1.png",
+      "kind": "texture",
+      "required": true,
+      "width": 384,
+      "height": 320,
+      "columns": 1,
+      "rows": 1,
+      "frames": 1,
+      "content_keys": [
+        "building:78",
+        "rotation:1"
+      ],
+      "source": "art/art_manifest.json#buildings.breeding_center.1",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "417f9eb2e11be312e7944ccda84164c57488fdeb44aa4bafe5faac917b81ea91",
+      "stage_file": "settlement/breeding_center_1.png",
+      "crc32": 945595085,
+      "lighting": {
+        "mode": "procedural",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 1,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "buildings.breeding_center.2",
+      "path": "buildings/breeding_center_2.png",
+      "kind": "texture",
+      "required": true,
+      "width": 384,
+      "height": 320,
+      "columns": 1,
+      "rows": 1,
+      "frames": 1,
+      "content_keys": [
+        "building:78",
+        "rotation:2"
+      ],
+      "source": "art/art_manifest.json#buildings.breeding_center.2",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "a65c0ccf80f15b57d013f02f49861d4ca622655a45a02f2531f2b1906ed3ab5d",
+      "stage_file": "settlement/breeding_center_2.png",
+      "crc32": 1770912729,
+      "lighting": {
+        "mode": "procedural",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 1,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "buildings.breeding_center.3",
+      "path": "buildings/breeding_center_3.png",
+      "kind": "texture",
+      "required": true,
+      "width": 384,
+      "height": 320,
+      "columns": 1,
+      "rows": 1,
+      "frames": 1,
+      "content_keys": [
+        "building:78",
+        "rotation:3"
+      ],
+      "source": "art/art_manifest.json#buildings.breeding_center.3",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "91614d201f3af95d03351053725790881e9d9b46014c600cdb22ac6fe380910d",
+      "stage_file": "settlement/breeding_center_3.png",
+      "crc32": 1260289835,
+      "lighting": {
+        "mode": "procedural",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 1,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "buildings.ultradeep_mine.0",
+      "path": "buildings/ultradeep_mine_0.png",
+      "kind": "texture",
+      "required": true,
+      "width": 320,
+      "height": 320,
+      "columns": 1,
+      "rows": 1,
+      "frames": 1,
+      "content_keys": [
+        "building:79",
+        "rotation:0"
+      ],
+      "source": "art/art_manifest.json#buildings.ultradeep_mine.0",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "01caef7be7f62b2fee6267a8c9826bad46d1899f66c48dcb966fbef8a1cfddd8",
+      "stage_file": "settlement/ultradeep_mine_0.png",
+      "crc32": 2173749284,
+      "lighting": {
+        "mode": "procedural",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 1,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "buildings.ultradeep_mine.1",
+      "path": "buildings/ultradeep_mine_1.png",
+      "kind": "texture",
+      "required": true,
+      "width": 320,
+      "height": 320,
+      "columns": 1,
+      "rows": 1,
+      "frames": 1,
+      "content_keys": [
+        "building:79",
+        "rotation:1"
+      ],
+      "source": "art/art_manifest.json#buildings.ultradeep_mine.1",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "105bc29b91bb29e76b6e62ba47c03bb33e2774c8b5270ae7aeef00e0b9beae00",
+      "stage_file": "settlement/ultradeep_mine_1.png",
+      "crc32": 1519817037,
+      "lighting": {
+        "mode": "procedural",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 1,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "buildings.ultradeep_mine.2",
+      "path": "buildings/ultradeep_mine_2.png",
+      "kind": "texture",
+      "required": true,
+      "width": 320,
+      "height": 320,
+      "columns": 1,
+      "rows": 1,
+      "frames": 1,
+      "content_keys": [
+        "building:79",
+        "rotation:2"
+      ],
+      "source": "art/art_manifest.json#buildings.ultradeep_mine.2",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "af3d1d8c93eadca23c3fe0e1e26a4f41defa4f73b5afeeaf4dc4707510f16437",
+      "stage_file": "settlement/ultradeep_mine_2.png",
+      "crc32": 4095287067,
+      "lighting": {
+        "mode": "procedural",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 1,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "buildings.ultradeep_mine.3",
+      "path": "buildings/ultradeep_mine_3.png",
+      "kind": "texture",
+      "required": true,
+      "width": 320,
+      "height": 320,
+      "columns": 1,
+      "rows": 1,
+      "frames": 1,
+      "content_keys": [
+        "building:79",
+        "rotation:3"
+      ],
+      "source": "art/art_manifest.json#buildings.ultradeep_mine.3",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "22381130923b515770f7163879ad1797605dacc036c0e77be0afbedcc0b99da7",
+      "stage_file": "settlement/ultradeep_mine_3.png",
+      "crc32": 1152108215,
+      "lighting": {
+        "mode": "procedural",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 1,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "ui.livestock_portraits",
+      "path": "ui/livestock_portraits.png",
+      "kind": "texture",
+      "required": true,
+      "width": 448,
+      "height": 128,
+      "columns": 7,
+      "rows": 2,
+      "frames": 14,
+      "content_keys": [
+        "ui.livestock_portraits"
+      ],
+      "source": "art/art_manifest.json#ui.livestock_portraits",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "ea35dfed1e004654faa0282486a823bd9497585ffccab59a3a78811ae058b416",
+      "stage_file": "settlement/livestock_portraits.png",
+      "crc32": 2158760411,
+      "lighting": {
+        "mode": "unlit",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 1,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "ui.dragon_medals",
+      "path": "ui/dragon_medals.png",
+      "kind": "texture",
+      "required": true,
+      "width": 192,
+      "height": 64,
+      "columns": 3,
+      "rows": 1,
+      "frames": 3,
+      "content_keys": [
+        "ui.dragon_medals"
+      ],
+      "source": "art/art_manifest.json#ui.dragon_medals",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "2e148ddc72dc26149eb6139382ad2a4e08a232746122538ae76735b051190245",
+      "stage_file": "settlement/dragon_medals.png",
+      "crc32": 2473862670,
+      "lighting": {
+        "mode": "unlit",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 1,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
+    },
+    {
+      "id": "ui.icon_dragon_raid",
+      "path": "ui/icon_dragon_raid.png",
+      "kind": "texture",
+      "required": true,
+      "width": 96,
+      "height": 96,
+      "columns": 1,
+      "rows": 1,
+      "frames": 1,
+      "content_keys": [
+        "ui.icon_dragon_raid"
+      ],
+      "source": "art/art_manifest.json#ui.icon_dragon_raid",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "3f1843adb8b0736333c56515fdaa9acb0de38076825e2ebb97829362d25cf155",
+      "stage_file": "settlement/icon_dragon_raid.png",
+      "crc32": 3335911716,
+      "lighting": {
+        "mode": "unlit",
         "albedo": "",
         "normal": "",
         "surface": "",

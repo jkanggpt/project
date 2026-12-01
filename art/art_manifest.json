@@ -2776,7 +2776,7 @@
     },
     {
       "path": "art/sources/sprite_materials/catalog.txt",
-      "sha256": "d775789751acbbbb41a89b8494b1a8586b7c7dceb581b75cf0f604a8c0f73e99",
+      "sha256": "1670f8179e0427c0401e40fc8eed724fe74fd081307d82ef0aed7656e9b2c295",
       "producer": "Codex가 작성한 프레임 목록과 표면 추정 규약; 외부 그림 추가 없음",
       "license": "game/assets/licenses/generated-art.txt",
       "consumer": "castle_art_pipeline",
@@ -2792,7 +2792,7 @@
     },
     {
       "path": "art/sources/scene_profiles/buildings.inc",
-      "sha256": "715dc9a1e3651bd5e12ed74ec43d4196e1a8e3ec4ddbe4e485ec92c7fcb67073",
+      "sha256": "f6ab5d6df743b01e8b9d6a3654d2a14c3266c3d05b6ca062eedb7048356b7c5c",
       "producer": "기존 픽셀 원화를 기준으로 작성한 기술 기준점·표면 지침",
       "license": "game/assets/licenses/generated-art.txt",
       "consumer": "castle_game / scene_profiles.c",
@@ -4181,6 +4181,86 @@
       "license": "game/assets/licenses/generated-art.txt",
       "consumer": "castle_art_pipeline:pest_effects",
       "verification": "4프레임·흰 털 알파 보존·배경 검사"
+    },
+    {
+      "path": "art/sources/production_update/arcane_tower.png",
+      "producer": "내장 image_gen 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "C 패킹·전체 재생성 SHA256",
+      "sha256": "78ea55360c7a671d2be9a7765f4404917ec1b3269773e5942c3e0918aba66639"
+    },
+    {
+      "path": "art/sources/production_update/blast_furnace.png",
+      "producer": "내장 image_gen 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "C 패킹·전체 재생성 SHA256",
+      "sha256": "d628c7c2e03cb2580be64dc95556e7a21f04a1ffbbc915a1b6e3c20326bff393"
+    },
+    {
+      "path": "art/sources/production_update/breeding_center.png",
+      "producer": "내장 image_gen 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "C 패킹·전체 재생성 SHA256",
+      "sha256": "63453066131d642064d7ad78a79356d755f2c0d81b4ce56a4a0978413a9c4143"
+    },
+    {
+      "path": "art/sources/production_update/bridges.png",
+      "producer": "내장 image_gen 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "C 패킹·전체 재생성 SHA256",
+      "sha256": "216ba8bf1658b621c3ad372698414be4644a89924dea53e8cefbf71aaa23ebb4"
+    },
+    {
+      "path": "art/sources/production_update/dragon_medals.png",
+      "producer": "내장 image_gen 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "C 패킹·전체 재생성 SHA256",
+      "sha256": "9d5432a84ae33f055781521b22e42f13060970616cd092a1d56103cfd173146f"
+    },
+    {
+      "path": "art/sources/production_update/herb_garden.png",
+      "producer": "내장 image_gen 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "C 패킹·전체 재생성 SHA256",
+      "sha256": "25905169ea795686f6d65d94e151b110a8dfc223a6722046b0baac971231d85a"
+    },
+    {
+      "path": "art/sources/production_update/hunting_lodge.png",
+      "producer": "내장 image_gen 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "C 패킹·전체 재생성 SHA256",
+      "sha256": "9909ee1ad457145066bbbad76b4fe19bcf868842b2e70d392f5e43706b5f9746"
+    },
+    {
+      "path": "art/sources/production_update/icon_dragon_raid.png",
+      "producer": "내장 image_gen 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "C 패킹·전체 재생성 SHA256",
+      "sha256": "55c04f56bd25649c92e0ae15340d6e1bf03a0a3a77cdbeecc9230883504c0792"
+    },
+    {
+      "path": "art/sources/production_update/livestock_portraits.png",
+      "producer": "내장 image_gen 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "C 패킹·전체 재생성 SHA256",
+      "sha256": "8763b5f64e7fb3225cc238086cd64d6c2eb15387622558661538c46ce40ab78e"
+    },
+    {
+      "path": "art/sources/production_update/ultradeep_mine.png",
+      "producer": "내장 image_gen 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "C 패킹·전체 재생성 SHA256",
+      "sha256": "47ddadda2b6421e055889077f7a982fe2c891a69438d26356a646ec05fd18e02"
     }
   ],
   "resources": [
@@ -4316,9 +4396,9 @@
       "id": "roads.bridges",
       "output": "game/assets/roads/bridges.png",
       "stage_file": "settlement/bridge_parts.png",
-      "sha256": "5d7c9459734426a2c6a4bfc8b2f1ec6430e24bfd98b4ae37f6c848196865b438",
-      "source_group": "art/sources",
-      "generation": "실제 ARTINPUT/ARTOUTPUT 추적 후 순서대로 재생성; 단계 의존성은 recipe 참조"
+      "sha256": "f2fcecdca4ad6847406c3e5416c30fd488149784e00852557f276c6b647bb895",
+      "source_group": "art/sources/production_update",
+      "generation": "castle_art_pipeline:production_update"
     },
     {
       "id": "terrain.ore_soil",
@@ -6252,33 +6332,33 @@
       "id": "buildings.arcane_tower.0",
       "output": "game/assets/buildings/arcane_tower_0.png",
       "stage_file": "settlement/arcane_tower_0.png",
-      "sha256": "71e5e1a05bd4c1c24b7169d29b791b58787d70d4256619bd5e7fe7f10851ae5b",
-      "source_group": "art/sources",
-      "generation": "실제 ARTINPUT/ARTOUTPUT 추적 후 순서대로 재생성; 단계 의존성은 recipe 참조"
+      "sha256": "da0ec25894728491df22502e7447e7f6c639c710645222d5345030d2732edd9b",
+      "source_group": "art/sources/production_update",
+      "generation": "castle_art_pipeline:production_update"
     },
     {
       "id": "buildings.arcane_tower.1",
       "output": "game/assets/buildings/arcane_tower_1.png",
       "stage_file": "settlement/arcane_tower_1.png",
-      "sha256": "f2d2a456c3b95e2784bb018753cd01c7225ebb0ee42af8859de046d00f53fcf2",
-      "source_group": "art/sources",
-      "generation": "실제 ARTINPUT/ARTOUTPUT 추적 후 순서대로 재생성; 단계 의존성은 recipe 참조"
+      "sha256": "1179dd26fb256d0ce0bcee0f9828699069217a9d67c781132b67925c4c865a00",
+      "source_group": "art/sources/production_update",
+      "generation": "castle_art_pipeline:production_update"
     },
     {
       "id": "buildings.arcane_tower.2",
       "output": "game/assets/buildings/arcane_tower_2.png",
       "stage_file": "settlement/arcane_tower_2.png",
-      "sha256": "8d9a9927523b147b48d26e0d751cd6d89ec9cd3c526ff5396187e19eee8bc2c4",
-      "source_group": "art/sources",
-      "generation": "실제 ARTINPUT/ARTOUTPUT 추적 후 순서대로 재생성; 단계 의존성은 recipe 참조"
+      "sha256": "6c8d8eca4a9089fad6e645ec9d59706a0ed9b6434bda2cb4c3198b6debb52fdf",
+      "source_group": "art/sources/production_update",
+      "generation": "castle_art_pipeline:production_update"
     },
     {
       "id": "buildings.arcane_tower.3",
       "output": "game/assets/buildings/arcane_tower_3.png",
       "stage_file": "settlement/arcane_tower_3.png",
-      "sha256": "8ee1d67562153d242dddef32028afe026b8489b84cdc22770cfb1dbae7a916ca",
-      "source_group": "art/sources",
-      "generation": "실제 ARTINPUT/ARTOUTPUT 추적 후 순서대로 재생성; 단계 의존성은 recipe 참조"
+      "sha256": "e4c1e0506592e7aa57c574ad486c233ad5326924e5e000114dee548ec1ee2519",
+      "source_group": "art/sources/production_update",
+      "generation": "castle_art_pipeline:production_update"
     },
     {
       "id": "buildings.stall.0",
@@ -6892,33 +6972,33 @@
       "id": "buildings.hunting_lodge.0",
       "output": "game/assets/buildings/hunting_lodge_0.png",
       "stage_file": "settlement/hunting_lodge_0.png",
-      "sha256": "3d07898bbf552fc323eaae7272c627cba8e588216def3ecaba7b6aad286ff712",
-      "source_group": "art/sources",
-      "generation": "실제 ARTINPUT/ARTOUTPUT 추적 후 순서대로 재생성; 단계 의존성은 recipe 참조"
+      "sha256": "799662dfb25858790d6119f71eb6e3cfaa238a2fac2171973ad7f4c2c4c6a4bc",
+      "source_group": "art/sources/production_update",
+      "generation": "castle_art_pipeline:production_update"
     },
     {
       "id": "buildings.hunting_lodge.1",
       "output": "game/assets/buildings/hunting_lodge_1.png",
       "stage_file": "settlement/hunting_lodge_1.png",
-      "sha256": "f8b3046d3ab3ba030d326121e86cf6ec407eaf8805007ab025ed4a8461f978ed",
-      "source_group": "art/sources",
-      "generation": "실제 ARTINPUT/ARTOUTPUT 추적 후 순서대로 재생성; 단계 의존성은 recipe 참조"
+      "sha256": "9817df2701bb1b41ae5f1c81314507118d72435284dc2367b5449388b884d30b",
+      "source_group": "art/sources/production_update",
+      "generation": "castle_art_pipeline:production_update"
     },
     {
       "id": "buildings.hunting_lodge.2",
       "output": "game/assets/buildings/hunting_lodge_2.png",
       "stage_file": "settlement/hunting_lodge_2.png",
-      "sha256": "d62dac7bb8f3d36928478c126aa587b218f63c0641eadff5175d2b247d684aff",
-      "source_group": "art/sources",
-      "generation": "실제 ARTINPUT/ARTOUTPUT 추적 후 순서대로 재생성; 단계 의존성은 recipe 참조"
+      "sha256": "f2c34120b7bfbc26dcf1d02b3352e5f8abfdf20053a470a5ab3810b26275f633",
+      "source_group": "art/sources/production_update",
+      "generation": "castle_art_pipeline:production_update"
     },
     {
       "id": "buildings.hunting_lodge.3",
       "output": "game/assets/buildings/hunting_lodge_3.png",
       "stage_file": "settlement/hunting_lodge_3.png",
-      "sha256": "6334db90aa99acc6048637828d72366423125b02c90cd5b25095e39b86b42cf3",
-      "source_group": "art/sources",
-      "generation": "실제 ARTINPUT/ARTOUTPUT 추적 후 순서대로 재생성; 단계 의존성은 recipe 참조"
+      "sha256": "35d7560ff182f953557ade8b4d4b39fb212751e68a5e10bc9338f29f53d18beb",
+      "source_group": "art/sources/production_update",
+      "generation": "castle_art_pipeline:production_update"
     },
     {
       "id": "buildings.stone_road.0",
@@ -7810,7 +7890,7 @@
       "id": "materials.albedo.roads.bridges",
       "output": "game/assets/materials/albedo/roads/bridges.png",
       "stage_file": "materials/albedo/roads/bridges.png",
-      "sha256": "a84442a84c1300ae10fdd07436fbb5fa495269c076a05bb62524c0e8d9d76391",
+      "sha256": "66d0666f8499596a33df05c4466d90abc69f1be44ba638a646636aebc46bec98",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7820,7 +7900,7 @@
       "id": "materials.normals.roads.bridges",
       "output": "game/assets/materials/normals/roads/bridges.png",
       "stage_file": "materials/normals/roads/bridges.png",
-      "sha256": "68fda5f0733ec14ee836c82dffbc9a41f89cde9b466125a1985f55408aaec58f",
+      "sha256": "3b6ed6ed60bcabc7545dc03e6e6a2c78d1bf9982d83e7fe6d0648d820d8284a5",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -7830,7 +7910,7 @@
       "id": "materials.surface.roads.bridges",
       "output": "game/assets/materials/surface/roads/bridges.png",
       "stage_file": "materials/surface/roads/bridges.png",
-      "sha256": "08890d4ed7e7ee267328813b4381fd399d94a4b7ded2de19b17fdc62f06bbc32",
+      "sha256": "4996a019076bee94e8cf436ff0d8cf308211e41cb42953ce22b16fb9198add2d",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -14440,7 +14520,7 @@
       "id": "materials.albedo.buildings.arcane_tower.0",
       "output": "game/assets/materials/albedo/buildings/arcane_tower_0.png",
       "stage_file": "materials/albedo/buildings/arcane_tower_0.png",
-      "sha256": "a98402bb4461d3f020f66c302b39bd0bee9699f8e01c16dc8b3c5365783aad81",
+      "sha256": "f4b47d5175fbe5915082b8191b51ba440c89521875379481ac56f2fa58cdb177",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -14450,7 +14530,7 @@
       "id": "materials.normals.buildings.arcane_tower.0",
       "output": "game/assets/materials/normals/buildings/arcane_tower_0.png",
       "stage_file": "materials/normals/buildings/arcane_tower_0.png",
-      "sha256": "5bf08e1737b58c9a0f18cac7f2349b22fc58a4bb7ef21b0ee14ae5884c7e1be8",
+      "sha256": "1a5a20ef737b1743770f7715993bb1349f0ecac69c7eb82319a6b69ff161f2cb",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -14460,7 +14540,7 @@
       "id": "materials.surface.buildings.arcane_tower.0",
       "output": "game/assets/materials/surface/buildings/arcane_tower_0.png",
       "stage_file": "materials/surface/buildings/arcane_tower_0.png",
-      "sha256": "b5e883ddbaed311fc3872a550950dcf568ae3e43fb962ad9949f15dac7efd48a",
+      "sha256": "c82b34d2ef79c34a17c6c9100aacdeae2d3981c50b0de64ac963ae69a118b2da",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -14470,7 +14550,7 @@
       "id": "materials.albedo.buildings.arcane_tower.1",
       "output": "game/assets/materials/albedo/buildings/arcane_tower_1.png",
       "stage_file": "materials/albedo/buildings/arcane_tower_1.png",
-      "sha256": "d37cf4ef3cd6dc8bb8d811c7d80d80ce14c80375f97a81658c34386e1149aa86",
+      "sha256": "0c6eee321edd90be5ee8cf10be84bc2df16cbc28669cc3df946e9eb77f525840",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -14480,7 +14560,7 @@
       "id": "materials.normals.buildings.arcane_tower.1",
       "output": "game/assets/materials/normals/buildings/arcane_tower_1.png",
       "stage_file": "materials/normals/buildings/arcane_tower_1.png",
-      "sha256": "71277b63802fe937506c5273d1d42146c3c703155a2b475c420f9b020238d135",
+      "sha256": "de466b4399394a0159817c234a037e086e354db07b218b267deb36694397c2e8",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -14490,7 +14570,7 @@
       "id": "materials.surface.buildings.arcane_tower.1",
       "output": "game/assets/materials/surface/buildings/arcane_tower_1.png",
       "stage_file": "materials/surface/buildings/arcane_tower_1.png",
-      "sha256": "7ca09f01b30852248c2d4bd3be67d509bf7ae6866e2d8ca22397a0bd9ee9cf8f",
+      "sha256": "c5dc9bcee6be7f0d46f334221c151ec34ec1c87206612efd356a4981bbc1cbca",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -14500,7 +14580,7 @@
       "id": "materials.albedo.buildings.arcane_tower.2",
       "output": "game/assets/materials/albedo/buildings/arcane_tower_2.png",
       "stage_file": "materials/albedo/buildings/arcane_tower_2.png",
-      "sha256": "c0443beac7ca16e8bde0529ba5a98db4d2bfb664c41d7a163e1fb3aab4c9726f",
+      "sha256": "5df4d6464cbdea7c2f7d4fc3ae0e75d290f5ac34176a69ce4bd296d142d7d52b",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -14510,7 +14590,7 @@
       "id": "materials.normals.buildings.arcane_tower.2",
       "output": "game/assets/materials/normals/buildings/arcane_tower_2.png",
       "stage_file": "materials/normals/buildings/arcane_tower_2.png",
-      "sha256": "1a8cfbf709fdf759d2cb27c733688fae036092de13b3395670c92166b1da4bac",
+      "sha256": "e91604566cdc61247db10a1f8e9b725de4fb388565cbbc51a532a56113f3ed29",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -14520,7 +14600,7 @@
       "id": "materials.surface.buildings.arcane_tower.2",
       "output": "game/assets/materials/surface/buildings/arcane_tower_2.png",
       "stage_file": "materials/surface/buildings/arcane_tower_2.png",
-      "sha256": "92917989fb9c56d57afd8cc89e717e8b10dd3fce91129aa3f4d5870cae0e75b6",
+      "sha256": "0caf0b92d22fb6eae2971d8129ce098291a6e95fa63c7c48bbfe2e1fc7f8236e",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -14530,7 +14610,7 @@
       "id": "materials.albedo.buildings.arcane_tower.3",
       "output": "game/assets/materials/albedo/buildings/arcane_tower_3.png",
       "stage_file": "materials/albedo/buildings/arcane_tower_3.png",
-      "sha256": "9355c7e5d3f11f624c2e236061bd5017a3fcb933d66ae7087092923111169e1d",
+      "sha256": "aaf4588cf5d112f7111e5a62ebde8838d890f50da18655542c816d548f284e4d",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -14540,7 +14620,7 @@
       "id": "materials.normals.buildings.arcane_tower.3",
       "output": "game/assets/materials/normals/buildings/arcane_tower_3.png",
       "stage_file": "materials/normals/buildings/arcane_tower_3.png",
-      "sha256": "46c2d00dbd310ae4a43d40d1d79d93dc4e900d3ae4bcc8157c2131159628b91a",
+      "sha256": "b1e2440b532adba1f0add2e7747e9d1e993dace51be66b2e81fa0ad0230abc03",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -14550,7 +14630,7 @@
       "id": "materials.surface.buildings.arcane_tower.3",
       "output": "game/assets/materials/surface/buildings/arcane_tower_3.png",
       "stage_file": "materials/surface/buildings/arcane_tower_3.png",
-      "sha256": "158c7488c9022fd8021e8dd3c7ebe9a4f42516f785bb44b5cdc46d090a8f99bf",
+      "sha256": "af15b9b532d1e554a7869b3b51f3eaddd15592884a9dd580cdeb5e762d74d684",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -16840,7 +16920,7 @@
       "id": "materials.albedo.buildings.hunting_lodge.0",
       "output": "game/assets/materials/albedo/buildings/hunting_lodge_0.png",
       "stage_file": "materials/albedo/buildings/hunting_lodge_0.png",
-      "sha256": "0adb72307913859f4cc5dd4a3292464bc428367cf7c31223647819d64b76e53c",
+      "sha256": "8b6517087b2c9b41b5d0659d280c09f016e986d98af879235cb45171b3297d87",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -16850,7 +16930,7 @@
       "id": "materials.normals.buildings.hunting_lodge.0",
       "output": "game/assets/materials/normals/buildings/hunting_lodge_0.png",
       "stage_file": "materials/normals/buildings/hunting_lodge_0.png",
-      "sha256": "86b3c0a95faf370facb2fb3f0f392b0a4d25ee6834bd3dbb090c0d8874127f5f",
+      "sha256": "fe4a49f3957e46bb7bd20294dbcfc8df784bcdda3681ee1c8450d51cfaf40001",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -16860,7 +16940,7 @@
       "id": "materials.surface.buildings.hunting_lodge.0",
       "output": "game/assets/materials/surface/buildings/hunting_lodge_0.png",
       "stage_file": "materials/surface/buildings/hunting_lodge_0.png",
-      "sha256": "73356803ff90c98d8d9638d6fbf34a3b91b771b8f359ade95c6e66d1ec6d3f00",
+      "sha256": "aff192df2d5de9ac3835c9e206aca423e78b9d598f9bbea8661419a1d34deb9e",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -16870,7 +16950,7 @@
       "id": "materials.albedo.buildings.hunting_lodge.1",
       "output": "game/assets/materials/albedo/buildings/hunting_lodge_1.png",
       "stage_file": "materials/albedo/buildings/hunting_lodge_1.png",
-      "sha256": "cb1725eb1e1d0c600a61bb78961062aeb8ea522cc86c2cd13a0599308f557801",
+      "sha256": "abb067ee18b43da2b870342d1778d4e9f576af8cae18c009f21e32f192ff60c3",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -16880,7 +16960,7 @@
       "id": "materials.normals.buildings.hunting_lodge.1",
       "output": "game/assets/materials/normals/buildings/hunting_lodge_1.png",
       "stage_file": "materials/normals/buildings/hunting_lodge_1.png",
-      "sha256": "db77a40571560e22fb31f316e2703d0c68b55b4fb0605949831bcc7b21e53508",
+      "sha256": "74199ea446687ba12d77371b5a3abd4e5e241790e5f77592dff92bd91e8baa8b",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -16890,7 +16970,7 @@
       "id": "materials.surface.buildings.hunting_lodge.1",
       "output": "game/assets/materials/surface/buildings/hunting_lodge_1.png",
       "stage_file": "materials/surface/buildings/hunting_lodge_1.png",
-      "sha256": "d0fda47f263d999ba0d5bceba0a3a9e8be20367926752671500e072dd99ab23f",
+      "sha256": "6f57597f51c3e127a82fd8dcacd3b51ae790455d55b9079f54714698250f3860",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -16900,7 +16980,7 @@
       "id": "materials.albedo.buildings.hunting_lodge.2",
       "output": "game/assets/materials/albedo/buildings/hunting_lodge_2.png",
       "stage_file": "materials/albedo/buildings/hunting_lodge_2.png",
-      "sha256": "ca5cc2d5866bee90094cb3aea77cba22468f727d9ad634f96825604bf5fa70dc",
+      "sha256": "b640fff75dd7898508cb0e2040833364ffaf47ba32e96009bc4c67843fb96dc7",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -16910,7 +16990,7 @@
       "id": "materials.normals.buildings.hunting_lodge.2",
       "output": "game/assets/materials/normals/buildings/hunting_lodge_2.png",
       "stage_file": "materials/normals/buildings/hunting_lodge_2.png",
-      "sha256": "044e095dd22e80edb9bcdc6bf6d9a87106565752a96f92abd94d85d11a0dbff1",
+      "sha256": "4d1aa1bf022e973bd3acbcd597563692e7ff6d90d32c75adf875f5a35cd591e1",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -16920,7 +17000,7 @@
       "id": "materials.surface.buildings.hunting_lodge.2",
       "output": "game/assets/materials/surface/buildings/hunting_lodge_2.png",
       "stage_file": "materials/surface/buildings/hunting_lodge_2.png",
-      "sha256": "d1238cd14d4db21a32317f8382d233dededdd1f5a84732e11d012b1978693822",
+      "sha256": "18ad759b29cbc4d074125326b39e639121a47fe31b9ab3ceb8739c03c96be314",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -16930,7 +17010,7 @@
       "id": "materials.albedo.buildings.hunting_lodge.3",
       "output": "game/assets/materials/albedo/buildings/hunting_lodge_3.png",
       "stage_file": "materials/albedo/buildings/hunting_lodge_3.png",
-      "sha256": "ed0712a8ea389fb7dc11915553094fa473310ea54d6679c9cde3cd64b21f8f21",
+      "sha256": "b5427d5ea8c2e7945fe853953d07705cf1d155d9c7d5421bb998e8db08bef7a6",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -16940,7 +17020,7 @@
       "id": "materials.normals.buildings.hunting_lodge.3",
       "output": "game/assets/materials/normals/buildings/hunting_lodge_3.png",
       "stage_file": "materials/normals/buildings/hunting_lodge_3.png",
-      "sha256": "ce60e00301dfde0e1ab7c596c19a96b845819c02193a8411be19313e87f65e14",
+      "sha256": "b934f9571c13e8073165020f9089150b5c8ff5bf1b78e64b2579b240d3b00f37",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -16950,7 +17030,7 @@
       "id": "materials.surface.buildings.hunting_lodge.3",
       "output": "game/assets/materials/surface/buildings/hunting_lodge_3.png",
       "stage_file": "materials/surface/buildings/hunting_lodge_3.png",
-      "sha256": "5b346f7e4259ed1b10d661644ca87285396cc483be821e5da07bf94e09df6c4d",
+      "sha256": "4cbe0960977aa35919ead698637f149e83ebce013f42167f703358f36c17e275",
       "source_group": "art/sources/sprite_materials",
       "generation": "원화 단계 출력과 프레임별 정수 표면 프로필로 자동 굽기; 수작업 법선 아님",
       "recipe": "art/recipes/sprite_materials.json",
@@ -21402,7 +21482,7 @@
       "id": "terrain.land_shore_blend",
       "output": "game/assets/terrain/land_shore_blend_0.png",
       "stage_file": "settlement/land_shore_blend_0.png",
-      "sha256": "eeb9d03b4d5b75aedd1d0cc3595fbb94b1077aa3b40fa2f5e29720452569ecb3",
+      "sha256": "8caee9a8382388e5be8b92467de42a9b827991e9e914293a4f33d518cf2fa74d",
       "generation": "castle_art_pipeline:land_blend",
       "source_group": "art/sources/settlement"
     },
@@ -21517,6 +21597,158 @@
       "sha256": "1883018cc4acaf9f1e38be16ed8cab3cca49dcb102c76d3d6af320c516857d0c",
       "generation": "castle_art_pipeline:pest_effects",
       "source_group": "art/sources/settlement/effects"
+    },
+    {
+      "id": "buildings.herb_garden.0",
+      "output": "game/assets/buildings/herb_garden_0.png",
+      "stage_file": "settlement/herb_garden_0.png",
+      "sha256": "de0aba44bb77f25e471c280300fa3224fdac92c21dc9ee7b30109883f8cf4941",
+      "generation": "castle_art_pipeline:production_update",
+      "source_group": "art/sources/production_update"
+    },
+    {
+      "id": "buildings.herb_garden.1",
+      "output": "game/assets/buildings/herb_garden_1.png",
+      "stage_file": "settlement/herb_garden_1.png",
+      "sha256": "3a96095e214ec102f0fb3827f4eae106d6d009a1c70fb6247241cb6fb90d654c",
+      "generation": "castle_art_pipeline:production_update",
+      "source_group": "art/sources/production_update"
+    },
+    {
+      "id": "buildings.herb_garden.2",
+      "output": "game/assets/buildings/herb_garden_2.png",
+      "stage_file": "settlement/herb_garden_2.png",
+      "sha256": "8bda3e811fe244d744e82e852ad122835572c886a206c1f70306299ce22b43b5",
+      "generation": "castle_art_pipeline:production_update",
+      "source_group": "art/sources/production_update"
+    },
+    {
+      "id": "buildings.herb_garden.3",
+      "output": "game/assets/buildings/herb_garden_3.png",
+      "stage_file": "settlement/herb_garden_3.png",
+      "sha256": "d71687732105fcdb0decb5c44424b21784e591baef7329e084ba5fc857c41962",
+      "generation": "castle_art_pipeline:production_update",
+      "source_group": "art/sources/production_update"
+    },
+    {
+      "id": "buildings.blast_furnace.0",
+      "output": "game/assets/buildings/blast_furnace_0.png",
+      "stage_file": "settlement/blast_furnace_0.png",
+      "sha256": "af27e84b155077360714cc904fdc1c1754a513a0a5d2fba99bae631cce462a16",
+      "generation": "castle_art_pipeline:production_update",
+      "source_group": "art/sources/production_update"
+    },
+    {
+      "id": "buildings.blast_furnace.1",
+      "output": "game/assets/buildings/blast_furnace_1.png",
+      "stage_file": "settlement/blast_furnace_1.png",
+      "sha256": "d46068280c6429ae6b04f2bf5ae765fc487d2cd753f604f4c2d3893459f45e99",
+      "generation": "castle_art_pipeline:production_update",
+      "source_group": "art/sources/production_update"
+    },
+    {
+      "id": "buildings.blast_furnace.2",
+      "output": "game/assets/buildings/blast_furnace_2.png",
+      "stage_file": "settlement/blast_furnace_2.png",
+      "sha256": "1a20e13623ffed0dc7fb40e0b59ada5ca9d5d7922355e72afd2e08344047ba52",
+      "generation": "castle_art_pipeline:production_update",
+      "source_group": "art/sources/production_update"
+    },
+    {
+      "id": "buildings.blast_furnace.3",
+      "output": "game/assets/buildings/blast_furnace_3.png",
+      "stage_file": "settlement/blast_furnace_3.png",
+      "sha256": "38fc5848aeddd216547b3d2f2e8b85c75fc830db884457daa9543cff5d85edd2",
+      "generation": "castle_art_pipeline:production_update",
+      "source_group": "art/sources/production_update"
+    },
+    {
+      "id": "buildings.breeding_center.0",
+      "output": "game/assets/buildings/breeding_center_0.png",
+      "stage_file": "settlement/breeding_center_0.png",
+      "sha256": "475927c428d5224390469af5bf6e0c12027dcb23c586f137734a46c7a86c5a68",
+      "generation": "castle_art_pipeline:production_update",
+      "source_group": "art/sources/production_update"
+    },
+    {
+      "id": "buildings.breeding_center.1",
+      "output": "game/assets/buildings/breeding_center_1.png",
+      "stage_file": "settlement/breeding_center_1.png",
+      "sha256": "417f9eb2e11be312e7944ccda84164c57488fdeb44aa4bafe5faac917b81ea91",
+      "generation": "castle_art_pipeline:production_update",
+      "source_group": "art/sources/production_update"
+    },
+    {
+      "id": "buildings.breeding_center.2",
+      "output": "game/assets/buildings/breeding_center_2.png",
+      "stage_file": "settlement/breeding_center_2.png",
+      "sha256": "a65c0ccf80f15b57d013f02f49861d4ca622655a45a02f2531f2b1906ed3ab5d",
+      "generation": "castle_art_pipeline:production_update",
+      "source_group": "art/sources/production_update"
+    },
+    {
+      "id": "buildings.breeding_center.3",
+      "output": "game/assets/buildings/breeding_center_3.png",
+      "stage_file": "settlement/breeding_center_3.png",
+      "sha256": "91614d201f3af95d03351053725790881e9d9b46014c600cdb22ac6fe380910d",
+      "generation": "castle_art_pipeline:production_update",
+      "source_group": "art/sources/production_update"
+    },
+    {
+      "id": "buildings.ultradeep_mine.0",
+      "output": "game/assets/buildings/ultradeep_mine_0.png",
+      "stage_file": "settlement/ultradeep_mine_0.png",
+      "sha256": "01caef7be7f62b2fee6267a8c9826bad46d1899f66c48dcb966fbef8a1cfddd8",
+      "generation": "castle_art_pipeline:production_update",
+      "source_group": "art/sources/production_update"
+    },
+    {
+      "id": "buildings.ultradeep_mine.1",
+      "output": "game/assets/buildings/ultradeep_mine_1.png",
+      "stage_file": "settlement/ultradeep_mine_1.png",
+      "sha256": "105bc29b91bb29e76b6e62ba47c03bb33e2774c8b5270ae7aeef00e0b9beae00",
+      "generation": "castle_art_pipeline:production_update",
+      "source_group": "art/sources/production_update"
+    },
+    {
+      "id": "buildings.ultradeep_mine.2",
+      "output": "game/assets/buildings/ultradeep_mine_2.png",
+      "stage_file": "settlement/ultradeep_mine_2.png",
+      "sha256": "af3d1d8c93eadca23c3fe0e1e26a4f41defa4f73b5afeeaf4dc4707510f16437",
+      "generation": "castle_art_pipeline:production_update",
+      "source_group": "art/sources/production_update"
+    },
+    {
+      "id": "buildings.ultradeep_mine.3",
+      "output": "game/assets/buildings/ultradeep_mine_3.png",
+      "stage_file": "settlement/ultradeep_mine_3.png",
+      "sha256": "22381130923b515770f7163879ad1797605dacc036c0e77be0afbedcc0b99da7",
+      "generation": "castle_art_pipeline:production_update",
+      "source_group": "art/sources/production_update"
+    },
+    {
+      "id": "ui.livestock_portraits",
+      "output": "game/assets/ui/livestock_portraits.png",
+      "stage_file": "settlement/livestock_portraits.png",
+      "sha256": "ea35dfed1e004654faa0282486a823bd9497585ffccab59a3a78811ae058b416",
+      "generation": "castle_art_pipeline:production_update",
+      "source_group": "art/sources/production_update"
+    },
+    {
+      "id": "ui.dragon_medals",
+      "output": "game/assets/ui/dragon_medals.png",
+      "stage_file": "settlement/dragon_medals.png",
+      "sha256": "2e148ddc72dc26149eb6139382ad2a4e08a232746122538ae76735b051190245",
+      "generation": "castle_art_pipeline:production_update",
+      "source_group": "art/sources/production_update"
+    },
+    {
+      "id": "ui.icon_dragon_raid",
+      "output": "game/assets/ui/icon_dragon_raid.png",
+      "stage_file": "settlement/icon_dragon_raid.png",
+      "sha256": "3f1843adb8b0736333c56515fdaa9acb0de38076825e2ebb97829362d25cf155",
+      "generation": "castle_art_pipeline:production_update",
+      "source_group": "art/sources/production_update"
     }
   ]
 }

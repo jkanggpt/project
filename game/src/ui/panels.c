@@ -39,33 +39,29 @@ static void hud(GameApp *a) {
         DrawTextEx(a->assets.font,
                    TextFormat(u8"%d년 %s %d일  %02d:%02d", s->year, fmt_season_name(s->season),
                               s->day_of_season, s->minute_of_day / 60, s->minute_of_day % 60),
-                   (Vector2){100, 45}, 14, 0, UI_MUTED);
+                   (Vector2){width<=1024?360.0f:100.0f,width<=1024?16.0f:45.0f}, 14, 0, UI_MUTED);
     else
         ui_small(u, 100, width < 1100 ? 44.0f : 48.0f, UI_MUTED, u8"%d년 %s %d일  %02d:%02d  (시드 %d)",
                  s->year, fmt_season_name(s->season), s->day_of_season, s->minute_of_day / 60,
                  s->minute_of_day % 60, s->seed);
-    if (ui_button(u, rect(width < 1100 ? width - 200 : 540, 4, 42, 30), a->speed ? "||" : ">", 1, !a->speed,
-                  u8"스페이스: 일시정지 / 계속"))
-        a->speed = a->speed ? 0 : 1;
-    for (i = 1; i <= 3; i++) {
-        (void)snprintf(text, sizeof(text), "%dx", i * (a->test_tools.active ? a->test_tools.multiplier : 1));
-        if (ui_button(u, rect((width < 1100 ? width - 152 : 590) + (i - 1) * 47.0f, 4, 42, 30), text, 1,
-                      a->speed == i, u8"숫자 1~3: 배속"))
-            a->speed = i;
+    float speed_x=width-298;
+    int speed_columns=width<=1024?3:6;
+    for(i=0;i<=5;i++) {
+        snprintf(text,sizeof(text),i?"%dx":"||",i*(a->test_tools.active?a->test_tools.multiplier:1));
+        if(ui_button(u,rect(speed_x+(i%speed_columns)*48,4.0f+(i/speed_columns)*34.0f,42,30),text,1,a->speed==i,u8"스페이스: 정지 · 숫자 1~5: 배속"))a->speed=i;
     }
-    game_tutorial_anchor(a, GAME_ANCHOR_UI + CORE_GUIDE_UI_SPEED,
-                         rect(width < 1100 ? width - 200 : 540, 4, 186, 30));
+    game_tutorial_anchor(a,GAME_ANCHOR_UI+CORE_GUIDE_UI_SPEED,rect(speed_x,4,288,30));
     {
         static const char *const labels[] = {u8"영지", u8"연구", u8"거래", u8"고용",
                                              u8"주민", u8"장부", u8"업적"};
         static const GamePanel panels[] = {PANEL_RANK,      PANEL_RESEARCH, PANEL_MARKET,      PANEL_MERCHANT,
                                            PANEL_VILLAGERS, PANEL_LEDGER,   PANEL_ACHIEVEMENTS};
-        float menu_x = width < 1100 ? width - 365 : 740;
+        float menu_x = width <= 1024 ? 10.0f : 540.0f;
         float button_w = (width - menu_x - 8) / 7;
         if (button_w > 90)
             button_w = 90;
         for (i = 0; i < 7; i++) {
-            Rectangle button = rect(menu_x + i * button_w, width < 1100 ? 43.0f : 9.0f, button_w - 5, 36);
+            Rectangle button = rect(menu_x + i * button_w, 43.0f, button_w - 5, 36);
             if (ui_button(u, button, labels[i], 1, 0, NULL))
                 game_app_open(a, panels[i]);
             if (panels[i] == PANEL_RANK)
@@ -142,7 +138,7 @@ static void build_bar(GameApp *a) {
     static const char *const names[] = {u8"특수",      u8"주거",   u8"자원", u8"저장·거래", u8"성벽·성문",
                                         u8"의료·위생", u8"도로",   u8"농업", u8"축산",      u8"임업",
                                         u8"광업",      u8"어업",   u8"가공", u8"문화·교육", u8"마법",
-                                        u8"수렵",      u8"방어탑", u8"군사"};
+                                        u8"채렵",      u8"방어탑", u8"군사"};
     static const Color colors[6] = {{133, 127, 121, 255}, {117, 164, 95, 255}, {63, 157, 175, 255},
                                     {89, 116, 212, 255},  {161, 75, 199, 255}, {229, 184, 66, 255}};
     GameUi *u = &a->ui;
@@ -303,7 +299,8 @@ static void inspector(GameApp *a) {
     } else
         u->input_blocked = 1;
     y -= a->inspector_scroll;
-    ui_clip_begin((int)viewport.x, (int)viewport.y, (int)viewport.width, (int)viewport.height);
+    int staff_actions=b && b->worker_slots && a->build_type<0;
+    ui_clip_begin((int)viewport.x, (int)viewport.y, (int)viewport.width, (int)fmaxf(1,viewport.height-(staff_actions?46:0)));
     if (a->build_type >= 0 && !a->demolish) {
         CoreExpansionBuildingInfo info;
         core_expansion_building_info(a->build_type, &info);
@@ -328,6 +325,7 @@ static void inspector(GameApp *a) {
         ui_small(u, x + 8, y, UI_TEXT, u8"체력 %d/%d · 거주 %d/%d", b->hp, b->max_hp, b->residents,
                  b->resident_slots);
         y += 30;
+        y = game_production_details(a,b,x+8,y,width-24);
         y = game_ui_services_details(a, b, x + 8, y, width - 24);
         y = game_facility_details(a, b, x + 8, y, width - 24);
         {
@@ -351,7 +349,7 @@ static void inspector(GameApp *a) {
                         command(a, core_expansion_set_smelter(s->world, b->id, mode), 0);
                 y += 42;
             }
-            if (b->type == CORE_BLD_RANCH || b->type == CORE_BLD_PASTURE) {
+            if (core_expansion_livestock_capacity(b->type)) {
                 static const int kinds[7] = {7, 9, 8, 10, 32, 33, 34};
                 int counts[7] = {0}, total = 0;
                 for (int n = 0; n < s->animal_count; n++)
@@ -362,7 +360,7 @@ static void inspector(GameApp *a) {
                                 total++;
                             }
                 ui_small(u, x + 8, y, UI_TEXT, u8"실제 가축 %d/%d", total,
-                         b->type == CORE_BLD_RANCH ? 6 : 16);
+                         core_expansion_livestock_capacity(b->type));
                 y += 28;
                 for (int k = 0; k < 7; k++) {
                     CoreLivestockInfo data;
@@ -403,7 +401,7 @@ static void inspector(GameApp *a) {
                     if (ui_button(
                             u, rect(x + 8 + button % 2 * 150, y + button / 2 * 40, 145, 34), label,
                             s->summary.resources[CORE_RES_GOLD] >= data.price &&
-                                total < (b->type == CORE_BLD_RANCH ? 6 : 16),
+                                total < (core_expansion_livestock_capacity(b->type)),
                             0,
                             u8"새끼를 구매합니다. 사료를 먼저 지불하며 종별 성숙/번식/노화 규칙을 따릅니다."))
                         command(a, core_expansion_buy_animal(s->world, b->id, kinds[k]), 0);
@@ -415,15 +413,6 @@ static void inspector(GameApp *a) {
         if (b->state == CORE_BSTATE_CONSTRUCTING) {
             ui_bar(rect(x + 8, y, width - 24, 12), b->build_progress / (float)b->build_total, UI_GOLD);
             y += 30;
-        }
-        if (b->worker_slots) {
-            if (ui_button(u, rect(x + 8, y, width - 24, 36),
-                          b->auto_assign ? u8"자동 배치: 켜짐" : u8"자동 배치: 꺼짐", 1, 0, NULL))
-                command(a, core_set_auto_assign(s->world, b->id, !b->auto_assign), 0);
-            y += 44;
-            if (ui_button(u, rect(x + 8, y, width - 24, 36), u8"일꾼 직접 배치", 1, 0, NULL))
-                game_app_open(a, PANEL_ASSIGN);
-            y += 44;
         }
         if (b->hp < b->max_hp) {
             int32_t reason = 0;
@@ -511,10 +500,17 @@ static void inspector(GameApp *a) {
         if (ui_button(u, rect(x + 8, y, width - 24, 38), u8"업적과 성장 가이드 보기", 1, 0, NULL))
             game_app_open(a, PANEL_ACHIEVEMENTS);
     }
-    int max_scroll = (int)fmaxf(0, y + a->inspector_scroll - viewport.y - viewport.height + 24);
+    int max_scroll = (int)fmaxf(0, y + a->inspector_scroll - viewport.y - viewport.height + 24+(staff_actions?46:0));
     if (a->inspector_scroll > max_scroll)
         a->inspector_scroll = max_scroll;
     ui_clip_end();
+    if(staff_actions) {
+        float footer=viewport.y+viewport.height-42;
+        DrawRectangleRec(rect(viewport.x,footer-3,viewport.width,45),UI_PANEL);
+        if(ui_button(u,rect(x+8,footer,108,34),b->auto_assign?u8"자동: 켜짐":u8"자동: 꺼짐",1,0,NULL))
+            command(a,core_set_auto_assign(s->world,b->id,!b->auto_assign),0);
+        if(ui_button(u,rect(x+122,footer,width-138,34),u8"일꾼 직접 배치",1,0,NULL))game_app_open(a,PANEL_ASSIGN);
+    }
     u->input_blocked = blocked;
 }
 static void notices(GameApp *a) {
@@ -851,7 +847,7 @@ static void market(GameApp *a, int contracts) {
     float y;
     int i;
     if (contracts) {
-        static const char *const fields[] = {u8"농업", u8"임업", u8"광업", u8"축산", u8"어업", u8"수렵",
+        static const char *const fields[] = {u8"농업", u8"임업", u8"광업", u8"축산", u8"어업", u8"채렵",
                                              u8"가공", u8"경비", u8"의료", u8"교역", u8"학술", u8"마법"};
         CoreCandidateView candidates[15];
         int32_t count = 0;
@@ -1348,7 +1344,7 @@ void game_render_interface(GameApp *a) {
         Rectangle b = modal(a, u8"도움말", 1000, 730);
         ui_wrap(&a->ui, rect(b.x + 32, b.y + 80, b.width - 64, b.height - 120), UI_TEXT,
                 u8"WASD / 화살표: 이동 · 가운데 버튼 끌기: 카메라 이동 · 휠: 확대\n스페이스: 일시정지 · "
-                u8"1/2/3: 배속 · V: 주민 · X: 철거 · R: 건물/미리보기 회전\n왼쪽: 건설/선택 · 도로·성벽: "
+                u8"1/2/3/4/5: 배속 · V: 주민 · X: 철거 · R: 건물/미리보기 회전\n왼쪽: 건설/선택 · 도로·성벽: "
                 u8"드래그 · 오른쪽: 취소 · Esc: 닫기/메뉴\n\n"
                 u8"개척지에서는 벌목지·채집장·텃밭·막사와 우물로 시작합니다. 우물은 반경8칸, 최대18명을 "
                 u8"공급합니다. 4~6일·8~10일에 각각2명이 조건 없이 이주합니다.\n"

@@ -12,7 +12,9 @@ typedef struct GameBattleUi {
     int mini_tick;
     float anim_clock, death_started, impact_started, spotted_until;
     int impact_serial, impact_action;
+    double notice_started;
 } GameBattleUi;
+void game_battle_profile_sync(struct GameApp *app);
 void game_battle_reset(struct GameApp *app);
 void game_battle_sync(struct GameApp *app);
 int game_battle_event(struct GameApp *app, const CoreEventView *event);

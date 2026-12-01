@@ -65,20 +65,17 @@ CORE_API int32_t core_expansion_bridge_mask(const CoreWorld *w, int32_t x, int32
     if (!w || !w->expansion || !grid_in_bounds(&w->grid, x, y))
         return -1;
     int p = grid_index(&w->grid, x, y);
-    if (w->grid.road[p] != 3 || w->grid.terrain[p] != CORE_TERRAIN_WATER)
+    if (w->grid.road[p] != 3)
         return 0;
     static const int dx[4] = {0, 1, 0, -1}, dy[4] = {-1, 0, 1, 0};
-    int connection = 0;
+    int rails = 0;
     for (int d = 0; d < 4; d++) {
-        int xx = x + dx[d], yy = y + dy[d];
-        if (!grid_in_bounds(&w->grid, xx, yy))
-            continue;
-        int q = grid_index(&w->grid, xx, yy);
-        if (w->grid.road[q] == 3 || (w->grid.terrain[q] != CORE_TERRAIN_WATER && w->grid.cost[q] &&
-                                     w->grid.block[q] != GRID_BLOCK_WALL && !w->grid.occupant[q]))
-            connection |= 1 << d;
+        int xx=x+dx[d], yy=y+dy[d];
+        if(!grid_in_bounds(&w->grid,xx,yy))continue;
+        int q=grid_index(&w->grid,xx,yy);
+        if(w->grid.terrain[q]==CORE_TERRAIN_WATER && w->grid.road[q]!=3)rails|=1<<d;
     }
-    return (~connection) & 15;
+    return rails;
 }
 
 CORE_API int32_t core_expansion_water_provider(const CoreWorld *w, int32_t id, int32_t *radius,

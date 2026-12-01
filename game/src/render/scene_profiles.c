@@ -15,7 +15,8 @@ enum Shape {
     SHAPE_KEEP,
     SHAPE_TENT,
     SHAPE_OPEN,
-    SHAPE_PIT
+    SHAPE_PIT,
+    SHAPE_BLOCK
 };
 enum Policy {
     POLICY_NONE,
@@ -114,7 +115,7 @@ int game_scene_lit(const CoreBuildingView *b) {
     return windows_lit(b, sources[b->type].policy);
 }
 /* 가마·용광로는 생산 불이므로 실제 작업 중에만, 그 밖의 불(사냥 야영 모닥불 등)은 늘 켭니다. */
-static int production_fire(int type) { return type == CORE_BLD_KILN || type == CORE_BLD_SMELTER; }
+static int production_fire(int type) { return type == CORE_BLD_KILN || type == CORE_BLD_SMELTER || type == CORE_BLD_BLAST_FURNACE; }
 static void volume(GameSceneProfile *p, int kind, Vector3 center, Vector3 extent, int contact) {
     if (p->volume_count < 8)
         p->volumes[p->volume_count++] = (GameSceneVolume){center, extent, kind, contact};
@@ -206,6 +207,7 @@ int game_scene_profile(const CoreBuildingView *b, Rectangle picture, float time,
     float center_y = front - depth * .5f;
     float wall = fmaxf(2, (center_y - (picture.y + picture.height * s->wall_top[r])) / .9f);
     float top = fmaxf(wall, (center_y - (picture.y + picture.height * s->roof_top[r])) / .9f);
+    if(s->shape==SHAPE_BLOCK)top=wall;
     p->front = front;
     p->wall_height = wall;
     p->roof_height = top;

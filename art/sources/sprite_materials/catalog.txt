@@ -1,5 +1,5 @@
 CASTLE_SPRITE_MATERIALS 1
-ASSETS 472
+ASSETS 491
 terrain.terrain painted/terrain.png 256 320 4 5 2 flat procedural
 roads.base painted/roads.png 128 64 2 1 2 flat procedural
 terrain.snow painted/snow.png 256 64 4 1 2 flat procedural
@@ -472,3 +472,22 @@ animals.rat_idle settlement/rat_idle.png 128 32 4 1 1 actor procedural
 animals.rat_walk settlement/rat_walk.png 128 32 4 1 1 actor procedural
 animals.rat_variant_idle settlement/rat_variant_idle.png 128 64 4 2 1 actor procedural
 animals.rat_variant_walk settlement/rat_variant_walk.png 128 64 4 2 1 actor procedural
+buildings.herb_garden.0 settlement/herb_garden_0.png 256 256 1 1 1 building procedural
+buildings.herb_garden.1 settlement/herb_garden_1.png 256 256 1 1 1 building procedural
+buildings.herb_garden.2 settlement/herb_garden_2.png 256 256 1 1 1 building procedural
+buildings.herb_garden.3 settlement/herb_garden_3.png 256 256 1 1 1 building procedural
+buildings.blast_furnace.0 settlement/blast_furnace_0.png 256 320 1 1 1 building procedural
+buildings.blast_furnace.1 settlement/blast_furnace_1.png 256 320 1 1 1 building procedural
+buildings.blast_furnace.2 settlement/blast_furnace_2.png 256 320 1 1 1 building procedural
+buildings.blast_furnace.3 settlement/blast_furnace_3.png 256 320 1 1 1 building procedural
+buildings.breeding_center.0 settlement/breeding_center_0.png 384 320 1 1 1 building procedural
+buildings.breeding_center.1 settlement/breeding_center_1.png 384 320 1 1 1 building procedural
+buildings.breeding_center.2 settlement/breeding_center_2.png 384 320 1 1 1 building procedural
+buildings.breeding_center.3 settlement/breeding_center_3.png 384 320 1 1 1 building procedural
+buildings.ultradeep_mine.0 settlement/ultradeep_mine_0.png 320 320 1 1 1 building procedural
+buildings.ultradeep_mine.1 settlement/ultradeep_mine_1.png 320 320 1 1 1 building procedural
+buildings.ultradeep_mine.2 settlement/ultradeep_mine_2.png 320 320 1 1 1 building procedural
+buildings.ultradeep_mine.3 settlement/ultradeep_mine_3.png 320 320 1 1 1 building procedural
+ui.livestock_portraits settlement/livestock_portraits.png 448 128 7 2 1 flat unlit
+ui.dragon_medals settlement/dragon_medals.png 192 64 3 1 1 flat unlit
+ui.icon_dragon_raid settlement/icon_dragon_raid.png 96 96 1 1 1 flat unlit

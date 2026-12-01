@@ -2328,6 +2328,176 @@
       "references": [
         "art/sources/settlement/effects/rat_idle_walk.png"
       ]
+    },
+    {
+      "id": "production_update.herb_garden",
+      "output": "art/sources/production_update/herb_garden.png",
+      "references": [
+        "game/assets/buildings/gatherer_0.png",
+        "game/assets/buildings/pasture_0.png"
+      ],
+      "original_text": "Create ONE game sprite reference sheet for a medieval herb garden, matching the supplied game's mature hand-painted pixel-art style EXACTLY: earthy browns, subdued greens, dark crisp outlines, 45-degree top-down orthographic RPG camera, detailed rustic wood, not cute, not realistic render. Exactly FOUR complete views of the SAME single herb garden arranged a clean 2 by 2 grid: top-left FRONT, top-right RIGHT, bottom-left BACK, bottom-right LEFT. No text labels, no grid lines. Each whole view separated by large transparent padding and fully inside its quadrant. The garden is a low fenced rectangular 3-by-2-tile bed of medicinal herbs with paths, green plant rows, wooden drying rack holding herb bundles, wicker baskets. NO house, NO roof over garden, NO people, NO animals. Consistent physical layout correctly rotated 90 degrees each view; back view must show rack back. Each view occupies most of own quadrant but keeps wide clear gaps. Transparent RGBA background, no ground beyond the enclosed garden, no floor sheet or drop shadow outside sprite. Detailed readable whole game sprite, fit to 256x256 runtime canvas.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "transparent_background": true,
+      "sha256": "25905169ea795686f6d65d94e151b110a8dfc223a6722046b0baac971231d85a",
+      "prompt_sha256": "3728a1982443b1a7115f6bffc5ffc3387d6bab2a5c224f1ca78b9826712a27bd",
+      "reference_sha256": {
+        "game/assets/buildings/gatherer_0.png": "dff44b8279406332012a87fde9b23c826bca4e64f4cc31ba143e60df15379087",
+        "game/assets/buildings/pasture_0.png": "fe911fbf0d3da27ff6f9fd3efbe1facc5ba4ddb45657d933941fd93c4af9b788"
+      }
+    },
+    {
+      "id": "production_update.blast_furnace",
+      "output": "art/sources/production_update/blast_furnace.png",
+      "references": [
+        "game/assets/buildings/smelter_0.png"
+      ],
+      "original_text": "ONE transparent sprite sheet of a medieval fantasy BLAST FURNACE, in the exact mature hand-painted pixel RPG style of supplied smelter. Earthy brick and stone, thick dark outlines and readable tiny details, 45-degree top-down orthographic, not cute, no realism. Exactly FOUR complete views of SAME large brick blast furnace complex in a spacious 2x2 grid, order FRONT, RIGHT / BACK, LEFT. NO labels, text, grid lines, backdrop. Wide transparent separation, no crops. Solid red-brown brick furnace with thick tall stone chimney, dark iron ore input hatch, warm glowing molten iron opening, metal tapping channel, orderly iron ingots and coal bin. A practical industrial upgrade of reference smelter, no giant sloped cottage roof. Consistent footprint and physical details rotated correctly in all four views, center placement per quadrant. No people. Each complete view can fit 256x320 runtime.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "transparent_background": true,
+      "sha256": "d628c7c2e03cb2580be64dc95556e7a21f04a1ffbbc915a1b6e3c20326bff393",
+      "prompt_sha256": "613d0c5118b98491c1f25c0cc9d7c6e92b34ff623a5c0b6a184e422f9527b934",
+      "reference_sha256": {
+        "game/assets/buildings/smelter_0.png": "1a0da426dbcaadcb08f4a35776ecc179e54078cb0393194daea9667b0ac24a12"
+      }
+    },
+    {
+      "id": "production_update.breeding_center",
+      "output": "art/sources/production_update/breeding_center.png",
+      "references": [
+        "game/assets/buildings/pasture_0.png"
+      ],
+      "original_text": "Create ONE medieval fantasy livestock BREEDING CENTER game sprite sheet, exact same mature detailed hand-painted pixel art as reference pasture, dark crisp outlines, restrained earthy palette, top-down 45 degree orthographic RPG camera, not cute, not realistic. FOUR whole views of SAME facility in 2x2 layout: FRONT RIGHT / BACK LEFT, no text, transparent padding between views. Large practical 5x4 tile farm compound: low stone foundation, high quality brown wood fences dividing 3 roomy empty pens, feeding troughs, hay storage, small stone-and-timber management lodge with subdued brown tile roof at back. Clear gate facing front. NO animals or people baked in, no windmill, no grand castle. Consistent whole building, rotate layout correctly 90 degrees each view. Each isolated view fits 384x320 canvas with full structure and clean genuine transparent RGBA background, no ground outside compound. Match weathered brown timber and restrained greens of supplied game asset.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "transparent_background": true,
+      "sha256": "63453066131d642064d7ad78a79356d755f2c0d81b4ce56a4a0978413a9c4143",
+      "prompt_sha256": "31f6ef5f00eb6e937539c1f963fd98250b7370999e500a4de035511088a7343e",
+      "reference_sha256": {
+        "game/assets/buildings/pasture_0.png": "fe911fbf0d3da27ff6f9fd3efbe1facc5ba4ddb45657d933941fd93c4af9b788"
+      }
+    },
+    {
+      "id": "production_update.ultradeep_mine",
+      "output": "art/sources/production_update/ultradeep_mine.png",
+      "references": [
+        "game/assets/buildings/mana_mine_0.png"
+      ],
+      "original_text": "ONE game sprite sheet, 4 whole views of a medieval fantasy ULTRADEEP MINE, closely match supplied mature hand-painted pixel-art mine: dark crisp outlines, earthy weathered timber and gray stone with restrained warm lanterns, 45 degree top-down orthographic RPG camera, not cute, no realism. Exactly 2x2 grid FRONT RIGHT / BACK LEFT, wide transparent gutters, NO text, NO labels. Same 4-by-3-tile mine facility rotated 90 degrees consistently: deep dark reinforced stone entrance, large practical wooden winding winch, descending mine-cart rails, small ventilation tower and wooden exhaust shaft, ore crates. Stronger practical industrial upgrade of reference, no huge mountain or giant gems, no people. Show roofs and ground from above with clear front gate; each view fits 320x320 runtime and remains complete. True transparent RGBA background, isolated each whole sprite with padding.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "transparent_background": true,
+      "sha256": "47ddadda2b6421e055889077f7a982fe2c891a69438d26356a646ec05fd18e02",
+      "prompt_sha256": "bca8f40cb40fce02c0d7d2520b0a303d19f875489c99e64a8b73b04ed606151b",
+      "reference_sha256": {
+        "game/assets/buildings/mana_mine_0.png": "4f7f4822bb335811fa19835861c071f4eeb63d895f601e17d373f9d83bcec354"
+      }
+    },
+    {
+      "id": "production_update.hunting_lodge",
+      "output": "art/sources/production_update/hunting_lodge.png",
+      "references": [
+        "game/assets/buildings/hunting_lodge_0.png",
+        "game/assets/buildings/hunting_lodge_1.png",
+        "game/assets/buildings/hunting_lodge_2.png",
+        "game/assets/buildings/hunting_lodge_3.png"
+      ],
+      "original_text": "Edit the referenced medieval hunting lodge, preserving its recognizable existing timber and rough stone, antler crest over front door, rust-red hanging banners, warm lanterns, leather racks, chimney, dark outlines, mature detailed pixel-art style. Replace ONLY the steep green sloping roof with a LOW FLAT ROOF and horizontal dark green parapet / wooden roof railing. No sloping gable. Keep same architecture identity, not a castle or palace. Create exactly four complete whole views of this SAME altered lodge in 2x2 grid: FRONT RIGHT / BACK LEFT. True transparent alpha background, wide transparent gaps, NO text labels or grid lines. 45-degree top-down orthographic RPG perspective as references, visible flat roof top. Consistent details correctly rotated each view, full sprite with no cropped chimney or feet. Each view later fits original tall 256 pixel wide canvas, centered ground anchor.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "transparent_background": true,
+      "sha256": "9909ee1ad457145066bbbad76b4fe19bcf868842b2e70d392f5e43706b5f9746",
+      "prompt_sha256": "7a9da4eaa8469e5b0fa3d9b5a080e84e2360f3ac468050239f78d4006a48b395",
+      "reference_sha256": {
+        "game/assets/buildings/hunting_lodge_0.png": "3d07898bbf552fc323eaae7272c627cba8e588216def3ecaba7b6aad286ff712",
+        "game/assets/buildings/hunting_lodge_1.png": "f8b3046d3ab3ba030d326121e86cf6ec407eaf8805007ab025ed4a8461f978ed",
+        "game/assets/buildings/hunting_lodge_2.png": "d62dac7bb8f3d36928478c126aa587b218f63c0641eadff5175d2b247d684aff",
+        "game/assets/buildings/hunting_lodge_3.png": "6334db90aa99acc6048637828d72366423125b02c90cd5b25095e39b86b42cf3"
+      }
+    },
+    {
+      "id": "production_update.arcane_tower",
+      "output": "art/sources/production_update/arcane_tower.png",
+      "references": [
+        "game/assets/buildings/cannon_tower_0.png",
+        "game/assets/buildings/arcane_tower_0.png"
+      ],
+      "original_text": "Create ONE four-view sprite sheet of a medieval ARCANE ARTILLERY TURRET, an armored magical upgrade of the supplied cannon tower, same mature hand-painted pixel RPG art, dark crisp outlines and earthy gray stone. Replace the old single crystal spire with a massive LOW stone gun emplacement, dark iron reinforcement bands, ONE large reinforced cannon barrel and 2-to-4 inset cyan mana crystal power chambers on either side of barrel, small engraved runes on base. 65 percent gray stone, 22 percent dark iron, 13 percent cyan crystal highlights. Keep a practical crenellated fortress turret and front timber door. NOT a single giant crystal on top, NOT futuristic machine, NOT cute. Fixed 45-degree top-down orthographic camera, roof and gun top visible. Exactly 2x2 whole views FRONT RIGHT / BACK LEFT, correctly turn SAME gun and turret 90 degrees each view, front muzzle faces camera, back shows breech. Wide transparent padding between complete views. No text, people, backdrop or floor beyond footprint. True transparent RGBA. Each whole image fits existing 256px wide tall canvas.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "transparent_background": true,
+      "sha256": "78ea55360c7a671d2be9a7765f4404917ec1b3269773e5942c3e0918aba66639",
+      "prompt_sha256": "48092ee191c587293f17abea2db0be1fc0eedb7a079988120d0c296b97e48c10",
+      "reference_sha256": {
+        "game/assets/buildings/cannon_tower_0.png": "f65c77ae490a7751e95980394cbff25d3c1960336b13ac87caec612a4200a133",
+        "game/assets/buildings/arcane_tower_0.png": "71e5e1a05bd4c1c24b7169d29b791b58787d70d4256619bd5e7fe7f10851ae5b"
+      }
+    },
+    {
+      "id": "production_update.livestock_portraits",
+      "output": "art/sources/production_update/livestock_portraits.png",
+      "references": [
+        "game/assets/animals/walk.png"
+      ],
+      "original_text": "One TRANSPARENT UI portrait atlas for the seven domestic animals in the reference game's mature detailed pixel art style. EXACTLY SEVEN columns and TWO rows, 14 separate bust portraits, with generous transparent gaps between heads. Each column top ADULT, bottom YOUNG BABY of SAME species. Columns left to right: brown-and-white COW, cream woolly SHEEP, pink PIG, brown CHICKEN with red comb, white GOAT with short horns, cream ALPACA with long neck, brown TURKEY with red wattle and patterned feathers. No text labels, numbers, frames, grid, floor, scenery. Head and upper shoulder only, three-quarter front view, dark warm outlines, natural earthy colors and precise pixel clusters, same identity as reference animals, not oversweet cute, not realistic. Baby row naturally younger/smaller horns and no mature horns for kids, chick soft yellow, turkey poult soft brown. Each portrait entirely inside own equal cell with clear separation; evenly spaced so atlas will be packed to seven 64x64 cells across by two rows.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "transparent_background": true,
+      "sha256": "8763b5f64e7fb3225cc238086cd64d6c2eb15387622558661538c46ce40ab78e",
+      "prompt_sha256": "34132084a1aa11bc64b96bdaef7c205d33725bb77bb6527ee7ee7902bebb8c8b",
+      "reference_sha256": {
+        "game/assets/animals/walk.png": "f453180e2517c32ce23b1616593cad5a43ceab0150af6741b157e8f068a48256"
+      }
+    },
+    {
+      "id": "production_update.dragon_medals",
+      "output": "art/sources/production_update/dragon_medals.png",
+      "references": [
+        "game/assets/boss/boss_tokens.png"
+      ],
+      "original_text": "ONE transparent small medieval pixel RPG UI atlas, three SEPARATE DRAGON HUNT MEDALS on a SINGLE horizontal row. Exactly three equally sized cells, generous transparent gaps, no text, no labels. Same dark outlined rich detailed pixel style and antique gold metal as reference UI tokens. LEFT red dragon medal: red scaled head facing right, two curved horns, bronze-gold circular rim, small flame flourish. CENTER ancient dragon medal: amber-gold aged head, branched horns, ornate gold octagonal frame. RIGHT black dragon medal: black-purple scales, serrated horns and fierce gold eye, dark iron shield frame with gold edge. Clearly different silhouettes and head structure, all head/neck busts, earned victory emblems, no ribbon hanging far down. Each whole emblem fits 64x64 UI cell and remains readable at44px. True transparent RGBA background, no solid white or gray.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "transparent_background": true,
+      "sha256": "9d5432a84ae33f055781521b22e42f13060970616cd092a1d56103cfd173146f",
+      "prompt_sha256": "496b8c9133f6f53768b0d343b4bee68c24111cd6f9ce6d2b1f10f2f780e5d381",
+      "reference_sha256": {
+        "game/assets/boss/boss_tokens.png": "c04bc11bb0a6f9aa1ff483c2251cc7d82e6424d52285f14d264a52bed3707faa"
+      }
+    },
+    {
+      "id": "production_update.icon_dragon_raid",
+      "output": "art/sources/production_update/icon_dragon_raid.png",
+      "references": [
+        "game/assets/boss/boss_tokens.png"
+      ],
+      "original_text": "ONE single transparent medieval fantasy pixel-art RAID WARNING ICON for the reference game's UI, not a victory medal. A fierce dark red dragon head centered with two outstretched black-red wings and a small orange flame under jaw, glowing gold eyes, readable thick dark outline, compact symmetrical silhouette, crimson/black/antique gold palette, crisp detailed pixel clusters. Must read clearly when reduced to 48x48 and fit96x96 transparent canvas. No circular medal rim, no ribbon, no frame, no text, no label, no background, no glow haze outside silhouette. Same mature hand-painted RPG UI style as reference tokens. True transparent RGBA.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "transparent_background": true,
+      "sha256": "55c04f56bd25649c92e0ae15340d6e1bf03a0a3a77cdbeecc9230883504c0792",
+      "prompt_sha256": "b5887d4ed2442189aa0ac488a52317de343322af0b906b87880eba1a0c3947a6",
+      "reference_sha256": {
+        "game/assets/boss/boss_tokens.png": "c04bc11bb0a6f9aa1ff483c2251cc7d82e6424d52285f14d264a52bed3707faa"
+      }
+    },
+    {
+      "id": "production_update.bridges",
+      "output": "art/sources/production_update/bridges.png",
+      "references": [
+        "game/assets/roads/bridges.png"
+      ],
+      "original_text": "ONE modular bridge game art kit sheet in the exact warm weathered oak pixel-art style of reference, top-down 45 degree orthographic north-up square grid, no diamond perspective. EXACTLY 4 columns by 2 rows, eight equal square cells with clear gaps. TOP ROW four slightly different square seamless wooden PLANK DECK textures, horizontal planks with subtle nails, fill each square edge-to-edge, NO outer raised border, NO railing, NO dark transverse beam at edges: when tiled adjoining cells should look like one continuous broad wooden platform. BOTTOM ROW four separate detached wooden RAILINGS on true transparent background: cell1 NORTH rail positioned near TOP edge of own cell, cell2 EAST rail near RIGHT edge, cell3 SOUTH rail near BOTTOM edge, cell4 WEST rail near LEFT edge. Railings have posts and two timber horizontal rails and appropriate overhead depth, no deck under them. Each railing fully inside own square with transparent remainder. Isolated reusable modules, NOT complete bridge perspectives. Thin wood sections, grounded dark brown outline, detailed restrained pixel clusters, matching existinggame textures. NO text, labels, gridlines, water, land, people or floor beyond the four deck squares. True transparent RGBA outside deck squares and rail silhouettes.",
+      "format": "image_gen prompt",
+      "mode": "built-in image_gen",
+      "transparent_background": true,
+      "sha256": "216ba8bf1658b621c3ad372698414be4644a89924dea53e8cefbf71aaa23ebb4",
+      "prompt_sha256": "71f09b88dc83be203d903a4a0fd429861c9f026433c1b14c5a76afe49d0dd80d",
+      "reference_sha256": {
+        "game/assets/roads/bridges.png": "5d7c9459734426a2c6a4bfc8b2f1ec6430e24bfd98b4ae37f6c848196865b438"
+      }
     }
   ]
 }

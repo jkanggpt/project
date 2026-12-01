@@ -1,6 +1,6 @@
 # 현재 콘텐츠 레지스트리
 
-공개 API에서 추출한76건물·기존39동물+쥐·15자원·24연구·85교환·100업적입니다. 정의 수치의 정본은 core/src/buildings/catalog.c, core/src/ecology/population.c, core/src/buildings/progression.c, core/src/economy/wandering_merchant.c이며 리소스 경로 정본은 game/assets/assets_manifest.json입니다.
+공개 API에서 추출한80건물·기존39동물+쥐·15자원·24연구·85교환·100업적입니다. 정의 수치의 정본은 core/src/buildings/catalog.c, core/src/ecology/population.c, core/src/buildings/progression.c, core/src/economy/wandering_merchant.c이며 리소스 경로 정본은 game/assets/assets_manifest.json입니다.
 
 ## 건물
 
@@ -70,7 +70,7 @@
 |59|magic_workshop|마법 공방|2×2|도시|1|buildings/magic_workshop_{0..3}.png|
 |60|grand_mage_tower|대마탑|4×4|왕성|5|buildings/grand_mage_tower_{0..3}.png|
 |61|hunter_camp|야영지|2×2|촌락|2|buildings/hunter_camp_{0..3}.png|
-|62|hunting_lodge|수렵기지|3×3|마을|4|buildings/hunting_lodge_{0..3}.png|
+|62|hunting_lodge|수렵기지|3×3|도시|4|buildings/hunting_lodge_{0..3}.png|
 |63|stone_road|자갈길|1×1|마을|0|buildings/stone_road_{0..3}.png|
 |64|bridge|교량|1×1|도시|0|buildings/bridge_{0..3}.png|
 |65|garrison|군영|5×3|성채|6|buildings/garrison_{0..3}.png|
@@ -81,9 +81,13 @@
 |70|lighthouse|등대|2×2|성채|0|buildings/lighthouse_{0..3}.png|
 |71|clinic|의원|3×2|마을|2|buildings/clinic_{0..3}.png|
 |72|paved_road|돌길|1×1|성채|0|buildings/paved_road_{0..3}.png|
-|73|great_manor|대저택|6×4|성채|0|buildings/great_manor_{front,right,back,left}.png|
-|74|logging_base|벌목기지|3×3|성채|4|buildings/logging_base_{front,right,back,left}.png|
-|75|pest_control|방역소|2×2|도시|2|buildings/pest_control_{front,right,back,left}.png|
+|73|great_manor|대저택|6×4|성채|0|buildings/great_manor_{0..3}.png|
+|74|logging_base|벌목기지|3×3|성채|4|buildings/logging_base_{0..3}.png|
+|75|pest_control|방역소|2×2|마을|2|buildings/pest_control_{0..3}.png|
+|76|herb_garden|약초 재배원|3×2|마을|3|buildings/herb_garden_{0..3}.png|
+|77|blast_furnace|용광로|3×3|성채|4|buildings/blast_furnace_{0..3}.png|
+|78|breeding_center|종축장|5×4|왕성|4|buildings/breeding_center_{0..3}.png|
+|79|ultradeep_mine|대심도광산|4×3|왕성|5|buildings/ultradeep_mine_{0..3}.png|
 
 ## 동물
 

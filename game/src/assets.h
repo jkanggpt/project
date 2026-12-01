@@ -50,9 +50,10 @@ typedef struct GameAssets {
     Texture2D windmill_blades[4], windmill_previews[4], irrigated_wheel[4], irrigated_previews;
     Texture2D lighthouse_lamp[4], lighthouse_glow[4], boats[2][4], nets[2][4], boat_wake[4];
     Texture2D harvest_phases, territory_icon, clinic_icon, fishing_icons;
+    Texture2D livestock_portraits, dragon_medals, dragon_raid_icon;
     Texture2D portraits, combat_fx, factions, merchant, fishing_boats, bridge_parts, ore_soil,
         observatory_motion, soil_markers, merchant_portrait;
-    Rectangle settlement_sources[3][4];
+    Rectangle settlement_sources[CORE_BLD_COUNT-CORE_BLD_GREAT_MANOR][4];
     Rectangle observatory_sources[64];
     Rectangle farm_sources[84];
     Rectangle greenhouse_sources[16];

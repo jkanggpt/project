@@ -87,7 +87,7 @@ void test_final_dragon_calendar(void) {
             CoreDragonRaidView v;
             CHECK_EQ(core_get_dragon_raid(w, &v, sizeof(v)), CORE_OK);
             CHECK_EQ(v.state, CORE_DRAGON_ACTIVE);
-            CHECK_EQ(v.hp, ((int[]){2500, 3600, 5000}[difficulty]));
+            CHECK_EQ(v.hp, ((int[]){5000, 7200, 10000}[difficulty]));
             CHECK_EQ(v.wyvern_limit, ((int[]){1, 2, 4}[difficulty]));
             CHECK_EQ(v.countdown_ticks, 0);
             int edge = v.spawn_direction == 0 ? v.y_milli == 500
@@ -119,26 +119,27 @@ void test_final_dragon_phases_rewards(void) {
     w->clock.tick = 228 * 144 + 72;
     battle_tick(w);
     CoreDragonRaidView *d = &w->battle.saved.dragon;
-    CHECK_EQ(d->hp, 3600);
+    CHECK_EQ(d->hp, 7200);
     /* 지형과 벽은 공중의 직선 경로를 바꾸지 않습니다. */
     for (int i = 0; i < w->grid.width * w->grid.height; i++)
         if (exp_dist(i % w->grid.width, i / w->grid.width, w->keep_x, w->keep_y) > 10)
             w->grid.cost[i] = 0;
     battle_minutes(w, 1800);
     CHECK(d->arrived);
-    double dx = d->x_milli - (w->keep_x * 1000 + 500), dy = d->y_milli - (w->keep_y * 1000 + 500);
-    CHECK(d->landings_total > 0 || fabs(sqrt(dx * dx + dy * dy) - 3500) <= 1);
+    Building *keep=world_keep(w);
+    double dx = d->x_milli - (keep->x * 1000 + keep->w*500), dy = d->y_milli - (keep->y * 1000 + keep->h*500);
+    CHECK(d->landings_total > 0 || fabs(sqrt(dx * dx + dy * dy) - 9000) <= 100);
     placement_rebuild_layers(w);
-    battle_damage_dragon(w, 1079);
+    battle_damage_dragon(w, 2159);
     CHECK_EQ(d->phase, 1);
     battle_damage_dragon(w, 1);
     CHECK_EQ(d->phase, 2);
-    CHECK_EQ(d->hp, 2520);
+    CHECK_EQ(d->hp, 5040);
     CHECK_EQ(d->wyvern_pending, 2);
     battle_minutes(w, 2);
     CHECK_EQ(d->wyvern_total, 2);
     CHECK_EQ(d->wyvern_alive, 2);
-    battle_damage_dragon(w, 1260);
+    battle_damage_dragon(w, 2520);
     CHECK_EQ(d->phase, 3);
     CHECK_EQ(d->phase_mask, 3);
     CHECK_EQ(d->wyvern_pending, 2);
@@ -156,7 +157,7 @@ void test_final_dragon_phases_rewards(void) {
     }
     CHECK_EQ(w->battle.saved.wyvern_kills, 4);
     int gold = w->bank.amount[CORE_RES_GOLD], mana = w->bank.amount[CORE_RES_MANA];
-    battle_damage_dragon(w, 1260);
+    battle_damage_dragon(w, 2520);
     CHECK_EQ(d->state, CORE_DRAGON_DEFEATED);
     CHECK_EQ(d->heart_owned, 1);
     CHECK_EQ(d->medal_owned, 1);
@@ -262,13 +263,13 @@ void test_final_battle_notices(void) {
         pending_warnings++; CHECK_EQ(core_acknowledge_battle_notice(w,notice.sequence),CORE_OK);
     }
     CHECK_EQ(pending_warnings,7); /* 우선순위 높은 출현 확인이 앞선 경고를 버리지 않습니다. */
-    battle_damage_dragon(w,2400);
+    battle_damage_dragon(w,4800);
     CHECK_EQ(w->battle.saved.dragon.phase_mask,3);
     CHECK_EQ(core_get_battle_notice(w,&notice,sizeof(notice)),CORE_OK);CHECK_EQ(notice.kind,CORE_BATTLE_NOTICE_PHASE);CHECK_EQ(notice.value,2);
     CHECK_EQ(core_acknowledge_battle_notice(w,notice.sequence),CORE_OK);
     CHECK_EQ(core_get_battle_notice(w,&notice,sizeof(notice)),CORE_OK);CHECK_EQ(notice.value,3);
     CHECK_EQ(core_acknowledge_battle_notice(w,notice.sequence),CORE_OK);
-    battle_damage_dragon(w,5000);
+    battle_damage_dragon(w,10000);
     CHECK_EQ(core_get_battle_notice(w,&notice,sizeof(notice)),CORE_OK);CHECK_EQ(notice.kind,CORE_BATTLE_NOTICE_DEFEATED);
     CHECK_EQ(core_acknowledge_battle_notice(w,notice.sequence),CORE_OK);
     CHECK_EQ(core_get_battle_notice(w,&notice,sizeof(notice)),CORE_ERR_NOT_FOUND);
@@ -310,7 +311,7 @@ void test_final_skill_timing(void) {
         w->battle.saved.dragon_cooldowns[CORE_DRAGON_SHOCK]=0;
         battle_minutes(w,7);CHECK_EQ(world_keep(w)->hp,4600);
         CHECK_EQ(d->action,CORE_DRAGON_SHOCK);CHECK_EQ(d->windup_remaining_milli,1000);
-        CHECK_EQ(core_battle_advance(w,1000),CORE_OK);CHECK_EQ(world_keep(w)->hp,4600-((int[]){38,45,56}[difficulty]));
+        CHECK_EQ(core_battle_advance(w,1000),CORE_OK);CHECK_EQ(world_keep(w)->hp,4600-((int[]){68,80,100}[difficulty]));
         CHECK_EQ(d->impact_serial,1);CHECK_EQ(d->action_stage,3);
         core_destroy(w);
     }

@@ -238,6 +238,9 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
     for(int k=0;k<3;k++){snprintf(name,sizeof(name),"boss.dragon_%s",ground_names[k]);a->dragon_ground_fx[k]=texture(a,dir,name);}
     const char *pest_names[5]={"icon_rat","icon_pest_control","icon_pest_patrol","status_logging_base","status_pest_control"};
     for(int k=0;k<5;k++){snprintf(name,sizeof(name),"ui.%s",pest_names[k]);a->pest_icons[k]=texture(a,dir,name);}
+    a->livestock_portraits=texture(a,dir,"ui.livestock_portraits");
+    a->dragon_medals=texture(a,dir,"ui.dragon_medals");
+    a->dragon_raid_icon=texture(a,dir,"ui.icon_dragon_raid");
     a->wyvern = texture(a, dir, "boss.wyvern");
     a->boss_fx = texture(a, dir, "boss.effects");
     a->boss_tokens = texture(a, dir, "boss.tokens");
@@ -372,6 +375,7 @@ void game_assets_free(GameAssets *a) {
     UnloadTexture(a->rat_idle);UnloadTexture(a->rat_walk);UnloadTexture(a->rat_variant_idle);UnloadTexture(a->rat_variant_walk);UnloadTexture(a->rat_remove);UnloadTexture(a->dragon_shadow);
     for(int k=0;k<3;k++)UnloadTexture(a->dragon_ground_fx[k]);
     for(int k=0;k<5;k++)UnloadTexture(a->pest_icons[k]);
+    UnloadTexture(a->livestock_portraits);UnloadTexture(a->dragon_medals);UnloadTexture(a->dragon_raid_icon);
     if(a->wyvern.id) UnloadTexture(a->wyvern);
     if(a->boss_fx.id) UnloadTexture(a->boss_fx);
     if(a->boss_tokens.id) UnloadTexture(a->boss_tokens);

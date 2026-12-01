@@ -3,6 +3,7 @@
 #define CASTLE_GAME_APP_H
 #include "assets.h"
 #include "session.h"
+#include "dragon_profile.h"
 #include "sprite_layout.h"
 #include "storage.h"
 #include "ui.h"
@@ -36,6 +37,7 @@ typedef enum GamePanel {
     PANEL_BATTLE,
     PANEL_PESTS
 } GamePanel;
+float game_production_details(struct GameApp *app,const CoreBuildingView *building,float x,float y,float width);
 typedef struct GameNotice {
     char text[256];
     float age;
@@ -45,6 +47,9 @@ typedef struct GameApp {
     GameSession session;
     GameAssets assets;
     GameSettings settings;
+    GameDragonProfile dragon_profile;
+    int dragon_profile_loaded, dragon_profile_dirty, dragon_medal_new_mask, dragon_medal_glow_mask;
+    double dragon_medal_glow_until, dragon_profile_retry_after;
     GameUi ui;
     Camera2D camera;
     GamePanel panel, return_panel;
@@ -53,6 +58,9 @@ typedef struct GameApp {
     int in_game, speed, saved_speed, build_type, category, demolish, selected_building, selected_villager;
     int drag_x, drag_y, dragging, scroll, sort_column, sort_reverse, difficulty, quit, automated, stress, review,
         rotation;
+    int production_collapsed, production_building, livestock_scroll, debug_dragon_visuals;
+    unsigned simulation_epoch;
+    double simulation_debt;
     int inspector_scroll, build_scroll, profile_home, confirm_entity;
     int assign_shift, raid_scroll, status_height, notice_bottom, notice_top;
     int build_preview_x, build_preview_y;

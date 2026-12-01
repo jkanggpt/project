@@ -20,6 +20,7 @@ add_executable(castle_tests
   test_medical.c
   test_people.c
   test_production.c
+  test_production_update.c
   test_trade.c
   test_workforce.c
   test_api.c
@@ -39,6 +40,11 @@ target_compile_definitions(castle_tests PRIVATE CASTLE_SOURCE_DIR="${PROJECT_SOU
 target_link_libraries(castle_tests PRIVATE castle_core_testing castle_warnings)
 
 add_executable(castle_native_tests test_native.c)
+add_executable(castle_profile_tests test_dragon_profile.c)
+target_include_directories(castle_profile_tests PRIVATE ${PROJECT_SOURCE_DIR}/core/src)
+target_link_libraries(castle_profile_tests PRIVATE castle_frontend castle_warnings)
+add_test(NAME dragon_profile COMMAND castle_profile_tests)
+set_tests_properties(dragon_profile PROPERTIES WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 if(TARGET raylib)
   add_executable(castle_art_tests test_art.c)
   target_link_libraries(castle_art_tests PRIVATE castle_frontend raylib castle_warnings)

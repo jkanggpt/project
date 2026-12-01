@@ -19,7 +19,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            55,
+            21,
+            278,
+            193
+          ],
+          "foot": [
+            160,
+            193
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            51,
+            25,
+            284,
+            192
+          ],
+          "foot": [
+            160,
+            192
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            36,
+            34,
+            283,
+            198
+          ],
+          "foot": [
+            160,
+            196
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            41,
+            269,
+            221
+          ],
+          "foot": [
+            160,
+            199
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            46,
+            39,
+            280,
+            226
+          ],
+          "foot": [
+            160,
+            207
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            42,
+            30,
+            279,
+            184
+          ],
+          "foot": [
+            160,
+            178
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            36,
+            28,
+            278,
+            183
+          ],
+          "foot": [
+            160,
+            183
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            46,
+            25,
+            273,
+            185
+          ],
+          "foot": [
+            160,
+            184
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.front.landing",
@@ -38,7 +146,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            50,
+            41,
+            284,
+            202
+          ],
+          "foot": [
+            160,
+            202
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            36,
+            39,
+            269,
+            204
+          ],
+          "foot": [
+            160,
+            203
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            60,
+            38,
+            264,
+            214
+          ],
+          "foot": [
+            160,
+            214
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            44,
+            266,
+            222
+          ],
+          "foot": [
+            160,
+            222
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            56,
+            46,
+            277,
+            214
+          ],
+          "foot": [
+            160,
+            213
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            59,
+            51,
+            267,
+            213
+          ],
+          "foot": [
+            160,
+            213
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            66,
+            55,
+            249,
+            217
+          ],
+          "foot": [
+            160,
+            215
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            76,
+            57,
+            241,
+            220
+          ],
+          "foot": [
+            160,
+            217
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.front.ground_idle",
@@ -57,7 +273,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            61,
+            22,
+            261,
+            224
+          ],
+          "foot": [
+            160,
+            224
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            58,
+            21,
+            265,
+            224
+          ],
+          "foot": [
+            160,
+            224
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            54,
+            18,
+            267,
+            224
+          ],
+          "foot": [
+            160,
+            224
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            20,
+            269,
+            224
+          ],
+          "foot": [
+            160,
+            224
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            51,
+            21,
+            271,
+            223
+          ],
+          "foot": [
+            160,
+            223
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            59,
+            24,
+            263,
+            222
+          ],
+          "foot": [
+            160,
+            222
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            58,
+            24,
+            263,
+            223
+          ],
+          "foot": [
+            160,
+            223
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            58,
+            25,
+            264,
+            223
+          ],
+          "foot": [
+            160,
+            223
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.front.ground_attack",
@@ -76,7 +400,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            59,
+            31,
+            268,
+            222
+          ],
+          "foot": [
+            160,
+            222
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            57,
+            28,
+            269,
+            222
+          ],
+          "foot": [
+            160,
+            222
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            25,
+            269,
+            222
+          ],
+          "foot": [
+            160,
+            222
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            13,
+            270,
+            222
+          ],
+          "foot": [
+            160,
+            222
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            18,
+            275,
+            227
+          ],
+          "foot": [
+            160,
+            222
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            56,
+            25,
+            274,
+            223
+          ],
+          "foot": [
+            160,
+            223
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            57,
+            30,
+            269,
+            223
+          ],
+          "foot": [
+            160,
+            223
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            59,
+            31,
+            269,
+            222
+          ],
+          "foot": [
+            160,
+            222
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.front.takeoff",
@@ -95,7 +527,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            99,
+            53,
+            227,
+            212
+          ],
+          "foot": [
+            160,
+            212
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            82,
+            44,
+            235,
+            213
+          ],
+          "foot": [
+            160,
+            213
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            35,
+            259,
+            212
+          ],
+          "foot": [
+            160,
+            209
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            20,
+            267,
+            197
+          ],
+          "foot": [
+            160,
+            193
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            43,
+            34,
+            279,
+            201
+          ],
+          "foot": [
+            160,
+            199
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            29,
+            268,
+            210
+          ],
+          "foot": [
+            160,
+            168
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            57,
+            29,
+            255,
+            234
+          ],
+          "foot": [
+            160,
+            216
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            41,
+            32,
+            277,
+            171
+          ],
+          "foot": [
+            160,
+            166
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.front.breath",
@@ -114,7 +654,139 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            48,
+            25,
+            276,
+            211
+          ],
+          "foot": [
+            160,
+            211
+          ],
+          "mouth": [
+            164,
+            177
+          ]
+        },
+        {
+          "visible_bbox": [
+            48,
+            25,
+            276,
+            212
+          ],
+          "foot": [
+            160,
+            211
+          ],
+          "mouth": [
+            163,
+            176
+          ]
+        },
+        {
+          "visible_bbox": [
+            46,
+            25,
+            277,
+            211
+          ],
+          "foot": [
+            160,
+            211
+          ],
+          "mouth": [
+            163,
+            166
+          ]
+        },
+        {
+          "visible_bbox": [
+            47,
+            27,
+            277,
+            214
+          ],
+          "foot": [
+            160,
+            207
+          ],
+          "mouth": [
+            160,
+            157
+          ]
+        },
+        {
+          "visible_bbox": [
+            48,
+            27,
+            277,
+            213
+          ],
+          "foot": [
+            160,
+            207
+          ],
+          "mouth": [
+            161,
+            158
+          ]
+        },
+        {
+          "visible_bbox": [
+            48,
+            26,
+            276,
+            209
+          ],
+          "foot": [
+            160,
+            208
+          ],
+          "mouth": [
+            162,
+            169
+          ]
+        },
+        {
+          "visible_bbox": [
+            47,
+            26,
+            276,
+            209
+          ],
+          "foot": [
+            160,
+            208
+          ],
+          "mouth": [
+            163,
+            176
+          ]
+        },
+        {
+          "visible_bbox": [
+            47,
+            26,
+            276,
+            209
+          ],
+          "foot": [
+            160,
+            209
+          ],
+          "mouth": [
+            164,
+            178
+          ]
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.front.roar",
@@ -133,7 +805,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            52,
+            33,
+            269,
+            221
+          ],
+          "foot": [
+            160,
+            221
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            33,
+            274,
+            220
+          ],
+          "foot": [
+            160,
+            220
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            46,
+            32,
+            274,
+            220
+          ],
+          "foot": [
+            160,
+            220
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            29,
+            270,
+            222
+          ],
+          "foot": [
+            160,
+            222
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            27,
+            277,
+            221
+          ],
+          "foot": [
+            160,
+            221
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            32,
+            274,
+            221
+          ],
+          "foot": [
+            160,
+            221
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            46,
+            34,
+            277,
+            221
+          ],
+          "foot": [
+            160,
+            221
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            34,
+            273,
+            221
+          ],
+          "foot": [
+            160,
+            221
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.front.death",
@@ -152,7 +932,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            52,
+            32,
+            270,
+            210
+          ],
+          "foot": [
+            160,
+            210
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            40,
+            271,
+            218
+          ],
+          "foot": [
+            160,
+            205
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            51,
+            50,
+            268,
+            229
+          ],
+          "foot": [
+            160,
+            220
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            55,
+            70,
+            255,
+            232
+          ],
+          "foot": [
+            160,
+            228
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            58,
+            69,
+            257,
+            228
+          ],
+          "foot": [
+            160,
+            216
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            80,
+            262,
+            221
+          ],
+          "foot": [
+            160,
+            221
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            46,
+            97,
+            271,
+            222
+          ],
+          "foot": [
+            160,
+            221
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            114,
+            270,
+            226
+          ],
+          "foot": [
+            160,
+            223
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.side.flight",
@@ -171,7 +1059,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            52,
+            45,
+            268,
+            188
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            51,
+            59,
+            268,
+            187
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            77,
+            268,
+            188
+          ],
+          "foot": [
+            160,
+            187
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            91,
+            268,
+            207
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            88,
+            268,
+            213
+          ],
+          "foot": [
+            160,
+            197
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            80,
+            268,
+            184
+          ],
+          "foot": [
+            160,
+            163
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            64,
+            268,
+            166
+          ],
+          "foot": [
+            160,
+            164
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            44,
+            268,
+            165
+          ],
+          "foot": [
+            160,
+            164
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.side.landing",
@@ -190,7 +1186,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            45,
+            66,
+            283,
+            198
+          ],
+          "foot": [
+            160,
+            187
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            54,
+            264,
+            214
+          ],
+          "foot": [
+            160,
+            190
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            54,
+            51,
+            264,
+            227
+          ],
+          "foot": [
+            160,
+            220
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            70,
+            267,
+            228
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            68,
+            271,
+            203
+          ],
+          "foot": [
+            160,
+            202
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            88,
+            272,
+            203
+          ],
+          "foot": [
+            160,
+            202
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            94,
+            271,
+            203
+          ],
+          "foot": [
+            160,
+            203
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            108,
+            271,
+            202
+          ],
+          "foot": [
+            160,
+            202
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.side.ground_idle",
@@ -209,7 +1313,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            50,
+            83,
+            272,
+            194
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            82,
+            272,
+            194
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            80,
+            269,
+            194
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            82,
+            272,
+            194
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            58,
+            83,
+            272,
+            193
+          ],
+          "foot": [
+            160,
+            193
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            54,
+            84,
+            272,
+            194
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            84,
+            272,
+            193
+          ],
+          "foot": [
+            160,
+            193
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            83,
+            272,
+            193
+          ],
+          "foot": [
+            160,
+            193
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.side.ground_attack",
@@ -228,7 +1440,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            50,
+            80,
+            271,
+            207
+          ],
+          "foot": [
+            160,
+            207
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            72,
+            265,
+            208
+          ],
+          "foot": [
+            160,
+            208
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            51,
+            265,
+            208
+          ],
+          "foot": [
+            160,
+            207
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            38,
+            259,
+            208
+          ],
+          "foot": [
+            160,
+            203
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            61,
+            271,
+            213
+          ],
+          "foot": [
+            160,
+            203
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            63,
+            266,
+            208
+          ],
+          "foot": [
+            160,
+            203
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            72,
+            269,
+            208
+          ],
+          "foot": [
+            160,
+            203
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            82,
+            272,
+            208
+          ],
+          "foot": [
+            160,
+            208
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.side.takeoff",
@@ -247,7 +1567,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            49,
+            115,
+            272,
+            196
+          ],
+          "foot": [
+            160,
+            195
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            100,
+            274,
+            197
+          ],
+          "foot": [
+            160,
+            196
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            62,
+            273,
+            197
+          ],
+          "foot": [
+            160,
+            196
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            29,
+            276,
+            197
+          ],
+          "foot": [
+            160,
+            191
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            34,
+            276,
+            184
+          ],
+          "foot": [
+            160,
+            171
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            75,
+            274,
+            226
+          ],
+          "foot": [
+            160,
+            199
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            75,
+            274,
+            207
+          ],
+          "foot": [
+            160,
+            154
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            46,
+            57,
+            276,
+            169
+          ],
+          "foot": [
+            160,
+            159
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.side.breath",
@@ -266,7 +1694,139 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            48,
+            48,
+            270,
+            198
+          ],
+          "foot": [
+            160,
+            189
+          ],
+          "mouth": [
+            267,
+            148
+          ]
+        },
+        {
+          "visible_bbox": [
+            49,
+            49,
+            268,
+            198
+          ],
+          "foot": [
+            160,
+            189
+          ],
+          "mouth": [
+            266,
+            146
+          ]
+        },
+        {
+          "visible_bbox": [
+            47,
+            49,
+            263,
+            198
+          ],
+          "foot": [
+            160,
+            192
+          ],
+          "mouth": [
+            256,
+            140
+          ]
+        },
+        {
+          "visible_bbox": [
+            45,
+            41,
+            271,
+            201
+          ],
+          "foot": [
+            160,
+            195
+          ],
+          "mouth": [
+            258,
+            137
+          ]
+        },
+        {
+          "visible_bbox": [
+            45,
+            39,
+            269,
+            202
+          ],
+          "foot": [
+            160,
+            197
+          ],
+          "mouth": [
+            258,
+            140
+          ]
+        },
+        {
+          "visible_bbox": [
+            48,
+            48,
+            266,
+            199
+          ],
+          "foot": [
+            160,
+            193
+          ],
+          "mouth": [
+            260,
+            142
+          ]
+        },
+        {
+          "visible_bbox": [
+            48,
+            50,
+            269,
+            197
+          ],
+          "foot": [
+            160,
+            191
+          ],
+          "mouth": [
+            264,
+            147
+          ]
+        },
+        {
+          "visible_bbox": [
+            48,
+            50,
+            269,
+            197
+          ],
+          "foot": [
+            160,
+            190
+          ],
+          "mouth": [
+            267,
+            149
+          ]
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.side.roar",
@@ -285,7 +1845,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            52,
+            67,
+            270,
+            192
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            60,
+            263,
+            193
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            50,
+            257,
+            196
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            41,
+            250,
+            198
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            51,
+            34,
+            250,
+            199
+          ],
+          "foot": [
+            160,
+            187
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            43,
+            255,
+            194
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            51,
+            263,
+            194
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            65,
+            268,
+            192
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.side.death",
@@ -304,7 +1972,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            51,
+            38,
+            270,
+            202
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            51,
+            49,
+            267,
+            208
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            44,
+            78,
+            265,
+            212
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            36,
+            92,
+            270,
+            220
+          ],
+          "foot": [
+            160,
+            193
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            93,
+            276,
+            202
+          ],
+          "foot": [
+            160,
+            182
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            100,
+            276,
+            200
+          ],
+          "foot": [
+            160,
+            192
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            43,
+            107,
+            273,
+            196
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            118,
+            271,
+            194
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.back.flight",
@@ -323,7 +2099,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            52,
+            21,
+            280,
+            222
+          ],
+          "foot": [
+            160,
+            174
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            36,
+            275,
+            222
+          ],
+          "foot": [
+            160,
+            177
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            36,
+            47,
+            284,
+            227
+          ],
+          "foot": [
+            160,
+            179
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            55,
+            273,
+            227
+          ],
+          "foot": [
+            160,
+            183
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            50,
+            280,
+            221
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            42,
+            45,
+            279,
+            222
+          ],
+          "foot": [
+            160,
+            171
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            40,
+            37,
+            279,
+            222
+          ],
+          "foot": [
+            160,
+            173
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            24,
+            278,
+            220
+          ],
+          "foot": [
+            160,
+            166
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.back.landing",
@@ -342,7 +2226,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            45,
+            30,
+            282,
+            212
+          ],
+          "foot": [
+            160,
+            157
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            56,
+            30,
+            272,
+            219
+          ],
+          "foot": [
+            160,
+            171
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            55,
+            21,
+            265,
+            230
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            39,
+            277,
+            233
+          ],
+          "foot": [
+            160,
+            192
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            40,
+            273,
+            225
+          ],
+          "foot": [
+            160,
+            182
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            64,
+            42,
+            260,
+            225
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            68,
+            48,
+            253,
+            224
+          ],
+          "foot": [
+            160,
+            191
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            77,
+            55,
+            247,
+            221
+          ],
+          "foot": [
+            160,
+            192
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.back.ground_idle",
@@ -361,7 +2353,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            61,
+            22,
+            259,
+            232
+          ],
+          "foot": [
+            160,
+            217
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            59,
+            20,
+            262,
+            232
+          ],
+          "foot": [
+            160,
+            216
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            55,
+            20,
+            267,
+            232
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            57,
+            22,
+            258,
+            230
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            63,
+            23,
+            258,
+            230
+          ],
+          "foot": [
+            160,
+            230
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            63,
+            23,
+            259,
+            232
+          ],
+          "foot": [
+            160,
+            219
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            63,
+            23,
+            259,
+            232
+          ],
+          "foot": [
+            160,
+            218
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            63,
+            23,
+            257,
+            232
+          ],
+          "foot": [
+            160,
+            217
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.back.ground_attack",
@@ -380,7 +2480,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            51,
+            56,
+            276,
+            223
+          ],
+          "foot": [
+            160,
+            187
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            49,
+            274,
+            223
+          ],
+          "foot": [
+            160,
+            172
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            36,
+            274,
+            223
+          ],
+          "foot": [
+            160,
+            176
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            40,
+            16,
+            272,
+            228
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            44,
+            57,
+            279,
+            230
+          ],
+          "foot": [
+            160,
+            188
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            54,
+            278,
+            227
+          ],
+          "foot": [
+            160,
+            184
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            56,
+            276,
+            226
+          ],
+          "foot": [
+            160,
+            184
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            58,
+            274,
+            222
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.back.takeoff",
@@ -399,7 +2607,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            105,
+            68,
+            218,
+            235
+          ],
+          "foot": [
+            160,
+            195
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            79,
+            60,
+            242,
+            235
+          ],
+          "foot": [
+            160,
+            195
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            43,
+            267,
+            230
+          ],
+          "foot": [
+            160,
+            191
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            44,
+            31,
+            276,
+            228
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            42,
+            37,
+            281,
+            219
+          ],
+          "foot": [
+            160,
+            168
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            30,
+            274,
+            214
+          ],
+          "foot": [
+            160,
+            158
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            54,
+            19,
+            267,
+            209
+          ],
+          "foot": [
+            160,
+            162
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            43,
+            18,
+            278,
+            203
+          ],
+          "foot": [
+            160,
+            144
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.back.breath",
@@ -418,7 +2734,139 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            52,
+            41,
+            271,
+            230
+          ],
+          "foot": [
+            160,
+            183
+          ],
+          "mouth": [
+            161,
+            50
+          ]
+        },
+        {
+          "visible_bbox": [
+            52,
+            40,
+            268,
+            227
+          ],
+          "foot": [
+            160,
+            184
+          ],
+          "mouth": [
+            162,
+            49
+          ]
+        },
+        {
+          "visible_bbox": [
+            53,
+            39,
+            270,
+            227
+          ],
+          "foot": [
+            160,
+            183
+          ],
+          "mouth": [
+            161,
+            46
+          ]
+        },
+        {
+          "visible_bbox": [
+            53,
+            25,
+            267,
+            227
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": [
+            161,
+            45
+          ]
+        },
+        {
+          "visible_bbox": [
+            57,
+            25,
+            263,
+            227
+          ],
+          "foot": [
+            160,
+            184
+          ],
+          "mouth": [
+            160,
+            45
+          ]
+        },
+        {
+          "visible_bbox": [
+            54,
+            36,
+            267,
+            226
+          ],
+          "foot": [
+            160,
+            184
+          ],
+          "mouth": [
+            161,
+            48
+          ]
+        },
+        {
+          "visible_bbox": [
+            53,
+            41,
+            270,
+            227
+          ],
+          "foot": [
+            160,
+            184
+          ],
+          "mouth": [
+            161,
+            50
+          ]
+        },
+        {
+          "visible_bbox": [
+            51,
+            41,
+            271,
+            228
+          ],
+          "foot": [
+            160,
+            184
+          ],
+          "mouth": [
+            161,
+            51
+          ]
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.back.roar",
@@ -437,7 +2885,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            48,
+            46,
+            273,
+            211
+          ],
+          "foot": [
+            160,
+            162
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            38,
+            272,
+            211
+          ],
+          "foot": [
+            160,
+            163
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            24,
+            271,
+            212
+          ],
+          "foot": [
+            160,
+            162
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            15,
+            270,
+            212
+          ],
+          "foot": [
+            160,
+            163
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            11,
+            274,
+            211
+          ],
+          "foot": [
+            160,
+            164
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            22,
+            274,
+            211
+          ],
+          "foot": [
+            160,
+            162
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            33,
+            274,
+            211
+          ],
+          "foot": [
+            160,
+            163
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            45,
+            274,
+            211
+          ],
+          "foot": [
+            160,
+            163
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.red.back.death",
@@ -456,7 +3012,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            45,
+            30,
+            278,
+            222
+          ],
+          "foot": [
+            160,
+            169
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            29,
+            269,
+            218
+          ],
+          "foot": [
+            160,
+            166
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            35,
+            258,
+            225
+          ],
+          "foot": [
+            160,
+            180
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            71,
+            49,
+            231,
+            219
+          ],
+          "foot": [
+            160,
+            208
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            70,
+            54,
+            243,
+            213
+          ],
+          "foot": [
+            160,
+            204
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            60,
+            70,
+            257,
+            209
+          ],
+          "foot": [
+            160,
+            188
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            90,
+            261,
+            206
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            98,
+            268,
+            199
+          ],
+          "foot": [
+            160,
+            182
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.front.flight",
@@ -475,7 +3139,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            54,
+            17,
+            281,
+            195
+          ],
+          "foot": [
+            160,
+            195
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            24,
+            284,
+            194
+          ],
+          "foot": [
+            160,
+            193
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            36,
+            34,
+            284,
+            199
+          ],
+          "foot": [
+            160,
+            198
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            36,
+            39,
+            273,
+            222
+          ],
+          "foot": [
+            160,
+            200
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            37,
+            283,
+            232
+          ],
+          "foot": [
+            160,
+            209
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            38,
+            29,
+            284,
+            185
+          ],
+          "foot": [
+            160,
+            180
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            36,
+            28,
+            284,
+            184
+          ],
+          "foot": [
+            160,
+            184
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            22,
+            277,
+            187
+          ],
+          "foot": [
+            160,
+            187
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.front.landing",
@@ -494,7 +3266,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            48,
+            39,
+            284,
+            202
+          ],
+          "foot": [
+            160,
+            202
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            55,
+            38,
+            270,
+            203
+          ],
+          "foot": [
+            160,
+            203
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            58,
+            38,
+            266,
+            214
+          ],
+          "foot": [
+            160,
+            214
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            42,
+            266,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            54,
+            48,
+            278,
+            215
+          ],
+          "foot": [
+            160,
+            215
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            57,
+            49,
+            269,
+            215
+          ],
+          "foot": [
+            160,
+            215
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            64,
+            55,
+            253,
+            217
+          ],
+          "foot": [
+            160,
+            216
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            74,
+            59,
+            244,
+            221
+          ],
+          "foot": [
+            160,
+            218
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.front.ground_idle",
@@ -513,7 +3393,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            57,
+            20,
+            265,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            18,
+            269,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            51,
+            12,
+            269,
+            224
+          ],
+          "foot": [
+            160,
+            224
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            18,
+            272,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            51,
+            20,
+            270,
+            224
+          ],
+          "foot": [
+            160,
+            224
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            55,
+            21,
+            268,
+            223
+          ],
+          "foot": [
+            160,
+            223
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            54,
+            21,
+            267,
+            224
+          ],
+          "foot": [
+            160,
+            224
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            54,
+            20,
+            268,
+            223
+          ],
+          "foot": [
+            160,
+            223
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.front.ground_attack",
@@ -532,7 +3520,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            57,
+            29,
+            271,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            55,
+            26,
+            272,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            25,
+            270,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            43,
+            11,
+            271,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            18,
+            277,
+            230
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            55,
+            23,
+            274,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            55,
+            30,
+            270,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            57,
+            30,
+            272,
+            224
+          ],
+          "foot": [
+            160,
+            224
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.front.takeoff",
@@ -551,7 +3647,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            96,
+            50,
+            226,
+            213
+          ],
+          "foot": [
+            160,
+            213
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            81,
+            43,
+            235,
+            215
+          ],
+          "foot": [
+            160,
+            215
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            34,
+            260,
+            212
+          ],
+          "foot": [
+            160,
+            208
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            44,
+            20,
+            268,
+            198
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            44,
+            32,
+            278,
+            202
+          ],
+          "foot": [
+            160,
+            201
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            29,
+            270,
+            212
+          ],
+          "foot": [
+            160,
+            169
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            57,
+            28,
+            256,
+            234
+          ],
+          "foot": [
+            160,
+            217
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            37,
+            30,
+            277,
+            172
+          ],
+          "foot": [
+            160,
+            168
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.front.breath",
@@ -570,7 +3774,139 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            47,
+            23,
+            277,
+            213
+          ],
+          "foot": [
+            160,
+            212
+          ],
+          "mouth": [
+            162,
+            177
+          ]
+        },
+        {
+          "visible_bbox": [
+            46,
+            23,
+            277,
+            213
+          ],
+          "foot": [
+            160,
+            213
+          ],
+          "mouth": [
+            162,
+            176
+          ]
+        },
+        {
+          "visible_bbox": [
+            45,
+            23,
+            278,
+            213
+          ],
+          "foot": [
+            160,
+            212
+          ],
+          "mouth": [
+            162,
+            167
+          ]
+        },
+        {
+          "visible_bbox": [
+            45,
+            23,
+            277,
+            214
+          ],
+          "foot": [
+            160,
+            212
+          ],
+          "mouth": [
+            159,
+            157
+          ]
+        },
+        {
+          "visible_bbox": [
+            46,
+            24,
+            276,
+            213
+          ],
+          "foot": [
+            160,
+            211
+          ],
+          "mouth": [
+            161,
+            158
+          ]
+        },
+        {
+          "visible_bbox": [
+            44,
+            24,
+            278,
+            212
+          ],
+          "foot": [
+            160,
+            212
+          ],
+          "mouth": [
+            163,
+            170
+          ]
+        },
+        {
+          "visible_bbox": [
+            46,
+            24,
+            277,
+            212
+          ],
+          "foot": [
+            160,
+            212
+          ],
+          "mouth": [
+            164,
+            178
+          ]
+        },
+        {
+          "visible_bbox": [
+            45,
+            24,
+            277,
+            212
+          ],
+          "foot": [
+            160,
+            212
+          ],
+          "mouth": [
+            164,
+            178
+          ]
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.front.roar",
@@ -589,7 +3925,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            49,
+            31,
+            272,
+            222
+          ],
+          "foot": [
+            160,
+            222
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            30,
+            275,
+            221
+          ],
+          "foot": [
+            160,
+            221
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            29,
+            275,
+            221
+          ],
+          "foot": [
+            160,
+            221
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            46,
+            26,
+            274,
+            222
+          ],
+          "foot": [
+            160,
+            222
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            27,
+            276,
+            222
+          ],
+          "foot": [
+            160,
+            222
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            29,
+            275,
+            221
+          ],
+          "foot": [
+            160,
+            221
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            31,
+            277,
+            222
+          ],
+          "foot": [
+            160,
+            222
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            31,
+            273,
+            221
+          ],
+          "foot": [
+            160,
+            221
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.front.death",
@@ -608,7 +4052,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            52,
+            29,
+            271,
+            212
+          ],
+          "foot": [
+            160,
+            211
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            38,
+            271,
+            219
+          ],
+          "foot": [
+            160,
+            208
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            50,
+            268,
+            229
+          ],
+          "foot": [
+            160,
+            223
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            55,
+            71,
+            256,
+            233
+          ],
+          "foot": [
+            160,
+            230
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            56,
+            67,
+            256,
+            229
+          ],
+          "foot": [
+            160,
+            217
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            57,
+            80,
+            258,
+            222
+          ],
+          "foot": [
+            160,
+            222
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            96,
+            267,
+            223
+          ],
+          "foot": [
+            160,
+            222
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            117,
+            270,
+            227
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.side.flight",
@@ -627,7 +4179,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            50,
+            43,
+            271,
+            189
+          ],
+          "foot": [
+            160,
+            188
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            60,
+            270,
+            189
+          ],
+          "foot": [
+            160,
+            188
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            78,
+            271,
+            189
+          ],
+          "foot": [
+            160,
+            188
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            88,
+            271,
+            211
+          ],
+          "foot": [
+            160,
+            188
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            86,
+            271,
+            217
+          ],
+          "foot": [
+            160,
+            199
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            79,
+            270,
+            185
+          ],
+          "foot": [
+            160,
+            167
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            63,
+            271,
+            169
+          ],
+          "foot": [
+            160,
+            166
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            41,
+            271,
+            168
+          ],
+          "foot": [
+            160,
+            166
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.side.landing",
@@ -646,7 +4306,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            43,
+            65,
+            284,
+            198
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            51,
+            264,
+            216
+          ],
+          "foot": [
+            160,
+            190
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            49,
+            265,
+            228
+          ],
+          "foot": [
+            160,
+            221
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            68,
+            267,
+            229
+          ],
+          "foot": [
+            160,
+            226
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            64,
+            272,
+            204
+          ],
+          "foot": [
+            160,
+            204
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            86,
+            272,
+            204
+          ],
+          "foot": [
+            160,
+            203
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            93,
+            271,
+            204
+          ],
+          "foot": [
+            160,
+            204
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            106,
+            271,
+            204
+          ],
+          "foot": [
+            160,
+            204
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.side.ground_idle",
@@ -665,7 +4433,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            49,
+            81,
+            274,
+            195
+          ],
+          "foot": [
+            160,
+            195
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            78,
+            274,
+            194
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            72,
+            272,
+            195
+          ],
+          "foot": [
+            160,
+            195
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            81,
+            274,
+            195
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            57,
+            82,
+            274,
+            194
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            82,
+            274,
+            195
+          ],
+          "foot": [
+            160,
+            195
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            82,
+            274,
+            194
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            51,
+            82,
+            274,
+            194
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.side.ground_attack",
@@ -684,7 +4560,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            50,
+            81,
+            270,
+            212
+          ],
+          "foot": [
+            160,
+            212
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            69,
+            264,
+            212
+          ],
+          "foot": [
+            160,
+            212
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            50,
+            266,
+            211
+          ],
+          "foot": [
+            160,
+            210
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            32,
+            264,
+            212
+          ],
+          "foot": [
+            160,
+            205
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            61,
+            271,
+            216
+          ],
+          "foot": [
+            160,
+            207
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            62,
+            267,
+            210
+          ],
+          "foot": [
+            160,
+            205
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            73,
+            265,
+            210
+          ],
+          "foot": [
+            160,
+            206
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            83,
+            270,
+            211
+          ],
+          "foot": [
+            160,
+            211
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.side.takeoff",
@@ -703,7 +4687,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            47,
+            113,
+            272,
+            198
+          ],
+          "foot": [
+            160,
+            197
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            97,
+            272,
+            198
+          ],
+          "foot": [
+            160,
+            197
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            62,
+            273,
+            198
+          ],
+          "foot": [
+            160,
+            198
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            27,
+            276,
+            198
+          ],
+          "foot": [
+            160,
+            192
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            31,
+            275,
+            186
+          ],
+          "foot": [
+            160,
+            172
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            46,
+            73,
+            274,
+            226
+          ],
+          "foot": [
+            160,
+            201
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            73,
+            275,
+            207
+          ],
+          "foot": [
+            160,
+            155
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            46,
+            54,
+            275,
+            170
+          ],
+          "foot": [
+            160,
+            161
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.side.breath",
@@ -722,7 +4814,139 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            47,
+            48,
+            271,
+            199
+          ],
+          "foot": [
+            160,
+            192
+          ],
+          "mouth": [
+            267,
+            148
+          ]
+        },
+        {
+          "visible_bbox": [
+            48,
+            48,
+            270,
+            200
+          ],
+          "foot": [
+            160,
+            192
+          ],
+          "mouth": [
+            267,
+            147
+          ]
+        },
+        {
+          "visible_bbox": [
+            47,
+            48,
+            264,
+            200
+          ],
+          "foot": [
+            160,
+            192
+          ],
+          "mouth": [
+            256,
+            140
+          ]
+        },
+        {
+          "visible_bbox": [
+            46,
+            43,
+            271,
+            202
+          ],
+          "foot": [
+            160,
+            197
+          ],
+          "mouth": [
+            259,
+            137
+          ]
+        },
+        {
+          "visible_bbox": [
+            45,
+            41,
+            268,
+            203
+          ],
+          "foot": [
+            160,
+            198
+          ],
+          "mouth": [
+            258,
+            140
+          ]
+        },
+        {
+          "visible_bbox": [
+            48,
+            48,
+            268,
+            199
+          ],
+          "foot": [
+            160,
+            193
+          ],
+          "mouth": [
+            261,
+            142
+          ]
+        },
+        {
+          "visible_bbox": [
+            48,
+            48,
+            271,
+            199
+          ],
+          "foot": [
+            160,
+            192
+          ],
+          "mouth": [
+            265,
+            149
+          ]
+        },
+        {
+          "visible_bbox": [
+            48,
+            49,
+            271,
+            197
+          ],
+          "foot": [
+            160,
+            191
+          ],
+          "mouth": [
+            267,
+            150
+          ]
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.side.roar",
@@ -741,7 +4965,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            52,
+            67,
+            268,
+            193
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            60,
+            263,
+            193
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            50,
+            257,
+            197
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            51,
+            41,
+            253,
+            199
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            51,
+            33,
+            248,
+            199
+          ],
+          "foot": [
+            160,
+            188
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            45,
+            255,
+            196
+          ],
+          "foot": [
+            160,
+            187
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            51,
+            262,
+            194
+          ],
+          "foot": [
+            160,
+            188
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            64,
+            267,
+            194
+          ],
+          "foot": [
+            160,
+            187
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.side.death",
@@ -760,7 +5092,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            36,
+            5,
+            273,
+            202
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            52,
+            270,
+            208
+          ],
+          "foot": [
+            160,
+            193
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            82,
+            269,
+            212
+          ],
+          "foot": [
+            160,
+            197
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            36,
+            95,
+            273,
+            222
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            93,
+            278,
+            197
+          ],
+          "foot": [
+            160,
+            182
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            103,
+            276,
+            197
+          ],
+          "foot": [
+            160,
+            191
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            41,
+            108,
+            274,
+            194
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            41,
+            121,
+            273,
+            194
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.back.flight",
@@ -779,7 +5219,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            49,
+            20,
+            280,
+            225
+          ],
+          "foot": [
+            160,
+            174
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            37,
+            276,
+            226
+          ],
+          "foot": [
+            160,
+            177
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            38,
+            46,
+            284,
+            229
+          ],
+          "foot": [
+            160,
+            181
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            57,
+            274,
+            231
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            51,
+            281,
+            224
+          ],
+          "foot": [
+            160,
+            196
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            42,
+            45,
+            280,
+            225
+          ],
+          "foot": [
+            160,
+            174
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            40,
+            40,
+            279,
+            225
+          ],
+          "foot": [
+            160,
+            174
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            28,
+            277,
+            223
+          ],
+          "foot": [
+            160,
+            170
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.back.landing",
@@ -798,7 +5346,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            44,
+            30,
+            284,
+            211
+          ],
+          "foot": [
+            160,
+            163
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            51,
+            26,
+            278,
+            222
+          ],
+          "foot": [
+            160,
+            174
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            18,
+            270,
+            231
+          ],
+          "foot": [
+            160,
+            189
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            44,
+            41,
+            278,
+            233
+          ],
+          "foot": [
+            160,
+            193
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            44,
+            274,
+            227
+          ],
+          "foot": [
+            160,
+            184
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            61,
+            45,
+            266,
+            225
+          ],
+          "foot": [
+            160,
+            188
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            63,
+            50,
+            255,
+            226
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            72,
+            56,
+            249,
+            226
+          ],
+          "foot": [
+            160,
+            187
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.back.ground_idle",
@@ -817,7 +5473,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            60,
+            21,
+            260,
+            233
+          ],
+          "foot": [
+            160,
+            219
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            57,
+            19,
+            264,
+            233
+          ],
+          "foot": [
+            160,
+            216
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            18,
+            269,
+            233
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            55,
+            20,
+            260,
+            230
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            61,
+            21,
+            260,
+            231
+          ],
+          "foot": [
+            160,
+            231
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            60,
+            21,
+            260,
+            234
+          ],
+          "foot": [
+            160,
+            221
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            59,
+            23,
+            261,
+            233
+          ],
+          "foot": [
+            160,
+            218
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            61,
+            21,
+            260,
+            234
+          ],
+          "foot": [
+            160,
+            220
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.back.ground_attack",
@@ -836,7 +5600,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            52,
+            55,
+            276,
+            226
+          ],
+          "foot": [
+            160,
+            188
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            45,
+            271,
+            226
+          ],
+          "foot": [
+            160,
+            172
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            31,
+            273,
+            226
+          ],
+          "foot": [
+            160,
+            176
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            40,
+            12,
+            274,
+            228
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            44,
+            53,
+            277,
+            230
+          ],
+          "foot": [
+            160,
+            188
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            50,
+            274,
+            226
+          ],
+          "foot": [
+            160,
+            188
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            55,
+            274,
+            226
+          ],
+          "foot": [
+            160,
+            187
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            56,
+            274,
+            223
+          ],
+          "foot": [
+            160,
+            187
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.back.takeoff",
@@ -855,7 +5727,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            102,
+            69,
+            218,
+            235
+          ],
+          "foot": [
+            160,
+            195
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            78,
+            57,
+            245,
+            233
+          ],
+          "foot": [
+            160,
+            195
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            40,
+            268,
+            230
+          ],
+          "foot": [
+            160,
+            191
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            54,
+            26,
+            284,
+            229
+          ],
+          "foot": [
+            160,
+            224
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            41,
+            34,
+            279,
+            218
+          ],
+          "foot": [
+            160,
+            167
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            25,
+            274,
+            216
+          ],
+          "foot": [
+            160,
+            159
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            16,
+            268,
+            212
+          ],
+          "foot": [
+            160,
+            161
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            15,
+            284,
+            203
+          ],
+          "foot": [
+            160,
+            162
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.back.breath",
@@ -874,7 +5854,139 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            52,
+            41,
+            271,
+            228
+          ],
+          "foot": [
+            160,
+            183
+          ],
+          "mouth": [
+            161,
+            50
+          ]
+        },
+        {
+          "visible_bbox": [
+            52,
+            40,
+            269,
+            228
+          ],
+          "foot": [
+            160,
+            183
+          ],
+          "mouth": [
+            162,
+            49
+          ]
+        },
+        {
+          "visible_bbox": [
+            52,
+            37,
+            270,
+            228
+          ],
+          "foot": [
+            160,
+            183
+          ],
+          "mouth": [
+            161,
+            46
+          ]
+        },
+        {
+          "visible_bbox": [
+            52,
+            28,
+            268,
+            228
+          ],
+          "foot": [
+            160,
+            183
+          ],
+          "mouth": [
+            161,
+            45
+          ]
+        },
+        {
+          "visible_bbox": [
+            54,
+            27,
+            264,
+            228
+          ],
+          "foot": [
+            160,
+            183
+          ],
+          "mouth": [
+            160,
+            45
+          ]
+        },
+        {
+          "visible_bbox": [
+            52,
+            39,
+            269,
+            228
+          ],
+          "foot": [
+            160,
+            182
+          ],
+          "mouth": [
+            161,
+            48
+          ]
+        },
+        {
+          "visible_bbox": [
+            52,
+            41,
+            271,
+            228
+          ],
+          "foot": [
+            160,
+            183
+          ],
+          "mouth": [
+            162,
+            51
+          ]
+        },
+        {
+          "visible_bbox": [
+            52,
+            41,
+            270,
+            228
+          ],
+          "foot": [
+            160,
+            182
+          ],
+          "mouth": [
+            162,
+            51
+          ]
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.back.roar",
@@ -893,7 +6005,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            47,
+            45,
+            274,
+            214
+          ],
+          "foot": [
+            160,
+            167
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            34,
+            274,
+            214
+          ],
+          "foot": [
+            160,
+            166
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            20,
+            274,
+            216
+          ],
+          "foot": [
+            160,
+            167
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            8,
+            273,
+            217
+          ],
+          "foot": [
+            160,
+            167
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            44,
+            7,
+            279,
+            215
+          ],
+          "foot": [
+            160,
+            165
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            21,
+            274,
+            215
+          ],
+          "foot": [
+            160,
+            166
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            32,
+            274,
+            213
+          ],
+          "foot": [
+            160,
+            167
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            42,
+            274,
+            213
+          ],
+          "foot": [
+            160,
+            166
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.ancient.back.death",
@@ -912,7 +6132,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            47,
+            27,
+            277,
+            225
+          ],
+          "foot": [
+            160,
+            161
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            54,
+            28,
+            270,
+            222
+          ],
+          "foot": [
+            160,
+            168
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            55,
+            35,
+            258,
+            225
+          ],
+          "foot": [
+            160,
+            184
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            63,
+            47,
+            234,
+            218
+          ],
+          "foot": [
+            160,
+            208
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            70,
+            51,
+            244,
+            217
+          ],
+          "foot": [
+            160,
+            206
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            57,
+            72,
+            259,
+            209
+          ],
+          "foot": [
+            160,
+            188
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            92,
+            260,
+            206
+          ],
+          "foot": [
+            160,
+            190
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            102,
+            271,
+            201
+          ],
+          "foot": [
+            160,
+            184
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.front.flight",
@@ -931,7 +6259,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            54,
+            17,
+            282,
+            197
+          ],
+          "foot": [
+            160,
+            197
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            24,
+            284,
+            195
+          ],
+          "foot": [
+            160,
+            195
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            36,
+            34,
+            284,
+            202
+          ],
+          "foot": [
+            160,
+            201
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            36,
+            39,
+            272,
+            226
+          ],
+          "foot": [
+            160,
+            203
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            46,
+            37,
+            282,
+            232
+          ],
+          "foot": [
+            160,
+            210
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            38,
+            30,
+            284,
+            183
+          ],
+          "foot": [
+            160,
+            180
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            36,
+            27,
+            284,
+            184
+          ],
+          "foot": [
+            160,
+            184
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            36,
+            21,
+            282,
+            188
+          ],
+          "foot": [
+            160,
+            188
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.front.landing",
@@ -950,7 +6386,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            50,
+            39,
+            284,
+            200
+          ],
+          "foot": [
+            160,
+            198
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            36,
+            37,
+            271,
+            203
+          ],
+          "foot": [
+            160,
+            202
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            57,
+            36,
+            267,
+            215
+          ],
+          "foot": [
+            160,
+            215
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            42,
+            268,
+            224
+          ],
+          "foot": [
+            160,
+            223
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            56,
+            45,
+            278,
+            216
+          ],
+          "foot": [
+            160,
+            216
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            58,
+            47,
+            267,
+            216
+          ],
+          "foot": [
+            160,
+            216
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            65,
+            54,
+            250,
+            217
+          ],
+          "foot": [
+            160,
+            216
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            73,
+            55,
+            245,
+            221
+          ],
+          "foot": [
+            160,
+            217
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.front.ground_idle",
@@ -969,7 +6513,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            58,
+            21,
+            264,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            55,
+            21,
+            268,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            18,
+            271,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            46,
+            24,
+            273,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            23,
+            274,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            55,
+            23,
+            267,
+            223
+          ],
+          "foot": [
+            160,
+            223
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            54,
+            23,
+            268,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            55,
+            23,
+            267,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.front.ground_attack",
@@ -988,7 +6640,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            57,
+            25,
+            269,
+            223
+          ],
+          "foot": [
+            160,
+            223
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            55,
+            24,
+            269,
+            224
+          ],
+          "foot": [
+            160,
+            224
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            21,
+            271,
+            223
+          ],
+          "foot": [
+            160,
+            223
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            10,
+            273,
+            224
+          ],
+          "foot": [
+            160,
+            224
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            51,
+            21,
+            277,
+            227
+          ],
+          "foot": [
+            160,
+            223
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            56,
+            23,
+            275,
+            224
+          ],
+          "foot": [
+            160,
+            224
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            57,
+            30,
+            271,
+            224
+          ],
+          "foot": [
+            160,
+            224
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            58,
+            29,
+            269,
+            223
+          ],
+          "foot": [
+            160,
+            223
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.front.takeoff",
@@ -1007,7 +6767,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            97,
+            52,
+            229,
+            213
+          ],
+          "foot": [
+            160,
+            213
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            80,
+            42,
+            239,
+            214
+          ],
+          "foot": [
+            160,
+            214
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            32,
+            264,
+            212
+          ],
+          "foot": [
+            160,
+            211
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            40,
+            16,
+            274,
+            196
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            39,
+            32,
+            284,
+            199
+          ],
+          "foot": [
+            160,
+            198
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            36,
+            29,
+            270,
+            210
+          ],
+          "foot": [
+            160,
+            170
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            27,
+            284,
+            237
+          ],
+          "foot": [
+            160,
+            216
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            36,
+            29,
+            279,
+            172
+          ],
+          "foot": [
+            160,
+            168
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.front.breath",
@@ -1026,7 +6894,139 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            46,
+            22,
+            278,
+            213
+          ],
+          "foot": [
+            160,
+            213
+          ],
+          "mouth": [
+            162,
+            177
+          ]
+        },
+        {
+          "visible_bbox": [
+            47,
+            22,
+            277,
+            213
+          ],
+          "foot": [
+            160,
+            213
+          ],
+          "mouth": [
+            162,
+            175
+          ]
+        },
+        {
+          "visible_bbox": [
+            45,
+            23,
+            278,
+            213
+          ],
+          "foot": [
+            160,
+            213
+          ],
+          "mouth": [
+            163,
+            165
+          ]
+        },
+        {
+          "visible_bbox": [
+            46,
+            24,
+            278,
+            212
+          ],
+          "foot": [
+            160,
+            211
+          ],
+          "mouth": [
+            160,
+            157
+          ]
+        },
+        {
+          "visible_bbox": [
+            45,
+            26,
+            279,
+            213
+          ],
+          "foot": [
+            160,
+            212
+          ],
+          "mouth": [
+            160,
+            157
+          ]
+        },
+        {
+          "visible_bbox": [
+            45,
+            25,
+            277,
+            213
+          ],
+          "foot": [
+            160,
+            212
+          ],
+          "mouth": [
+            163,
+            170
+          ]
+        },
+        {
+          "visible_bbox": [
+            45,
+            25,
+            278,
+            213
+          ],
+          "foot": [
+            160,
+            212
+          ],
+          "mouth": [
+            163,
+            178
+          ]
+        },
+        {
+          "visible_bbox": [
+            46,
+            25,
+            278,
+            213
+          ],
+          "foot": [
+            160,
+            213
+          ],
+          "mouth": [
+            162,
+            179
+          ]
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.front.roar",
@@ -1045,7 +7045,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            49,
+            24,
+            273,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            24,
+            274,
+            224
+          ],
+          "foot": [
+            160,
+            224
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            46,
+            24,
+            276,
+            224
+          ],
+          "foot": [
+            160,
+            224
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            23,
+            272,
+            224
+          ],
+          "foot": [
+            160,
+            224
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            25,
+            280,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            27,
+            276,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            29,
+            276,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            30,
+            273,
+            225
+          ],
+          "foot": [
+            160,
+            225
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.front.death",
@@ -1064,7 +7172,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            45,
+            29,
+            276,
+            214
+          ],
+          "foot": [
+            160,
+            214
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            39,
+            276,
+            220
+          ],
+          "foot": [
+            160,
+            208
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            53,
+            273,
+            230
+          ],
+          "foot": [
+            160,
+            224
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            67,
+            263,
+            232
+          ],
+          "foot": [
+            160,
+            228
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            54,
+            62,
+            264,
+            230
+          ],
+          "foot": [
+            160,
+            217
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            76,
+            268,
+            222
+          ],
+          "foot": [
+            160,
+            222
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            96,
+            270,
+            223
+          ],
+          "foot": [
+            160,
+            222
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            113,
+            273,
+            227
+          ],
+          "foot": [
+            160,
+            224
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.side.flight",
@@ -1083,7 +7299,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            49,
+            41,
+            272,
+            190
+          ],
+          "foot": [
+            160,
+            187
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            59,
+            272,
+            190
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            77,
+            272,
+            190
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            88,
+            272,
+            213
+          ],
+          "foot": [
+            160,
+            187
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            84,
+            272,
+            216
+          ],
+          "foot": [
+            160,
+            187
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            51,
+            79,
+            272,
+            184
+          ],
+          "foot": [
+            160,
+            164
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            62,
+            272,
+            170
+          ],
+          "foot": [
+            160,
+            166
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            38,
+            272,
+            168
+          ],
+          "foot": [
+            160,
+            164
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.side.landing",
@@ -1102,7 +7426,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            43,
+            66,
+            284,
+            198
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            36,
+            50,
+            265,
+            217
+          ],
+          "foot": [
+            160,
+            191
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            54,
+            50,
+            267,
+            228
+          ],
+          "foot": [
+            160,
+            221
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            68,
+            268,
+            230
+          ],
+          "foot": [
+            160,
+            228
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            63,
+            273,
+            205
+          ],
+          "foot": [
+            160,
+            205
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            51,
+            84,
+            273,
+            204
+          ],
+          "foot": [
+            160,
+            204
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            93,
+            272,
+            204
+          ],
+          "foot": [
+            160,
+            204
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            105,
+            272,
+            204
+          ],
+          "foot": [
+            160,
+            204
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.side.ground_idle",
@@ -1121,7 +7553,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            49,
+            81,
+            272,
+            194
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            81,
+            272,
+            195
+          ],
+          "foot": [
+            160,
+            195
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            76,
+            271,
+            195
+          ],
+          "foot": [
+            160,
+            195
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            82,
+            272,
+            194
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            54,
+            83,
+            272,
+            195
+          ],
+          "foot": [
+            160,
+            195
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            84,
+            272,
+            195
+          ],
+          "foot": [
+            160,
+            195
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            84,
+            272,
+            195
+          ],
+          "foot": [
+            160,
+            195
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            84,
+            272,
+            195
+          ],
+          "foot": [
+            160,
+            195
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.side.ground_attack",
@@ -1140,7 +7680,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            50,
+            77,
+            272,
+            209
+          ],
+          "foot": [
+            160,
+            209
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            71,
+            266,
+            208
+          ],
+          "foot": [
+            160,
+            208
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            50,
+            266,
+            209
+          ],
+          "foot": [
+            160,
+            207
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            34,
+            261,
+            208
+          ],
+          "foot": [
+            160,
+            207
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            63,
+            272,
+            215
+          ],
+          "foot": [
+            160,
+            206
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            63,
+            267,
+            209
+          ],
+          "foot": [
+            160,
+            206
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            72,
+            271,
+            209
+          ],
+          "foot": [
+            160,
+            206
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            82,
+            272,
+            209
+          ],
+          "foot": [
+            160,
+            209
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.side.takeoff",
@@ -1159,7 +7807,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            48,
+            113,
+            273,
+            198
+          ],
+          "foot": [
+            160,
+            198
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            97,
+            274,
+            198
+          ],
+          "foot": [
+            160,
+            197
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            58,
+            273,
+            198
+          ],
+          "foot": [
+            160,
+            198
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            25,
+            277,
+            197
+          ],
+          "foot": [
+            160,
+            191
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            32,
+            277,
+            187
+          ],
+          "foot": [
+            160,
+            170
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            72,
+            274,
+            227
+          ],
+          "foot": [
+            160,
+            202
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            74,
+            274,
+            209
+          ],
+          "foot": [
+            160,
+            154
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            54,
+            277,
+            169
+          ],
+          "foot": [
+            160,
+            160
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.side.breath",
@@ -1178,7 +7934,139 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            48,
+            44,
+            272,
+            199
+          ],
+          "foot": [
+            160,
+            193
+          ],
+          "mouth": [
+            267,
+            148
+          ]
+        },
+        {
+          "visible_bbox": [
+            48,
+            44,
+            272,
+            198
+          ],
+          "foot": [
+            160,
+            193
+          ],
+          "mouth": [
+            267,
+            147
+          ]
+        },
+        {
+          "visible_bbox": [
+            46,
+            44,
+            266,
+            199
+          ],
+          "foot": [
+            160,
+            193
+          ],
+          "mouth": [
+            256,
+            140
+          ]
+        },
+        {
+          "visible_bbox": [
+            45,
+            38,
+            271,
+            202
+          ],
+          "foot": [
+            160,
+            197
+          ],
+          "mouth": [
+            259,
+            137
+          ]
+        },
+        {
+          "visible_bbox": [
+            46,
+            38,
+            272,
+            202
+          ],
+          "foot": [
+            160,
+            197
+          ],
+          "mouth": [
+            258,
+            140
+          ]
+        },
+        {
+          "visible_bbox": [
+            48,
+            46,
+            268,
+            197
+          ],
+          "foot": [
+            160,
+            193
+          ],
+          "mouth": [
+            261,
+            142
+          ]
+        },
+        {
+          "visible_bbox": [
+            47,
+            48,
+            270,
+            198
+          ],
+          "foot": [
+            160,
+            193
+          ],
+          "mouth": [
+            265,
+            149
+          ]
+        },
+        {
+          "visible_bbox": [
+            48,
+            46,
+            272,
+            198
+          ],
+          "foot": [
+            160,
+            192
+          ],
+          "mouth": [
+            267,
+            150
+          ]
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.side.roar",
@@ -1197,7 +8085,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            53,
+            65,
+            270,
+            194
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            58,
+            263,
+            194
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            47,
+            260,
+            199
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            51,
+            38,
+            257,
+            199
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            51,
+            29,
+            251,
+            199
+          ],
+          "foot": [
+            160,
+            188
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            40,
+            257,
+            196
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            49,
+            265,
+            195
+          ],
+          "foot": [
+            160,
+            187
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            54,
+            63,
+            268,
+            193
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.side.death",
@@ -1216,7 +8212,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            50,
+            34,
+            271,
+            204
+          ],
+          "foot": [
+            160,
+            187
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            51,
+            267,
+            208
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            43,
+            80,
+            267,
+            214
+          ],
+          "foot": [
+            160,
+            196
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            36,
+            91,
+            271,
+            221
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            93,
+            277,
+            204
+          ],
+          "foot": [
+            160,
+            184
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            43,
+            102,
+            277,
+            203
+          ],
+          "foot": [
+            160,
+            196
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            42,
+            111,
+            274,
+            199
+          ],
+          "foot": [
+            160,
+            198
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            42,
+            120,
+            271,
+            198
+          ],
+          "foot": [
+            160,
+            198
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.back.flight",
@@ -1235,7 +8339,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            50,
+            17,
+            279,
+            226
+          ],
+          "foot": [
+            160,
+            175
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            38,
+            278,
+            226
+          ],
+          "foot": [
+            160,
+            180
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            36,
+            48,
+            284,
+            232
+          ],
+          "foot": [
+            160,
+            184
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            46,
+            57,
+            272,
+            232
+          ],
+          "foot": [
+            160,
+            190
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            51,
+            280,
+            226
+          ],
+          "foot": [
+            160,
+            199
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            42,
+            46,
+            281,
+            227
+          ],
+          "foot": [
+            160,
+            178
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            40,
+            38,
+            279,
+            227
+          ],
+          "foot": [
+            160,
+            177
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            23,
+            280,
+            227
+          ],
+          "foot": [
+            160,
+            176
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.back.landing",
@@ -1254,7 +8466,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            48,
+            31,
+            281,
+            212
+          ],
+          "foot": [
+            160,
+            163
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            54,
+            26,
+            273,
+            219
+          ],
+          "foot": [
+            160,
+            173
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            55,
+            16,
+            267,
+            230
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            41,
+            277,
+            232
+          ],
+          "foot": [
+            160,
+            190
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            54,
+            42,
+            273,
+            226
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            63,
+            45,
+            261,
+            225
+          ],
+          "foot": [
+            160,
+            187
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            71,
+            49,
+            254,
+            226
+          ],
+          "foot": [
+            160,
+            190
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            77,
+            55,
+            248,
+            223
+          ],
+          "foot": [
+            160,
+            190
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.back.ground_idle",
@@ -1273,7 +8593,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            61,
+            18,
+            260,
+            234
+          ],
+          "foot": [
+            160,
+            221
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            54,
+            18,
+            266,
+            234
+          ],
+          "foot": [
+            160,
+            217
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            52,
+            17,
+            269,
+            234
+          ],
+          "foot": [
+            160,
+            188
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            56,
+            20,
+            261,
+            231
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            60,
+            21,
+            262,
+            232
+          ],
+          "foot": [
+            160,
+            232
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            61,
+            21,
+            260,
+            234
+          ],
+          "foot": [
+            160,
+            220
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            61,
+            20,
+            262,
+            233
+          ],
+          "foot": [
+            160,
+            221
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            60,
+            21,
+            261,
+            233
+          ],
+          "foot": [
+            160,
+            221
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.back.ground_attack",
@@ -1292,7 +8720,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            50,
+            53,
+            276,
+            225
+          ],
+          "foot": [
+            160,
+            190
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            44,
+            272,
+            225
+          ],
+          "foot": [
+            160,
+            176
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            44,
+            30,
+            274,
+            228
+          ],
+          "foot": [
+            160,
+            179
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            37,
+            11,
+            275,
+            229
+          ],
+          "foot": [
+            160,
+            188
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            44,
+            54,
+            279,
+            229
+          ],
+          "foot": [
+            160,
+            189
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            49,
+            279,
+            227
+          ],
+          "foot": [
+            160,
+            187
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            53,
+            277,
+            226
+          ],
+          "foot": [
+            160,
+            187
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            54,
+            275,
+            225
+          ],
+          "foot": [
+            160,
+            188
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.back.takeoff",
@@ -1311,7 +8847,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            105,
+            67,
+            219,
+            236
+          ],
+          "foot": [
+            160,
+            195
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            78,
+            59,
+            243,
+            235
+          ],
+          "foot": [
+            160,
+            194
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            44,
+            267,
+            231
+          ],
+          "foot": [
+            160,
+            191
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            44,
+            30,
+            277,
+            229
+          ],
+          "foot": [
+            160,
+            186
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            45,
+            38,
+            279,
+            219
+          ],
+          "foot": [
+            160,
+            170
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            50,
+            30,
+            273,
+            214
+          ],
+          "foot": [
+            160,
+            159
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            54,
+            19,
+            266,
+            210
+          ],
+          "foot": [
+            160,
+            161
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            43,
+            18,
+            278,
+            204
+          ],
+          "foot": [
+            160,
+            144
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.back.breath",
@@ -1330,7 +8974,139 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            51,
+            40,
+            270,
+            230
+          ],
+          "foot": [
+            160,
+            184
+          ],
+          "mouth": [
+            161,
+            50
+          ]
+        },
+        {
+          "visible_bbox": [
+            51,
+            40,
+            270,
+            230
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": [
+            162,
+            49
+          ]
+        },
+        {
+          "visible_bbox": [
+            51,
+            37,
+            270,
+            230
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": [
+            161,
+            46
+          ]
+        },
+        {
+          "visible_bbox": [
+            49,
+            20,
+            268,
+            230
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": [
+            161,
+            45
+          ]
+        },
+        {
+          "visible_bbox": [
+            51,
+            21,
+            267,
+            230
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": [
+            160,
+            45
+          ]
+        },
+        {
+          "visible_bbox": [
+            51,
+            33,
+            270,
+            230
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": [
+            161,
+            48
+          ]
+        },
+        {
+          "visible_bbox": [
+            52,
+            39,
+            270,
+            230
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": [
+            162,
+            51
+          ]
+        },
+        {
+          "visible_bbox": [
+            49,
+            40,
+            271,
+            230
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": [
+            162,
+            51
+          ]
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.back.roar",
@@ -1349,7 +9125,115 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            49,
+            55,
+            273,
+            213
+          ],
+          "foot": [
+            160,
+            164
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            38,
+            273,
+            213
+          ],
+          "foot": [
+            160,
+            163
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            20,
+            273,
+            213
+          ],
+          "foot": [
+            160,
+            164
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            49,
+            16,
+            272,
+            213
+          ],
+          "foot": [
+            160,
+            165
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            15,
+            274,
+            213
+          ],
+          "foot": [
+            160,
+            163
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            25,
+            273,
+            213
+          ],
+          "foot": [
+            160,
+            164
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            36,
+            274,
+            213
+          ],
+          "foot": [
+            160,
+            164
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            48,
+            46,
+            274,
+            213
+          ],
+          "foot": [
+            160,
+            164
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     },
     {
       "id": "boss.dragon_full.black.back.death",
@@ -1368,7 +9252,116 @@
         256,
         204.8
       ],
-      "owner": "0x71000000"
+      "owner": "0x71000000",
+      "frames": [
+        {
+          "visible_bbox": [
+            46,
+            29,
+            278,
+            225
+          ],
+          "foot": [
+            160,
+            159
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            54,
+            28,
+            267,
+            220
+          ],
+          "foot": [
+            160,
+            169
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            53,
+            38,
+            258,
+            227
+          ],
+          "foot": [
+            160,
+            188
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            68,
+            52,
+            231,
+            221
+          ],
+          "foot": [
+            160,
+            212
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            64,
+            55,
+            243,
+            216
+          ],
+          "foot": [
+            160,
+            207
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            58,
+            72,
+            260,
+            211
+          ],
+          "foot": [
+            160,
+            189
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            94,
+            263,
+            207
+          ],
+          "foot": [
+            160,
+            188
+          ],
+          "mouth": null
+        },
+        {
+          "visible_bbox": [
+            47,
+            103,
+            270,
+            202
+          ],
+          "foot": [
+            160,
+            185
+          ],
+          "mouth": null
+        }
+      ],
+      "ground_world_width": 224,
+      "air_world_width": 256
     }
-  ]
+  ],
+  "mouth_measurement": "9개 실제 브레스 시트 72프레임의 입술/후면 머리 출구 시각 검수, 프레임320×256 기준. 좌우반전은320-x, 발접점은 오른쪽 다리 알파 하단."
 }

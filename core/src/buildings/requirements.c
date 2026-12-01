@@ -82,7 +82,7 @@ static int requirements(const World *w, CoreRankRequirementView *rows) {
     case 3:
         add_group(w, rows, &n, CORE_BLD_MARKET, -1, -1);
         add_group(w, rows, &n, CORE_BLD_MINE, -1, -1);
-        add_group(w, rows, &n, CORE_BLD_RANCH, CORE_BLD_HUNTING_LODGE, CORE_BLD_CLINIC);
+        add_group(w, rows, &n, CORE_BLD_RANCH, CORE_BLD_CLINIC, -1);
         break;
     case 4:
         add_group(w, rows, &n, CORE_BLD_LIBRARY, CORE_BLD_MAGIC_WORKSHOP, -1);
@@ -156,7 +156,7 @@ CORE_API int32_t core_expansion_rank(const CoreWorld *w, CoreExpansionRankView *
     snprintf(out->requirements, sizeof(out->requirements), "%s",
              t == 1   ? u8"우물 · 식량8일분"
              : t == 2 ? u8"저장고 · 경작지 · 망루"
-             : t == 3 ? u8"시장 · 광산 · 축사/수렵기지/의원"
+             : t == 3 ? u8"시장 · 광산 · 축사/의원"
              : t == 4 ? u8"도서관/마법 공방 · 쇠뇌탑/온실/물류창고"
                       : u8"군영 · 포탑/마탑 · 용의 심장");
     return CORE_OK;

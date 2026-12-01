@@ -104,6 +104,8 @@ int main(int argc, char **argv) {
             wildlife_only = 8;
         else if (!strcmp(option, "--stage") && !strcmp(value, "pest_effects"))
             wildlife_only = 11;
+        else if (!strcmp(option, "--stage") && !strcmp(value, "production_update"))
+            wildlife_only = 13;
         else if (!strcmp(option, "--stage") && !strcmp(value, "land_blend"))
             wildlife_only = 12;
         else if (!strcmp(option, "--stage") && !strcmp(value, "pest_uniform"))
@@ -148,6 +150,7 @@ int main(int argc, char **argv) {
                  stage(art_stage_interface, "--manor", settlement) ||
                  stage(art_stage_services, art_input("services"), settlement) ||
                  stage(art_stage_production, art_input("production"), settlement);
+    if(wildlife_only==13){failed=art_production_update(art_input("production_update"),settlement);game_arguments_free(&args);return failed;}
     if(wildlife_only==12){failed=art_land_blend(art_input("settlement"),settlement);game_arguments_free(&args);return failed;}
     if (wildlife_only == 8 || wildlife_only == 9 || wildlife_only == 10 || wildlife_only == 11) {
         failed = art_settlement(art_input("settlement"), settlement, wildlife_only == 8 ? 1 : wildlife_only == 9 ? 2 : wildlife_only == 10 ? 4 : 8);
@@ -165,6 +168,7 @@ int main(int argc, char **argv) {
         return failed;
     }
     if (!failed && !wildlife_only) failed = art_settlement(art_input("settlement"), settlement, 15) || art_land_blend(art_input("settlement"),settlement);
+    if (!failed && !wildlife_only) failed=art_production_update(art_input("production_update"),settlement);
     if (!failed && !wildlife_only) failed = art_boss(art_input("boss"), settlement) || art_curved_shore(art_input("nature"), settlement);
     if (wildlife_only == 5)
         failed = art_work_effects(art_input("work_effects"), settlement);

@@ -41,6 +41,8 @@ typedef struct CoreAnimalView {
     int32_t threat_until_tick, attack_cooldown_milli;
     int32_t attacker_kind, attacker_id, retaliation_until, phantom_slot;
     int32_t last_land_biome;
+    CoreBuildingProductionView production;
+    int32_t production_owner;
 } CoreAnimalView;
 
 enum CoreBiome {
@@ -341,6 +343,9 @@ CORE_API int32_t core_expansion_copy_boats(const CoreWorld *world, CoreBoatView 
 CORE_API int32_t core_expansion_clay_tile(const CoreWorld *world, int32_t x, int32_t y, int32_t *current,
                                           int32_t *initial, int32_t *shore_percent);
 
+CORE_API int32_t core_expansion_building_production(const CoreWorld *world, int32_t building_id, CoreBuildingProductionView *out, int32_t out_size);
+CORE_API int32_t core_expansion_livestock_capacity(int32_t building_type);
+CORE_API int32_t core_expansion_livestock_prediction(const CoreWorld *world, int32_t animal_id, int32_t *resource, int32_t *output_milli, int32_t *feed_milli);
 #ifdef __cplusplus
 }
 #endif

@@ -40,9 +40,9 @@ void test_content_rank_groups(void) {
 }
 
 void test_content_catalog(void) {
-    CHECK_EQ(CORE_ABI_VERSION, 18);
-    CHECK_EQ(CORE_SAVE_VERSION, 17);
-    CHECK_EQ(CORE_BLD_COUNT, 76);
+    CHECK_EQ(CORE_ABI_VERSION, 19);
+    CHECK_EQ(CORE_SAVE_VERSION, 18);
+    CHECK_EQ(CORE_BLD_COUNT, 80);
     CHECK_EQ(CORE_EXP_ANIMALS, 40);
     CHECK_EQ(core_expansion_barter_count(), 85);
     CHECK(!strcmp(core_expansion_building_name(CORE_BLD_STALL), u8"가판대"));

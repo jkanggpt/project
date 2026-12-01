@@ -86,9 +86,9 @@ void test_expansion_fuel_and_recipe(void) {
     w->bank.amount[CORE_RES_WOOD] = 10;
     CHECK_EQ(expansion_fuel(w, 500, 1), 500);
     CHECK_EQ(w->bank.amount[CORE_RES_COAL], 0);
-    CHECK_EQ(w->expansion->fuel_milli, 1500);
+    CHECK_EQ(w->expansion->fuel_milli, 2000);
     CHECK_EQ(w->bank.amount[CORE_RES_LOGS], 10);
-    CHECK_EQ(expansion_fuel(w, 1500, 1), 1500);
+    CHECK_EQ(expansion_fuel(w, 2000, 1), 2000);
     CHECK_EQ(w->expansion->fuel_milli, 0);
     CHECK_EQ(w->bank.amount[CORE_RES_WOOD], 10);
     kiln = complete(w, CORE_BLD_KILN, 90, 100, 0);

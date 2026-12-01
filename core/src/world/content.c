@@ -269,13 +269,19 @@ int expansion_bank_add(World *w, int resource, int amount, int category) {
     w->ledger.today[resource][category] += w->bank.amount[resource] - old;
     if (amount > 0 && (resource == CORE_RES_FOOD || resource == CORE_RES_STONE))
         achievement_resource_changed(w, resource);
+    if (w->expansion->production_owner) {
+        Building *b=w->expansion->production_owner;
+        int day=w->expansion->production_day_override?w->expansion->production_day_override:exp_day(w);
+        if(!b->production.day_serial)expansion_record_roll(&b->production,exp_day(w));
+        expansion_record_add(&b->production,day,resource,(int)(after-before));
+    }
     return (int)(after - before);
 }
 int expansion_fuel(World *w, int requested, int consume) {
     static const int order[3] = {CORE_RES_COAL, CORE_RES_LOGS, CORE_RES_WOOD};
     int available = w->expansion->fuel_milli, i, need = requested;
     for (i = 0; i < 3; i++) {
-        int64_t add = (int64_t)w->bank.amount[order[i]] * (i == 0 ? 2000 : 1000);
+        int64_t add = (int64_t)w->bank.amount[order[i]] * (i == 0 ? EXPANSION_COAL_FUEL_MILLI : 1000);
         available = add > INT32_MAX - available ? INT32_MAX : available + (int)add;
     }
     if (!consume)
@@ -285,16 +291,22 @@ int expansion_fuel(World *w, int requested, int consume) {
     {
         int target = need, credit = w->expansion->fuel_milli;
         for (i = 0; i < 3 && credit < target; i++) {
-            int unit = i == 0 ? 2000 : 1000, take = (target - credit + unit - 1) / unit;
+            int unit = i == 0 ? EXPANSION_COAL_FUEL_MILLI : 1000, take = (target - credit + unit - 1) / unit;
             if (take > w->bank.amount[order[i]])
                 take = w->bank.amount[order[i]];
-            (void)eco_change(&w->bank, &w->ledger, order[i], -take, CORE_LEDGER_HEATING);
+            (void)expansion_bank_add(w, order[i], -take*1000, CORE_LEDGER_HEATING);
             if (order[i] == CORE_RES_LOGS &&
                 w->expansion->magic_logs_milli > expansion_bank_have(w, CORE_RES_LOGS))
                 w->expansion->magic_logs_milli = expansion_bank_have(w, CORE_RES_LOGS);
             credit += take * unit;
         }
         w->expansion->fuel_milli = credit - target;
+        Building *b=w->expansion->production_owner;
+        if(b) {
+            int day=w->expansion->production_day_override?w->expansion->production_day_override:exp_day(w);
+            int32_t *total=day==b->production.previous_day?&b->production.fuel_yesterday:&b->production.fuel_today;
+            *total=*total>INT32_MAX-target?INT32_MAX:*total+target;
+        }
     }
     return need;
 }
@@ -352,6 +364,7 @@ void expansion_tick(World *w) {
     expansion_merchant_tick(w);
     expansion_boats_tick(w);
     pests_tick(w);
+    expansion_production_roll(w);
     expansion_people_tick(w);
     if (minute % 60 == 0)
         for (int index = 0; index < w->building_count; index++)

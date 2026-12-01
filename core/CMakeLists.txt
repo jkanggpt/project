@@ -49,6 +49,7 @@ set(CASTLE_CORE_SOURCES
   src/common/debug_town.c
   src/buildings/storage_network.c
   src/economy/production.c
+  src/economy/production_records.c
   src/buildings/progression.c
   src/economy/prices.c
   src/ecology/livestock.c

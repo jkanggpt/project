@@ -95,7 +95,7 @@ static void logging(World *w, Building *b, int factor) {
             int take = share + (k < remainder);
             if (take > t->tree_logs_milli)
                 take = t->tree_logs_milli;
-            take = expansion_bank_add(w, CORE_RES_LOGS, take, CORE_LEDGER_PRODUCTION);
+            take = expansion_bank_add_from_building(w, b, CORE_RES_LOGS, take, CORE_LEDGER_PRODUCTION);
             budget -= take;
             t->tree_logs_milli -= take;
             t->tree_used_milli += take;
@@ -109,7 +109,7 @@ static void logging(World *w, Building *b, int factor) {
                 t->tree_age = 0;
                 w->grid.terrain[candidates[n]] = CORE_TERRAIN_GRASS;
                 if (rng_range(&w->rng, 0, 99) < (int[]){60, 30, 75, 75}[kind - 1])
-                    (void)expansion_bank_add(w, kind == 4 ? CORE_RES_HERBS : CORE_RES_FOOD,
+                    (void)expansion_bank_add_from_building(w, b, kind == 4 ? CORE_RES_HERBS : CORE_RES_FOOD,
                                              kind == 3 ? 4000 : 2000, CORE_LEDGER_PRODUCTION);
             }
         }
@@ -136,47 +136,42 @@ static int mine_accept(int type, int res) {
                : ore_value(res) > 0;
 }
 static void mining(World *w, Building *b, int factor) {
-    int radius = expansion_spec(b->type)->radius;
-    int budget = (int)((int64_t)(b->type == CORE_BLD_QUARRY ? 8000
-                                 : b->type == CORE_BLD_MINE ? 24000
-                                                            : 50000) *
-                       factor / 1000);
-    if (b->type != CORE_BLD_QUARRY && expansion_event_active(w, CORE_NATURE_MINE_COLLAPSE))
-        budget = budget * 60 / 100;
-    int64_t weight = 0;
-    for (int y = b->y - radius; y < b->y + b->h + radius; y++)
-        for (int x = b->x - radius; x < b->x + b->w + radius; x++) {
-            if (!grid_in_bounds(&w->grid, x, y) || expansion_center_distance(b, x, y) > radius)
-                continue;
-            CoreExpansionTileView *t = &w->expansion->tiles[grid_index(&w->grid, x, y)];
-            weight += t->stone_milli;
-            if (mine_accept(b->type, t->ore_kind))
-                weight += (int64_t)t->ore_milli * ore_value(t->ore_kind);
+    /* 일일 정산표는 재호출·자정 저장/불러오기에도 광상을 두 번 차감하지 않습니다. */
+    int day=exp_day(w);
+    if((b->type==CORE_BLD_MANA_MINE || b->type==CORE_BLD_ULTRADEEP_MINE) && b->production.settled_day>=day)return;
+    b->production.settled_day=day;
+    int radius=expansion_spec(b->type)->radius;
+    int deep=b->type==CORE_BLD_MANA_MINE;
+    int budget=(int)((int64_t)(b->type==CORE_BLD_QUARRY?8000:b->type==CORE_BLD_MINE?24000:b->type==CORE_BLD_ULTRADEEP_MINE?72000:50000)*factor/1000);
+    if(b->type!=CORE_BLD_QUARRY && expansion_event_active(w,CORE_NATURE_MINE_COLLAPSE))budget=budget*60/100;
+    int remaining=budget,gold_remaining=exp_clamp(factor,0,1000),gold_limited=0;
+    for(int pass=0;pass<(deep?2:1);pass++) {
+        int64_t weight=0;int allocation=remaining;
+        for(int y=b->y-radius;y<b->y+b->h+radius;y++)for(int x=b->x-radius;x<b->x+b->w+radius;x++) {
+            if(!grid_in_bounds(&w->grid,x,y) || expansion_center_distance(b,x,y)>radius)continue;
+            CoreExpansionTileView *t=&w->expansion->tiles[grid_index(&w->grid,x,y)];
+            weight+=t->stone_milli;
+            if(mine_accept(b->type,t->ore_kind) && !(pass && t->ore_kind==CORE_RES_GOLD_ORE))
+                weight+=(int64_t)t->ore_milli*ore_value(t->ore_kind)*(deep && !pass && t->ore_kind==CORE_RES_GOLD_ORE?4:1);
         }
-    int remaining = budget;
-    if (!weight)
-        return;
-    for (int y = b->y - radius; y < b->y + b->h + radius; y++)
-        for (int x = b->x - radius; x < b->x + b->w + radius; x++) {
-            if (!grid_in_bounds(&w->grid, x, y) || expansion_center_distance(b, x, y) > radius)
-                continue;
-            CoreExpansionTileView *t = &w->expansion->tiles[grid_index(&w->grid, x, y)];
-            for (int layer = 0; layer < 2; layer++) {
-                int res = layer ? t->ore_kind : CORE_RES_STONE;
-                int *stock = layer ? &t->ore_milli : &t->stone_milli;
-                int value = ore_value(res);
-                if (!value || !mine_accept(b->type, res) || *stock <= 0)
-                    continue;
-                int take = (int)((int64_t)budget * (*stock) / weight);
-                if (take > *stock)
-                    take = *stock;
-                if (take > remaining / value)
-                    take = remaining / value;
-                take = expansion_bank_add(w, res, take, CORE_LEDGER_PRODUCTION);
-                *stock -= take;
-                remaining -= take * value;
+        if(!weight || (pass && !gold_limited))break;
+        for(int y=b->y-radius;y<b->y+b->h+radius;y++)for(int x=b->x-radius;x<b->x+b->w+radius;x++) {
+            if(!grid_in_bounds(&w->grid,x,y) || expansion_center_distance(b,x,y)>radius)continue;
+            CoreExpansionTileView *t=&w->expansion->tiles[grid_index(&w->grid,x,y)];
+            for(int layer=0;layer<2;layer++) {
+                int res=layer?t->ore_kind:CORE_RES_STONE,*stock=layer?&t->ore_milli:&t->stone_milli,value=ore_value(res);
+                if(!value || !mine_accept(b->type,res) || *stock<=0 || (pass && res==CORE_RES_GOLD_ORE))continue;
+                int priority=deep && !pass && res==CORE_RES_GOLD_ORE?4:1;
+                int take=(int)((int64_t)allocation*(*stock)*priority/weight);
+                if(take>*stock)take=*stock;
+                if(take>remaining/value)take=remaining/value;
+                if(deep && res==CORE_RES_GOLD_ORE && take>gold_remaining){take=gold_remaining;gold_limited=1;}
+                take=expansion_bank_add_from_building(w,b,res,take,CORE_LEDGER_PRODUCTION);
+                *stock-=take;remaining-=take*value;
+                if(deep && res==CORE_RES_GOLD_ORE)gold_remaining-=take;
             }
         }
+    }
 }
 
 static int fish_request(const World *w, const Building *b, int *water) {
@@ -219,7 +214,7 @@ static void fishing(World *w) {
         cap = cap * (w->expansion->water_cold[water - 1] ? 90 : 110) / 100;
         if (total > cap)
             request = (int)((int64_t)(prefix + request) * cap / total - (int64_t)prefix * cap / total);
-        (void)expansion_bank_add(w, CORE_RES_FOOD, request, CORE_LEDGER_PRODUCTION);
+        (void)expansion_bank_add_from_building(w, b, CORE_RES_FOOD, request, CORE_LEDGER_PRODUCTION);
     }
 }
 int expansion_recipe_plan(const World *w, const Building *b, int factor, int attendance, int constrained,
@@ -292,16 +287,16 @@ static void recipe(World *w, Building *b, int factor) {
                 b->processing_milli[CORE_RES_MANA] += magic;
                 while (b->processing_milli[CORE_RES_MANA] >= 10000) {
                     b->processing_milli[CORE_RES_MANA] -= 10000;
-                    (void)expansion_bank_add(w, CORE_RES_MANA, 1000, CORE_LEDGER_PRODUCTION);
+                    (void)expansion_bank_add_from_building(w, b, CORE_RES_MANA, 1000, CORE_LEDGER_PRODUCTION);
                 }
             }
-            (void)expansion_bank_add(w, r, -amount, CORE_LEDGER_PRODUCTION);
+            (void)expansion_bank_add_from_building(w, b, r, -amount, CORE_LEDGER_PRODUCTION);
         }
     if (fuel)
         (void)expansion_fuel(w, fuel * ratio / 1000, 1);
     for (r = 0; r < CORE_RES_COUNT; r++)
         if (out[r])
-            (void)expansion_bank_add(w, r, out[r] * ratio / 1000, CORE_LEDGER_PRODUCTION);
+            (void)expansion_bank_add_from_building(w, b, r, out[r] * ratio / 1000, CORE_LEDGER_PRODUCTION);
     if (s->research && w->research.active >= 0) {
         int research_factor = factor;
         if (b->type == CORE_BLD_LIBRARY || b->type == CORE_BLD_ACADEMY)
@@ -362,12 +357,12 @@ void expansion_collect_harvest(World *w) {
         Building *b = w->buildings[i];
         if (b->pending_harvest_milli)
             b->pending_harvest_milli -=
-                expansion_bank_add(w, CORE_RES_FOOD, b->pending_harvest_milli, CORE_LEDGER_PRODUCTION);
+                expansion_bank_add_from_building(w, b, CORE_RES_FOOD, b->pending_harvest_milli, CORE_LEDGER_PRODUCTION);
         int64_t deferred = expansion_harvest_deferred(b);
         int request = deferred > INT32_MAX ? INT32_MAX : (int)deferred;
         if (request > 0)
             expansion_harvest_defer(b,
-                                    -expansion_bank_add(w, CORE_RES_FOOD, request, CORE_LEDGER_PRODUCTION));
+                                    -expansion_bank_add_from_building(w, b, CORE_RES_FOOD, request, CORE_LEDGER_PRODUCTION));
     }
 }
 
@@ -387,6 +382,7 @@ void expansion_daily(World *w) {
     int id, i;
     expansion_collect_harvest(w);
     /* 사료는 당일 생산 전에 차감해 같은 날의 축산물로 사료를 복제하지 않습니다. */
+    w->expansion->production_day_override=exp_day(w)-1;
     expansion_animal_daily(w);
     for (id = 1; id < w->next_building_id; id++) {
         Building *b = entity_find_building(w, id);
@@ -395,13 +391,14 @@ void expansion_daily(World *w) {
         if (!b || b->state != CORE_BSTATE_ACTIVE)
             continue;
         s = expansion_spec(b->type);
+        w->expansion->production_owner=b;
         b->blocked_reason = 0;
         b->operating = b->daily_work_milli > 0 || expansion_qualified(w, b);
         if (expansion_is_medical(b->type) && !b->operating)
             b->blocked_reason = CORE_DENY_REQUIREMENTS;
         if (s->upkeep && !(expansion_is_medical(b->type) && !b->operating)) {
             if (w->bank.amount[CORE_RES_GOLD] >= s->upkeep)
-                (void)expansion_bank_add(w, CORE_RES_GOLD, -s->upkeep * 1000, CORE_LEDGER_WAGES);
+                (void)expansion_bank_add_from_building(w, b, CORE_RES_GOLD, -s->upkeep * 1000, CORE_LEDGER_WAGES);
             else {
                 b->blocked_reason = CORE_DENY_NO_GOLD;
                 b->operating = 0;
@@ -435,15 +432,24 @@ void expansion_daily(World *w) {
                     int food = biome == CORE_BIOME_SWAMP ? 35 : biome == CORE_BIOME_WETLAND ? 45 : 55;
                     int res = rng_range(&w->rng, 0, 99) < food ? CORE_RES_FOOD : CORE_RES_HERBS;
                     b->hunts_milli -= 1000;
-                    (void)expansion_bank_add(w, res, 1000, CORE_LEDGER_PRODUCTION);
+                    (void)expansion_bank_add_from_building(w, b, res, 1000, CORE_LEDGER_PRODUCTION);
                 }
+            } else if (b->type == CORE_BLD_HERB_GARDEN) {
+                static const int biome[10]={1000,1150,850,650,1200,600,450,0,1050,900};
+                static const int season[4]={1000,1050,950,850};
+                int p=grid_index(&w->grid,b->x+b->w/2,b->y+b->h/2);
+                int m=w->expansion->tiles[p].biome;
+                int amount=(int)((int64_t)8000*factor*biome[exp_clamp(m,0,9)]*season[exp_season(w)]/1000000000LL);
+                (void)expansion_bank_add_from_building(w,b,CORE_RES_HERBS,amount,CORE_LEDGER_PRODUCTION);
             } else if (s->field == 5) {
                 /* 수렵 보상은 실제 화살 명중·처치에서만 발생합니다. */
             } else if (b->type != CORE_BLD_FISHING_SPOT && b->type != CORE_BLD_PORT && !s->annual_yield)
                 recipe(w, b, factor);
         }
     }
+    w->expansion->production_owner=NULL;
     fishing(w);
+    w->expansion->production_day_override=0;
     expansion_forecast_daily(w);
     for (i = 0; i < w->building_count; i++) {
         w->buildings[i]->research_work_milli = 0;

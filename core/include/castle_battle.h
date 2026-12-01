@@ -39,7 +39,13 @@ typedef struct CoreDragonRaidView {
     int32_t ground_action_remaining_milli, ground_action, ground_impact_serial, hover_elapsed_milli;
     int32_t movement_credit_lo, movement_credit_hi, ground_next_x, ground_next_y;
     int32_t preparation_notified, landing_started_milli;
+    int32_t raid_balance_revision, return_x_milli, return_y_milli, medal_disqualified;
 } CoreDragonRaidView;
+typedef struct CoreDragonAttackGeometry {
+    int32_t start_x_milli, start_y_milli, end_x_milli, end_y_milli;
+    int32_t half_width_milli, fireball_radius_milli, keep_x_milli, keep_y_milli, hover_radius_milli;
+} CoreDragonAttackGeometry;
+CORE_API int32_t core_dragon_attack_geometry(const CoreWorld *world, CoreDragonAttackGeometry *out, int32_t out_size);
 typedef struct CoreWyvernView {
     int32_t id, alive, hp, max_hp, x_milli, y_milli, facing, walk_milli;
     int32_t target_kind, target_id, next_x, next_y, route_revision, route_remaining_milli;

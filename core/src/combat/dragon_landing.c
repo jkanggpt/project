@@ -6,6 +6,18 @@
 static int remain(int v,int dt){return v>dt?v-dt:0;}
 static double dist(int x,int y,int xx,int yy){return hypot((double)x-xx,(double)y-yy);}
 static int damage(const World *w,int base){return (base*(int[]){85,100,125}[w->difficulty]+50)/100;}
+static void keep_center(const World *w,int *x,int *y) {
+    const Building *k=world_keep(w);int modern=w->battle.saved.dragon.raid_balance_revision>=2;
+    *x=modern && k?k->x*1000+k->w*500:w->keep_x*1000+500;
+    *y=modern && k?k->y*1000+k->h*500:w->keep_y*1000+500;
+}
+static void return_target(World *w) {
+    CoreDragonRaidView *d=&w->battle.saved.dragon;int x,y;keep_center(w,&x,&y);
+    double dx=(double)d->x_milli-x,dy=(double)d->y_milli-y,len=hypot(dx,dy);
+    if(len<1){dx=1;dy=0;len=1;}
+    d->landing_from_x_milli=d->x_milli;d->landing_from_y_milli=d->y_milli;
+    d->return_x_milli=x+(int)lround(dx*8999/len);d->return_y_milli=y+(int)lround(dy*8999/len);
+}
 static int air_type(int t){return t==CORE_BLD_KEEP || core_building_can_hit_air(t);}
 CORE_API int32_t core_battle_dragon_targetable(const CoreWorld *w,int32_t kind,int32_t id) {
     if(!w)return CORE_ERR_NULL_ARG;
@@ -44,9 +56,14 @@ static int landing_target(World *w,int *tx,int *ty) {
     static const int vx[16]={0,383,707,924,1000,924,707,383,0,-383,-707,-924,-1000,-924,-707,-383};
     static const int vy[16]={-1000,-924,-707,-383,0,383,707,924,1000,924,707,383,0,-383,-707,-924};
     int best=INT32_MAX,bx=0,by=0;
-    for(int radius=4;radius<=9;radius++)for(int i=0;i<16;i++) {
+    int outer=w->battle.saved.dragon.raid_balance_revision>=2?18:9;
+    for(int radius=4;radius<=outer;radius++)for(int i=0;i<16;i++) {
         int x=w->keep_x+(vx[i]*radius)/1000-1,y=w->keep_y+(vy[i]*radius)/1000-1;
         if(!ground_free(w,x,y))continue;
+        if(w->battle.saved.dragon.raid_balance_revision>=2) {
+            const Building *k=world_keep(w);
+            if(k && x<k->x+k->w+2 && x+2>k->x-2 && y<k->y+k->h+2 && y+2>k->y-2)continue;
+        }
         int near=99;
         /* 빈 발판과 방어 시설로의 접근 가능성을 따로 검사합니다. */
         ground_flood(w,x,y,16);
@@ -59,7 +76,12 @@ static int landing_target(World *w,int *tx,int *ty) {
                     int dd=exp_dist(x,y,xx,yy);if(dd<near)near=dd;
                 }
         }
-        int score=(near<99?0:100000)+near*100+radius*16+i;
+        int overlap=0;
+        if(w->battle.saved.dragon.raid_balance_revision>=2)for(int n=0;n<w->building_count;n++) {
+            const Building *a=w->buildings[n];
+            if(a->state!=CORE_BSTATE_RUINED && x+8>a->x && x-6<a->x+a->w && y+3>a->y && y-7<a->y+a->h)overlap++;
+        }
+        int score=overlap*200000+(near<99?0:100000)+near*100+radius*16+i;
         if(score<best){best=score;bx=x;by=y;}
     }
     if(best==INT32_MAX)return 0;
@@ -100,17 +122,17 @@ static void ground_select(World *w) {
     d->ground_action_remaining_milli=10000;d->landing_action_serial++;
 }
 static void ground_hit(World *w) {
-    CoreDragonRaidView *d=&w->battle.saved.dragon;int p=d->phase-1,a=d->ground_action;
+    CoreDragonRaidView *d=&w->battle.saved.dragon;int p=d->phase-1,a=d->ground_action,modern=d->raid_balance_revision>=2;
     d->ground_impact_serial++;d->animation_progress_milli=500;
     if(a==0) {
         int ids[3],count=0;
         for(int i=0;i<w->villager_count && count<3;i++) {
             Villager *v=w->villagers[i];if(v->workplace && expansion_military(v->workplace->type) && !v->inside_building && !v->incoming && v->health>0 && dist(d->x_milli,d->y_milli,v->current_x_milli,v->current_y_milli)<=2500)ids[count++]=v->id;
         }
-        for(int i=0;i<count;i++)battle_damage_person(w,ids[i],damage(w,(int[]){18,24,30}[p]),CORE_DRAGON_ENTITY_ID);
+        for(int i=0;i<count;i++)battle_damage_person(w,ids[i],damage(w,modern?(int[]){30,40,50}[p]:(int[]){18,24,30}[p]),CORE_DRAGON_ENTITY_ID);
     } else {
         Building *b=entity_find_building(w,d->ground_target_id);
-        if(b && building_distance(d,b)<=(a==1?3500:2500))battle_damage_building(w,b->id,damage(w,a==1?(int[]){55,70,90}[p]:(int[]){75,95,120}[p]),CORE_DRAGON_ENTITY_ID);
+        if(b && building_distance(d,b)<=(a==1?3500:2500))battle_damage_building(w,b->id,damage(w,a==1?(modern?(int[]){95,120,155}[p]:(int[]){55,70,90}[p]):(modern?(int[]){130,165,210}[p]:(int[]){75,95,120}[p])),CORE_DRAGON_ENTITY_ID);
     }
     d->ground_attack_cooldowns[a]=(a==0?(int[]){30,28,25}[p]:a==1?(int[]){40,38,35}[p]:(int[]){45,40,35}[p])*1000;
 }
@@ -171,13 +193,18 @@ static void flight(World *w,int dt) {
     uint64_t carry=((uint64_t)(uint32_t)d->movement_credit_hi<<32)|(uint32_t)d->movement_credit_lo;
     carry+=(uint64_t)numerator;int move=(int)(carry/400000000);carry%=400000000;
     d->movement_credit_lo=(int32_t)(uint32_t)carry;d->movement_credit_hi=(int32_t)(carry>>32);
-    int tx=w->keep_x*1000+500,ty=w->keep_y*1000+500;double length=dist(d->x_milli,d->y_milli,tx,ty);
-    if(length-move<=3500) {
-        move=length>3500?(int)(length-3500):0;d->arrived=1;
+    int tx,ty;keep_center(w,&tx,&ty);double length=dist(d->x_milli,d->y_milli,tx,ty);
+    int radius=d->raid_balance_revision>=2?9000:3500;
+    if(length-move<=radius) {
+        move=length>radius?(int)(length-radius):0;d->arrived=1;
         d->next_landing_milli=(int[]){90000,130000,180000}[d->phase-1];
         int *c=w->battle.saved.dragon_cooldowns;c[0]=30000;c[1]=120000;c[2]=230000;c[3]=220000;
     }
     if(length>0){d->x_milli+=(int)lround((tx-d->x_milli)*move/length);d->y_milli+=(int)lround((ty-d->y_milli)*move/length);}
+    if(d->arrived && d->raid_balance_revision>=2) {
+        double dx=(double)d->x_milli-tx,dy=(double)d->y_milli-ty,n=hypot(dx,dy);
+        if(n>0){d->x_milli=tx+(int)lround(dx*8999/n);d->y_milli=ty+(int)lround(dy*8999/n);}
+    }
     battle_dragon_observe(w);
 }
 void battle_dragon_motion(CoreWorld *w,int dt) {
@@ -195,6 +222,10 @@ void battle_dragon_motion(CoreWorld *w,int dt) {
             d->x_milli=d->landing_from_x_milli+(int)((int64_t)(d->landing_x_milli-d->landing_from_x_milli)*t/20000);
             d->y_milli=d->landing_from_y_milli+(int)((int64_t)(d->landing_y_milli-d->landing_from_y_milli)*t/20000);
         }
+        if(d->air_state==CORE_DRAGON_ASCENDING && d->raid_balance_revision>=2) {
+            d->x_milli=d->landing_from_x_milli+(int)((int64_t)(d->return_x_milli-d->landing_from_x_milli)*t/20000);
+            d->y_milli=d->landing_from_y_milli+(int)((int64_t)(d->return_y_milli-d->landing_from_y_milli)*t/20000);
+        }
         if(t>=20000) {
             d->landing_elapsed_milli=0;
             if(d->air_state==CORE_DRAGON_DESCENDING) {d->air_state=CORE_DRAGON_GROUNDED;d->landing_until_milli=(int[]){80000,60000,40000}[d->phase-1];d->ground_next_x=d->x_milli/1000-1;d->ground_next_y=d->y_milli/1000-1;}
@@ -211,6 +242,7 @@ void battle_dragon_motion(CoreWorld *w,int dt) {
         } else {ground_select(w);ground_move(w,dt);}
         if(d->landing_elapsed_milli>=d->landing_until_milli) {
             d->air_state=CORE_DRAGON_ASCENDING;d->landing_elapsed_milli=0;d->landing_until_milli=20000;d->ground_action_remaining_milli=0;
+            if(d->raid_balance_revision>=2)return_target(w);
             expansion_notice(w,181,0,0,u8"드래곤 이륙 · 일반 군사 공격 불가");
         }
         return;
