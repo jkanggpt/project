@@ -359,6 +359,7 @@ static int write_world(FILE *file, const World *world) {
     write_progress(file, world);
     (void)expansion_save(file, world);
     battle_save(file, world);
+    pests_save(file, world);
     fputs("[end]\n", file);
     return ferror(file) ? CORE_ERR_FILE_IO : CORE_OK;
 }
@@ -426,6 +427,17 @@ int save_write(const World *world, const char *path) {
 /* 읽기                                                                    */
 /* ====================================================================== */
 
+int save_migrate_v16(const World *world, const char *path) {
+    char *backup = path_with_suffix(path, ".v16.bak");
+    if (!backup) return CORE_ERR_OUT_OF_MEMORY;
+    int rc = CORE_OK;
+    if (!platform_file_exists(backup) && platform_copy_file(path, backup) != 0)
+        rc = CORE_ERR_FILE_IO;
+    if (rc == CORE_OK) rc = save_write(world, path);
+    mem_free(backup);
+    return rc;
+}
+
 /* 길이를 모르는 줄을 읽기 위해 버퍼를 realloc 으로 키워 가며 씁니다 */
 typedef struct LineReader {
     FILE *file;
@@ -489,7 +501,7 @@ typedef struct LoadState {
     World *world;
     int32_t section;        /* 지금 섹션 (SECTIONS 의 번호), -1 = 아직 없음 */
     uint32_t sections_seen; /* 섹션별 비트 */
-    uint32_t keys_seen[16]; /* 섹션마다 읽은 키 비트 */
+    uint32_t keys_seen[17]; /* 섹션마다 읽은 키 비트 */
     int32_t rows_read;
     int32_t road_rows_read;
     int32_t cost_revision;
@@ -1128,6 +1140,12 @@ static int parse_battle(LoadState *state, const char *key, char *value) {
     return battle_load(state->world, key, value);
 }
 
+static int parse_pests(LoadState *state, const char *key, char *value) {
+    if (!strcmp(key, "schema") && !mark_key(state, 0)) return CORE_ERR_FORMAT;
+    if (!strcmp(key, "chunk") && !mark_key(state, 1) && state->world->pests.loaded_words < 0) return CORE_ERR_FORMAT;
+    return pests_load(state->world, key, value);
+}
+
 /* 섹션 이름 → 해석 함수 표 */
 static const SectionDef SECTIONS[] = {
     {"meta", parse_meta, 0x1FFu, 0},            /* 필수 키 9개 */
@@ -1146,6 +1164,7 @@ static const SectionDef SECTIONS[] = {
     {"progress", parse_progress, 0x1FFu, 0}, /* 안내 게임·업적 기록도 필수입니다. */
     {"expansion", parse_expansion, 0u, (1u << 6) | (1u << 7)},
     {"battle", parse_battle, 1u, (1u << 14)},
+    {"pests", parse_pests, 3u, (1u << 15)},
 };
 #define SECTION_COUNT ((int32_t)(sizeof(SECTIONS) / sizeof(SECTIONS[0])))
 
@@ -1186,6 +1205,7 @@ static int relink(LoadState *state) {
 static int finish_sections(LoadState *state) {
     int32_t i;
     for (i = 0; i < SECTION_COUNT; i++) {
+        if (i == 16 && state->world->load_version == 16) continue;
         if (i == 14 && !state->world->expansion)
             continue;
         if (!(state->sections_seen & (1u << i))) {
@@ -1243,7 +1263,7 @@ static int check_header(const char *line) {
     if (!parse_i32(line + magic_length + 1, 0, INT32_MAX, &version)) {
         return CORE_ERR_FORMAT;
     }
-    return version == SAVE_VERSION ? CORE_OK : CORE_ERR_VERSION;
+    return version == SAVE_VERSION || version == 16 ? CORE_OK : CORE_ERR_VERSION;
 }
 
 int32_t save_peek_version(const char *path) {
@@ -1277,6 +1297,7 @@ static int read_world(LineReader *reader, LoadState *state) {
     if (rc != CORE_OK) {
         return rc;
     }
+    (void)parse_i32(reader->buffer + strlen(SAVE_MAGIC) + 1, 0, INT32_MAX, &state->world->load_version);
     if (!verify_checksum(reader->file))
         return CORE_ERR_FORMAT;
     int checksum_seen = 0;

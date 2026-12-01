@@ -324,7 +324,7 @@ void expansion_capacity(World *w) {
 void expansion_tick(World *w) {
     ExpansionState *e = w->expansion;
     test_tools_maintain(w);
-    battle_tick(w);
+
     int i, minute = exp_minute(w);
     if (!w->threat.raid.id && w->battle.saved.dragon.state != CORE_DRAGON_ACTIVE)
         e->alarm = 0;
@@ -351,6 +351,7 @@ void expansion_tick(World *w) {
         expansion_promotion_tick(w);
     expansion_merchant_tick(w);
     expansion_boats_tick(w);
+    pests_tick(w);
     expansion_people_tick(w);
     if (minute % 60 == 0)
         for (int index = 0; index < w->building_count; index++)
@@ -360,6 +361,7 @@ void expansion_tick(World *w) {
         for (int region = 0; region < e->region_count; region++)
             e->region_hunt_days[region][exp_day(w) % 12] = 0;
         eco_roll_ledger(&w->ledger);
+        pests_daily(w);
         nature_daily(w);
         expansion_growth(w);
         expansion_daily(w);
@@ -374,6 +376,7 @@ void expansion_tick(World *w) {
         expansion_produce(w);
     expansion_collect_harvest(w);
     expansion_visibility(w);
+    battle_tick(w);
     achievement_refresh(w);
     expansion_raids_tick(w);
     battle_rank_ready(w);

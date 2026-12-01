@@ -22,8 +22,9 @@ void main(){
     vec2 world=s.destination.xy+uv*s.destination.zw;
     if((s.tags.z&8u)!=0u){
         float c=cos(s.shape.z),sn=sin(s.shape.z);
-        vec2 offset=(uv-vec2(.5,1))*s.destination.zw;
-        world=s.destination.xy+vec2(s.destination.z*.5,s.destination.w)+mat2(c,sn,-sn,c)*offset;
+        vec2 pivot=(s.tags.z&128u)!=0u?vec2(.5):vec2(.5,1);
+        vec2 offset=(uv-pivot)*s.destination.zw;
+        world=s.destination.xy+pivot*s.destination.zw+mat2(c,sn,-sn,c)*offset;
     }
     bendSlope=0.0;
     if((s.tags.y==2u&&uFoliage!=0)||s.tags.y==8u){

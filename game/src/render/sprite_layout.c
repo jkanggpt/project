@@ -20,6 +20,7 @@ int game_work_effect_kind(int type) {
     case CORE_BLD_IRRIGATED_FARM:
         return 4;
     case CORE_BLD_LUMBER:
+    case CORE_BLD_LOGGING_BASE:
     case CORE_BLD_LOGGING_SITE:
         return 5;
     case CORE_BLD_FORESTRY:
@@ -168,6 +169,11 @@ int game_walk_facing(float dx, float dy, int previous) {
     if (fabsf(dx) >= fabsf(dy))
         return dx > 0 ? FACE_RIGHT : FACE_LEFT;
     return dy > 0 ? FACE_DOWN : FACE_UP;
+}
+int game_rotor_frame(double seconds, int type, int running) {
+    if (!running || !isfinite(seconds) || seconds < 0) return 0;
+    double cycle = type == CORE_BLD_WINDMILL ? 2.4 : 3.6;
+    return (int)fmod(floor(seconds * 3.0 / cycle), 3.0);
 }
 int game_walk_frame(float distance, int moving) {
     if (!moving || !isfinite(distance) || distance < 0)

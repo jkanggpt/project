@@ -15,6 +15,9 @@ int32_t vil_walk_speed(const World *world, const Villager *villager) {
     }
     if (world->expansion && villager->slow_until_tick > world->clock.tick)
         speed = speed * 80 / 100;
+    if (villager->workplace && villager->workplace->type == CORE_BLD_PEST_CONTROL &&
+        core_expansion_outfit(world, villager->id) == 5 && !world->expansion->alarm)
+        speed = speed * 120 / 100;
     return speed * nature_walk_percent(world) / 100; /* 눈·폭풍 */
 }
 

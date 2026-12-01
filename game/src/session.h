@@ -5,6 +5,7 @@
 #include <castle_core.h>
 #include <castle_expansion.h>
 #include <castle_battle.h>
+#include <castle_pests.h>
 
 #define GAME_MAX_ENEMIES 64
 #define GAME_MAX_PROJECTILES 512
@@ -89,6 +90,10 @@ typedef struct GameSession {
     GamePathfinder finder;
     CoreRaidView raid;
     CoreDragonRaidView dragon;
+    CorePestView pests[CORE_MAX_PESTS];
+    GameAnimalActor pest_actors[CORE_MAX_PESTS];
+    CorePestSummaryView pest_summary;
+    int pest_count;
     CoreWyvernView wyverns[CORE_MAX_WYVERNS];
     CoreBattleShotView battle_shots[CORE_BATTLE_SHOTS];
     int wyvern_count, battle_shot_count;

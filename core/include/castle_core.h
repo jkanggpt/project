@@ -35,9 +35,9 @@ extern "C" {
 #endif
 
 /* 외부 호출자가 확인하는 API 계약 번호입니다. */
-#define CORE_ABI_VERSION 17
+#define CORE_ABI_VERSION 18
 /* 지금 세이브 파일 형식의 버전 (첫 줄 "MAGICCASTLE_SAVE <버전>") */
-#define CORE_SAVE_VERSION 16
+#define CORE_SAVE_VERSION 17
 #define CORE_ACHIEVEMENT_COUNT 100
 
 /* 성채·주민 이름 버퍼 크기 (UTF-8 바이트, 끝의 '\0' 포함) */
@@ -181,7 +181,10 @@ typedef enum CoreBuildingType {
     CORE_BLD_LIGHTHOUSE = 70,
     CORE_BLD_CLINIC = 71,
     CORE_BLD_PAVED_ROAD = 72,
-    CORE_BLD_COUNT = 73
+    CORE_BLD_GREAT_MANOR = 73,
+    CORE_BLD_LOGGING_BASE = 74,
+    CORE_BLD_PEST_CONTROL = 75,
+    CORE_BLD_COUNT = 76
 } CoreBuildingType;
 
 typedef enum CoreBuildingState {

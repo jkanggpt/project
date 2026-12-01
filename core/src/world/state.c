@@ -42,6 +42,7 @@ World *world_alloc(const Defs *defs) {
     merchant_init(&world->merchant);
     threat_init(&world->threat);
     battle_init(world);
+    pests_init(world);
     return world;
 }
 
@@ -100,7 +101,7 @@ CORE_API int32_t core_get_effective_keep_stats(const CoreWorld *world, CoreKeepS
         return CORE_ERR_BUFFER_TOO_SMALL;
     const BuildingDef *d = world_building_def(world, CORE_BLD_KEEP);
     *out = (CoreKeepStatsView){sizeof(*out), world->rank, d->max_hp, d->attack, d->attack_range,
-                               d->attack_cooldown, 0};
+                               d->attack_cooldown, 1};
     return CORE_OK;
 }
 
@@ -149,6 +150,7 @@ int world_create(const CoreNewGameParams *params, const Defs *defs, World **out)
     world->seed = params->seed;
     world->clock.tick = CLOCK_START_TICK;
     battle_init(world);
+    pests_init(world);
     /* 지도 생성과 게임 진행이 같은 난수 스트림을 쓰도록 시드로 초기화합니다 */
     rng_seed(&world->rng, (uint64_t)(uint32_t)params->seed, 0x4D43u);
     eco_bank_init(&world->bank, params->difficulty);
@@ -402,5 +404,5 @@ uint64_t world_state_hash(const World *world) {
     }
     if (world->expansion)
         hash = expansion_hash(world, hash);
-    return battle_hash(world, hash);
+    return pests_hash(world, battle_hash(world, hash));
 }

@@ -178,12 +178,7 @@ void test_guide_full_playthrough(void) {
     CHECK_EQ(g.target_id, CORE_BLD_OUTPOST);
     CHECK_EQ(g.progress, 0);
     CHECK(build_at_hint(w));
-    g = guide(w);
-    CHECK_EQ(g.step, GUIDE_DEFENSE);
-    CHECK_EQ(g.target_id, CORE_BLD_PALISADE); /* 초소 다음은 목책 */
-    CHECK_EQ(g.progress, 1);
-    CHECK(build_at_hint(w));
-    CHECK_EQ(guide(w).step, GUIDE_RANK_PANEL);
+CHECK_EQ(guide(w).step, GUIDE_RANK_PANEL);
     CHECK(!guide_holds_raids(w)); /* 방어를 마치면 습격이 다시 옴 */
     CHECK_EQ(core_guide_next(w), CORE_OK);
     g = guide(w);

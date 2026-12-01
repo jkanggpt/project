@@ -1205,6 +1205,10 @@ CORE_API int32_t core_load(const char *path_utf8, const CoreDefs *defs, CoreWorl
         return CORE_ERR_INVALID_ARG;
     }
     rc = save_read(path_utf8, defs != NULL ? &defs->defs : NULL, out_world, &line);
+    if (rc == CORE_OK && (*out_world)->load_version == 16) {
+        rc = save_migrate_v16(*out_world, path_utf8);
+        if (rc != CORE_OK) { world_destroy(*out_world); *out_world = NULL; }
+    }
     if (out_error_line != NULL) {
         *out_error_line = line;
     }

@@ -30,13 +30,13 @@ static int write_png(Image image, const char *path) {
 }
 /* 모든 복장·방향·동작을 밝은 대비 바탕에서 검토하며 실행 원본은 바꾸지 않습니다. */
 int art_uniform_alpha_review(const char *directory, const char *output) {
-    const char *names[5] = {"uniform_camp", "uniform_lodge", "uniform_barracks", "uniform_garrison",
-                            "villagers"};
+    const char *names[6] = {"uniform_camp", "uniform_lodge", "uniform_barracks", "uniform_garrison",
+                            "villagers", "uniform_pest_control"};
     if (!game_make_dirs(output))
         return 1;
     char path[GAME_PATH_BYTES];
     int errors = 0;
-    for (int atlas = 0; atlas < 5; atlas++) {
+    for (int atlas = 0; atlas < 6; atlas++) {
         snprintf(path, sizeof(path), "%s/%s.png", directory, names[atlas]);
         Image im = read_png(path);
         if (!im.data) {

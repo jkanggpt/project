@@ -104,10 +104,10 @@ void game_context_cards(GameApp *a) {
     ContextCard cards[3];
     int count = 0;
     if (s->dragon.state == CORE_DRAGON_ACTIVE)
-        card(cards, &count, u8"최종 결전 · 대공탑은 드래곤, 군사·성벽은 지상 와이번에 대응하세요.",
+        card(cards, &count, u8"최종 결전 · 영주관·대공탑으로 드래곤을 공격하세요. 군사는 착지 때 공격합니다.",
              0, PANEL_BATTLE, UI_BAD);
     else if (s->dragon.state == CORE_DRAGON_ANNOUNCED && (s->dragon.warning_mask & 0x38))
-        card(cards, &count, u8"고룡 결전이 임박했습니다. 영주관 수리·대공 사수·지상 방어를 점검하세요.",
+        card(cards, &count, u8"드래곤 결전이 임박했습니다. 영주관 수리·대공 사수·지상 방어를 점검하세요.",
              0, PANEL_BATTLE, UI_BAD);
     if (s->summary.rank_ready) {
         char text[192];

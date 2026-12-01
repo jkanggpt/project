@@ -50,6 +50,18 @@
       "policy": "실제 근무22종,4프레임, 환경 효과와 독립된 작업 표시"
     },
     {
+      "role": "settlement",
+      "implementation": "tools/art/settlement.c",
+      "input": "art/sources/settlement",
+      "policy": "신규3건물4방향·드래곤72전신시트·방역복1152셀·쥐/먼지/아이콘"
+    },
+    {
+      "role": "land_blend",
+      "implementation": "tools/art/land_blend.c",
+      "input": "art/sources/settlement",
+      "policy": "육지접합1624셀·GPU질감36셀; 기존 수역 PNG 유지"
+    },
+    {
       "role": "sprite_materials",
       "implementation": "tools/art/sprite_materials.c",
       "recipe": "art/recipes/sprite_materials.json",

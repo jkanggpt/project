@@ -106,6 +106,7 @@ int castle_gpu_check_compute(void);
 int castle_gpu_available(char *message, size_t bytes);
 CastleGpuDevice castle_gpu_device(void);
 CastleGpu *castle_gpu_create(void);
+void castle_gpu_terrain_art(CastleGpu *gpu,Texture2D albedo,Texture2D normal,Texture2D surface);
 void castle_gpu_scenery(CastleGpu *gpu, Texture2D atlas);
 void castle_gpu_contact_policy(CastleGpu *gpu, Texture2D policy);
 void castle_gpu_destroy(CastleGpu *gpu);

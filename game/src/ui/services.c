@@ -76,6 +76,10 @@ int game_ui_merchant_details(GameApp *a, float x, float *yy, float width) {
 float game_ui_services_details(GameApp *a, const CoreBuildingView *b, float x, float y, float width) {
     GameUi *u = &a->ui;
     y = game_ui_facility_details(a, b, x, y, width);
+    if(b->type==CORE_BLD_PEST_CONTROL){
+        ui_small(u,x,y,UI_TEXT,u8"영지 오늘 포획 %d · 오늘 순찰 인원 %d",a->session.pest_summary.removed_today,a->session.pest_summary.patrol_workers_today);y+=28;
+        if(ui_button(u,box(x,y,width,34),u8"위생·방역 현황",1,0,NULL))game_app_open(a,PANEL_PESTS);y+=44;
+    }
     if (b->type == CORE_BLD_WELL || b->type == CORE_BLD_WATER_TOWER) {
         int32_t radius, capacity, served;
         core_expansion_water_provider(a->session.world, b->id, &radius, &capacity, &served);
@@ -148,4 +152,38 @@ float game_ui_services_details(GameApp *a, const CoreBuildingView *b, float x, f
         }
     }
     return y;
+}
+
+void game_ui_pest_status(GameApp *a,Rectangle panel) {
+    GameUi *u=&a->ui;GameSession *s=&a->session;CorePestSummaryView p=s->pest_summary;
+    float x=panel.x+30,y=panel.y+76,width=panel.width-60;
+    DrawTexturePro(a->assets.pest_icons[0],(Rectangle){0,0,64,64},box(x,y,48,48),(Vector2){0,0},0,WHITE);
+    ui_text(u,x+62,y,UI_GOLD,u8"쥐 %d / %d · 오늘 포획 %d",p.total_rats,CORE_MAX_PESTS,p.removed_today);
+    ui_small(u,x+62,y+30,UI_TEXT,u8"가동 방역소 %d / %d · 오늘 실제 순찰 %d명",p.active_pest_centers,p.installed_pest_centers,p.patrol_workers_today);
+    y+=70;
+    CoreEventLayers layers={0};(void)core_expansion_events(s->world,&layers);
+    if(layers.plague_days)
+        ui_small(u,x,y,UI_TEXT,u8"주거 영향 쥐 %d · 오염도 R %d%% · 전파 %.1f%%",p.affected_rats,p.density_percent,p.plague_spread_permille/10.0);
+    else ui_small(u,x,y,UI_TEXT,u8"평시 위생 저하 · 주거 영향 쥐 %d · 오늘 오염도 R %d%%",p.affected_rats,p.density_percent);
+    y+=29;
+    ui_small(u,x,y,UI_MUTED,u8"R은 자정 집계 · 저장 시설 주변 쥐 %d · 쥐는 수렵·처치 보상 대상에서 제외",p.storage_rats);y+=32;
+    CoreExpansionBuildingInfo info;core_expansion_building_info(CORE_BLD_PEST_CONTROL,&info);
+    ui_small(u,x,y,UI_MUTED,u8"방역소: %s 해금 · 반경 %d칸 · 1인 하루 %d마리 · 약초 %d마리당 1개",core_expansion_rank_name(info.rank),info.radius,CORE_PEST_DAILY_LIMIT,CORE_PEST_HERB_STEP);y+=31;
+    float top=y,bottom=panel.y+panel.height-32;int rows=0;
+    for(int i=0;i<s->villager_count;i++){CoreBuildingView *b=game_building(s,s->villagers[i].workplace_id);rows+=b && b->type==CORE_BLD_PEST_CONTROL;}
+    int visible=(int)((bottom-top)/58),maximum=rows>visible?rows-visible:0;
+    if(CheckCollisionPointRec(GetMousePosition(),box(x,top,width,bottom-top)))a->scroll-=(int)(GetMouseWheelMove()*3);
+    if(a->scroll<0)a->scroll=0;if(a->scroll>maximum)a->scroll=maximum;
+    ui_clip_begin((int)x,(int)top,(int)width,(int)(bottom-top));int row=0;
+    for(int i=0;i<s->villager_count;i++){
+        CoreVillagerView *v=&s->villagers[i];CoreBuildingView *b=game_building(s,v->workplace_id);if(!b || b->type!=CORE_BLD_PEST_CONTROL)continue;
+        if(row++<a->scroll)continue;if(y+54>bottom)break;
+        CorePestWorkerView worker={0};(void)core_get_pest_worker(s->world,v->id,&worker,sizeof(worker));
+        char label[96];game_building_label(s,b->id,label,sizeof(label));
+        game_portrait(a,v->appearance,box(x,y,42,42));
+        ui_small(u,x+52,y,UI_TEXT,u8"%s · %s",v->name,label);
+        ui_small(u,x+52,y+25,UI_MUTED,u8"E %.2f · 오늘 %d/%d · 포획 대기 %d게임분%s",v->work_efficiency/100.0,worker.kills_today,CORE_PEST_DAILY_LIMIT,worker.cooldown_minutes,worker.working?u8" · 포획 중":"");y+=58;
+    }
+    if(!rows)ui_wrap(u,box(x,y,width,80),UI_MUTED,u8"배치된 방역원이 없습니다. 방역소에 직원을 배치하면 근무 시간에 순찰하고 쥐를 제거합니다.");
+    ui_clip_end();
 }

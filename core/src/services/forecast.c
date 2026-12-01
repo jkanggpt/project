@@ -27,20 +27,14 @@ static void plan_day(const World *w, int day, Plan *p, int starts[3], int ends[3
     memset(starts, 0, 3 * sizeof(int));
     memset(ends, 0, 3 * sizeof(int));
     const CoreDragonRaidView *dragon = &w->battle.saved.dragon;
-    if ((day >= 229 && dragon->state != CORE_DRAGON_DEFEATED) ||
-        (day - 1) * 144 < dragon->grace_until_tick) {
-        ends[0] = p->event;
-        ends[1] = p->plague ? CORE_NATURE_PLAGUE : 0;
-        ends[2] = p->economic;
-        p->event = p->days = p->plague = p->economic = p->economic_days = 0;
-        return;
-    }
+    int blocked = (day >= 223 && dragon->state != CORE_DRAGON_DEFEATED) ||
+                  (day - 1) * 144 < dragon->grace_until_tick;
     if (p->event && --p->days <= 0) {
         ends[0] = p->event;
         p->event = p->days = p->calm = 0;
     } else if (!p->event)
         p->calm++;
-    if (!p->event && p->calm >= 3 && rng_chance_permille(&rng, 35)) {
+    if (!blocked && !p->event && p->calm >= 3 && rng_chance_permille(&rng, 35)) {
         int choices[4] = {CORE_NATURE_STORM}, count = 1;
         if (season < 2) {
             choices[count++] = CORE_NATURE_DROUGHT;
@@ -59,7 +53,7 @@ static void plan_day(const World *w, int day, Plan *p, int starts[3], int ends[3
         ends[1] = CORE_NATURE_PLAGUE;
     } else if (!p->plague && p->plague_cd > 0)
         p->plague_cd--;
-    if (!p->plague && !p->plague_cd && rng_chance_permille(&rng, 8)) {
+    if (!blocked && !p->plague && !p->plague_cd && rng_chance_permille(&rng, 8)) {
         p->plague = rng_range(&rng, 3, 6);
         starts[1] = CORE_NATURE_PLAGUE;
     }
@@ -69,7 +63,7 @@ static void plan_day(const World *w, int day, Plan *p, int starts[3], int ends[3
         p->economic_cd = 3;
     } else if (!p->economic_days && p->economic_cd > 0)
         p->economic_cd--;
-    if (!p->economic_days && !p->economic_cd && rng_chance_permille(&rng, 10)) {
+    if (!blocked && !p->economic_days && !p->economic_cd && rng_chance_permille(&rng, 10)) {
         p->economic = rng_range(&rng, 0, 1) ? CORE_NATURE_MINE_COLLAPSE : CORE_NATURE_TRADE_BOOM;
         p->economic_days =
             p->economic == CORE_NATURE_MINE_COLLAPSE ? rng_range(&rng, 1, 3) : rng_range(&rng, 3, 6);
@@ -101,7 +95,9 @@ void expansion_advance_events(World *w) {
                                       : p.economic_days);
     }
     if (starts[1]) {
-        int count = w->villager_count / 8 + 1, tries = w->villager_count * 2;
+        int base = w->villager_count / 8 + 1;
+        int count = base + base * exp_clamp(w->pests.saved.density, 0, 40) / 100;
+        int tries = w->villager_count * 2;
         while (count > 0 && tries-- > 0 && w->villager_count)
             if (nature_make_sick(w, w->villagers[rng_range(&w->rng, 0, w->villager_count - 1)]))
                 count--;
@@ -111,11 +107,18 @@ void expansion_advance_events(World *w) {
         for (int i = 0; i < w->villager_count; i++)
             sick += w->villagers[i]->sick_ticks > 0;
         for (int i = 0; i < sick && w->villager_count; i++)
-            if (rng_chance_permille(&w->rng, 450))
+            if (rng_chance_permille(&w->rng, exp_clamp(450 + 3 * w->pests.saved.density, 450, 650)))
                 (void)nature_make_sick(w, w->villagers[rng_range(&w->rng, 0, w->villager_count - 1)]);
     }
     if (p.event && p.event != CORE_NATURE_BUMPER)
         w->expansion->disaster_day = exp_day(w);
+}
+void expansion_finish_events(World *w) {
+    if(w->nature.event) events_push_count(&w->events, CORE_EVT_NATURE_ENDED, w->nature.event);
+    if(w->expansion->plague_days) { events_push_count(&w->events, CORE_EVT_NATURE_ENDED, CORE_NATURE_PLAGUE); w->expansion->plague_cooldown=12; }
+    if(w->expansion->economic_event) { events_push_count(&w->events, CORE_EVT_NATURE_ENDED, w->expansion->economic_event); w->expansion->economic_cooldown=3; }
+    w->nature.event=w->nature.event_days=w->nature.calm_days=w->nature.forecast=w->nature.forecast_days=0;
+    w->expansion->plague_days=w->expansion->economic_event=w->expansion->economic_days=0;
 }
 static int forecast_factor(const World *w, const Building *b) {
     int total = 0;

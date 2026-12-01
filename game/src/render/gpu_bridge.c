@@ -13,6 +13,7 @@
 
 typedef struct MaterialPair {
     Texture2D albedo, normal, surface;
+    int borrowed_albedo;
 } MaterialPair;
 typedef struct Bridge {
     GameApp *app;
@@ -21,7 +22,10 @@ typedef struct Bridge {
     RenderTexture2D overlay;
     unsigned char *terrain, *terrain_extra;
     size_t terrain_capacity;
-    int active, material, error, reset_pending;
+    const void *terrain_world;
+    int terrain_tick, terrain_revision;
+    unsigned char water_temperature[65536];
+    int active, material, error, reset_pending, boss_aux_enabled;
     uint32_t owner;
     float foot, time, emission_gate;
     const void *world;
@@ -40,6 +44,7 @@ typedef struct Bridge {
     int lights_enabled, cursor_enabled;
 } Bridge;
 static Bridge bridge;
+static void terrain_art(GameApp *app);
 /* 밤 주변광과 게임 지역광 배율입니다. 어두운 밤에서 불빛이 분명히 보이도록 함께 조정합니다. */
 #define GAME_NIGHT_AMBIENT .065f
 #define GAME_LIGHT_GAIN 2.0f
@@ -246,7 +251,7 @@ void game_gpu_shutdown(void) {
     if (bridge.contact_policy.id)
         UnloadTexture(bridge.contact_policy);
     for (int i = 0; i < 512; i++) {
-        if (bridge.materials[i].albedo.id)
+        if (bridge.materials[i].albedo.id && !bridge.materials[i].borrowed_albedo)
             UnloadTexture(bridge.materials[i].albedo);
         if (bridge.materials[i].normal.id)
             UnloadTexture(bridge.materials[i].normal);
@@ -257,6 +262,26 @@ void game_gpu_shutdown(void) {
     free(bridge.terrain);
     free(bridge.terrain_extra);
     memset(&bridge, 0, sizeof(bridge));
+}
+/* 자산 목록을 압축하기 전에 해당 외형의 보조 텍스처부터 해제합니다. */
+void game_gpu_forget_dragon(void) {
+    if(!bridge.app)return;
+    for(int i=0;i<bridge.app->assets.material_count;i++) {
+        const GameMaterialBinding *m=&bridge.app->assets.materials[i];
+        if(!strstr(m->albedo,"/boss/dragon_full/"))continue;
+        MaterialPair *p=&bridge.materials[i];
+        if(p->albedo.id){
+            size_t bytes=(p->borrowed_albedo?0:(size_t)GetPixelDataSize(p->albedo.width,p->albedo.height,p->albedo.format))+
+                GetPixelDataSize(p->normal.width,p->normal.height,p->normal.format)+GetPixelDataSize(p->surface.width,p->surface.height,p->surface.format);
+            if(bridge.material_bytes>=bytes)bridge.material_bytes-=bytes;
+            if(bridge.material_count>0)bridge.material_count--;
+        }
+        if(p->albedo.id && !p->borrowed_albedo)UnloadTexture(p->albedo);
+        if(p->normal.id)UnloadTexture(p->normal);
+        if(p->surface.id)UnloadTexture(p->surface);
+        *p=(MaterialPair){0};
+    }
+    bridge.reset_pending=1;
 }
 int game_gpu_active(void) { return bridge.active; }
 static int gpu_enabled(const GameApp *app) { return app->settings.gfx_enhanced; }
@@ -308,6 +333,9 @@ void game_gpu_overlay_end(void) {
     overlay_present();
 }
 int game_gpu_begin(GameApp *app) {
+    int boss_aux=app->settings.gfx_enhanced && !app->settings.low_effects;
+    if(!boss_aux && bridge.boss_aux_enabled)game_gpu_forget_dragon();
+    bridge.boss_aux_enabled=boss_aux;
     bridge.active = 0;
     if (!gpu_enabled(app)) {
         bridge.reset_pending = 1;
@@ -345,9 +373,23 @@ int game_gpu_begin(GameApp *app) {
         }
         bridge.terrain_capacity = cells;
     }
+    int terrain_changed = bridge.terrain_world != s->world || bridge.terrain_tick != s->summary.tick ||
+                          bridge.terrain_revision != s->grid_revision;
+    if (bridge.terrain_world != s->world) memset(bridge.water_temperature, 0, sizeof(bridge.water_temperature));
+    if (terrain_changed) {
     memset(bridge.terrain_extra, 0, cells);
     for (size_t i = 0; i < cells; i++) {
         int water = s->terrain[i] == CORE_TERRAIN_WATER;
+        int biome = s->exp_tiles ? s->exp_tiles[i].biome : 0;
+        int id = s->exp_tiles ? s->exp_tiles[i].water_id : 0, cold = 0;
+        if (water && id > 0 && id < 65536) {
+            if (!bridge.water_temperature[id]) {
+                CoreWaterView body;
+                bridge.water_temperature[id] = core_expansion_water(s->world, id, &body) == CORE_OK && body.cold ? 3 : 2;
+            }
+            cold = bridge.water_temperature[id] == 3;
+        }
+        bridge.terrain_extra[i] = (unsigned char)(((biome & 15) << 1) | (cold << 5));
         bridge.terrain[i] = (unsigned char)(water                                ? 2
                                             : s->roads[i] == 1                   ? 5
                                             : s->roads[i] == 4                   ? 20
@@ -371,6 +413,9 @@ int game_gpu_begin(GameApp *app) {
             if (!fringe)
                 bridge.terrain[i] = 128;
         }
+    }
+    bridge.terrain_world = s->world; bridge.terrain_tick = s->summary.tick;
+    bridge.terrain_revision = s->grid_revision;
     }
     float delta = app->automated ? 1.0f / 60 : fminf(.05f, GetFrameTime());
     if (app->automated || IsWindowFocused())
@@ -413,6 +458,7 @@ int game_gpu_begin(GameApp *app) {
     }
     int sun_enabled = sky.intensity > .002f;
     /* 그래픽 설정. 검수 장면은 사용자 설정과 관계없이 모든 효과를 켭니다. */
+    terrain_art(app);
     const GameSettings *g = &app->settings;
     int all = review_enabled;
     bridge.lights_enabled = all || g->gfx_lights;
@@ -508,7 +554,8 @@ static const MaterialPair *material_pair(const GameMaterialBinding *m, Texture2D
     if (pair->albedo.id && pair->normal.id && pair->surface.id)
         return pair;
     /* 읽기는 처음 사용할 때만 수행하며 메뉴 왕복 뒤에도 같은 자원을 재사용합니다. */
-    pair->albedo = load_texture(bridge.assets_directory, m->albedo);
+    pair->borrowed_albedo = strstr(m->albedo, "/boss/dragon_full/") != NULL;
+    pair->albedo = pair->borrowed_albedo ? original : load_texture(bridge.assets_directory, m->albedo);
     pair->normal = load_texture(bridge.assets_directory, m->normal);
     pair->surface = load_texture(bridge.assets_directory, m->surface);
     if (!pair->albedo.id || !pair->normal.id || !pair->surface.id || pair->albedo.width != original.width ||
@@ -516,7 +563,7 @@ static const MaterialPair *material_pair(const GameMaterialBinding *m, Texture2D
         pair->normal.height != original.height / m->divisor || pair->surface.width != pair->normal.width ||
         pair->surface.height != pair->normal.height) {
         fprintf(stderr, u8"스프라이트 재료를 읽지 못했습니다: %s\n", m->albedo);
-        if (pair->albedo.id)
+        if (pair->albedo.id && !pair->borrowed_albedo)
             UnloadTexture(pair->albedo);
         if (pair->normal.id)
             UnloadTexture(pair->normal);
@@ -527,8 +574,10 @@ static const MaterialPair *material_pair(const GameMaterialBinding *m, Texture2D
         return NULL;
     }
     bridge.material_count++;
-    bridge.material_bytes += (size_t)pair->albedo.width * pair->albedo.height * 4 +
-                             (size_t)pair->normal.width * pair->normal.height * 7;
+    bridge.material_bytes += (pair->borrowed_albedo ? 0 :
+        (size_t)GetPixelDataSize(pair->albedo.width, pair->albedo.height, pair->albedo.format)) +
+        GetPixelDataSize(pair->normal.width, pair->normal.height, pair->normal.format) +
+        GetPixelDataSize(pair->surface.width, pair->surface.height, pair->surface.format);
     return pair;
 }
 static int sprite(Texture2D texture, Rectangle source, Rectangle destination, Color tint, int floor_sprite,
@@ -609,7 +658,8 @@ static int sprite(Texture2D texture, Rectangle source, Rectangle destination, Co
         s.tags[2] = 2;
     /* 구운 재료가 있는 시트는 모든 프레임에 같은 규약을 써서 걷기·회전 중 명암이 바뀌지 않게 합니다.
        여섯 보정 표본은 구운 재료가 없는 경우와 실험실 비교 장면에만 남깁니다. */
-    int baked = binding && !strcmp(binding->mode, "baked");
+    int boss_low = binding && bridge.app->settings.low_effects && strstr(binding->albedo, "/boss/dragon_full/");
+    int baked = binding && !strcmp(binding->mode, "baked") && !boss_low;
     if (calibrated.width > 0 && !floor_sprite && !baked) {
         texture = bridge.albedo;
         normal = bridge.normal;
@@ -645,6 +695,25 @@ static int sprite(Texture2D texture, Rectangle source, Rectangle destination, Co
     s.source[3] = source.height / texture.height;
     memcpy(s.normal_source, s.source, sizeof(s.source));
     return castle_gpu_sprite(bridge.gpu, texture, normal, surface, &s);
+}
+static void terrain_art(GameApp *app) {
+    const MaterialPair *pair=NULL;
+    if(!app->settings.low_effects)for(int i=0;i<app->assets.material_count;i++)
+        if(app->assets.materials[i].texture_id==app->assets.biome_detail.id){
+            pair=material_pair(&app->assets.materials[i],app->assets.biome_detail);break;
+        }
+    castle_gpu_terrain_art(bridge.gpu,pair?pair->albedo:(Texture2D){0},pair?pair->normal:(Texture2D){0},pair?pair->surface:(Texture2D){0});
+}
+int game_gpu_decal(Texture2D texture,Rectangle source,Rectangle destination,Color tint,float angle) {
+    if(!bridge.active || !texture.id)return 0;
+    if(bridge.error)return 1;
+    CastleGpuSprite s={0};
+    s.destination[0]=destination.x;s.destination[1]=destination.y;s.destination[2]=destination.width;s.destination[3]=destination.height;
+    s.source[0]=(source.x+(source.width<0?-source.width:0))/texture.width;s.source[1]=source.y/texture.height;
+    s.source[2]=source.width/texture.width;s.source[3]=source.height/texture.height;
+    s.tint[0]=tint.r/255.0f;s.tint[1]=tint.g/255.0f;s.tint[2]=tint.b/255.0f;s.tint[3]=tint.a/255.0f;
+    s.tags[2]=128u|8u;s.shape[2]=angle*DEG2RAD;
+    return castle_gpu_sprite(bridge.gpu,texture,(Texture2D){0},(Texture2D){0},&s);
 }
 int game_gpu_sprite(Texture2D texture, Rectangle source, Rectangle destination, Color tint) {
     return sprite(texture, source, destination, tint, 0, 0);
@@ -769,7 +838,7 @@ void game_gpu_building(GameApp *app, const CoreBuildingView *b, Rectangle pictur
         for (int x = b->x; x < b->x + b->w; x++) {
             float cx = (x + .5f) * 16, cy = (y + .5f) * 16;
             if (x >= 0 && y >= 0 && x < w && y < bridge.config.map_height)
-                bridge.terrain_extra[y * w + x] = 1; /* 받침 흙을 계산할 건물 근처 */
+                bridge.terrain_extra[y * w + x] |= 1; /* 받침 흙을 계산할 건물 근처 */
             int inside = (b->kind_flags & CORE_EXP_PLOT) ||
                          (cx > footprint.rect[0] + 2 && cx < footprint.rect[0] + footprint.rect[2] - 2 &&
                           cy > footprint.rect[1] + 2 && cy < footprint.rect[1] + footprint.rect[3] - 2);

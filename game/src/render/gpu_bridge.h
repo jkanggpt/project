@@ -38,6 +38,7 @@ int game_gpu_visual_minute(struct GameApp *app);
 float game_gpu_darkness(struct GameApp *app);
 int game_gpu_initialize(struct GameApp *app, const char *assets_directory);
 void game_gpu_shutdown(void);
+void game_gpu_forget_dragon(void);
 void game_gpu_new_world(void);
 /* 그림자·광원 제출 범위(세계 화소): 화면과 그림자 여유 256화소를 512화소 격자로 넓힌 사각형.
    이 밖의 나무·바위·건물은 차폐체·광원을 제출하지 않습니다. */
@@ -54,6 +55,7 @@ Vector2 game_gpu_canvas_size(void);
 void game_gpu_object(int material, uint32_t owner, float foot);
 /* 다음 원화의 구운 발광 배율(0~1). game_gpu_object가 1로 되돌립니다. */
 void game_gpu_emission(float gate);
+int game_gpu_decal(Texture2D texture, Rectangle source, Rectangle destination, Color tint, float angle);
 int game_gpu_sprite(Texture2D texture, Rectangle source, Rectangle destination, Color tint);
 int game_gpu_floor_sprite(Texture2D texture, Rectangle source, Rectangle destination, Color tint,
                           float angle);

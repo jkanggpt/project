@@ -1,6 +1,8 @@
 in vec2 groundWorld;
 uniform vec2 uMap;
 uniform float uTime;
+uniform int uBiomeArt;
+uniform sampler2D uBiomeAlbedo,uBiomeNormal,uBiomeSurface;
 uniform int uWater;
 uniform sampler2D uWaves;
 layout(std430,binding=6) readonly buffer GroundCasters { Caster groundCasters[]; };
@@ -130,6 +132,41 @@ float cellularEdge(vec2 p) {
     }
     return b-a;
 }
+/* 실제 월드 바이옴을 읽고 월드 좌표의 군집을 보존합니다. */
+vec3 biomeBase(int biome,vec2 p) {
+    vec3 base=vec3(.443,.608,.329);
+    if(biome==1)base=vec3(.204,.420,.271);
+    else if(biome==2)base=vec3(.341,.455,.435);
+    else if(biome==3)base=vec3(.506,.510,.478);
+    else if(biome==4)base=vec3(.294,.537,.494);
+    else if(biome==5)base=vec3(.835,.871,.867);
+    else if(biome==6)base=vec3(.831,.690,.443);
+    else if(biome==8)base=vec3(.349,.408,.286);
+    else if(biome==9)base=vec3(.659,.643,.416);
+    float n=floor(noiseValue(p/5.0)*5.0)/4.0-.5;
+    float fine=noiseValue(p/2.0)-.5;
+    float pattern=biome==1||biome==2?step(.72,noiseValue(vec2(p.x/2.0,p.y/6.0)))*-.065:
+                  biome==3?step(.76,noiseValue(p/3.0))*.08:
+                  biome==4||biome==8?step(.60,noiseValue(p/9.0))*-.05:
+                  biome==6?sin(floor(p.y/3.0)+noiseValue(p/13.0)*4.0)*.025:
+                  biome==5?step(.85,noiseValue(p/2.0))*.025:fine*.035;
+    return clamp(base*(1.0+n*.16+pattern),0.0,1.0);
+}
+vec3 biomeGround(ivec2 cell,vec2 p) {
+    int biome=int((terrainAt(cell)>>9u)&15u);
+    vec3 base=biomeBase(biome,p);vec2 local=mod(p,16.0);
+    float nearest=2.01;ivec2 chosen=cell;
+    for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++) {
+        if(x==0&&y==0)continue;
+        ivec2 other=cell+ivec2(x,y);uint word=terrainAt(other);
+        if((word&2u)!=0u || ((word>>9u)&15u)==uint(biome))continue;
+        vec2 d=vec2(x<0?local.x:x>0?16.0-local.x:0.0,y<0?local.y:y>0?16.0-local.y:0.0);
+        float distance=length(d);if(distance<nearest){nearest=distance;chosen=other;}
+    }
+    if(nearest<2.0){float t=(1.0-nearest/2.0)*.25;float b=bayerValue(ivec2(p));
+        base=mix(base,biomeBase(int((terrainAt(chosen)>>9u)&15u),p),b<t?1.0:0.0);}
+    return base;
+}
 void main(){
     vec2 p=floor(groundWorld)+.5;
     if(any(lessThan(p,vec2(0)))||any(greaterThanEqual(p,uMap)))discard;
@@ -138,18 +175,28 @@ void main(){
     float macro=noiseValue(p/67.0),cluster=noiseValue(p/19.0);
     float small=noiseValue(p/3.7);
     float level=.51+macro*.25+floor(cluster*4.0)*.035;
-    vec3 color=paletteGrass(level),normal=vec3(0,0,1);
+    int biome=int((flags>>9u)&15u);
+    vec3 color=biomeGround(ivec2(floor(p/16.0)),p),normal=vec3(0,0,1);
     /* 건물의 풀이 없는 영역도 본래 지면의 색·질감을 이어갑니다. */
-    int material=4;
+    int material=4;float roughness=.75;
+    if(uBiomeArt!=0 && (flags&2u)==0u) {
+        int row=biome<7?biome:biome-1;
+        uint choice=hashCell(ivec2(floor(p/32.0)));
+        vec2 uv=(vec2(float(choice%4u)*64.0,float(clamp(row,0,8))*64.0)+mod(floor(p*2.0),64.0)+.5)/vec2(256,576);
+        vec4 detail=texture(uBiomeAlbedo,uv);
+        color=mix(color,detail.rgb,detail.a*.28);
+        normal=normalize(mix(normal,texture(uBiomeNormal,uv).xyz*2.0-1.0,detail.a*.30));
+        roughness=mix(.75,texture(uBiomeSurface,uv).b,detail.a*.40);
+    }
     /* 짧은 지피 식물도 칸별 그림 대신 월드 군집을 따릅니다. */
     uint dotSeed=hashCell(ivec2(floor(p/vec2(3,5))));
     vec2 blade=mod(p,vec2(3,5));
     if(noiseValue(p/37.0)>.60&&randomUnit(dotSeed)>.66&&blade.x<1.05&&blade.y<2.0+randomUnit(dotSeed+1u)*2.0)
-        color=paletteGrass(level-.07);
+        color*=.94;
     /* 멀리 볼 때의 정지 풀: 받침·길·물가 밖의 초지에만 둡니다. */
     if(uStaticGrass!=0&&(flags&1u)!=0u&&(flags&(16u|32u))==0u&&field.x>1.5&&field.y>2.5&&field.z>1.0){
         float tuft=staticTuft(p);
-        if(tuft>0.0)color=paletteGrass(level-.12+(tuft-1.0)*.20);
+        if(tuft>0.0 && (biome==0 || biome==1 || biome==9))color*=.84+(tuft-1.0)*.16;
     }
     if(field.z<3.0){
         vec3 rock=paletteStone(.35+small*.24+macro*.12);
@@ -196,7 +243,7 @@ void main(){
         color=mix(color,stone,blend);normal=normalize(mix(normal,stoneNormal,blend));
         if(blend>.5)material=5;
     }
-    if((flags&32u)!=0u)color=mix(color,vec3(.80,.84,.79),.82);
+    if((flags&32u)!=0u)color=mix(color,vec3(.80,.84,.79),.78);
     if(bank<0.0){
         material=7;float depth=-bank;
         vec4 wave=uWater!=0?texture(uWaves,p/uMap):vec4(0);
@@ -210,6 +257,7 @@ void main(){
         depth=min(depth,max(0.0,obstacle));
         float body=.36+.36*exp(-depth/13.0)+wave.z*.14;
         color=paletteWater(body);
+        if((flags&8192u)!=0u)color=mix(color,vec3(.23,.40,.53),.42);
         normal=normalize(vec3(-wave.xy*smoothstep(0.0,10.0,depth),1));
         float time=uWater!=0?uTime:0.0;
         vec2 flow=vec2(time*.31,-time*.17);
@@ -224,5 +272,5 @@ void main(){
         color=mix(color,paletteWater(.94),max(foam*.73,caustic*.22));
     }
     outAlbedo=vec4(color,1);outNormalHeight=vec4(normal,0);
-    outMaterial=vec4(float(material)/255.0,0,.75,1);outOwner=vec4(0);
+    outMaterial=vec4(float(material)/255.0,0,roughness,1);outOwner=vec4(0);
 }

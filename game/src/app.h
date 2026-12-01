@@ -33,7 +33,8 @@ typedef enum GamePanel {
     PANEL_CONFIRM,
     PANEL_TEST_TOOLS,
     PANEL_GRAPHICS,
-    PANEL_BATTLE
+    PANEL_BATTLE,
+    PANEL_PESTS
 } GamePanel;
 typedef struct GameNotice {
     char text[256];
@@ -117,6 +118,7 @@ int game_unit_details(GameApp *app, float x, float *y, float width);
 void game_raid_alert(GameApp *app);
 int game_ui_merchant_details(GameApp *app, float x, float *y, float width);
 float game_ui_services_details(GameApp *app, const CoreBuildingView *building, float x, float y, float width);
+void game_ui_pest_status(GameApp *app, Rectangle panel);
 void game_portrait(GameApp *app, int appearance, Rectangle box);
 void game_stat_numbers(GameApp *app, const int *values, float x, float y, float gap);
 void game_achievements_panel(GameApp *app);

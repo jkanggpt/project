@@ -86,7 +86,7 @@ int battle_suppresses_raids(const CoreWorld *w) {
 }
 int battle_suppresses_events(const CoreWorld *w) {
     const CoreDragonRaidView *d = &w->battle.saved.dragon;
-    return (d->state != CORE_DRAGON_DEFEATED && w->clock.tick >= 228 * 144) ||
+    return (d->state != CORE_DRAGON_DEFEATED && w->clock.tick >= 222 * 144) ||
            w->clock.tick < d->grace_until_tick;
 }
 void battle_damage_building(CoreWorld *w, int id, int damage, int source) {
@@ -125,6 +125,7 @@ static void finish(World *w, int defeated) {
     d->state = defeated ? CORE_DRAGON_DEFEATED : CORE_DRAGON_FAILED;
     d->action_stage = d->windup_remaining_milli = d->roar_remaining_milli = 0;
     d->wyvern_pending = d->wyvern_alive = 0;
+    d->ground_action_remaining_milli = 0;
     for (int i = 0; i < CORE_MAX_WYVERNS; i++)
         s->wyverns[i].alive = 0;
     memset(s->shots, 0, sizeof(s->shots));
@@ -164,6 +165,12 @@ void battle_damage_dragon(CoreWorld *w, int damage) {
         if (d->hp <= threshold && !(d->phase_mask & bit)) {
             d->phase_mask |= bit;
             d->phase = phase;
+            if (d->arrived) {
+                int due=d->landings_total ? (int[]){260000,460000,760000}[phase-1] -
+                                            (d->elapsed_milli-d->landing_started_milli)
+                                         : (int[]){90000,130000,180000}[phase-1]-d->hover_elapsed_milli;
+                d->next_landing_milli=due>0?due:0;
+            }
             d->roar_remaining_milli = 30000;
             d->action_stage = d->windup_remaining_milli = 0;
             d->wyvern_pending += (int[]){1, 2, 4}[w->difficulty];
@@ -176,7 +183,10 @@ void battle_damage_dragon(CoreWorld *w, int damage) {
 }
 static void spawn(World *w) {
     CoreDragonRaidView *d = &w->battle.saved.dragon;
+    expansion_finish_events(w);
     d->state = CORE_DRAGON_ACTIVE;
+    d->air_state = CORE_DRAGON_FLY_FAST;
+    d->speed_milli = 2400;
     d->spawn_direction = rng_range(&w->rng, 0, 3);
     d->spawn_tick = w->clock.tick;
     d->max_hp = d->hp = (int[]){2500, 3600, 5000}[w->difficulty];
@@ -205,7 +215,7 @@ static int windup(int phase, int action) {
 static void choose_action(World *w) {
     BattleSaved *s = &w->battle.saved;
     CoreDragonRaidView *d = &s->dragon;
-    if (!d->arrived || d->roar_remaining_milli || d->action_stage)
+    if (!d->arrived || d->air_state >= CORE_DRAGON_DESCENDING || d->roar_remaining_milli || d->action_stage || !d->next_landing_milli)
         return;
     const int priority[4] = {CORE_DRAGON_BREATH, CORE_DRAGON_FIREBALL, CORE_DRAGON_STORM, CORE_DRAGON_SHOCK};
     for (int i = 0; i < 4; i++) {
@@ -290,7 +300,7 @@ CORE_API int32_t core_battle_attack(CoreWorld *w, int32_t source_kind, int32_t s
             (building->type != CORE_BLD_KEEP && (!core_building_can_hit_air(building->type) ||
                                                 !expansion_working_count(w, building))))
             return CORE_ERR_REJECTED;
-        if (target_kind == CORE_BATTLE_DRAGON && !core_building_can_hit_air(building->type))
+        if (target_kind == CORE_BATTLE_DRAGON && core_battle_dragon_targetable(w, source_kind, source_id) != 1)
             return CORE_ERR_REJECTED;
         const BuildingDef *def = world_building_def(w, building->type);
         x = building->x * 1000 + building->w * 500;
@@ -303,7 +313,8 @@ CORE_API int32_t core_battle_attack(CoreWorld *w, int32_t source_kind, int32_t s
         Villager *v = entity_find_villager(w, source_id);
         if (!v || !v->workplace || !expansion_military(v->workplace->type) || v->inside_building ||
             v->incoming || v->health <= 0 || !core_expansion_outfit(w, v->id) ||
-            target_kind != CORE_BATTLE_WYVERN)
+            (target_kind != CORE_BATTLE_WYVERN &&
+             (target_kind != CORE_BATTLE_DRAGON || core_battle_dragon_targetable(w, source_kind, source_id) != 1)))
             return CORE_ERR_REJECTED;
         CoreVillagerView view = {0};
         view.work_efficiency = expansion_work_percent(w, v, v->workplace->type);
@@ -349,7 +360,7 @@ static void advance(World *w, int elapsed) {
         Building *keep = world_keep(w);
         if (!keep || keep->hp <= 0 || w->outcome == CORE_OUTCOME_LOST) { finish(w, 0); break; }
         choose_action(w);
-        int step = elapsed;
+        int step = elapsed > 1000 ? 1000 : elapsed;
         if (d->windup_remaining_milli > 0 && d->windup_remaining_milli < step)
             step = d->windup_remaining_milli;
         for (int i = 0; i < CORE_BATTLE_SHOTS; i++)
@@ -362,25 +373,8 @@ static void advance(World *w, int elapsed) {
             w->buildings[i]->battle_cooldown_milli = remaining(w->buildings[i]->battle_cooldown_milli, step);
         for (int i = 0; i < w->villager_count; i++)
             w->villagers[i]->battle_cooldown_milli = remaining(w->villagers[i]->battle_cooldown_milli, step);
-        if (!d->arrived) {
-            int tx = w->keep_x * 1000 + 500, ty = w->keep_y * 1000 + 500;
-            double length = distance(d->x_milli, d->y_milli, tx, ty);
-            int credit = step * 450 + d->flight_remainder;
-            double move = credit / 10000;
-            d->flight_remainder = credit % 10000;
-            if (length - move <= 3500) {
-                move = length > 3500 ? length - 3500 : 0;
-                d->arrived = 1;
-                s->dragon_cooldowns[0] = 30000;
-                s->dragon_cooldowns[1] = 120000;
-                s->dragon_cooldowns[2] = 230000;
-                s->dragon_cooldowns[3] = 220000;
-            }
-            if (length > 0) {
-                d->x_milli += (int)lround((tx - d->x_milli) * move / length);
-                d->y_milli += (int)lround((ty - d->y_milli) * move / length);
-            }
-        } else {
+        battle_dragon_motion(w, step);
+        if (d->arrived) {
             for (int i = 0; i < 4; i++)
                 s->dragon_cooldowns[i] = remaining(s->dragon_cooldowns[i], step);
             d->roar_remaining_milli = remaining(d->roar_remaining_milli, step);
@@ -400,7 +394,15 @@ static void advance(World *w, int elapsed) {
             if (!shot->remaining_milli) {
                 CoreBattleShotView hit = *shot;
                 memset(shot, 0, sizeof(*shot));
-                if (hit.target_kind == CORE_BATTLE_DRAGON) battle_damage_dragon(w, hit.damage);
+                if (hit.target_kind == CORE_BATTLE_DRAGON) {
+                    Villager *striker=hit.source_kind==CORE_BATTLE_RESIDENT?entity_find_villager(w,hit.source_id):NULL;
+                    if (hit.source_kind != CORE_BATTLE_RESIDENT ||
+                        (core_battle_dragon_targetable(w, hit.source_kind, hit.source_id) == 1 && striker &&
+                         distance(striker->current_x_milli,striker->current_y_milli,d->x_milli,d->y_milli)<=1000)) {
+                        if (hit.source_kind == CORE_BATTLE_BUILDING) battle_dragon_record_damage(w, hit.source_id, hit.damage);
+                        battle_damage_dragon(w, hit.damage);
+                    }
+                }
                 else {
                     int valid = 1, index = hit.target_id - 0x40000001;
                     if (hit.source_kind == CORE_BATTLE_RESIDENT) {
@@ -420,6 +422,14 @@ static void advance(World *w, int elapsed) {
         }
     }
 }
+/* 화면 속도와 호출 분할에 관계없이 같은 1게임분 경계에서 관측·이동·명중을 계산합니다. */
+static void consume(World *w, int elapsed) {
+    w->battle.saved.simulation_pending_milli += elapsed;
+    while (w->battle.saved.simulation_pending_milli >= 1000) {
+        w->battle.saved.simulation_pending_milli -= 1000;
+        advance(w, 1000);
+    }
+}
 CORE_API int32_t core_battle_advance(CoreWorld *w, int32_t elapsed) {
     if (!w)
         return CORE_ERR_NULL_ARG;
@@ -430,7 +440,7 @@ CORE_API int32_t core_battle_advance(CoreWorld *w, int32_t elapsed) {
     if (w->battle.saved.advance_credit_milli > 12000 - elapsed)
         return CORE_ERR_INVALID_ARG;
     w->battle.saved.advance_credit_milli += elapsed;
-    advance(w, elapsed);
+    consume(w, elapsed);
     return CORE_OK;
 }
 void battle_tick(CoreWorld *w) {
@@ -439,7 +449,12 @@ void battle_tick(CoreWorld *w) {
     int unadvanced = 10000 - s->advance_credit_milli;
     s->advance_credit_milli = 0;
     if (unadvanced > 0)
-        advance(w, unadvanced);
+        consume(w, unadvanced);
+    battle_dragon_observe(w);
+    if (w->clock.tick >= 222 * 144 && !d->preparation_notified) {
+        d->preparation_notified = 1;
+        battle_notify(w, CORE_BATTLE_NOTICE_PREPARATION, 0);
+    }
     static const int warnings[6] = {192 * 144 + 36, 204 * 144 + 36, 216 * 144 + 36,
                                      225 * 144 + 36, 228 * 144, 228 * 144 + 60};
     for (int i = 0; i < 6 && d->state < CORE_DRAGON_ACTIVE; i++)
@@ -449,8 +464,7 @@ void battle_tick(CoreWorld *w) {
             if (i == 4) {
                 threat_abort_raid(w);
                 w->threat.threat_count = 0;
-                w->nature.event = w->nature.event_days = w->nature.forecast = w->nature.forecast_days = 0;
-                w->expansion->plague_days = w->expansion->economic_event = w->expansion->economic_days = 0;
+
             }
             events_push_raid(&w->events, CORE_EVT_DRAGON_WARNING, i + 1, DRAGON_SPAWN_TICK - w->clock.tick,
                              0, 0);

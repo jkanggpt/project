@@ -29,6 +29,8 @@ int expansion_working_present(const World *w, const Building *b, const Villager 
     if (v->mission == CORE_MISSION_SCOUT || v->mission == CORE_MISSION_HUNT ||
         v->mission == CORE_MISSION_PATROL || v->mission == CORE_MISSION_COMBAT)
         return 1;
+    if (b->type == CORE_BLD_PEST_CONTROL && core_expansion_outfit(w, v->id) == 5 && !w->expansion->alarm)
+        return 1;
     if (v->boat_port_id == b->id && b->type == CORE_BLD_PORT)
         return 1;
     if (v->target != b || !v->at_target)

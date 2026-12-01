@@ -1,0 +1,1374 @@
+{
+  "contract": "전신8프레임; 원화4×2 생성, 실행8×1; 신체 파츠 없음",
+  "selected_skin_albedo_bytes": 62914560,
+  "records": [
+    {
+      "id": "boss.dragon_full.red.front.flight",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.front.landing",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.front.ground_idle",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.front.ground_attack",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.front.takeoff",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.front.breath",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.front.roar",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.front.death",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.side.flight",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.side.landing",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.side.ground_idle",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.side.ground_attack",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.side.takeoff",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.side.breath",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.side.roar",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.side.death",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.back.flight",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.back.landing",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.back.ground_idle",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.back.ground_attack",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.back.takeoff",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.back.breath",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.back.roar",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.red.back.death",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.front.flight",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.front.landing",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.front.ground_idle",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.front.ground_attack",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.front.takeoff",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.front.breath",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.front.roar",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.front.death",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.side.flight",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.side.landing",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.side.ground_idle",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.side.ground_attack",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.side.takeoff",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.side.breath",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.side.roar",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.side.death",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.back.flight",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.back.landing",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.back.ground_idle",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.back.ground_attack",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.back.takeoff",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.back.breath",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.back.roar",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.ancient.back.death",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.front.flight",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.front.landing",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.front.ground_idle",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.front.ground_attack",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.front.takeoff",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.front.breath",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.front.roar",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.front.death",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.side.flight",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.side.landing",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.side.ground_idle",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.side.ground_attack",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.side.takeoff",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.side.breath",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.side.roar",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.side.death",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.back.flight",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.back.landing",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.back.ground_idle",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.back.ground_attack",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.back.takeoff",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.back.breath",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.back.roar",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    },
+    {
+      "id": "boss.dragon_full.black.back.death",
+      "columns": 8,
+      "rows": 1,
+      "cell": [
+        320,
+        256
+      ],
+      "full_body": true,
+      "pivot": [
+        160,
+        185.6
+      ],
+      "world_quad": [
+        256,
+        204.8
+      ],
+      "owner": "0x71000000"
+    }
+  ]
+}

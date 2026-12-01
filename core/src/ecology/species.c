@@ -11,5 +11,5 @@ int expansion_is_phantom(int kind) { return kind >= 24 && kind <= 29; }
 CORE_API int32_t core_expansion_animal_class(int32_t kind) {
     if (kind < 0 || kind >= CORE_EXP_ANIMALS)
         return CORE_ERR_INVALID_ARG;
-    return EXP_ANIMALS[kind].livestock ? 2 : expansion_is_phantom(kind) ? 1 : 0;
+    return kind == 39 ? 3 : EXP_ANIMALS[kind].livestock ? 2 : expansion_is_phantom(kind) ? 1 : 0;
 }

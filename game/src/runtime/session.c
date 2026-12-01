@@ -30,6 +30,8 @@ static void clear_world(GameSession *s) {
     s->exp_tiles = NULL;
     s->visibility = NULL;
     s->animal_count = 0;
+    s->pest_count=0;memset(s->pest_actors,0,sizeof(s->pest_actors));
+    memset(&s->pest_summary,0,sizeof(s->pest_summary));
     s->boat_count = s->boat_previous_count = 0;
     s->wandering = (CoreWanderingMerchantView){0};
     s->wandering_previous = s->wandering;
@@ -336,6 +338,18 @@ int game_session_refresh(GameSession *s) {
     rc = copy_views(s);
     if (rc != CORE_OK)
         return rc;
+    rc = core_copy_pests(s->world, s->pests, CORE_MAX_PESTS, &s->pest_count);
+    if (rc != CORE_OK) return rc;
+    GameAnimalActor previous_pests[CORE_MAX_PESTS];memcpy(previous_pests,s->pest_actors,sizeof(previous_pests));
+    for(i=0;i<s->pest_count;i++){
+        CorePestView *p=&s->pests[i];GameAnimalActor *v=&s->pest_actors[i];
+        for(int j=0;j<CORE_MAX_PESTS;j++)if(previous_pests[j].id==p->id){*v=previous_pests[j];break;}
+        GamePoint at={p->x_milli*.001f,p->y_milli*.001f};
+        if(v->id!=p->id)*v=(GameAnimalActor){.id=p->id,.facing=p->facing,.position=at,.goal=at};
+        else v->goal=at;
+    }
+    rc = core_get_pest_summary(s->world, &s->pest_summary, sizeof(s->pest_summary));
+    if (rc != CORE_OK) return rc;
     rc = core_get_dragon_raid(s->world, &s->dragon, sizeof(s->dragon));
     if (rc != CORE_OK)
         return rc;
@@ -566,6 +580,12 @@ int game_session_step(GameSession *s, float minutes) {
         minutes -= slice;
         walk_villagers(s, slice);
         walk_animals(s, slice);
+        /* 코어의 실제 이동 지점을 따라 그리며 쥐는 시야나 야생동물 실행기에 등록하지 않습니다. */
+        for(int i=0;i<s->pest_count;i++)if(s->pests[i].alive){
+            GameAnimalActor *p=&s->pest_actors[i];float dx=p->goal.x-p->position.x,dy=p->goal.y-p->position.y;
+            float distance=sqrtf(dx*dx+dy*dy),step=fminf(distance,slice*.08f);
+            if(distance>.0001f){p->position.x+=dx/distance*step;p->position.y+=dy/distance*step;p->walk_distance+=step;}
+        }
         game_combat_step(s, slice);
         rc = core_battle_advance(s->world, (int)lroundf(slice * 1000));
         if (rc != CORE_OK && rc != CORE_ERR_REJECTED)

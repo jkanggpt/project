@@ -13,13 +13,16 @@ extern "C" {
 enum CoreDragonState { CORE_DRAGON_NOT_YET, CORE_DRAGON_ANNOUNCED, CORE_DRAGON_ACTIVE,
                        CORE_DRAGON_DEFEATED, CORE_DRAGON_FAILED };
 enum CoreDragonAction { CORE_DRAGON_SHOCK, CORE_DRAGON_BREATH, CORE_DRAGON_STORM, CORE_DRAGON_FIREBALL };
+enum CoreDragonAirState { CORE_DRAGON_FLY_FAST, CORE_DRAGON_FLY_SLOW, CORE_DRAGON_DESCENDING,
+                          CORE_DRAGON_GROUNDED, CORE_DRAGON_ASCENDING };
 enum CoreBattleSource { CORE_BATTLE_BUILDING = 1, CORE_BATTLE_RESIDENT = 2 };
 enum CoreBattleTarget { CORE_BATTLE_DRAGON = 1, CORE_BATTLE_WYVERN = 2 };
 enum CoreRaidEndReason { CORE_RAID_NORMAL, CORE_RAID_FORCED, CORE_RAID_DEFEAT };
 enum CoreLootOrigin { CORE_LOOT_WILD = 1, CORE_LOOT_RAIDER, CORE_LOOT_RAID_BONUS,
                       CORE_LOOT_WYVERN, CORE_LOOT_DRAGON };
 enum CoreBattleNoticeKind { CORE_BATTLE_NOTICE_WARNING = 1, CORE_BATTLE_NOTICE_SPAWN,
-                            CORE_BATTLE_NOTICE_PHASE, CORE_BATTLE_NOTICE_DEFEATED };
+                            CORE_BATTLE_NOTICE_PHASE, CORE_BATTLE_NOTICE_DEFEATED,
+                            CORE_BATTLE_NOTICE_PREPARATION, CORE_BATTLE_NOTICE_SPOTTED };
 typedef struct CoreBattleNoticeView { int32_t struct_size, sequence, kind, value; } CoreBattleNoticeView;
 typedef struct CoreDragonRaidView {
     int32_t struct_size, state, difficulty, warning_mask, spawn_direction, spawn_tick;
@@ -28,6 +31,14 @@ typedef struct CoreDragonRaidView {
     int32_t roar_remaining_milli, wyvern_total, wyvern_alive, wyvern_pending, wyvern_limit, wyvern_total_limit;
     int32_t heart_owned, medal_owned, reward_committed, loot_created, win_keep_hp_pct;
     int32_t grace_until_tick, countdown_ticks, elapsed_milli, flight_remainder;
+    int32_t air_state, has_been_spotted, speed_milli, deceleration_elapsed_milli;
+    int32_t landing_x_milli, landing_y_milli, landing_from_x_milli, landing_from_y_milli;
+    int32_t landing_elapsed_milli, landing_until_milli, next_landing_milli;
+    int32_t landing_action_serial, animation_progress_milli, ground_attack_cooldowns[3];
+    int32_t landings_total, landing_gate_preferred, ground_target_kind, ground_target_id;
+    int32_t ground_action_remaining_milli, ground_action, ground_impact_serial, hover_elapsed_milli;
+    int32_t movement_credit_lo, movement_credit_hi, ground_next_x, ground_next_y;
+    int32_t preparation_notified, landing_started_milli;
 } CoreDragonRaidView;
 typedef struct CoreWyvernView {
     int32_t id, alive, hp, max_hp, x_milli, y_milli, facing, walk_milli;
@@ -66,6 +77,7 @@ CORE_API int32_t core_battle_advance(CoreWorld *world, int32_t elapsed_milli_min
 CORE_API int32_t core_battle_attack(CoreWorld *world, int32_t source_kind, int32_t source_id,
                                     int32_t target_kind, int32_t target_id);
 CORE_API int32_t core_building_can_hit_air(int32_t building_type);
+CORE_API int32_t core_battle_dragon_targetable(const CoreWorld *world, int32_t source_kind, int32_t source_id);
 CORE_API int32_t core_get_raid_result(const CoreWorld *world, int32_t raid_id, CoreRaidResultView *out,
                                       int32_t out_size);
 CORE_API int32_t core_acknowledge_raid_result(CoreWorld *world, int32_t raid_id);

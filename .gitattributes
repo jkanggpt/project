@@ -11,6 +11,9 @@ game/data/* text eol=lf
 *.cmake text eol=lf
 CMakeLists.txt text eol=lf
 
+# CRC를 포함한 저장 호환성 표본의 줄끝을 변환하지 않습니다.
+tests/fixtures/**/*.sav -text
+
 # 외부 권리 원문의 탭·줄끝도 그대로 유지합니다.
 art/sources/licenses/** -whitespace
 game/assets/licenses/** -whitespace

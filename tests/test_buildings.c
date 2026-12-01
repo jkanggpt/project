@@ -40,22 +40,22 @@ void test_content_rank_groups(void) {
 }
 
 void test_content_catalog(void) {
-    CHECK_EQ(CORE_ABI_VERSION, 17);
-    CHECK_EQ(CORE_SAVE_VERSION, 16);
-    CHECK_EQ(CORE_BLD_COUNT, 73);
-    CHECK_EQ(CORE_EXP_ANIMALS, 39);
+    CHECK_EQ(CORE_ABI_VERSION, 18);
+    CHECK_EQ(CORE_SAVE_VERSION, 17);
+    CHECK_EQ(CORE_BLD_COUNT, 76);
+    CHECK_EQ(CORE_EXP_ANIMALS, 40);
     CHECK_EQ(core_expansion_barter_count(), 85);
     CHECK(!strcmp(core_expansion_building_name(CORE_BLD_STALL), u8"가판대"));
     CHECK(!strcmp(core_expansion_building_name(CORE_BLD_RANCH), u8"축사"));
     CHECK(!strcmp(core_expansion_building_name(CORE_BLD_STONE_ROAD), u8"자갈길"));
-    int seen[73] = {0};
-    for (int i = 0; i < 72; i++) {
+    int seen[CORE_BLD_COUNT] = {0};
+    for (int i = 0; i < CORE_BLD_COUNT - 1; i++) {
         int type = core_expansion_display_building(i);
-        CHECK(type > 0 && type < 73);
+        CHECK(type > 0 && type < CORE_BLD_COUNT);
         CHECK(!seen[type]);
         seen[type] = 1;
     }
-    for (int i = 1; i < 73; i++)
+    for (int i = 1; i < CORE_BLD_COUNT; i++)
         CHECK(seen[i]);
     CoreExpansionBuildingInfo clinic, light, road;
     core_expansion_building_info(CORE_BLD_CLINIC, &clinic);

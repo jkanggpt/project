@@ -32,6 +32,7 @@ set(CASTLE_CORE_SOURCES
   src/people/hunting.c
   src/common/interface_rules.c
   src/ecology/species.c
+  src/ecology/pests.c
   src/services/lighthouse.c
   src/people/immigration.c
   src/economy/harvest.c
@@ -69,6 +70,7 @@ set(CASTLE_CORE_SOURCES
   src/common/text.c
   src/combat/threat.c
   src/combat/dragon.c
+  src/combat/dragon_landing.c
   src/combat/wyverns.c
   src/combat/loot.c
   src/combat/battle_notices.c

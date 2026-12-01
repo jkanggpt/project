@@ -51,8 +51,8 @@ static int roads_connected(const World *w) {
     return roads_progress(w, &need) >= need;
 }
 static int32_t defense_progress(const World *w, int32_t *need) {
-    *need = 2;
-    return has_placed(w, CORE_BLD_OUTPOST) + has_placed(w, CORE_BLD_PALISADE);
+    *need = 1;
+    return has_placed(w, CORE_BLD_OUTPOST);
 }
 static int defense_ready(const World *w) {
     int32_t need;
@@ -71,7 +71,8 @@ static int32_t permanent_progress(const World *w, int32_t *need) {
 static int promoted(const World *w) { return w->rank >= 1; }
 /* 방어 단계: 초소가 없으면 초소부터, 다음은 목책 */
 static int32_t defense_build_type(const World *w) {
-    return has_placed(w, CORE_BLD_OUTPOST) ? CORE_BLD_PALISADE : CORE_BLD_OUTPOST;
+    (void)w;
+    return CORE_BLD_OUTPOST;
 }
 
 /* 일꾼을 보낼 일터: 다 지은 텃밭·벌목지 중 먼저 지은 것, 없으면 짓는 중인 것 */
@@ -180,7 +181,7 @@ static const GuideStepDef GUIDE_STEPS[GUIDE_STEP_COUNT] = {
          CORE_GUIDE_INFO, 1, CORE_GUIDE_TARGET_UI, CORE_GUIDE_UI_RESOURCES, NULL, NULL, NULL, NULL, NULL},
     [GUIDE_DEFENSE] =
         {u8"방어 준비",
-         u8"가끔 적이 영지를 습격합니다. '방어탑' 탭의 '초소'와 '성벽·성문' 탭의 '목책'을 지으세요. "
+         u8"가끔 적이 영지를 습격합니다. '방어탑' 탭에서 '초소'를 지으세요. 촌락으로 승급하면 목책을 지을 수 있습니다. "
          u8"초소의 경비가 적을 발견하면 경보가 울리고, 주민은 가까운 보호구역으로 피신합니다. 이 "
          u8"튜토리얼에서는 이 단계를 마칠 때까지 습격이 오지 않습니다.",
          CORE_GUIDE_ACTION, 0, CORE_GUIDE_TARGET_BUILD, CORE_BLD_OUTPOST, defense_ready, defense_progress,

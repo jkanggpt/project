@@ -49,7 +49,7 @@ __declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
 
 typedef struct GpuBatch {
     Texture2D texture, normal, surface;
-    int first, count;
+    int first, count, color_only;
 } GpuBatch;
 typedef struct GpuBuffer {
     unsigned int id;
@@ -103,7 +103,7 @@ struct CastleGpu {
     unsigned int *terrain_words;
     size_t terrain_bytes;
     Texture2D gbuffer[4], output, depth, wind, waves, sun_cache, point_cache, white;
-    Texture2D scenery;
+    Texture2D scenery,biome_art,biome_normal,biome_surface;
     Texture2D contact_policy, contact_atlas, contact_front;
     GpuContactEntry contact_entries[512];
     GpuOwnerEntry *owner_table;
@@ -182,6 +182,9 @@ CastleGpuDevice castle_gpu_device(void) {
     d.software = strstr(d.renderer, "llvmpipe") != NULL || strstr(d.renderer, "softpipe") != NULL ||
                  strstr(d.renderer, "Software") != NULL;
     return d;
+}
+void castle_gpu_terrain_art(CastleGpu *gpu,Texture2D albedo,Texture2D normal,Texture2D surface) {
+    if(gpu){gpu->biome_art=albedo;gpu->biome_normal=normal;gpu->biome_surface=surface;}
 }
 void castle_gpu_scenery(CastleGpu *gpu, Texture2D atlas) {
     if (gpu)
@@ -774,13 +777,13 @@ int castle_gpu_sprite(CastleGpu *gpu, Texture2D texture, Texture2D normal, Textu
     }
     GpuBatch *batch = gpu->batch_count ? &gpu->batches[gpu->batch_count - 1] : NULL;
     if (!batch || batch->texture.id != texture.id || batch->normal.id != normal.id ||
-        batch->surface.id != surface.id) {
+        batch->surface.id != surface.id || batch->color_only != ((sprite->tags[2]&128u)!=0)) {
         if (!reserve((void **)&gpu->batches, &gpu->batch_capacity, gpu->batch_count + 1, sizeof(*batch))) {
             gpu->failed = 1;
             return 0;
         }
         batch = &gpu->batches[gpu->batch_count++];
-        *batch = (GpuBatch){texture, normal, surface, gpu->sprite_count, 0};
+        *batch = (GpuBatch){texture, normal, surface, gpu->sprite_count, 0, (sprite->tags[2]&128u)!=0};
     }
     CastleGpuSprite copy = *sprite;
     if (gpu->frame.pixel_scale > 0) {
@@ -1563,6 +1566,10 @@ int castle_gpu_render(CastleGpu *gpu) {
         if (gpu->footprint_cell_buffer.id)
             rlBindShaderBuffer(gpu->footprint_cell_buffer.id, 5);
         uniform_i(p, "uStaticGrass", gpu->frame.static_grass);
+        uniform_i(p,"uBiomeArt",gpu->biome_art.id && gpu->biome_normal.id && gpu->biome_surface.id);
+        sampler(p,"uBiomeAlbedo",gpu->biome_art.id?gpu->biome_art:gpu->white,8);
+        sampler(p,"uBiomeNormal",gpu->biome_normal.id?gpu->biome_normal:gpu->white,9);
+        sampler(p,"uBiomeSurface",gpu->biome_surface.id?gpu->biome_surface:gpu->white,10);
         if (gpu->footprint_buffer.id)
             rlBindShaderBuffer(gpu->footprint_buffer.id, 7);
         sampler(p, "uContacts", gpu->contact_atlas.id ? gpu->contact_atlas : gpu->white, 7);
@@ -1576,12 +1583,17 @@ int castle_gpu_render(CastleGpu *gpu) {
     uniform_i(gpu->geometry, "uGrass", 0);
     for (int i = 0; i < gpu->batch_count; i++) {
         GpuBatch *batch = &gpu->batches[i];
+        /* 반투명 지면 그림은 색만 합성해 지면 법선·소유자·깊이를 보존합니다. */
+        glDepthMask(batch->color_only?GL_FALSE:GL_TRUE);
+        for(GLuint attachment=1;attachment<4;attachment++)glColorMaski(attachment,batch->color_only?GL_FALSE:GL_TRUE,batch->color_only?GL_FALSE:GL_TRUE,batch->color_only?GL_FALSE:GL_TRUE,batch->color_only?GL_FALSE:GL_TRUE);
         sampler(gpu->geometry, "uAlbedo", batch->texture, 0);
         sampler(gpu->geometry, "uNormals", batch->normal.id ? batch->normal : gpu->white, 1);
         sampler(gpu->geometry, "uSurface", batch->surface.id ? batch->surface : gpu->white, 2);
         uniform_i(gpu->geometry, "uBase", batch->first);
         glDrawArraysInstanced(GL_TRIANGLES, 0, 48, batch->count);
     }
+    glDepthMask(GL_TRUE);
+    for(GLuint attachment=1;attachment<4;attachment++)glColorMaski(attachment,GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
     if (gpu->frame.grass && gpu->terrain_buffer.id) {
         uniform_i(gpu->geometry, "uGrass", 1);
         sampler(gpu->geometry, "uAlbedo", gpu->scenery.id ? gpu->scenery : gpu->white, 0);
@@ -1871,6 +1883,7 @@ int castle_gpu_validate_scenery(CastleGpu *gpu) {
     ImageFormat(&contacts, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
     for (int b = 0; b < gpu->batch_count; b++) {
         GpuBatch *batch = &gpu->batches[b];
+        if(batch->color_only)continue;
         Image source = LoadImageFromTexture(batch->texture);
         if (!source.data) {
             errors++;

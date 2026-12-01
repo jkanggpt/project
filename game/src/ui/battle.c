@@ -1,4 +1,4 @@
-/* 고룡 경보·습격 정산·전리품 보관함. 게임 판정과 지급은 코어에서만 합니다. */
+/* 드래곤 경보·습격 정산·전리품 보관함. 게임 판정과 지급은 코어에서만 합니다. */
 #include "app.h"
 #include "format.h"
 #include <math.h>
@@ -6,8 +6,8 @@
 #include <string.h>
 
 static const char *dragon_name(int difficulty) {
-    static const char *const names[3] = {u8"적룡", u8"검붉은 고룡", u8"흑룡"};
-    return names[difficulty >= 0 && difficulty < 3 ? difficulty : 1];
+    (void)difficulty;
+    return u8"드래곤";
 }
 static const char *direction_name(int direction) {
     static const char *const names[4] = {u8"북쪽", u8"동쪽", u8"남쪽", u8"서쪽"};
@@ -43,6 +43,14 @@ void game_battle_sync(GameApp *a) {
     CoreBattleNoticeView notice;
     CoreRaidResultView report;
     int has_notice = core_get_battle_notice(a->session.world, &notice, sizeof(notice)) == CORE_OK;
+    while (has_notice && notice.kind >= CORE_BATTLE_NOTICE_PREPARATION) {
+        game_app_notice(a, notice.kind == CORE_BATTLE_NOTICE_PREPARATION
+            ? u8"드래곤 레이드 임박 — 새로운 돌발 사건이 발생하지 않습니다"
+            : u8"드래곤이 영지의 시야에 포착되었습니다! 접근 속도가 느려집니다.");
+        if(notice.kind==CORE_BATTLE_NOTICE_SPOTTED)a->battle.spotted_until=a->battle.anim_clock+12;
+        (void)core_acknowledge_battle_notice(a->session.world, notice.sequence);
+        has_notice=core_get_battle_notice(a->session.world,&notice,sizeof(notice))==CORE_OK;
+    }
     int has_report = core_get_raid_result(a->session.world, 0, &report, sizeof(report)) == CORE_OK &&
                      !report.acknowledged;
     if (has_report && report.reason == CORE_RAID_FORCED) {
@@ -109,14 +117,14 @@ int game_battle_event(GameApp *a, const CoreEventView *event) {
         return 1;
     char text[256];
     if (event->type == CORE_EVT_DRAGON_WARNING)
-        snprintf(text, sizeof(text), u8"고룡 경보 %d/6 · 5년 겨울1일 정오에 결전이 시작됩니다.", event->a);
+        snprintf(text, sizeof(text), u8"드래곤 경보 %d/6 · 5년 겨울1일 정오에 결전이 시작됩니다.", event->a);
     else if (event->type == CORE_EVT_DRAGON_SPAWNED)
         snprintf(text, sizeof(text), u8"%s에서 %s 출현! 대공 방어탑으로 대응하세요.", direction_name(event->a),
                  dragon_name(a->session.summary.difficulty));
     else if (event->type == CORE_EVT_DRAGON_PHASE)
-        snprintf(text, sizeof(text), u8"고룡 페이즈%d · 지상 와이번이 방어탑을 노립니다.", event->a);
+        snprintf(text, sizeof(text), u8"드래곤 페이즈%d · 지상 와이번이 방어탑을 노립니다.", event->a);
     else
-        snprintf(text, sizeof(text), u8"고룡 토벌! 용의 심장을 획득했습니다. 왕성 승급 조건을 확인하세요.");
+        snprintf(text, sizeof(text), u8"드래곤 토벌! 용의 심장을 획득했습니다. 왕성 승급 조건을 확인하세요.");
     if (event->type == CORE_EVT_DRAGON_DEFEATED)
         a->battle.death_started = a->battle.anim_clock;
     game_app_notice(a, text);
@@ -145,28 +153,28 @@ static void notice_panel(GameApp *a, Rectangle box) {
     CoreDragonRaidView *d = &a->session.dragon;
     CoreBattleNoticeView *n = &a->battle.notice;
     const char *title = u8"최종 결전 준비";
-    const char *description = u8"5년 겨울1일 정오, 영지 등급과 무관하게 고룡이 찾아옵니다.";
+    const char *description = u8"5년 겨울1일 정오, 영지 등급과 무관하게 드래곤이 찾아옵니다.";
     if (a->battle.automatic && n->kind == CORE_BATTLE_NOTICE_WARNING) {
-        static const char *const titles[6] = {u8"고룡의 전조", u8"그림자가 가까워집니다", u8"마지막 준비의 계절",
-                                               u8"최종 방어 명령", u8"결전의 날", u8"고룡 접근!"};
+        static const char *const titles[6] = {u8"드래곤의 전조", u8"그림자가 가까워집니다", u8"마지막 준비의 계절",
+                                               u8"최종 방어 명령", u8"결전의 날", u8"드래곤 접근!"};
         title = titles[n->value >= 1 && n->value <= 6 ? n->value - 1 : 0];
         if (n->value == 6) description = u8"두 게임시간 후 출현합니다. 등장 방향은 출현할 때 공개됩니다.";
         else if (n->value == 5) description = u8"오늘 정오에 출현합니다. 일반 습격과 무작위 사건은 잠시 중지됩니다.";
     } else if (a->battle.automatic && n->kind == CORE_BATTLE_NOTICE_SPAWN) {
         title = dragon_name(d->difficulty);
-        description = u8"고룡이 지도 외곽에서 영주관을 향해 직선으로 비행합니다. 대공탑만 공격할 수 있습니다.";
+        description = u8"드래곤이 지도 외곽에서 영주관을 향해 직선으로 비행합니다. 영주관·대공탑이 공격하며, 착지 때 군사도 공격합니다.";
     } else if (a->battle.automatic && n->kind == CORE_BATTLE_NOTICE_PHASE) {
         title = n->value == 2 ? u8"P2 · 재앙의 날개" : u8"P3 · 종말의 화염";
         description = u8"새 공격과 지상 와이번 웨이브에 대비하세요. 와이번은 군사와 성벽으로 막을 수 있습니다.";
     } else if (d->state == CORE_DRAGON_DEFEATED) {
-        title = u8"고룡 토벌 · 용의 심장 획득";
+        title = u8"드래곤 토벌 · 용의 심장 획득";
         description = u8"이제 왕성 승급에 필요한 심장을 갖췄습니다. 나머지 승급 조건을 채우고 왕성으로 올라가세요.";
     }
     ui_text(&a->ui, box.x + 28, box.y + 22, UI_GOLD, "%s", title);
-    Texture2D image = a->assets.dragon[d->difficulty][0];
+    Texture2D image = a->assets.dragon[0][0];
     if (image.id)
-        DrawTexturePro(image, (Rectangle){image.width / 8.0f, 0, image.width / 8.0f, image.height / 7.0f},
-                       (Rectangle){box.x + box.width - 185, box.y + 70, 144, 144}, (Vector2){0, 0}, 0, WHITE);
+        DrawTexturePro(image, (Rectangle){image.width / 8.0f, 0, image.width / 8.0f, (float)image.height},
+                       (Rectangle){box.x + box.width - 185, box.y + 70, 144, 115.2f}, (Vector2){0, 0}, 0, WHITE);
     float width = box.width - (image.id ? 225 : 56), y = box.y + 85;
     y = ui_wrap_height(&a->ui, width, description) + y;
     ui_wrap(&a->ui, (Rectangle){box.x + 28, box.y + 85, width, y - box.y}, UI_TEXT, description);
@@ -179,7 +187,7 @@ static void notice_panel(GameApp *a, Rectangle box) {
                  d->hp, d->max_hp, d->phase, direction_name(d->spawn_direction));
     y += 45;
     ui_wrap(&a->ui, (Rectangle){box.x + 28, y, box.width - 56, 72}, UI_TEXT,
-             u8"드래곤: 비행 · 일반 군사와 영주관 공격은 무효\n와이번: 지상 · 군사·성벽·성문이 유효\n영주관 수리와 대공 방어탑 사수의 근무 상태를 확인하세요.");
+             u8"드래곤: 영주관·대공탑 공격 가능, 착지 때 군사도 유효\n와이번: 지상 · 군사·성벽·성문이 유효\n영주관 수리와 대공 방어탑 사수의 근무 상태를 확인하세요.");
     y += 100;
     if (d->state == CORE_DRAGON_DEFEATED) {
         int rewards[CORE_RES_COUNT] = {0};
@@ -188,7 +196,7 @@ static void notice_panel(GameApp *a, Rectangle box) {
         y = resources(a, rewards, box.x + 28, y + 30, box.width - 56, UI_GOOD);
         ui_small(&a->ui, box.x + 28, y + 7, UI_MUTED, u8"보상은 이미 확정됐습니다. 초과분은 전리품 보관함에 남습니다.");
     } else
-        ui_small(&a->ui, box.x + 28, y, UI_MUTED, u8"고룡 토벌은 왕성 승급의 선행 조건이며, 최종 승리는 왕성 승급 완료입니다.");
+        ui_small(&a->ui, box.x + 28, y, UI_MUTED, u8"드래곤 토벌은 왕성 승급의 선행 조건이며, 최종 승리는 왕성 승급 완료입니다.");
 }
 static void report_panel(GameApp *a, Rectangle box) {
     CoreRaidResultView *r = &a->battle.report;
@@ -322,10 +330,15 @@ static void minimap(GameApp *a, Rectangle box) {
     float kx = box.x + s->summary.keep_x / (float)s->summary.map_width * box.width;
     float ky = box.y + s->summary.keep_y / (float)s->summary.map_height * box.height;
     DrawRectangle((int)kx - 2, (int)ky - 2, 4, 4, UI_GOLD);
-    if (s->dragon.state == CORE_DRAGON_ACTIVE) {
+    int dx=s->dragon.x_milli/1000,dy=s->dragon.y_milli/1000;
+    int currently_visible=dx>=0 && dy>=0 && dx<s->summary.map_width && dy<s->summary.map_height &&
+        s->visibility && s->visibility[dy*s->summary.map_width+dx]>=2;
+    if (s->dragon.state == CORE_DRAGON_ACTIVE && currently_visible) {
         float x = box.x + s->dragon.x_milli / (s->summary.map_width * 1000.0f) * box.width;
         float y = box.y + s->dragon.y_milli / (s->summary.map_height * 1000.0f) * box.height;
         DrawCircle((int)x, (int)y, 3, UI_BAD);
+        if(a->battle.anim_clock<a->battle.spotted_until)
+            DrawCircleLines((int)x,(int)y,7+2*sinf(a->battle.anim_clock*7),GOLD);
         DrawLine((int)x, (int)y, (int)kx, (int)ky, Fade(UI_BAD, .5f));
     }
 }
@@ -347,7 +360,7 @@ void game_battle_hud(GameApp *a) {
     float old_font = a->ui.font_size;
     a->ui.font_size = 16;
     if (!active) {
-        ui_small(&a->ui, 22, box.y + 12, UI_GOLD, u8"고룡의 전조 · 결전까지 %d일 %02d:%02d · 대공 방어탑을 준비하세요.",
+        ui_small(&a->ui, 22, box.y + 12, UI_GOLD, u8"드래곤의 전조 · 결전까지 %d일 %02d:%02d · 대공 방어탑을 준비하세요.",
                  d->countdown_ticks / 144, d->countdown_ticks % 144 / 6, d->countdown_ticks % 6 * 10);
     } else {
         float text_width = box.width - h - 45;
@@ -358,17 +371,19 @@ void game_battle_hud(GameApp *a) {
             }
         ui_small(&a->ui, 22, box.y + 7, UI_GOLD, u8"최종 결전 · %s %d/%d · P%d    영주관 %d/%d",
                  dragon_name(d->difficulty), d->hp, d->max_hp, d->phase, keep_hp, keep_max);
+        static const char *const states[5]={u8"비행 접근",u8"비행",u8"착륙 중",u8"착지",u8"이륙 중"};
         Rectangle bar = {22, box.y + 31, text_width, 7};
         ui_bar(bar, d->max_hp ? d->hp / (float)d->max_hp : 0, UI_BAD);
         DrawLine((int)(bar.x + bar.width * .7f), (int)bar.y - 2, (int)(bar.x + bar.width * .7f), (int)bar.y + 9, UI_GOLD);
         DrawLine((int)(bar.x + bar.width * .35f), (int)bar.y - 2, (int)(bar.x + bar.width * .35f), (int)bar.y + 9, UI_GOLD);
         ui_small(&a->ui, 22, box.y + 45, d->action_stage == 1 ? UI_BAD : UI_TEXT,
-                 u8"%s%s %.1f분 · 와이번 활성%d/%d · 누적%d/%d · 대기%d",
+                 u8"%s · %s%s %.1f분 · 와이번%d/%d · 누적%d/%d · 대기%d",
+                 states[d->air_state],
                  d->action_stage == 1 ? action_name(d->action) : u8"체공",
                  d->action_stage == 1 ? u8" 준비 중" : "", d->action_stage == 1 ? d->windup_remaining_milli / 1000.0 : 0,
                  d->wyvern_alive, d->wyvern_limit, d->wyvern_total, d->wyvern_total_limit, d->wyvern_pending);
         if (h > 80) ui_small(&a->ui, 22, box.y + 76, UI_MUTED,
-                             u8"드래곤: 비행 · 대공탑만 유효 | 와이번: 지상 · 군사·성벽 유효");
+                             u8"드래곤: 영주관·대공탑 / 착지 중 군사 유효 | 와이번: 지상");
         minimap(a, (Rectangle){box.x + box.width - h + 5, box.y + 5, h - 10, h - 10});
     }
     if (CheckCollisionPointRec(GetMousePosition(), box)) {

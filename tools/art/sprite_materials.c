@@ -524,6 +524,14 @@ static Profile cell_profile(const Catalog *c, const Entry *e, const Profile *bas
     }
     return selected;
 }
+static int aligned_entry(const Entry *e) {
+    return !strncmp(e->id,"buildings.great_manor.",22) ||
+                          !strncmp(e->id,"buildings.logging_base.",23) ||
+                          !strncmp(e->id,"buildings.pest_control.",23) ||
+                          !strncmp(e->id,"boss.dragon_full.",17) ||
+                          !strcmp(e->id,"units.uniform_pest_control") ||
+                          !strcmp(e->id,"terrain.biome_gpu_detail");
+}
 int art_sprite_materials(const char *sources, const char *input, const char *output, int staged) {
     Catalog *c = malloc(sizeof(*c));
     Tone *tones = c ? calloc(512, sizeof(*tones)) : NULL;
@@ -589,6 +597,15 @@ int art_sprite_materials(const char *sources, const char *input, const char *out
                                 (unsigned char *)normals.data + n * 3, nw, w, h, e->divisor, selected,
                                 (unsigned char *)surface.data + n * 4, g, &reference);
             }
+        int aligned_new = aligned_entry(e);
+        if (ok && aligned_new && e->divisor == 1) {
+            ImageFormat(&normals,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
+            Color *np=normals.data,*sp=surface.data,*ap=original.data;
+            for(int pixel=0;pixel<nw*nh;pixel++){np[pixel].a=ap[pixel].a;sp[pixel].a=ap[pixel].a;}
+            if(!strncmp(e->id,"boss.dragon_full.",17)) {
+                UnloadImage(albedo);albedo=ImageCopy(original);
+            }
+        }
         ok = ok && write_image(output, "albedo", a->path, albedo) &&
              write_image(output, "normals", a->path, normals) &&
              write_image(output, "surface", a->path, surface);
@@ -675,7 +692,7 @@ int art_sprite_materials_check(const char *sources, const char *runtime) {
                  albedo.data && normal.data && albedo.width == e->width && albedo.height == e->height &&
                  normal.width == e->width / e->divisor && normal.height == e->height / e->divisor &&
                  surface.data && surface.width == normal.width && surface.height == normal.height;
-        int invalid = 0;
+        int invalid = 0, aligned = aligned_entry(e) && e->divisor == 1;
         if (ok)
             for (int at = 0; at < e->width * e->height; at++) {
                 Color s = ((Color *)original.data)[at], d = ((Color *)albedo.data)[at];
@@ -695,6 +712,7 @@ int art_sprite_materials_check(const char *sources, const char *runtime) {
                 Color n = ((Color *)normal.data)[at];
                 int x = n.r * 2 - 255, y = n.g * 2 - 255, z = n.b * 2 - 255, length = x * x + y * y + z * z;
                 invalid += length < 63000 || length > 67500 || z <= 0;
+                if(aligned)invalid += n.a != ((Color *)original.data)[at].a;
             }
         /* 표면 RGBA: R 상대 높이, G 발광, B 거칠기, A 틈새 차폐. 빈 칸은 평평·무광·차폐 없음입니다. */
         if (ok)
@@ -708,10 +726,11 @@ int art_sprite_materials_check(const char *sources, const char *runtime) {
                                 ((Color *)
                                      original.data)[(y * e->divisor + yy) * e->width + x * e->divisor + xx]
                                     .a >= 32;
+                    if(aligned)invalid += m.a != ((Color *)original.data)[y*e->width+x].a;
                     if (!opaque)
-                        invalid += m.r != 0 || m.g != 0 || m.b != 255 || m.a != 255;
+                        invalid += m.r != 0 || m.g != 0 || m.b != 255 || (!aligned && m.a != 255);
                     else
-                        invalid += m.a < 215 || (!g->emission && m.g != 0) ||
+                        invalid += (!aligned && m.a < 215) || (!g->emission && m.g != 0) ||
                                    m.r > (g->height * 255 + 255) / 256 + 1;
                 }
         if (!ok || invalid) {

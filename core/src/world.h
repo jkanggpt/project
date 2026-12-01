@@ -27,6 +27,7 @@
 #include "rng.h"
 #include "threat.h"
 #include "tutorial.h"
+#include "pests.h"
 
 /* 하루 일정 (분) */
 #define WORLD_WORK_START_MIN (7 * 60) /* 07:00 일 시작 */
@@ -62,6 +63,8 @@ struct CoreWorld {
     GuideState guide;              /* 튜토리얼 안내 (튜토리얼 게임에서만 켜짐) */
     AchievementState achievements; /* 안내 게임과 별개인 단일65업적 기록 */
     BattleState battle;
+    PestState pests;
+    int32_t load_version; /* 이전 저장 이관 전용이며 저장/해시에서 제외합니다. */
     int32_t next_villager_id;      /* 다음 주민 id (다시 쓰지 않음, 저장함) */
     int32_t next_building_id;      /* 다음 건물 id */
     int32_t mourning;              /* 최근 죽음으로 인한 슬픔 0..30 */

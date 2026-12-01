@@ -15,6 +15,9 @@ typedef struct BattleSaved {
     CoreBattleNoticeView notices[16];
     int32_t notice_count, notice_ack_sequence;
     int32_t spawn_cursor, spawn_retry_milli;
+    int32_t notice_ack_bits;
+    int32_t air_damage[128][2]; /* 건물 ID, 누적 대공 피해 */
+    int32_t simulation_pending_milli;
 } BattleSaved;
 typedef struct BattleState {
     BattleSaved saved;
@@ -43,4 +46,7 @@ void battle_damage_wyvern(CoreWorld *world, int id, int damage);
 void battle_damage_person(CoreWorld *world, int id, int damage, int source);
 void battle_damage_building(CoreWorld *world, int id, int damage, int source);
 void battle_notify(CoreWorld *world, int kind, int value);
+void battle_dragon_motion(CoreWorld *world, int elapsed);
+void battle_dragon_observe(CoreWorld *world);
+void battle_dragon_record_damage(CoreWorld *world, int building_id, int damage);
 #endif

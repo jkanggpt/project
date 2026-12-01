@@ -221,7 +221,7 @@ static int options(int argc, char **argv, Options *o) {
             return 0;
         o->frames = (o->gpu_transitions + o->test_tools_checks) * 24;
     }
-    if (strncmp(o->screen,"dragon",6) && strcmp(o->screen,"raid_result") && strcmp(o->screen,"loot") && !capture_scene_known(o->screen) && strcmp(o->screen, "achievements") &&
+    if (strcmp(o->screen,"pests") && strncmp(o->screen,"dragon",6) && strcmp(o->screen,"raid_result") && strcmp(o->screen,"loot") && !capture_scene_known(o->screen) && strcmp(o->screen, "achievements") &&
         strcmp(o->screen, "context") && strcmp(o->screen, "placement") && strcmp(o->screen, "repair") &&
         strcmp(o->screen, "wildlife") && strcmp(o->screen, "work") && strcmp(o->screen, "title") &&
         strcmp(o->screen, "tutorial") && strcmp(o->screen, "tutorial_build") && strcmp(o->screen, "game") &&
@@ -980,6 +980,25 @@ static void screenshot_screen(GameApp *a, const Options *o) {
     }
     (void)game_session_new(&a->session, u8"바람언덕", o->seed, o->difficulty);
     enter_game(a);
+    if(!strcmp(o->screen,"pests")){
+        World *w=a->session.world;w->rank=3;world_refresh_keep_definitions(w);
+        w->clock.tick=3*144+60;
+        Building *b=entity_add_building(w,CORE_BLD_PEST_CONTROL);
+        if(b){
+            b->x=w->keep_x+6;b->y=w->keep_y;b->w=b->h=2;b->door_x=b->x+1;b->door_y=b->y+2;b->hp=340;b->state=CORE_BSTATE_ACTIVE;b->operating=1;
+            for(int i=0;i<2 && i<w->villager_count;i++){
+                Villager *v=w->villagers[i];entity_unlink_worker(v);entity_link_worker(b,v,2);
+                v->incoming=0;v->inside_building=0;v->mission_target=b->id;v->state=CORE_VS_WORKING;
+                v->current_x_milli=(b->x+1+i)*1000+500;v->current_y_milli=(b->y+3)*1000+500;
+                (void)pests_duty(w,v,b);
+            }
+        }
+        for(int i=0;i<12;i++){PestRat *r=&w->pests.saved.rats[i];
+            r->view=(CorePestView){sizeof(CorePestView),i+1,CORE_PEST_RAT,1,(w->keep_x+5+i%4)*1000+500,(w->keep_y+4+i/4)*1000+500,4,25,0,0,0,1,0};
+        }
+        w->pests.saved.next_id=13;expansion_rebuild(w);pests_daily(w);game_session_refresh(&a->session);
+        memset(a->session.visibility,2,(size_t)a->session.cells);a->panel=PANEL_PESTS;a->speed=0;return;
+    }
     if (!strncmp(o->screen,"dragon",6) || !strcmp(o->screen,"raid_result") || !strcmp(o->screen,"loot")) {
         World *w=a->session.world;
         w->rank=4;world_refresh_keep_definitions(w);world_keep(w)->hp=4600;
@@ -996,7 +1015,7 @@ static void screenshot_screen(GameApp *a, const Options *o) {
             core_get_raid_result(w,0,&a->battle.report,sizeof(a->battle.report));a->battle.tab=1;
         }
         game_session_refresh(&a->session);
-        a->camera.target=(Vector2){(w->keep_x+2)*16.0f,(w->keep_y+1)*16.0f};
+        a->camera.target=(Vector2){(w->keep_x+2)*16.0f,(w->keep_y-1)*16.0f};a->camera.zoom=1.5f;
         a->speed=0;
         memset(a->session.visibility,2,(size_t)a->session.cells);
         if(!strcmp(o->screen,"dragon_notice")||!strcmp(o->screen,"dragon_win")) {

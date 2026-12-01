@@ -2,8 +2,12 @@
 #include "expansion.h"
 #include "mem.h"
 #include <errno.h>
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+#define DRAGON_V16_BYTES offsetof(CoreDragonRaidView, air_state)
+#define DRAGON_NEW_BYTES (sizeof(CoreDragonRaidView)-DRAGON_V16_BYTES)
+#define BATTLE_V16_WORDS ((int)((offsetof(BattleSaved, notice_ack_bits)-DRAGON_NEW_BYTES)/4))
 #define BATTLE_WORDS ((int)(sizeof(BattleSaved) / sizeof(int32_t)))
 _Static_assert(sizeof(BattleSaved) % sizeof(int32_t) == 0, "battle state must contain integer words");
 
@@ -16,6 +20,7 @@ void battle_init(CoreWorld *w) {
     s->dragon.struct_size = sizeof(s->dragon);
     s->dragon.difficulty = w->difficulty;
     s->dragon.spawn_direction = -1;
+    s->dragon.speed_milli = 2400;
 }
 void battle_save(FILE *file, const CoreWorld *w) {
     const unsigned char *bytes = (const unsigned char *)&w->battle.saved;
@@ -47,21 +52,40 @@ int battle_load(CoreWorld *w, const char *key, const char *value) {
     if (strcmp(key, "chunk"))
         return CORE_ERR_FORMAT;
     int expected = w->battle.loaded_words < 0 ? 0 : w->battle.loaded_words;
+    int words=w->load_version==16?BATTLE_V16_WORDS:BATTLE_WORDS;
     int32_t offset;
     const char *cursor = value;
-    if (!number(&cursor, &offset) || offset != expected || offset >= BATTLE_WORDS)
+    if (!number(&cursor, &offset) || offset != expected || offset >= words)
         return CORE_ERR_FORMAT;
     unsigned char *bytes = (unsigned char *)&w->battle.saved;
-    int end = offset + 256 < BATTLE_WORDS ? offset + 256 : BATTLE_WORDS;
+    int end = offset + 256 < words ? offset + 256 : words;
     for (int i = offset; i < end; i++) {
         int32_t n;
         if (*cursor++ != ',' || !number(&cursor, &n))
             return CORE_ERR_FORMAT;
-        memcpy(bytes + (size_t)i * sizeof(n), &n, sizeof(n));
+        size_t target=(size_t)i*4;
+        if(w->load_version==16 && target>=DRAGON_V16_BYTES)target+=DRAGON_NEW_BYTES;
+        memcpy(bytes + target, &n, sizeof(n));
     }
     if (*cursor)
         return CORE_ERR_FORMAT;
     w->battle.loaded_words = end;
+    if(w->load_version==16 && end==words) {
+        CoreDragonRaidView *d=&w->battle.saved.dragon;
+        if(d->struct_size!=DRAGON_V16_BYTES)return CORE_ERR_FORMAT;
+        d->struct_size=sizeof(*d);
+        d->preparation_notified=w->clock.tick>=222*144;
+        d->has_been_spotted=d->state>=CORE_DRAGON_ACTIVE;
+        d->air_state=d->has_been_spotted?CORE_DRAGON_FLY_SLOW:CORE_DRAGON_FLY_FAST;
+        d->speed_milli=d->has_been_spotted?450:2400;
+        d->deceleration_elapsed_milli=d->has_been_spotted?20000:0;
+        if(d->arrived)d->next_landing_milli=(int[]){90000,130000,180000}[exp_clamp(d->phase-1,0,2)];
+        if(w->battle.saved.notice_count<0 || w->battle.saved.notice_count>16 ||
+           w->battle.saved.notice_ack_sequence<0 || w->battle.saved.notice_ack_sequence>w->battle.saved.notice_count)
+            return CORE_ERR_FORMAT;
+        w->battle.saved.notice_ack_bits=(1 << w->battle.saved.notice_ack_sequence)-1;
+        w->battle.loaded_words=BATTLE_WORDS;
+    }
     return CORE_OK;
 }
 uint64_t battle_hash(const CoreWorld *w, uint64_t hash) {
@@ -104,6 +128,20 @@ int battle_validate(const CoreWorld *w) {
     bad += d->arrived < 0 || d->arrived > 1 || d->elapsed_milli < 0 || d->flight_remainder < 0 || d->flight_remainder >= 10000;
     if(d->state==CORE_DRAGON_ACTIVE) bad += d->hp<=0 || d->wyvern_limit!=(1<<difficulty) || d->wyvern_total_limit!=2*(1<<difficulty);
     bad += s->spawn_cursor<0 || s->spawn_cursor>=361+2*w->grid.width+2*w->grid.height-4 || s->spawn_retry_milli<0 || s->spawn_retry_milli>10000;
+    bad += d->air_state < 0 || d->air_state > CORE_DRAGON_ASCENDING ||
+           d->has_been_spotted < 0 || d->has_been_spotted > 1 ||
+           d->speed_milli < 450 || d->speed_milli > 2400 ||
+           d->deceleration_elapsed_milli < 0 || d->deceleration_elapsed_milli > 20000 ||
+           d->landing_elapsed_milli < 0 || d->next_landing_milli < 0;
+    bad += d->landing_until_milli < 0 || d->landing_until_milli > 80000 ||
+           d->next_landing_milli > 760000 || d->landings_total < 0 ||
+           d->landing_gate_preferred < 0 || d->landing_gate_preferred > 1 ||
+           d->ground_action < 0 || d->ground_action > 2 || d->ground_action_remaining_milli < 0 ||
+           d->ground_action_remaining_milli > 10000 || d->hover_elapsed_milli < 0 ||
+           d->preparation_notified < 0 || d->preparation_notified > 1;
+    for(int i=0;i<3;i++)bad += d->ground_attack_cooldowns[i]<0 || d->ground_attack_cooldowns[i]>45000;
+    if(s->notice_count>=0 && s->notice_count<=16)
+        bad += s->notice_ack_bits<0 || (unsigned)s->notice_ack_bits >= (1u<<s->notice_count);
     int alive = 0;
     for (int i = 0; i < CORE_MAX_WYVERNS; i++) {
         const CoreWyvernView *v = &s->wyverns[i];
@@ -123,6 +161,7 @@ int battle_validate(const CoreWorld *w) {
     bad += s->history_cursor < 0 || s->history_cursor >= CORE_RAID_HISTORY ||
            s->settlement_sequence < 0 || s->loot_sequence < 0 || s->next_shot_id < 1 ||
            s->advance_credit_milli < 0 || s->advance_credit_milli > 12000 ||
+           s->simulation_pending_milli < 0 || s->simulation_pending_milli >= 1000 ||
            s->raids_survived < 0 || s->raids_full_clear < 0 || s->raids_full_clear > s->raids_survived ||
            s->wyvern_kills < 0 || s->wyvern_kills > 8;
     for (int r = 0; r < CORE_RES_COUNT; r++)
@@ -131,7 +170,7 @@ int battle_validate(const CoreWorld *w) {
            s->notice_ack_sequence > s->notice_count;
     for (int i = 0; i < s->notice_count && i < 16; i++)
         bad += s->notices[i].struct_size != sizeof(CoreBattleNoticeView) || s->notices[i].sequence != i + 1 ||
-               s->notices[i].kind < 1 || s->notices[i].kind > CORE_BATTLE_NOTICE_DEFEATED;
+               s->notices[i].kind < 1 || s->notices[i].kind > CORE_BATTLE_NOTICE_SPOTTED;
     for (int i = 0; i < CORE_BATTLE_SHOTS; i++) {
         const CoreBattleShotView *p = &s->shots[i];
         if (!p->id) continue;

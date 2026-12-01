@@ -93,6 +93,7 @@ int expansion_boat_hold(World *world, Villager *villager);
 void expansion_forecast_daily(World *world);
 void expansion_forecast_refresh(World *world, Building *building);
 void expansion_advance_events(World *world);
+void expansion_finish_events(World *world);
 void expansion_event_rng(const World *world, int day, int stream, Rng *out);
 int expansion_person_exit(World *world, const Villager *villager, int *x, int *y);
 int expansion_hunter_threat(World *world, Villager *villager, int animal_id);

@@ -173,26 +173,26 @@ static void shoreline_contracts(const char *dir,const char *review_path) {
     UnloadImage(pages[0]);UnloadImage(pages[1]);
 }
 static void boss_contracts(const char *dir) {
-    const char *skins[3]={"red","ancient","black"},*suffixes[3]={"_front","","_back"};
-    for(int skin=0;skin<3;skin++)for(int direction=0;direction<3;direction++) {
-        char file[96];snprintf(file,sizeof(file),"boss/dragon_%s%s.png",skins[skin],suffixes[direction]);
+    const char *skins[3]={"red","ancient","black"},*directions[3]={"front","side","back"};
+    const char *motions[8]={"flight","landing","ground_idle","ground_attack","takeoff","breath","roar","death"};
+    for(int skin=0;skin<3;skin++)for(int direction=0;direction<3;direction++)for(int motion=0;motion<8;motion++) {
+        char file[160];snprintf(file,sizeof(file),"boss/dragon_full/%s/%s/%s.png",skins[skin],directions[direction],motions[motion]);
         Image im=load(dir,file);if(!im.data)continue;
-        require(im.width==1536&&im.height==1344,"dragon 8-frame x7-motion atlas geometry");
-        for(int row=0;row<7;row++) {
-            uint64_t first=0;int changed=0;
-            for(int frame=0;frame<8;frame++) {
-                int solid=0,clear=0;for(int y=0;y<192;y++)for(int x=0;x<192;x++){
-                    Color c=((Color*)im.data)[(row*192+y)*im.width+frame*192+x];solid+=c.a>=16;clear+=c.a==0;
-                    if(x<3||y<3||x>=189||y>=189)require(!c.a,"dragon atlas transparent gutter");
-                }
-                require(solid>50&&clear>100,"every directional dragon motion has opaque art and clear background");
-                uint64_t h=hash(im,frame*192,row*192,192,192,-1);if(!frame)first=h;else changed|=h!=first;
+        require(im.width==2560 && im.height==256,"whole dragon eight-frame geometry");
+        uint64_t first=0;int changed=0;
+        if(im.width==2560 && im.height==256)for(int frame=0;frame<8;frame++) {
+            int solid=0,clear=0;
+            for(int y=0;y<256;y++)for(int x=0;x<320;x++){
+                Color c=((Color*)im.data)[y*im.width+frame*320+x];solid+=c.a>=232;clear+=c.a==0;
+                if(x<3||y<3||x>=317||y>=253)require(!c.a,"whole dragon transparent gutter");
+                require(c.a || (!c.r&&!c.g&&!c.b),"transparent dragon pixel retains matte color");
             }
-            require(changed,"dragon action must animate");
+            require(solid>100 && clear>100,"complete opaque dragon and clear background in every frame");
+            uint64_t h=hash(im,frame*320,0,320,256,-1);if(!frame)first=h;else changed|=h!=first;
         }
-        UnloadImage(im);
+        require(changed,"whole dragon action must animate");UnloadImage(im);
     }
-    printf("DRAGON ART: three skins xthree directions xseven actions xeight frames=504\n");
+    puts("DRAGON ART: 72 whole-body sheets, 576 action frames, no separate body parts");
 }
 static void variant_scale_contracts(const char *dir) {
     Image walk = load(dir, "animals/variants_walk.png"), attack = load(dir, "animals/variants_attack.png");
@@ -287,6 +287,69 @@ static int classic_scene(const char *path) {
     UnloadImage(scene);
     return errors ? 1 : 0;
 }
+static void settlement_art(const char *dir) {
+    Image im=load(dir,"units/uniform_pest_control.png");
+    if(im.data){
+        require(im.width==2304 && im.height==4608,"pest uniform geometry");
+        Color *p=im.data;
+        for(int row=0;row<48;row++)for(int col=0;col<24;col++){
+            int visible=0;
+            for(int y=0;y<96;y++)for(int x=0;x<96;x++){
+                Color c=p[(size_t)(row*96+y)*im.width+col*96+x];
+                visible+=c.a>0;
+                require(c.a==0 || c.a==255,"pest uniform hard alpha");
+                if(x<2||y<2||x>=94||y>=94)require(c.a==0,"pest uniform cell gutter");
+                if(!c.a)require(!(c.r|c.g|c.b),"pest uniform transparent RGB");
+            }
+            require(visible>=100 && visible<6800,"pest uniform missing figure or opaque backdrop");
+        }
+        UnloadImage(im);
+    }
+    im=load(dir,"terrain/land_shore_blend_0.png");
+    if(im.data){
+        require(im.width==2016 && im.height==1044,"land shore atlas geometry");
+        Color *p=im.data;
+        for(int index=0;index<1624;index++){
+            int blank=index<1152?((index/8)%16==0):index>=1368?((index-1368)/4)%16==0:0;
+            int band=index<1368?index%2:0,visible=0;
+            for(int y=0;y<36;y++)for(int x=0;x<36;x++){
+                Color c=p[(size_t)(index/56*36+y)*im.width+index%56*36+x];
+                if(x<2||y<2||x>=34||y>=34)require(!c.a,"land shore padding");
+                require(c.a<=(band?76:166),"land shore opacity cap");
+                if(blank)require(!c.a,"reserved land shore mask0 must be blank");
+                visible+=c.a>0;
+            }
+            if(!blank)require(visible>30,"land shore empty active cell");
+        }
+        UnloadImage(im);
+    }
+    im=load(dir,"terrain/biome_gpu_detail.png");
+    if(im.data){
+        require(im.width==256 && im.height==576,"GPU biome detail36cells");
+        for(int row=0;row<9;row++)for(int col=1;col<4;col++)
+            require(hash(im,col*64,row*64,64,64,-1)!=hash(im,(col-1)*64,row*64,64,64,-1),"GPU biome variants must differ");
+        UnloadImage(im);
+    }
+    const char *rats[2]={"animals/rat_variant_idle.png","animals/rat_variant_walk.png"};
+    for(int action=0;action<2;action++){
+        Image rat=load(dir,rats[action]);if(!rat.data)continue;
+        require(rat.width==128 && rat.height==64,"rat color variant geometry");Color *p=rat.data;
+        long light[2]={0},samples[2]={0};
+        for(int row=0;row<2;row++)for(int f=0;f<4;f++){
+            int seen=0;
+            for(int y=0;y<32;y++)for(int x=0;x<32;x++){
+                Color c=p[(size_t)(row*32+y)*128+f*32+x];seen+=c.a>0;
+                if(x<2||y<2||x>=30||y>=30)require(!c.a,"rat variant gutter");
+                if(c.a){light[row]+=c.r+c.g+c.b;samples[row]++;}
+            }
+            require(seen>20 && seen<600,"rat variant absent or opaque background");
+        }
+        require(samples[0]>0 && samples[1]>0 && light[1]/samples[1]>light[0]/samples[0]+90,"white rat fur must stay opaque and light");
+        UnloadImage(rat);
+    }
+    puts("SETTLEMENT ART: 1152 uniforms, 1624 land shore cells, 36 GPU biome textures, three rat coats");
+}
+
 static int run(int argc, char **argv) {
     SetTraceLogLevel(LOG_WARNING);
     const char *dir = argc > 1 ? argv[1] : "game/assets";
@@ -396,6 +459,7 @@ static int run(int argc, char **argv) {
         if (work.data)
             UnloadImage(work);
     }
+    settlement_art(dir);
     const char *variants[3] = {"animals/variants_walk.png", "animals/variants_attack.png",
                                "animals/variants_swim.png"};
     const int counts[3] = {10, 9, 1};

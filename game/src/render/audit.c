@@ -1,4 +1,4 @@
-/* 실제 게임 세계의73건물을 모든 모드·계절·방향·시각으로 제출하는 비저장 검수입니다. */
+/* 실제 게임 세계의 모든 건물을 모든 모드·계절·방향·시각으로 제출하는 비저장 검수입니다. */
 #include "app.h"
 #include "platform.h"
 #include "expansion.h"
@@ -57,6 +57,6 @@ int game_render_audit_finish_frame(GameApp *a) {
     }
     if(++audit.configuration<192)return 0;
     fclose(audit.csv);audit.csv=NULL;audit.active=0;
-    printf("WORLD RENDER AUDIT: configurations=192 buildings=73 submissions=%d errors=%d\n",audit.rows,audit.errors);
+    printf("WORLD RENDER AUDIT: configurations=192 buildings=%d submissions=%d errors=%d\n",CORE_BLD_COUNT,audit.rows,audit.errors);
     return audit.errors?-1:1;
 }

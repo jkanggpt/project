@@ -22,7 +22,7 @@ CORE_API int32_t core_get_battle_notice(const CoreWorld *w, CoreBattleNoticeView
     const CoreBattleNoticeView *found = NULL;
     for (int i = 0; i < s->notice_count; i++) {
         const CoreBattleNoticeView *n = &s->notices[i];
-        if (n->sequence > s->notice_ack_sequence && (!found || priority(n) > priority(found)))
+        if (!(s->notice_ack_bits & (1 << i)) && (!found || priority(n) > priority(found)))
             found = n;
     }
     if (!found)
@@ -36,8 +36,9 @@ CORE_API int32_t core_acknowledge_battle_notice(CoreWorld *w, int32_t sequence) 
     BattleSaved *s = &w->battle.saved;
     if (sequence < 1 || sequence > s->notice_count)
         return CORE_ERR_NOT_FOUND;
-    if (sequence <= s->notice_ack_sequence)
+    if (s->notice_ack_bits & (1 << (sequence - 1)))
         return CORE_IGNORED;
-    s->notice_ack_sequence = sequence;
+    s->notice_ack_bits |= 1 << (sequence - 1);
+    if (sequence > s->notice_ack_sequence) s->notice_ack_sequence = sequence;
     return CORE_OK;
 }

@@ -10,7 +10,7 @@ typedef struct GameBattleUi {
     CoreRaidResultView report;
     Texture2D minimap;
     int mini_tick;
-    float anim_clock, death_started, impact_started;
+    float anim_clock, death_started, impact_started, spotted_until;
     int impact_serial, impact_action;
 } GameBattleUi;
 void game_battle_reset(struct GameApp *app);

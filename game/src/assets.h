@@ -37,18 +37,22 @@ typedef struct GameAssets {
     unsigned short material_by_texture[4096];
     Texture2D carried_lights, stationary_fires;
     Texture2D work_effects;
-    Texture2D curved_shores[2];
-    Texture2D dragon[3][3], wyvern, boss_fx, boss_tokens;
+    Texture2D curved_shores[2], land_shore, biome_detail;
+    Texture2D dragon[3][8], wyvern, boss_fx, boss_tokens;
+    Texture2D rat_idle, rat_walk, rat_variant_idle, rat_variant_walk, rat_remove, dragon_shadow, dragon_ground_fx[3], pest_icons[5];
+    int dragon_skin;
+    char directory[GAME_PATH_BYTES];
     Texture2D terrain, roads, snow, props, villagers, enemies, arrow, construction;
     Texture2D buildings[CORE_BLD_COUNT], resources[CORE_RES_COUNT];
     Texture2D turns[CORE_BLD_COUNT][4], status_icons, animals, biomes, animal_walk, wall_links;
     Texture2D gates, farms, greenhouse_turns, raider_attack, animal_babies;
-    Texture2D life_icons, rocks, uniforms[4];
+    Texture2D life_icons, rocks, uniforms[5];
     Texture2D windmill_blades[4], windmill_previews[4], irrigated_wheel[4], irrigated_previews;
     Texture2D lighthouse_lamp[4], lighthouse_glow[4], boats[2][4], nets[2][4], boat_wake[4];
     Texture2D harvest_phases, territory_icon, clinic_icon, fishing_icons;
     Texture2D portraits, combat_fx, factions, merchant, fishing_boats, bridge_parts, ore_soil,
         observatory_motion, soil_markers, merchant_portrait;
+    Rectangle settlement_sources[3][4];
     Rectangle observatory_sources[64];
     Rectangle farm_sources[84];
     Rectangle greenhouse_sources[16];
@@ -63,6 +67,7 @@ typedef struct GameAssets {
 int game_texture_hit(const GameAssets *assets, Texture2D texture, Rectangle source, float u, float v);
 const GameMaterialBinding *game_assets_material(const GameAssets *assets, Texture2D texture);
 int game_assets_load(GameAssets *a, const char *directory, int audio);
+int game_assets_dragon(GameAssets *a, int skin);
 void game_assets_free(GameAssets *a);
 void game_sound(GameAssets *a, int sound, float volume);
 int game_screenshot(const char *path);

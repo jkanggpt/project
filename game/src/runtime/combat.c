@@ -6,7 +6,7 @@
 #include <string.h>
 
 enum { TARGET_NONE = 0, TARGET_ENEMY = 1, TARGET_BUILDING = 2, TARGET_VILLAGER = 3, TARGET_ANIMAL = 4,
-       TARGET_WYVERN = 5 };
+       TARGET_WYVERN = 5, TARGET_DRAGON = 6 };
 static int researched(const GameSession *s, int index) {
     CoreResearchView view;
     return core_get_research(s->world, index, &view) == CORE_OK && view.state == CORE_RSTATE_DONE;
@@ -411,7 +411,7 @@ static int tower_battle_target(GameSession *s, CoreBuildingView *b, int range) {
     float ground = wyvern ? game_distance(from, (GamePoint){wyvern->x_milli / 1000.0f, wyvern->y_milli / 1000.0f})
                           : 1e9f;
     float air = game_distance(from, (GamePoint){s->dragon.x_milli / 1000.0f, s->dragon.y_milli / 1000.0f});
-    if (core_building_can_hit_air(b->type) && air <= range && air <= ground) {
+    if (core_battle_dragon_targetable(s->world, CORE_BATTLE_BUILDING, b->id) == 1 && air <= range && air <= ground) {
         target = CORE_BATTLE_DRAGON;
         id = CORE_DRAGON_ENTITY_ID;
     }
@@ -532,18 +532,21 @@ static void guards_step(GameSession *s, float minutes) {
         GameEnemy *enemy = hunting ? NULL : nearest_enemy(s, a->position, 1e9f, 0, NULL);
         CoreWyvernView *wyvern = hunting || enemy || s->dragon.state != CORE_DRAGON_ACTIVE
                                     ? NULL : nearest_wyvern(s, a->position, 1e9f);
-        CoreAnimalView *animal = enemy || wyvern ? NULL
+        int dragon = !hunting && !enemy && !wyvern &&
+                     core_battle_dragon_targetable(s->world, CORE_BATTLE_RESIDENT, v->id) == 1;
+        CoreAnimalView *animal = enemy || wyvern || dragon ? NULL
                                  : hunting ? hunt_target(s, v, base, a->position, sight)
                                            : nearest_animal(s, a->position, sight, NULL);
-        GamePoint goal = enemy    ? enemy->actor.position
+        GamePoint goal = dragon ? (GamePoint){s->dragon.x_milli / 1000.0f, s->dragon.y_milli / 1000.0f}
+                         : enemy    ? enemy->actor.position
                          : wyvern ? (GamePoint){wyvern->x_milli / 1000.0f, wyvern->y_milli / 1000.0f}
                          : animal ? (GamePoint){animal->x_milli / 1000.0f, animal->y_milli / 1000.0f}
                                   : (GamePoint){v->target_x + .5f, v->target_y + .5f};
-        int kind = enemy    ? TARGET_ENEMY
+        int kind = dragon ? TARGET_DRAGON : enemy    ? TARGET_ENEMY
                    : wyvern ? TARGET_WYVERN
                    : animal ? TARGET_ANIMAL
                             : TARGET_NONE,
-            id = enemy    ? enemy->actor.id
+            id = dragon ? CORE_DRAGON_ENTITY_ID : enemy    ? enemy->actor.id
                  : wyvern ? wyvern->id
                  : animal ? animal->id
                           : 0;
@@ -557,6 +560,9 @@ static void guards_step(GameSession *s, float minutes) {
             if (a->cooldown <= 0) {
                 if (kind == TARGET_WYVERN &&
                     core_battle_attack(s->world, CORE_BATTLE_RESIDENT, v->id, CORE_BATTLE_WYVERN, id) != CORE_OK)
+                    continue;
+                if (kind == TARGET_DRAGON &&
+                    core_battle_attack(s->world, CORE_BATTLE_RESIDENT, v->id, CORE_BATTLE_DRAGON, id) != CORE_OK)
                     continue;
                 a->cooldown += (float)stats.cooldown;
                 a->attack_serial++;

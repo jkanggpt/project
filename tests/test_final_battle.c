@@ -38,7 +38,7 @@ void test_final_time_and_keep(void) {
         CHECK_EQ(stats.max_hp, hp[rank]);
         CHECK_EQ(stats.range, ranges[rank]);
         CHECK_EQ(stats.cooldown_minutes, 25);
-        CHECK_EQ(stats.can_hit_air, 0);
+        CHECK_EQ(stats.can_hit_air, 1);
         CHECK(count > 0);
         CHECK_EQ(views[0].id, keep->id);
         CHECK_EQ(views[0].max_hp, hp[rank]);
@@ -127,7 +127,7 @@ void test_final_dragon_phases_rewards(void) {
     battle_minutes(w, 1800);
     CHECK(d->arrived);
     double dx = d->x_milli - (w->keep_x * 1000 + 500), dy = d->y_milli - (w->keep_y * 1000 + 500);
-    CHECK(fabs(sqrt(dx * dx + dy * dy) - 3500) <= 1);
+    CHECK(d->landings_total > 0 || fabs(sqrt(dx * dx + dy * dy) - 3500) <= 1);
     placement_rebuild_layers(w);
     battle_damage_dragon(w, 1079);
     CHECK_EQ(d->phase, 1);
@@ -257,11 +257,17 @@ void test_final_battle_notices(void) {
     CoreBattleNoticeView notice;
     CHECK_EQ(core_get_battle_notice(w,&notice,sizeof(notice)),CORE_OK);CHECK_EQ(notice.kind,CORE_BATTLE_NOTICE_SPAWN);
     CHECK_EQ(core_acknowledge_battle_notice(w,notice.sequence),CORE_OK);
+    int pending_warnings=0;
+    while(core_get_battle_notice(w,&notice,sizeof(notice))==CORE_OK) {
+        pending_warnings++; CHECK_EQ(core_acknowledge_battle_notice(w,notice.sequence),CORE_OK);
+    }
+    CHECK_EQ(pending_warnings,7); /* 우선순위 높은 출현 확인이 앞선 경고를 버리지 않습니다. */
     battle_damage_dragon(w,2400);
     CHECK_EQ(w->battle.saved.dragon.phase_mask,3);
     CHECK_EQ(core_get_battle_notice(w,&notice,sizeof(notice)),CORE_OK);CHECK_EQ(notice.kind,CORE_BATTLE_NOTICE_PHASE);CHECK_EQ(notice.value,2);
     CHECK_EQ(core_acknowledge_battle_notice(w,notice.sequence),CORE_OK);
     CHECK_EQ(core_get_battle_notice(w,&notice,sizeof(notice)),CORE_OK);CHECK_EQ(notice.value,3);
+    CHECK_EQ(core_acknowledge_battle_notice(w,notice.sequence),CORE_OK);
     battle_damage_dragon(w,5000);
     CHECK_EQ(core_get_battle_notice(w,&notice,sizeof(notice)),CORE_OK);CHECK_EQ(notice.kind,CORE_BATTLE_NOTICE_DEFEATED);
     CHECK_EQ(core_acknowledge_battle_notice(w,notice.sequence),CORE_OK);
@@ -290,16 +296,16 @@ void test_final_air_validation(void) {
     }
     CHECK_EQ(count,6);CHECK(!core_building_can_hit_air(CORE_BLD_KEEP));CHECK(!core_building_can_hit_air(CORE_BLD_MAGE_TOWER));
     d->x_milli=w->keep_x*1000+500;d->y_milli=w->keep_y*1000+500;
-    CHECK_EQ(core_battle_attack(w,CORE_BATTLE_BUILDING,world_keep(w)->id,CORE_BATTLE_DRAGON,CORE_DRAGON_ENTITY_ID),CORE_ERR_REJECTED);
+    CHECK_EQ(core_battle_attack(w,CORE_BATTLE_BUILDING,world_keep(w)->id,CORE_BATTLE_DRAGON,CORE_DRAGON_ENTITY_ID),CORE_OK);
     CHECK_EQ(core_battle_attack(w,CORE_BATTLE_RESIDENT,w->villagers[0]->id,CORE_BATTLE_DRAGON,CORE_DRAGON_ENTITY_ID),CORE_ERR_REJECTED);
-    int written=0;CoreBattleShotView shots[128];CHECK_EQ(core_copy_battle_shots(w,shots,128,&written),CORE_OK);CHECK_EQ(written,6);
+    int written=0;CoreBattleShotView shots[128];CHECK_EQ(core_copy_battle_shots(w,shots,128,&written),CORE_OK);CHECK_EQ(written,7);
     core_destroy(w);
 }
 void test_final_skill_timing(void) {
     for(int difficulty=0;difficulty<3;difficulty++) {
         World *w=fx_town_world(1312);CHECK(w);w->difficulty=difficulty;battle_init(w);
         w->rank=4;world_keep(w)->hp=4600;w->clock.tick=228*144+72;battle_tick(w);
-        CoreDragonRaidView *d=&w->battle.saved.dragon;d->arrived=1;d->x_milli=w->keep_x*1000+4000;d->y_milli=w->keep_y*1000+500;
+        CoreDragonRaidView *d=&w->battle.saved.dragon;d->arrived=1;d->air_state=CORE_DRAGON_FLY_SLOW;d->next_landing_milli=90000;d->x_milli=w->keep_x*1000+4000;d->y_milli=w->keep_y*1000+500;
         for(int i=0;i<4;i++)w->battle.saved.dragon_cooldowns[i]=200000;
         w->battle.saved.dragon_cooldowns[CORE_DRAGON_SHOCK]=0;
         battle_minutes(w,7);CHECK_EQ(world_keep(w)->hp,4600);

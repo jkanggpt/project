@@ -401,7 +401,8 @@ int expansion_load_line(World *w, const char *key, char *value) {
     if (!e || !read_int(&cursor, &index, 0))
         return CORE_ERR_FORMAT;
     if (strcmp(key, "state") == 0) {
-        if (e->load_mask || index != 1 || !read_fields(&cursor, e, STATE, COUNT(STATE)) || *cursor)
+        if (e->load_mask || index != 1 || !read_fields(&cursor, e, STATE, COUNT(STATE)-1) ||
+            !read_fields(&cursor, e, (Field[]){{offsetof(ExpansionState, next_type_serial), w->load_version == 16 ? 73 : CORE_BLD_COUNT}}, 1) || *cursor)
             return CORE_ERR_FORMAT;
         if (e->animal_count < 0 || e->animal_count > CORE_EXP_MAX_ANIMALS || e->candidate_count < 0 ||
             e->candidate_count > 15 || e->archive_count < 0 || e->archive_count > 64 || e->boat_count < 0 ||
@@ -749,7 +750,7 @@ int expansion_validate(const World *w) {
     }
     for (i = 0; i < e->animal_count && i < CORE_EXP_MAX_ANIMALS; i++) {
         const CoreAnimalView *a = &e->animals[i];
-        bad += a->kind < 0 || a->kind >= CORE_EXP_ANIMALS || a->id <= 0 || a->alive < 0 || a->alive > 1 ||
+        bad += a->kind < 0 || a->kind >= CORE_PEST_RAT || a->id <= 0 || a->alive < 0 || a->alive > 1 ||
                a->x_milli < 0 || a->y_milli < 0 || a->x_milli >= w->grid.width * 1000 ||
                a->y_milli >= w->grid.height * 1000 || (a->owner && !entity_find_building(w, a->owner));
         if (a->kind >= 0 && a->kind < CORE_EXP_ANIMALS) {

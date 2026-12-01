@@ -376,7 +376,7 @@ static int outfit_type(int type) {
            : type == CORE_BLD_HUNTING_LODGE ? 2
            : type == CORE_BLD_BARRACKS      ? 3
            : type == CORE_BLD_GARRISON      ? 4
-                                            : 0;
+                                            : type == CORE_BLD_PEST_CONTROL ? 5 : 0;
 }
 CORE_API int32_t core_expansion_outfit(const CoreWorld *w, int32_t id) {
     if (!w || !w->expansion)
@@ -389,6 +389,11 @@ CORE_API int32_t core_expansion_outfit(const CoreWorld *w, int32_t id) {
 }
 static int uniform_tick(World *w, Villager *v, Building *job, int on_duty) {
     Building *wardrobe = entity_find_building(w, v->mission_target);
+    /* 방역원은 경보 중 위험한 일터로 돌아가지 않고 즉시 복장을 해제한 뒤 대피합니다. */
+    if(w->expansion->alarm && wardrobe && wardrobe->type==CORE_BLD_PEST_CONTROL) {
+        v->mission_target=0;v->mission=CORE_MISSION_NONE;v->mission_next_tick=0;v->inside_building=0;
+        return 0;
+    }
     int wanted =
         job && on_duty && outfit_type(job->type) && !(w->expansion->alarm && !expansion_military(job->type));
     if (v->mission_target && (!wardrobe || wardrobe->state != CORE_BSTATE_ACTIVE)) {
@@ -743,6 +748,8 @@ void expansion_people_tick(World *w) {
         if (job && job->state == CORE_BSTATE_ACTIVE && schedule.on_duty) {
             v->leisure_building = 0;
             v->leisure_elapsed = 0;
+            if (pests_duty(w, v, job))
+                continue;
             if (expansion_duty(w, v, job)) {
                 expansion_gain_xp(v, expansion_spec(job->type)->field, job->type,
                                   expansion_begin_work(w, v, job));
@@ -877,7 +884,7 @@ void expansion_people_daily(World *w) {
         Villager *v = w->villagers[i];
         const Building *provider = entity_find_building(w, v->water_building);
         v->hygiene =
-            exp_clamp(v->hygiene - 5 + (provider && provider->type == CORE_BLD_WATER_TOWER ? 6 : 0), 0, 100);
+            exp_clamp(v->hygiene - 5 + pests_hygiene(w, v) + (provider && provider->type == CORE_BLD_WATER_TOWER ? 6 : 0), 0, 100);
         v->water = exp_clamp(v->water - 20, 0, 100);
         if (!v->contract_end_tick) {
             int wage = v->workplace ? w->defs.buildings[v->workplace->type].wage : 0;

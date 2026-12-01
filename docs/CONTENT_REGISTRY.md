@@ -1,6 +1,6 @@
 # 현재 콘텐츠 레지스트리
 
-공개 API에서 추출한73건물·39동물·15자원·24연구·85교환·100업적입니다. 정의 수치의 정본은 core/src/buildings/catalog.c, core/src/ecology/population.c, core/src/buildings/progression.c, core/src/economy/wandering_merchant.c이며 리소스 경로 정본은 game/assets/assets_manifest.json입니다.
+공개 API에서 추출한76건물·기존39동물+쥐·15자원·24연구·85교환·100업적입니다. 정의 수치의 정본은 core/src/buildings/catalog.c, core/src/ecology/population.c, core/src/buildings/progression.c, core/src/economy/wandering_merchant.c이며 리소스 경로 정본은 game/assets/assets_manifest.json입니다.
 
 ## 건물
 
@@ -19,8 +19,8 @@
 |8|market|시장|4×2|마을|2|buildings/market_{0..3}.png|
 |9|barracks|병영|3×2|촌락|3|buildings/barracks_{0..3}.png|
 |10|tower|감시탑|1×1|마을|2|buildings/tower_{0..3}.png|
-|11|wall|성벽|1×1|마을|0|buildings/wall_{0..3}.png|
-|12|gate|성문|1×1|마을|0|buildings/gate_{0..3}.png|
+|11|wall|성벽|1×1|도시|0|buildings/wall_{0..3}.png|
+|12|gate|성문|1×1|도시|0|buildings/gate_{0..3}.png|
 |13|healer|치료소|2×2|촌락|1|buildings/healer_{0..3}.png|
 |14|mage_tower|마탑|3×3|성채|2|buildings/mage_tower_{0..3}.png|
 |15|road|흙길|1×1|개척지|0|buildings/road_{0..3}.png|
@@ -40,12 +40,12 @@
 |29|mine|광산|2×2|마을|4|buildings/mine_{0..3}.png|
 |30|fishing_spot|낚시터|2×2|개척지|2|buildings/fishing_spot_{0..3}.png|
 |31|port|항구|3×3|도시|4|buildings/port_{0..3}.png|
-|32|palisade|목책|1×1|개척지|0|buildings/palisade_{0..3}.png|
-|33|barrier|방벽|1×1|촌락|0|buildings/barrier_{0..3}.png|
-|34|iron_wall|철벽|1×1|성채|0|buildings/iron_wall_{0..3}.png|
-|35|palisade_gate|목책문|1×1|개척지|0|buildings/palisade_gate_{0..3}.png|
-|36|stone_gate|석조문|1×1|촌락|0|buildings/stone_gate_{0..3}.png|
-|37|iron_gate|철갑문|1×1|성채|0|buildings/iron_gate_{0..3}.png|
+|32|palisade|목책|1×1|촌락|0|buildings/palisade_{0..3}.png|
+|33|barrier|방벽|1×1|마을|0|buildings/barrier_{0..3}.png|
+|34|iron_wall|철벽|1×1|왕성|0|buildings/iron_wall_{0..3}.png|
+|35|palisade_gate|목책문|1×1|촌락|0|buildings/palisade_gate_{0..3}.png|
+|36|stone_gate|석조문|1×1|마을|0|buildings/stone_gate_{0..3}.png|
+|37|iron_gate|철갑문|1×1|왕성|0|buildings/iron_gate_{0..3}.png|
 |38|outpost|초소|1×1|개척지|2|buildings/outpost_{0..3}.png|
 |39|watchtower|망루|1×1|촌락|2|buildings/watchtower_{0..3}.png|
 |40|crossbow_tower|쇠뇌탑|2×2|도시|2|buildings/crossbow_tower_{0..3}.png|
@@ -81,6 +81,9 @@
 |70|lighthouse|등대|2×2|성채|0|buildings/lighthouse_{0..3}.png|
 |71|clinic|의원|3×2|마을|2|buildings/clinic_{0..3}.png|
 |72|paved_road|돌길|1×1|성채|0|buildings/paved_road_{0..3}.png|
+|73|great_manor|대저택|6×4|성채|0|buildings/great_manor_{front,right,back,left}.png|
+|74|logging_base|벌목기지|3×3|성채|4|buildings/logging_base_{front,right,back,left}.png|
+|75|pest_control|방역소|2×2|도시|2|buildings/pest_control_{front,right,back,left}.png|
 
 ## 동물
 
@@ -127,6 +130,8 @@
 |36|거북|75|0|27|4|4|580|1050|0|
 |37|멧돼지|40|5|15|3|3|1320|0|0|
 |38|천산갑|26|0|7|2|2|720|0|0|
+
+쥐는ID39·HP2·공격/보상0·속도800인 특수 위생종입니다. 실제 개체는 PestState의 별도192슬롯에 있고 기존 동물 시트 행에 추가하지 않습니다. idle/walk는32×32의4프레임입니다.
 
 일반 야생26종은 마정석을 주지 않습니다. 신규4종의 야생 새끼·피격·사망 시트를 추가하지 않습니다. 아종10종은 별도 원화이며 같은 종 ID와 이 표의 수치를 공유합니다.
 

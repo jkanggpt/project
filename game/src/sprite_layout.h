@@ -26,7 +26,8 @@ typedef enum GameDrawKind {
     DRAW_BOAT,
     DRAW_MERCHANT,
     DRAW_BRIDGE_RAIL,
-    DRAW_WYVERN
+    DRAW_WYVERN,
+    DRAW_PEST
 } GameDrawKind;
 typedef struct GameDrawItem {
     float depth;
@@ -42,6 +43,7 @@ int game_wall_mask(const uint8_t *cost, int width, int height, int x, int y);
 int game_draw_compare(const void *left, const void *right);
 int game_villager_art(int id);
 int game_walk_facing(float dx, float dy, int previous);
+int game_rotor_frame(double seconds, int type, int running);
 int game_walk_frame(float distance, int moving);
 GameSpriteFrame game_villager_frame(int id, int facing, float distance, int moving);
 GameSpriteBox game_building_attachment(int type, int rotation);

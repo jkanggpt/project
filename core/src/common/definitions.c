@@ -277,7 +277,7 @@ static const FieldDef BUILDING_FIELDS[] = {
     {"build_ticks", offsetof(BuildingDef, build_ticks), FIELD_INT, 0, 10000},
     {"max_hp", offsetof(BuildingDef, max_hp), FIELD_INT, 1, 100000},
     {"workers", offsetof(BuildingDef, worker_slots), FIELD_INT, 0, 8},
-    {"residents", offsetof(BuildingDef, resident_slots), FIELD_INT, 0, 12},
+    {"residents", offsetof(BuildingDef, resident_slots), FIELD_INT, 0, 15},
     {"storage", offsetof(BuildingDef, storage), FIELD_INT, 0, 100000},
     {"produces", offsetof(BuildingDef, produces), FIELD_RESOURCE, -1, CORE_RES_COUNT - 1},
     {"rate", offsetof(BuildingDef, rate), FIELD_INT, 0, 100000},

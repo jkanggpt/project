@@ -421,7 +421,8 @@ void expansion_daily(World *w) {
             w->expansion->dirty = 1;
         factor = expansion_production_factor(w, b);
         if (factor > 0) {
-            if (b->type == CORE_BLD_LOGGING_SITE || b->type == CORE_BLD_LUMBER)
+            if (b->type == CORE_BLD_LOGGING_SITE || b->type == CORE_BLD_LUMBER ||
+                b->type == CORE_BLD_LOGGING_BASE)
                 logging(w, b, factor);
             else if (b->type == CORE_BLD_CLAY_PIT)
                 (void)expansion_clay_take(w, b, 4, (int)((int64_t)8000 * factor / 1000));

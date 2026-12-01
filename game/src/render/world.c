@@ -62,7 +62,7 @@ void game_render_connection_preview(GameApp *a) {
             float xx = 28 + c * 350.0f, yy = 292 + r * row_height;
             ui_small(&a->ui, xx, yy, UI_TEXT, "%s", info.name);
             for (frame = 0; frame < 4; frame++)
-                DrawTexturePro(a->assets.animal_walk, (Rectangle){frame * 96.0f, kind * 96.0f, 96, 96},
+                DrawTexturePro(kind==CORE_PEST_RAT?a->assets.rat_walk:a->assets.animal_walk, kind==CORE_PEST_RAT?(Rectangle){frame*32.0f,0,32,32}:(Rectangle){frame * 96.0f, kind * 96.0f, 96, 96},
                                (Rectangle){xx + frame * 77, yy + 24, 65, fminf(44, row_height - 24)},
                                (Vector2){0, 0}, 0, WHITE);
         }
@@ -209,6 +209,52 @@ static int terrain_fringe(const GameSession *s, int x, int y) {
         }
     return 0;
 }
+static int water_at(const GameSession *s,int x,int y) {
+    return x>=0 && y>=0 && x<s->summary.map_width && y<s->summary.map_height && s->terrain[y*s->summary.map_width+x]==CORE_TERRAIN_WATER;
+}
+static void land_cell(GameApp *a,int index,Rectangle dest,Color tint) {
+    Rectangle src={index%56*36+2.0f,index/56*36+2.0f,32,32};
+    if(!game_gpu_decal(a->assets.land_shore,src,dest,tint,0))
+        DrawTexturePro(a->assets.land_shore,src,dest,(Vector2){0,0},0,tint);
+}
+static void land_blend(GameApp *a,int x,int y,Rectangle dest,Color tint) {
+    GameSession *s=&a->session;int at=y*s->summary.map_width+x;
+    if(!s->exp_tiles || s->terrain[at]==CORE_TERRAIN_WATER || s->roads[at] || (a->decor_blocked && a->decor_blocked[at]))return;
+    int biome=s->exp_tiles[at].biome,m=biome<7?biome:biome-1;
+    if(m<0 || m>=9)return;
+    int mask=0,corners=0,band=-1;
+    static const int dx[4]={0,1,0,-1},dy[4]={-1,0,1,0};
+    for(int r=1;r<=2 && band<0;r++){
+        for(int yy=-r;yy<=r;yy++)for(int xx=-r;xx<=r;xx++){
+            if((abs(xx)!=r && abs(yy)!=r) || !water_at(s,x+xx,y+yy))continue;
+            if(abs(xx)>abs(yy))mask|=xx>0?2:8;
+            else if(abs(yy)>abs(xx))mask|=yy>0?4:1;
+            else corners|=1<<(yy>0?(xx>0?2:3):(xx>0?1:0));
+        }
+        if(mask || corners)band=r-1;
+    }
+    if(band<0)return;
+    unsigned n=tile_noise(x,y)^(unsigned)s->summary.seed*0x9e3779b9u^(unsigned)band*0x85ebca6bu;
+    n^=n>>16;int variant=(int)(n%4);
+    if(mask)land_cell(a,(((m*16+mask)*4+variant)*2+band),dest,tint);
+    int selected=-1,pair_mask=0;
+    static const int pairs[4][2]={{1,4},{0,6},{1,8},{2,5}};
+    for(int p=0;p<4;p++)if(biome==pairs[p][0] || biome==pairs[p][1]) {
+        int bits=0;for(int d=0;d<4;d++){int xx=x+dx[d],yy=y+dy[d];
+            if(xx>=0&&yy>=0&&xx<s->summary.map_width&&yy<s->summary.map_height&&s->exp_tiles[yy*s->summary.map_width+xx].biome==(biome==pairs[p][0]?pairs[p][1]:pairs[p][0]))bits|=1<<d;}
+        if(bits){selected=p;pair_mask=bits;break;}
+    }
+    if(selected>=0)land_cell(a,1368+(selected*16+pair_mask)*4+variant,dest,tint);
+    if(!mask)for(int corner=0;corner<4;corner++)if(corners&(1<<corner)){
+        int index=1152+(((m*4+corner)*3+(int)(n%3))*2+band);
+        int right=corner==1 || corner==2,lower=corner>=2;
+        Rectangle src={index%56*36+2.0f+right*16,index/56*36+2.0f+lower*16,16,16};
+        Rectangle to={dest.x+right*8,dest.y+lower*8,8,8};
+        if(!game_gpu_decal(a->assets.land_shore,src,to,tint,0))
+            DrawTexturePro(a->assets.land_shore,src,to,(Vector2){0,0},0,tint);
+    }
+}
+
 static void terrain(GameApp *a) {
     GameSession *s = &a->session;
     int x, y, w = s->summary.map_width, h = s->summary.map_height;
@@ -322,6 +368,7 @@ static void terrain(GameApp *a) {
                 } else
                     sprite(a->assets.terrain, (Rectangle){variant * 64.0f, s->terrain[i] * 64.0f, 64, 64},
                            dest, tint);
+                if(!pass)land_blend(a,x,y,dest,tint);
                 if (s->exp_tiles && s->terrain[i] != CORE_TERRAIN_WATER && tile_noise(x, y) % 43 == 0) {
                     CoreExpansionTileView *soil = &s->exp_tiles[i];
                     if (soil->clay_initial_milli > 0 && soil->clay_milli > 0) {
@@ -366,6 +413,10 @@ static Rectangle building_rect(const GameApp *a, const CoreBuildingView *b, Text
         return (Rectangle){b->x * 16.0f, b->y * 16.0f, b->w * 16.0f, b->h * 16.0f};
     if (b->type == CORE_BLD_GREENHOUSE) {
         Rectangle source = a->assets.greenhouse_sources[a->session.summary.season * 4 + b->rotation];
+        return box_rect(game_expansion_building_sprite(b, (int)source.width, (int)source.height));
+    }
+    if (b->type >= CORE_BLD_GREAT_MANOR) {
+        Rectangle source=a->assets.settlement_sources[b->type-CORE_BLD_GREAT_MANOR][b->rotation];
         return box_rect(game_expansion_building_sprite(b, (int)source.width, (int)source.height));
     }
     return box_rect(game_expansion_building_sprite(b, farm_row(b->type) >= 0 ? 256 : t.width,
@@ -421,9 +472,8 @@ static int building_attachment(const GameApp *a, const CoreBuildingView *b, Rect
         (b->type != CORE_BLD_WINDMILL && b->type != CORE_BLD_IRRIGATED_FARM))
         return 0;
     int running = b->operating && (b->type == CORE_BLD_WINDMILL || b->working_now > 0);
-    float period = b->type == CORE_BLD_WINDMILL ? .375f : .3f;
     /* 기존 프레임 간격으로30°/15°의 세 위상을 재생합니다. */
-    int frame = running ? (int)(a->session.visual_time / period * 8) % GAME_ROTOR_FRAMES : 0;
+    int frame = game_rotor_frame(a->battle.anim_clock, b->type, running);
     *texture = b->type == CORE_BLD_WINDMILL ? a->assets.windmill_blades[b->rotation]
                                             : a->assets.irrigated_wheel[b->rotation];
     GameSpriteBox attach = game_building_attachment(b->type, b->rotation);
@@ -690,7 +740,7 @@ static void villager(GameApp *a, int index) {
                                 moving || (unit->indoor > 0 && unit->indoor < 1));
     Rectangle dest = box_rect(game_actor_sprite(p.x, p.y, GAME_ACTOR_HEIGHT));
     Texture2D clothes = a->assets.villagers;
-    if (unit->outfit > 0 && unit->outfit <= 4) {
+    if (unit->outfit > 0 && unit->outfit <= 5) {
         int dir = unit->facing == FACE_LEFT ? 1 : unit->facing;
         if (dir < 0 || dir > 2)
             dir = 0;
@@ -699,6 +749,14 @@ static void villager(GameApp *a, int index) {
                              : game_walk_frame(unit->walk_distance, moving || unit->chasing);
         if (pose > 3)
             pose = 3;
+        if(unit->outfit==5) {
+            CorePestWorkerView worker={0};
+            if(core_get_pest_worker(a->session.world,v->id,&worker,sizeof(worker))==CORE_OK){
+                int since=a->session.summary.tick-worker.capture_tick;
+                attacking=worker.working || (worker.capture_tick>0 && since>=0 && since<3);
+                if(attacking)pose=worker.working?0:since+1;
+            }
+        }
         carry_pose = pose;
         frame.column = dir * 8 + attacking * 4 + pose;
         clothes = a->assets.uniforms[unit->outfit - 1];
@@ -706,7 +764,7 @@ static void villager(GameApp *a, int index) {
     uint32_t carry_owner = 0x30000000u | ((uint32_t)DRAW_VILLAGER << 24) | (uint32_t)v->id;
     /* 경비(병영·주둔지 복장)는 횃불, 다른 주민은 랜턴입니다. 미탐험(구름 아래) 칸에서는 빛이 새지 않게
      * 끕니다. */
-    int carry_torch = unit->outfit >= 3;
+    int carry_torch = unit->outfit == 3 || unit->outfit == 4;
     int cx = (int)floorf(unit->position.x), cy = (int)floorf(unit->position.y);
     float carry_hidden =
         a->session.visibility && (cx < 0 || cy < 0 || cx >= a->session.summary.map_width ||
@@ -826,16 +884,8 @@ static void prop(GameApp *a, int cell_index) {
     sprite(a->assets.props, (Rectangle){(type % 4) * 256.0f, (type / 4) * 256.0f, 256, 256},
            (Rectangle){cx - size / 2, feet - size, size, size}, WHITE);
 }
-static int draw_queue(GameApp *a) {
-    GameSession *s = &a->session;
-    int count = 0, i, x, y, w = s->summary.map_width, h = s->summary.map_height;
-    int needed = s->cells + s->building_count + s->villager_count + s->enemy_count + s->animal_count + 160 +
-                 s->boat_count + s->cells + 1 + CORE_MAX_WYVERNS;
-    Vector2 top = GetScreenToWorld2D((Vector2){0, 0}, game_gpu_screen_camera(a)),
-            bottom = GetScreenToWorld2D((Vector2){(float)GetScreenWidth(), (float)GetScreenHeight()},
-                                        game_gpu_screen_camera(a));
-    int x0 = (int)floorf(top.x / 16) - 4, y0 = (int)floorf(top.y / 16) - 2,
-        x1 = (int)ceilf(bottom.x / 16) + 4, y1 = (int)ceilf(bottom.y / 16) + 6;
+static int prepare_ground(GameApp *a) {
+    GameSession *s=&a->session;int i,x,y,w=s->summary.map_width,h=s->summary.map_height;
     if (s->cells > a->decor_capacity) {
         unsigned char *blocked = (unsigned char *)realloc(a->decor_blocked, (size_t)s->cells);
         if (!blocked) {
@@ -849,12 +899,24 @@ static int draw_queue(GameApp *a) {
     /* 칸마다 전체 건물을 탐색하지 않고 한 번 만든 점유 마스크를 재사용합니다. */
     for (i = 0; i < s->building_count; i++) {
         CoreBuildingView *b = &s->buildings[i];
-        game_gpu_building(a, b, building_rect(a, b, building_texture(a, b)));
         for (y = b->y; y < b->y + b->h; y++)
             for (x = b->x; x < b->x + b->w; x++)
                 if (x >= 0 && x < w && y >= 0 && y < h)
                     a->decor_blocked[y * w + x] = 1;
     }
+    return 1;
+}
+static int draw_queue(GameApp *a) {
+    GameSession *s = &a->session;
+    int count = 0, i, x, y, w = s->summary.map_width, h = s->summary.map_height;
+    int needed = s->cells + s->building_count + s->villager_count + s->enemy_count + s->animal_count + 160 +
+                 s->boat_count + s->cells + 1 + CORE_MAX_WYVERNS + CORE_MAX_PESTS;
+    Vector2 top = GetScreenToWorld2D((Vector2){0, 0}, game_gpu_screen_camera(a)),
+            bottom = GetScreenToWorld2D((Vector2){(float)GetScreenWidth(), (float)GetScreenHeight()},
+                                        game_gpu_screen_camera(a));
+    int x0 = (int)floorf(top.x / 16) - 4, y0 = (int)floorf(top.y / 16) - 2,
+        x1 = (int)ceilf(bottom.x / 16) + 4, y1 = (int)ceilf(bottom.y / 16) + 6;
+    for(i=0;i<s->building_count;i++){CoreBuildingView *b=&s->buildings[i];game_gpu_building(a,b,building_rect(a,b,building_texture(a,b)));}
     if (game_gpu_active()) {
         /* 지도 전체가 아니라 화면과 그림자 여유 안의 나무·바위만 차폐체로 제출합니다. */
         Rectangle cull = game_gpu_cull_rect();
@@ -969,6 +1031,12 @@ static int draw_queue(GameApp *a) {
     }
     for (i = 0; i < s->wyvern_count; i++)
         if (s->wyverns[i].alive) a->draw_items[count++] = (GameDrawItem){s->wyverns[i].y_milli*.016f,DRAW_WYVERN,i,s->wyverns[i].id};
+    for(i=0;i<s->pest_count;i++){
+        CorePestView *p=&s->pests[i];int px=p->x_milli/1000,py=p->y_milli/1000;
+        if(px<0||py<0||px>=w||py>=h||px<x0||px>x1||py<y0||py>y1)continue;
+        if(s->visibility && s->visibility[py*w+px]<2)continue;
+        a->draw_items[count++]=(GameDrawItem){s->pest_actors[i].position.y*16,DRAW_PEST,i,p->id};
+    }
     qsort(a->draw_items, (size_t)count, sizeof(*a->draw_items), game_draw_compare);
     return count;
 }
@@ -1092,6 +1160,20 @@ static void objects(GameApp *a) {
             game_gpu_actor(owner, boat->x_milli * .016f, item->depth, boat->boat_kind ? 42.0f : 34.0f, 12.0f);
         }
         switch (item->kind) {
+        case DRAW_PEST: {
+            const CorePestView *p=&a->session.pests[item->index];GameAnimalActor *v=&a->session.pest_actors[item->index];
+            if(p->alive){
+                int moving=p->moving || fabsf(v->goal.x-v->position.x)+fabsf(v->goal.y-v->position.y)>.01f;
+                int f=moving?(int)(v->walk_distance*6)%4:((int)(a->battle.anim_clock*4)+p->color_variant)%4;
+                Texture2D t=p->color_variant?(moving?a->assets.rat_variant_walk:a->assets.rat_variant_idle):(moving?a->assets.rat_walk:a->assets.rat_idle);
+                sprite(t,(Rectangle){f*32.0f,p->color_variant?(p->color_variant-1)*32.0f:0,p->facing<0?-32.0f:32.0f,32},
+                    (Rectangle){v->position.x*16-6,v->position.y*16-6,12,8},WHITE);
+            }else if(p->animation_event){
+                float elapsed=a->session.summary.tick-p->animation_event+a->session.tick_minutes*.1f;int f=(int)(elapsed*2);
+                if(f>=0 && f<4)sprite(a->assets.rat_remove,(Rectangle){f*64.0f,0,64,64},(Rectangle){p->x_milli*.016f-9,p->y_milli*.016f-10,18,18},WHITE);
+            }
+            break;
+        }
         case DRAW_WYVERN:
             game_render_wyvern(a, item->index);
             break;
@@ -1508,7 +1590,10 @@ static void status_bubbles(GameApp *a) {
             continue;
         if (b->worker_slots && (!b->workers || b->blocked_reason == CORE_DENY_REQUIREMENTS))
             bubble(a, anchor, 20, 1);
-        else if (b->working_now && b->job_field >= 0)
+        else if (b->working_now && (b->type==CORE_BLD_LOGGING_BASE || b->type==CORE_BLD_PEST_CONTROL)){
+            Texture2D icon=a->assets.pest_icons[b->type==CORE_BLD_LOGGING_BASE?3:4];
+            sprite(icon,(Rectangle){0,0,(float)icon.width,(float)icon.height},(Rectangle){anchor.x-6,anchor.y-12,12,12},WHITE);
+        }else if (b->working_now && b->job_field >= 0)
             bubble(a, anchor, b->job_field, 0);
     }
     for (i = 0; i < s->villager_count; i++) {
@@ -1601,11 +1686,17 @@ void game_render_world(GameApp *a) {
     /* 제목 배경의 시야 사본만 밝힙니다. 코어의 탐험 상태와 실제 게임은 바꾸지 않습니다. */
     if (!a->in_game && a->session.visibility)
         memset(a->session.visibility, 2, (size_t)a->session.cells);
+    if(a->assets.dragon_skin!=a->session.summary.difficulty){
+        game_gpu_forget_dragon();
+        if(!game_assets_dragon(&a->assets,a->session.summary.difficulty))
+            game_app_notice(a,u8"드래곤 전신 원화를 읽지 못했습니다. 에셋 파일을 확인하세요.");
+    }
     int gpu = game_gpu_begin(a);
     if (!gpu)
         ClearBackground(BLACK);
     game_gpu_object(GPU_MATERIAL_GRASS, 0, 0);
     BeginMode2D(gpu ? game_gpu_camera(a) : a->camera);
+    (void)prepare_ground(a);
     terrain(a);
     game_render_dragon_ground(a);
     objects(a);

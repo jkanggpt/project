@@ -978,6 +978,7 @@ static int villager_compare(const void *left, const void *right) {
 
 static void villagers(GameApp *a) {
     Rectangle b = modal(a, u8"주민 목록 · 제목을 눌러 정렬", 1120, 760);
+    if(ui_button(&a->ui,rect(b.x+b.width-210,b.y+17,140,34),u8"위생·방역",1,0,u8"쥐·순찰·방역 현황 열기"))game_app_open(a,PANEL_PESTS);
     GameSession *s = &a->session;
     float y;
     int i;
@@ -1313,6 +1314,9 @@ void game_render_interface(GameApp *a) {
     case PANEL_ACHIEVEMENTS:
         game_achievements_panel(a);
         break;
+    case PANEL_PESTS: {
+        Rectangle b=modal(a,u8"위생·쥐·방역 현황",980,680);game_ui_pest_status(a,b);break;
+    }
     case PANEL_BATTLE:
         game_battle_panel(a);
         break;

@@ -94,6 +94,38 @@ static int constant_direction_test(CastleGpu *gpu) {
     printf("GPU MATERIAL AXES: cases=5 errors=%d\n", errors);
     return errors;
 }
+/* 반투명 지면 원화는 색만 합성하고 지형의 법선·깊이·소유자를 보존합니다. */
+static int ground_decal_test(CastleGpu *gpu) {
+    Image raw=GenImageColor(4,4,(Color){240,30,60,128});
+    Texture2D texture=LoadTextureFromImage(raw);UnloadImage(raw);
+    Color reference[4]={{0}};int errors=0;
+    unsigned char cells[20*15];memset(cells,1,sizeof(cells));
+    for(int mode=0;mode<3;mode++){
+        CastleGpuFrame f={.width=320,.height=240,.map_width=20,.map_height=15,.pixel_scale=1,.scale=1,.natural=1,.ambient=.5f,.detail=1};
+        int ok=castle_gpu_begin(gpu,&f);castle_gpu_terrain(gpu,cells,20,15);
+        if(mode){
+            CastleGpuSprite s={0};s.destination[0]=96;s.destination[1]=96;s.destination[2]=s.destination[3]=64;
+            s.source[2]=s.source[3]=1;s.shape[2]=mode==2?.25f:0;s.tags[2]=128|8;
+            for(int k=0;k<4;k++)s.tint[k]=1;
+            ok=ok && castle_gpu_sprite(gpu,texture,(Texture2D){0},(Texture2D){0},&s);
+        }
+        ok=ok && castle_gpu_render(gpu);errors+=!ok;
+        for(int attachment=0;ok && attachment<4;attachment++){
+            Image image=LoadImageFromTexture(castle_gpu_data_texture(gpu,attachment));
+            if(!image.data){errors++;continue;}ImageFormat(&image,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
+            Color found=((Color *)image.data)[128*image.width+128];
+            if(!mode)reference[attachment]=found;
+            else if(attachment)errors+=memcmp(&found,&reference[attachment],sizeof(Color))!=0;
+            else {
+                Color old=reference[0];
+                errors+=abs(found.r-(old.r*127+240*128)/255)>3 || abs(found.g-(old.g*127+30*128)/255)>3;
+            }
+            UnloadImage(image);
+        }
+    }
+    UnloadTexture(texture);printf("GPU GROUND DECAL: alpha blend/rotated/normal/material/owner errors=%d\n",errors);return errors;
+}
+
 int main(void) {
     SetTraceLogLevel(LOG_WARNING);
     SetConfigFlags(FLAG_WINDOW_HIDDEN);
@@ -102,6 +134,7 @@ int main(void) {
     int errors = !gpu, cases = 0;
     if (gpu)
         errors += constant_direction_test(gpu);
+    if(gpu)errors+=ground_decal_test(gpu);
     const char *paths[] = {"buildings/house_1.png", "terrain/rocks.png", "units/villagers.png",
                            "roads/bridges.png"};
     const Rectangle sources[] = {

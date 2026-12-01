@@ -155,6 +155,40 @@ static Texture2D atlas_texture(GameAssets *a, const char *dir, const char *id, R
 static Texture2D texture(GameAssets *a, const char *dir, const char *name) {
     return atlas_texture(a, dir, name, NULL, 0, 0);
 }
+/* 선택한 외형만 보유합니다. 원화 24장(60MiB)을 다른 난이도와 중복 로드하지 않습니다. */
+static void release_texture(GameAssets *a, Texture2D t) {
+    if(!t.id)return;
+    for(int i=0;i<a->alpha_count;i++)if(a->alpha[i].texture_id==t.id){
+        free(a->alpha[i].bits);
+        memmove(a->alpha+i,a->alpha+i+1,(size_t)(a->alpha_count-i-1)*sizeof(a->alpha[0]));
+        a->alpha_count--;break;
+    }
+    for(int i=0;i<a->material_count;i++)if(a->materials[i].texture_id==t.id){
+        memmove(a->materials+i,a->materials+i+1,(size_t)(a->material_count-i-1)*sizeof(a->materials[0]));
+        a->material_count--;break;
+    }
+    UnloadTexture(t);
+}
+int game_assets_dragon(GameAssets *a,int skin) {
+    if(skin<0 || skin>2)return 0;
+    if(a->dragon_skin==skin)return a->dragon[0][0].id!=0;
+    for(int d=0;d<3;d++)for(int m=0;m<8;m++){
+        release_texture(a,a->dragon[d][m]);a->dragon[d][m]=(Texture2D){0};
+    }
+    memset(a->material_by_texture,0,sizeof(a->material_by_texture));
+    for(int i=0;i<a->material_count;i++)if(a->materials[i].texture_id<4096)
+        a->material_by_texture[a->materials[i].texture_id]=(unsigned short)(i+1);
+    const char *skins[3]={"red","ancient","black"},*dirs[3]={"front","side","back"};
+    const char *motions[8]={"flight","landing","ground_idle","ground_attack","takeoff","breath","roar","death"};
+    int okay=1;
+    for(int d=0;d<3;d++)for(int m=0;m<8;m++){
+        char id[128];snprintf(id,sizeof(id),"boss.dragon_full.%s.%s.%s",skins[skin],dirs[d],motions[m]);
+        a->dragon[d][m]=texture(a,a->directory,id);
+        okay &= a->dragon[d][m].id!=0;
+    }
+    a->dragon_skin=skin;
+    return okay;
+}
 int game_assets_load(GameAssets *a, const char *dir, int audio) {
     static const char *const sounds[SND_COUNT] = {"audio.click_002",        "audio.drop_002",
                                                   "audio.error_004",        "audio.impactBell_heavy_000",
@@ -164,6 +198,8 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
     int i, n = 0, count = 0, *codepoints;
     unsigned char *bytes;
     memset(a, 0, sizeof(*a));
+    a->dragon_skin = -1;
+    snprintf(a->directory, sizeof(a->directory), "%s", dir);
     const CastleAssetRecord *font_record = asset_record("font.korean");
     if (!font_record || !game_join_path(path, sizeof(path), dir, font_record->path))
         return 0;
@@ -195,12 +231,13 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
     SetTextureFilter(a->font.texture, TEXTURE_FILTER_POINT);
     a->carried_lights = texture(a, dir, "lighting.carried");
     a->stationary_fires = texture(a, dir, "lighting.stationary");
-    static const char *const dragon_names[3] = {"red", "ancient", "black"};
-    static const char *const dragon_directions[3] = {"front", "side", "back"};
-    for (int skin = 0; skin < 3; skin++) for (int dirn = 0; dirn < 3; dirn++) {
-        snprintf(name, sizeof(name), "boss.dragon_%s_%s", dragon_names[skin], dragon_directions[dirn]);
-        a->dragon[skin][dirn] = texture(a, dir, name);
-    }
+    a->rat_idle=texture(a,dir,"animals.rat_idle");a->rat_walk=texture(a,dir,"animals.rat_walk");
+    a->rat_variant_idle=texture(a,dir,"animals.rat_variant_idle");a->rat_variant_walk=texture(a,dir,"animals.rat_variant_walk");
+    a->rat_remove=texture(a,dir,"effects.rat_remove");a->dragon_shadow=texture(a,dir,"boss.dragon_shadow");
+    const char *ground_names[3]={"landing_dust","takeoff_dust","ground_impact"};
+    for(int k=0;k<3;k++){snprintf(name,sizeof(name),"boss.dragon_%s",ground_names[k]);a->dragon_ground_fx[k]=texture(a,dir,name);}
+    const char *pest_names[5]={"icon_rat","icon_pest_control","icon_pest_patrol","status_logging_base","status_pest_control"};
+    for(int k=0;k<5;k++){snprintf(name,sizeof(name),"ui.%s",pest_names[k]);a->pest_icons[k]=texture(a,dir,name);}
     a->wyvern = texture(a, dir, "boss.wyvern");
     a->boss_fx = texture(a, dir, "boss.effects");
     a->boss_tokens = texture(a, dir, "boss.tokens");
@@ -227,14 +264,16 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
     a->fishing_boats = texture(a, dir, "boats.fishing_idle");
     a->bridge_parts = texture(a, dir, "roads.bridges");
     a->ore_soil = texture(a, dir, "terrain.ore_soil");
-    static const char *const uniform_names[4] = {"camp", "lodge", "barracks", "garrison"};
-    for (i = 0; i < 4; i++) {
+    static const char *const uniform_names[5] = {"camp", "lodge", "barracks", "garrison", "pest_control"};
+    for (i = 0; i < 5; i++) {
         snprintf(name, sizeof(name), "units.uniform_%s", uniform_names[i]);
         a->uniforms[i] = texture(a, dir, name);
     }
     a->animals = texture(a, dir, "animals.idle");
     a->animal_walk = texture(a, dir, "animals.walk");
     a->wall_links = texture(a, dir, "buildings.wall_links");
+    a->land_shore=texture(a,dir,"terrain.land_shore_blend");
+    a->biome_detail=texture(a,dir,"terrain.biome_gpu_detail");
     a->biomes = texture(a, dir, "terrain.biomes");
     a->gates = texture(a, dir, "buildings.gates");
     a->farms = atlas_texture(a, dir, "buildings.farms", a->farm_sources, 4, 21);
@@ -287,7 +326,9 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
         (void)core_expansion_building_info(i, &info);
         for (rot = 0; rot < 4; rot++) {
             (void)snprintf(name, sizeof(name), "buildings.%s.%d", info.key, rot);
-            a->turns[i][rot] = texture(a, dir, name);
+            a->turns[i][rot] = i >= CORE_BLD_GREAT_MANOR
+                ? atlas_texture(a, dir, name, &a->settlement_sources[i-CORE_BLD_GREAT_MANOR][rot], 1, 1)
+                : texture(a, dir, name);
         }
         a->buildings[i] = a->turns[i][0];
     }
@@ -324,8 +365,13 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) {
     return a->missing == 0;
 }
 void game_assets_free(GameAssets *a) {
+    UnloadTexture(a->land_shore);UnloadTexture(a->biome_detail);
     for(int page=0;page<2;page++) if(a->curved_shores[page].id) UnloadTexture(a->curved_shores[page]);
-    for (int skin=0;skin<3;skin++) for (int direction=0;direction<3;direction++) if(a->dragon[skin][direction].id) UnloadTexture(a->dragon[skin][direction]);
+    for (int direction=0;direction<3;direction++) for(int motion=0;motion<8;motion++)
+        if(a->dragon[direction][motion].id) UnloadTexture(a->dragon[direction][motion]);
+    UnloadTexture(a->rat_idle);UnloadTexture(a->rat_walk);UnloadTexture(a->rat_variant_idle);UnloadTexture(a->rat_variant_walk);UnloadTexture(a->rat_remove);UnloadTexture(a->dragon_shadow);
+    for(int k=0;k<3;k++)UnloadTexture(a->dragon_ground_fx[k]);
+    for(int k=0;k<5;k++)UnloadTexture(a->pest_icons[k]);
     if(a->wyvern.id) UnloadTexture(a->wyvern);
     if(a->boss_fx.id) UnloadTexture(a->boss_fx);
     if(a->boss_tokens.id) UnloadTexture(a->boss_tokens);
@@ -372,7 +418,7 @@ void game_assets_free(GameAssets *a) {
         UnloadTexture(a->life_icons);
     if (a->rocks.id)
         UnloadTexture(a->rocks);
-    for (int k = 0; k < 4; k++)
+    for (int k = 0; k < 5; k++)
         if (a->uniforms[k].id)
             UnloadTexture(a->uniforms[k]);
     if (a->gates.id)

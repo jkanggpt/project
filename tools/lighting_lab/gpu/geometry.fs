@@ -61,6 +61,10 @@ void main(){
     vec3 tuftNormal=vec3(0,0,1);
     vec4 original=kind==8u&&uNatural!=0?meadowColor(tuftNormal):pointTexel(uAlbedo,uv);
     vec4 color=original*spriteTint;
+    if((spriteTags.z&128u)!=0u){
+        if(color.a<.005)discard;
+        outAlbedo=color;outNormalHeight=vec4(0);outMaterial=vec4(0);outOwner=vec4(0);return;
+    }
     if(original.a<.5||color.a<.005)discard;
     if((spriteTags.z&8u)!=0u&&spriteTint.a<1.0){
         /* 사라지는 몸체의 법선이 밑의 지면 조명을 덮지 않도록 같은 화소에서 잘라냅니다. */

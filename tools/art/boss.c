@@ -27,17 +27,10 @@ static int pack(const char *input, const char *output, const char *name, int col
     return 0;
 }
 int art_boss(const char *input, const char *output) {
-    const char *skins[3] = {"red", "ancient", "black"};
-    const char *directions[3] = {"_front", "", "_back"};
     int failed = 0;
-    for (int skin = 0; skin < 3; skin++) for (int direction = 0; direction < 3; direction++) {
-        char name[80];
-        snprintf(name, sizeof(name), "dragon_%s%s.png", skins[skin], directions[direction]);
-        failed |= pack(input, output, name, 8, 7, 192);
-    }
     failed |= pack(input, output, "wyvern.png", 4, 2, 96);
     failed |= pack(input, output, "boss_fx.png", 8, 4, 128);
     failed |= pack(input, output, "boss_tokens.png", 4, 2, 64);
-    printf("BOSS ART: dragon=504 wyvern=8 effects=32 icons=8 failed=%d\n", failed);
+    printf("BOSS ART: whole_dragon=separate_stage wyvern=8 effects=32 icons=8 failed=%d\n", failed);
     return failed;
 }
