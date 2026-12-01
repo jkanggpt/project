@@ -175,5 +175,5 @@ int main(int argc,char **argv) {
     for(int seed=1;seed<=10;seed++)errors+=raid(seed,1,0)<0;
     int routes=0;for(int seed=1;seed<=5;seed++)routes+=natural_gold(seed);
     printf("SUMMARY normal_prepared_wins=%d/20 natural_gold_routes=%d/5 errors=%d\n",wins,routes,errors);
-    return errors || !routes;
+    return errors || routes!=5;
 }
