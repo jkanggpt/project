@@ -130,6 +130,7 @@ CastleGpuStats castle_gpu_stats(const CastleGpu *gpu);
 Texture2D castle_gpu_output(const CastleGpu *gpu);
 unsigned int castle_gpu_live_objects(void);
 int castle_gpu_validate(CastleGpu *gpu);
+int castle_gpu_validate_buffers(CastleGpu *gpu);
 /* 아래 읽기 기능은 검사·진단 전용이며 일반 프레임에서 호출하지 않습니다. */
 Texture2D castle_gpu_data_texture(const CastleGpu *gpu, int index);
 int castle_gpu_validate_scenery(CastleGpu *gpu);

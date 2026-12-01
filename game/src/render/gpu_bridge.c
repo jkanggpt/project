@@ -992,11 +992,11 @@ int game_gpu_transition_checkpoint(int first) {
     CastleGpuStats current = castle_gpu_stats(bridge.gpu);
     int error = !first && (current.live_objects != bridge.checkpoint.live_objects ||
                            current.texture_bytes != bridge.checkpoint.texture_bytes ||
-                           current.buffer_bytes != bridge.checkpoint.buffer_bytes ||
                            bridge.terrain_capacity != bridge.checkpoint_terrain);
+    error |= castle_gpu_validate_buffers(bridge.gpu);
     /* 무작위 제목 세계는 처음 보는 재료를 캐시에 더합니다. 기존 ID 보존과 실제 총량을 검사해
        정상적인 새 항목과 중복 할당·누수를 구분합니다. 슬롯은 자산 원장 개수로 제한합니다. */
-    int counted = 0, added = 0;
+    int counted = 0;
     size_t bytes = 0;
     for (int i = 0; i < 512; i++) {
         MaterialPair *p = &bridge.materials[i];
@@ -1021,12 +1021,11 @@ int game_gpu_transition_checkpoint(int first) {
             bytes += GetPixelDataSize(p->surface.width, p->surface.height, p->surface.format);
     }
     error |= counted != bridge.material_count || bytes != bridge.material_bytes;
-    added = counted;
     bridge.checkpoint = current;
     bridge.checkpoint_terrain = bridge.terrain_capacity;
     printf("GPU TRANSITION: objects=%u textures=%zu buffers=%zu terrain=%zu pairs=%d material_bytes=%zu "
            "verified_pairs=%d error=%d\n",
            current.live_objects, current.texture_bytes, current.buffer_bytes, bridge.terrain_capacity,
-           bridge.material_count, bridge.material_bytes, added, error);
+           bridge.material_count, bridge.material_bytes, counted, error);
     return error;
 }

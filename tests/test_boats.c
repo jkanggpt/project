@@ -112,6 +112,7 @@ void test_services_bridge_and_boats(void) {
     CHECK_EQ(w->expansion->boat_count, 2);
     CHECK_EQ(w->expansion->boats[0].crew_count, 2);
     CHECK_EQ(w->expansion->boats[1].crew_count, 2);
+    int casting_ticks = 0;
     for (int tick = 0; tick < 40; tick++) {
         w->clock.tick++;
         expansion_boats_tick(w);
@@ -121,6 +122,7 @@ void test_services_bridge_and_boats(void) {
             CHECK_EQ(g->terrain[p], CORE_TERRAIN_WATER);
             CHECK_EQ(g->road[p], 0);
             if (boat->fishing_phase) {
+                casting_ticks++;
                 for (int back = 0; back <= 3; back++)
                     for (int side = -1; side <= 1; side++) {
                         int xx = boat->x_milli / 1000 - dx[boat->facing] * back + dy[boat->facing] * side;
@@ -132,6 +134,7 @@ void test_services_bridge_and_boats(void) {
             }
         }
     }
+    CHECK(casting_ticks > 0);
     for (int i = 0; i < 4; i++)
         CHECK(w->villagers[i]->boat_port_id == b->id);
     CoreBoatView *casting = &w->expansion->boats[0];

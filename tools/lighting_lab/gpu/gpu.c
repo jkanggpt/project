@@ -142,6 +142,44 @@ _Static_assert(sizeof(CastleGpuLight) == 48, "GPU light layout");
 _Static_assert(sizeof(CastleGpuEmitter) == 32, "GPU emitter layout");
 
 static unsigned int objects;
+/* 해제와 실제 GPU 메모리 검사는 같은 버퍼 목록을 사용합니다. */
+static size_t buffer_inventory(CastleGpu *gpu, GpuBuffer **out) {
+    GpuBuffer *items[] = {&gpu->sprite_buffer, &gpu->caster_buffer, &gpu->light_buffer,
+                         &gpu->emitter_buffer, &gpu->terrain_buffer, &gpu->grass_buffer,
+                         &gpu->command_buffer, &gpu->particle_buffer, &gpu->tile_buffer,
+                         &gpu->page_buffer, &gpu->grass_counts, &gpu->grass_offsets,
+                         &gpu->grass_sums, &gpu->grass_group_offsets, &gpu->contact_columns,
+                         &gpu->light_tiles, &gpu->static_tiles, &gpu->fog_buffer,
+                         &gpu->footprint_buffer, &gpu->water_buffer, &gpu->wind_buffer,
+                         &gpu->footprint_cell_buffer};
+    _Static_assert(sizeof(items) / sizeof(items[0]) <= 32, "GPU buffer inventory capacity");
+    memcpy(out, items, sizeof(items));
+    return sizeof(items) / sizeof(items[0]);
+}
+int castle_gpu_validate_buffers(CastleGpu *gpu) {
+    if (!gpu || gpu->failed)
+        return 1;
+    GpuBuffer *items[32];
+    size_t count = buffer_inventory(gpu, items), bytes = 0;
+    GLint previous = 0;
+    int error = 0;
+    glGetIntegerv(GL_SHADER_STORAGE_BUFFER_BINDING, &previous);
+    for (size_t i = 0; i < count; i++) {
+        GpuBuffer *b = items[i];
+        if (!b->id) {
+            error |= b->bytes != 0;
+            continue;
+        }
+        GLint64 physical = 0;
+        glBindBuffer(GL_SHADER_STORAGE_BUFFER, b->id);
+        glGetBufferParameteri64v(GL_SHADER_STORAGE_BUFFER, GL_BUFFER_SIZE, &physical);
+        error |= physical < 0 || (uint64_t)physical != b->bytes;
+        bytes += b->bytes;
+    }
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, (GLuint)previous);
+    error |= bytes != gpu->stats.buffer_bytes || glGetError() != GL_NO_ERROR;
+    return error;
+}
 CastleGpuViewport castle_gpu_viewport(const CastleGpuFrame *frame) {
     CastleGpuViewport v = {0};
     if (!frame || frame->width < 1 || frame->height < 1)
@@ -657,15 +695,9 @@ void castle_gpu_destroy(CastleGpu *gpu) {
     texture_free(gpu, &gpu->terrain_fields);
     texture_free(gpu, &gpu->contact_atlas);
     texture_free(gpu, &gpu->contact_front);
-    GpuBuffer *buffers[] = {&gpu->sprite_buffer,  &gpu->caster_buffer,       &gpu->light_buffer,
-                            &gpu->emitter_buffer, &gpu->terrain_buffer,      &gpu->grass_buffer,
-                            &gpu->command_buffer, &gpu->particle_buffer,     &gpu->tile_buffer,
-                            &gpu->page_buffer,    &gpu->grass_counts,        &gpu->grass_offsets,
-                            &gpu->grass_sums,     &gpu->grass_group_offsets, &gpu->contact_columns,
-                            &gpu->light_tiles,    &gpu->static_tiles,        &gpu->fog_buffer,
-                            &gpu->footprint_buffer, &gpu->water_buffer,  &gpu->wind_buffer,
-                            &gpu->footprint_cell_buffer};
-    for (size_t i = 0; i < sizeof(buffers) / sizeof(buffers[0]); i++)
+    GpuBuffer *buffers[32];
+    size_t buffer_count = buffer_inventory(gpu, buffers);
+    for (size_t i = 0; i < buffer_count; i++)
         buffer_free(gpu, buffers[i]);
     GpuProgram *programs[] = {
         &gpu->fields, &gpu->geometry,        &gpu->grass,    &gpu->particles,       &gpu->bins,
