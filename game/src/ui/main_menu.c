@@ -36,7 +36,12 @@ static int background(GameApp *a) {
     static const int types[] = {CORE_BLD_SHACK,        CORE_BLD_WELL,   CORE_BLD_GARDEN,
                                 CORE_BLD_LOGGING_SITE, CORE_BLD_GARDEN, CORE_BLD_SHACK};
     GameSession *s = &a->session;
-    int rc = game_session_new(s, u8"바람언덕", 42, CORE_DIFF_PEACEFUL);
+    /* 제목 세계의 난수는 새 게임 입력과 코어 난수에 영향을 주지 않습니다. */
+    int seed = GetRandomValue(0, INT_MAX - 1);
+    if (seed == a->menu.background_seed)
+        seed = seed == INT_MAX ? 0 : seed + 1;
+    a->menu.background_seed = seed;
+    int rc = game_session_new(s, u8"바람언덕", seed, CORE_DIFF_PEACEFUL);
     if (rc != CORE_OK)
         return rc;
     game_gpu_new_world();
@@ -71,7 +76,6 @@ static int background(GameApp *a) {
 
 void game_main_menu_enter(GameApp *a) {
     a->menu.background_ready = 0;
-    a->menu.credits = 0;
     a->menu.saves_checked = 0;
     a->menu.preview_ready = 0;
     a->menu.pending_action = 0;
@@ -187,32 +191,6 @@ static void crest(GameApp *a, float x, float y, float size) {
                  (Vector2){x + size / 2 + 6, y + size + 1}, UI_GOLD);
 }
 
-static void credits(GameApp *a) {
-    Rectangle b = menu_modal(a, u8"함께 만든 사람들", 790, 525);
-    float x = b.x + 28, y = b.y + 82, width = b.width - 56;
-    static const char *const names[] = {u8"게임 제작", u8"그림",       u8"효과음",
-                                        u8"글꼴",      u8"라이브러리", u8"주민 이름"};
-    static const char *const details[] = {u8"C11 · raylib 5.5 / Claude Code · Codex",
-                                          u8"image_gen 원화와 프로젝트 파생 그림 · 보유 권리 CC0 1.0",
-                                          u8"Kenney · UI와 전투 효과음 8개 · CC0",
-                                          u8"Galmuri11 · Lee Minseo (quiple) · SIL OFL 1.1",
-                                          u8"raylib · Ramon Santamaria 및 기여자 / GLFW · zlib/libpng 계열",
-                                          u8"학생이 제공한 이름 324개"};
-    float old_size = a->ui.font_size;
-    a->ui.font_size = 18;
-    for (int i = 0; i < 6; i++) {
-        ui_small(&a->ui, x, y, UI_GOLD, "%s", names[i]);
-        ui_wrap(&a->ui, area(x + 110, y, width - 110, 46), UI_TEXT, details[i]);
-        y += 53;
-    }
-    a->ui.font_size = old_size;
-    if (ui_button(&a->ui, area(x, b.y + b.height - 64, width, 40), u8"메뉴로 돌아가기", 1, 0, NULL) ||
-        IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_ENTER)) {
-        a->menu.credits = 0;
-        a->ui.consumed = 1;
-    }
-}
-
 static void menu_action(GameApp *a, int item) {
     switch (item) {
     case 0:
@@ -234,9 +212,6 @@ static void menu_action(GameApp *a, int item) {
         break;
     case 5:
         game_app_open(a, PANEL_HELP);
-        break;
-    case 6:
-        a->menu.credits = 1;
         break;
     case 7:
         a->quit = 1;
@@ -278,8 +253,9 @@ void game_main_menu_title(GameApp *a) {
     if (finish_transition(a))
         return;
     static const char *const labels[] = {u8"이어하기", u8"새 게임", u8"튜토리얼", u8"불러오기", u8"창작 도구",
-                                         u8"설정",     u8"도움말",  u8"제작진",   u8"종료"};
-    static const int actions[] = {0, 1, 2, 3, 9, 4, 5, 6, 7};
+                                         u8"설정",     u8"도움말",  u8"종료"};
+    static const int actions[] = {0, 1, 2, 3, 9, 4, 5, 7};
+    const int count = (int)(sizeof(actions) / sizeof(actions[0]));
     GameMenuState *m = &a->menu;
     GameUi *u = &a->ui;
     m->preview_ready = 0;
@@ -306,17 +282,15 @@ void game_main_menu_title(GameApp *a) {
         refresh_save(a);
     if (m->selected == 0 && m->latest_slot < 0)
         m->selected = 1;
-    if (m->credits) {
-        credits(a);
-        return;
-    }
+    if (m->selected >= count)
+        m->selected = count - 1;
     if (IsKeyPressed(KEY_DOWN) || IsKeyPressedRepeat(KEY_DOWN))
-        m->selected = (m->selected + 1) % 9;
+        m->selected = (m->selected + 1) % count;
     if (IsKeyPressed(KEY_UP) || IsKeyPressedRepeat(KEY_UP))
-        m->selected = (m->selected + 8) % 9;
+        m->selected = (m->selected + count - 1) % count;
     if (!m->selected && m->latest_slot < 0)
-        m->selected = IsKeyPressed(KEY_UP) || IsKeyPressedRepeat(KEY_UP) ? 8 : 1;
-    for (int i = 0; i < 9; i++) {
+        m->selected = IsKeyPressed(KEY_UP) || IsKeyPressedRepeat(KEY_UP) ? count - 1 : 1;
+    for (int i = 0; i < count; i++) {
         Rectangle r = area(x, y + i * (row + gap), width, row);
         int enabled = i != 0 || m->latest_slot >= 0;
         int hover = CheckCollisionPointRec(mouse, r);

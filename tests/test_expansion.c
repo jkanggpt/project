@@ -527,8 +527,8 @@ void test_expansion_guaranteed_starter_waves(void) {
             last = w->villager_count;
         }
     }
-    CHECK(first >= 5 && first <= 8);
-    CHECK(second >= 10 && second <= 13);
+    CHECK(first >= 4 && first <= 6);
+    CHECK(second >= 8 && second <= 10);
     CHECK_EQ(w->villager_count, 8);
     CHECK_EQ(w->expansion->starter_waves, 2);
     CHECK_EQ(core_validate(w), 0);

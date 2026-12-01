@@ -36,6 +36,9 @@ void ui_clip_end(void) {
         EndScissorMode();
 }
 void ui_begin(GameUi *ui, GameAssets *assets, float size, float volume) {
+    /* 잘린 패널의 조기 종료가 다음 프레임의 세계와 버튼까지 가리지 않게 합니다. */
+    clip_depth = 0;
+    EndScissorMode();
     ui->assets = assets;
     ui->font_size = size;
     ui->volume = volume;

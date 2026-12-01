@@ -110,8 +110,8 @@ CORE_API int32_t core_expansion_immigration(const CoreWorld *w, CoreImmigrationV
         out->status = e->pending_arrivals    ? CORE_IMM_ARRIVING
                       : e->starter_waves < 2 ? CORE_IMM_SPECIAL
                                              : CORE_IMM_REFILL;
-        out->next_day = e->starter_waves == 0   ? 5 + (int)((schedule >> 8) & 3u)
-                        : e->starter_waves == 1 ? 10 + (int)((schedule >> 14) & 3u)
+        out->next_day = e->starter_waves == 0   ? 4 + (int)((schedule >> 8) % 3u)
+                        : e->starter_waves == 1 ? 8 + (int)((schedule >> 14) % 3u)
                                                 : e->refill_day;
         out->minimum = out->maximum = e->starter_waves < 2 ? 2 : out->permanent < 8;
         return CORE_OK;

@@ -343,6 +343,16 @@ static void fortification_plan(void) {
     }
 }
 static void boat_net_layout(void) {
+    unsigned char terrain[100], roads[100] = {0};
+    memset(terrain, CORE_TERRAIN_WATER, sizeof(terrain));
+    GameSpriteBox area = {32, 32, 40, 31};
+    EXPECT(game_boat_net_on_water(area, terrain, roads, 10, 10));
+    terrain[3 * 10 + 4] = CORE_TERRAIN_GRASS;
+    EXPECT(!game_boat_net_on_water(area, terrain, roads, 10, 10));
+    terrain[3 * 10 + 4] = CORE_TERRAIN_WATER;
+    roads[3 * 10 + 4] = 3;
+    EXPECT(!game_boat_net_on_water(area, terrain, roads, 10, 10));
+    EXPECT(!game_boat_net_on_water((GameSpriteBox){-1, 2, 10, 10}, terrain, roads, 10, 10));
     for (int kind = 0; kind < 2; kind++)
         for (int facing = 0; facing < 4; facing++)
             for (int frame = 0; frame < 8; frame++) {

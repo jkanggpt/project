@@ -19,6 +19,18 @@ enum CoreTestFlag {
     CORE_TEST_ALL_FLAGS = (1 << 8) - 1
 };
 
+/* 자연 습격의 세력 번호(1~6)를 그대로 쓰고 고룡은 별도 선택합니다. */
+enum CoreTestRaidType {
+    CORE_TEST_RAID_BANDITS = 1,
+    CORE_TEST_RAID_MONSTERS,
+    CORE_TEST_RAID_UNDEAD,
+    CORE_TEST_RAID_FOREST,
+    CORE_TEST_RAID_NORTH,
+    CORE_TEST_RAID_CULT,
+    CORE_TEST_RAID_DRAGON,
+    CORE_TEST_RAID_COUNT
+};
+
 /* 설정은 저장하거나 상태 해시에 넣지 않습니다. weather=-1이면 자연 날씨를 씁니다.
  * ENABLED가 없으면 다른 비트도 없어야 합니다. 일반 세계에서는 변경 명령을 거절합니다. */
 CORE_API int32_t core_test_configure(CoreWorld *world, int32_t flags, int32_t weather);
@@ -34,7 +46,7 @@ CORE_API int32_t core_test_finish_buildings(CoreWorld *world);
 CORE_API int32_t core_test_restore(CoreWorld *world);
 /* 주민 수 1~300명. 주거·일터는 자동으로 만들지 않습니다. */
 CORE_API int32_t core_test_population(CoreWorld *world, int32_t count);
-/* count=0이면 현재 습격을 끝냅니다. 그 외에는 세력·방향별 1~64명을 생성합니다. */
+/* count=0이면 일반 습격과 고룡을 종료합니다. 세력 1~6은 1~64명, 고룡은 1마리입니다. */
 CORE_API int32_t core_test_raid(CoreWorld *world, int32_t type, int32_t direction, int32_t count);
 
 #ifdef __cplusplus

@@ -205,10 +205,16 @@ CORE_API int32_t core_test_raid(CoreWorld *w, int32_t type, int32_t direction, i
     int rc = allowed(w);
     if (rc != CORE_OK)
         return rc;
-    if (count < 0 || count > 64 || type <= CORE_THREAT_NONE || type >= CORE_THREAT_COUNT || direction < 0 ||
+    if (count < 0 || count > 64 || type < CORE_TEST_RAID_BANDITS || type >= CORE_TEST_RAID_COUNT || direction < 0 ||
         direction >= CORE_DIR_COUNT)
         return CORE_ERR_INVALID_ARG;
-    if (!count)
-        return w->threat.raid.id ? core_report_raid_ended(w, w->threat.raid.id) : CORE_OK;
-    return threat_debug_raid(w, type, direction, count);
+    if (!count) {
+        threat_abort_raid(w);
+        return battle_debug_dragon(w, direction, 0);
+    }
+    if (w->outcome == CORE_OUTCOME_LOST || w->threat.raid.id ||
+        w->battle.saved.dragon.state == CORE_DRAGON_ACTIVE)
+        return CORE_ERR_REJECTED;
+    return type == CORE_TEST_RAID_DRAGON ? battle_debug_dragon(w, direction, 1)
+                                         : expansion_debug_raid(w, type - 1, direction, count);
 }

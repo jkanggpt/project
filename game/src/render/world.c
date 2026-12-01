@@ -1065,7 +1065,7 @@ static void merchant_sprite(GameApp *a) {
 static void boat_sprite(GameApp *a, int index) {
     GameSession *s = &a->session;
     CoreBoatView *b = &s->boats[index];
-    float f = fminf(1, s->tick_minutes / 10),
+    float f = b->fishing_phase ? 1 : fminf(1, s->tick_minutes / 10),
           x = (b->previous_x_milli + (b->x_milli - b->previous_x_milli) * f) * .016f,
           y = (b->previous_y_milli + (b->y_milli - b->previous_y_milli) * f) * .016f;
     int row = (int[]){2, 1, 0, 3}[b->facing], kind = b->boat_kind != 0,
@@ -1117,7 +1117,10 @@ static void boat_sprite(GameApp *a, int index) {
                                 hull_bounds.height * size / 128};
         GameSpriteBox net =
             game_boat_net(bounds, b->facing, net_source.width * ns / 128, net_source.height * ns / 128);
-        sprite(a->assets.nets[kind][row], net_source, box_rect(net), Fade(WHITE, .85f));
+        /* 불러온 조업 상태나 해안 공사 직후에도 그림 전체가 물 안에 있을 때만 내립니다. */
+        if (game_boat_net_on_water(net, s->terrain, s->roads,
+                                  s->summary.map_width, s->summary.map_height))
+            sprite(a->assets.nets[kind][row], net_source, box_rect(net), Fade(WHITE, .85f));
     }
 }
 static void hit_effect(GameApp *a, int index);

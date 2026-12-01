@@ -42,10 +42,10 @@
 |31|port|항구|3×3|도시|4|buildings/port_{0..3}.png|
 |32|palisade|목책|1×1|촌락|0|buildings/palisade_{0..3}.png|
 |33|barrier|방벽|1×1|마을|0|buildings/barrier_{0..3}.png|
-|34|iron_wall|철벽|1×1|왕성|0|buildings/iron_wall_{0..3}.png|
+|34|iron_wall|철벽|1×1|성채|0|buildings/iron_wall_{0..3}.png|
 |35|palisade_gate|목책문|1×1|촌락|0|buildings/palisade_gate_{0..3}.png|
 |36|stone_gate|석조문|1×1|마을|0|buildings/stone_gate_{0..3}.png|
-|37|iron_gate|철갑문|1×1|왕성|0|buildings/iron_gate_{0..3}.png|
+|37|iron_gate|철갑문|1×1|성채|0|buildings/iron_gate_{0..3}.png|
 |38|outpost|초소|1×1|개척지|2|buildings/outpost_{0..3}.png|
 |39|watchtower|망루|1×1|촌락|2|buildings/watchtower_{0..3}.png|
 |40|crossbow_tower|쇠뇌탑|2×2|도시|2|buildings/crossbow_tower_{0..3}.png|

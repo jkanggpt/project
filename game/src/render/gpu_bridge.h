@@ -44,6 +44,8 @@ void game_gpu_new_world(void);
    이 밖의 나무·바위·건물은 차폐체·광원을 제출하지 않습니다. */
 Rectangle game_gpu_cull_rect(void);
 int game_gpu_failed(void);
+/* 매 프레임 창의 기본 대상·행렬·색 쓰기를 복원합니다. 클래식에도 적용합니다. */
+void game_render_frame_begin(void);
 int game_gpu_begin(struct GameApp *app);
 int game_gpu_finish(void);
 int game_gpu_active(void);

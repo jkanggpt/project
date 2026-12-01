@@ -276,3 +276,20 @@ GameSpriteBox game_boat_net(GameSpriteBox hull, int facing, float width, float h
     }
     return net;
 }
+int game_boat_net_on_water(GameSpriteBox net, const unsigned char *terrain,
+                           const unsigned char *roads, int width, int height) {
+    if (!terrain || width < 1 || height < 1 || net.w <= 0 || net.h <= 0)
+        return 0;
+    int x0 = (int)floorf(net.x / 16), y0 = (int)floorf(net.y / 16);
+    int x1 = (int)floorf((net.x + net.w - .001f) / 16);
+    int y1 = (int)floorf((net.y + net.h - .001f) / 16);
+    if (x0 < 0 || y0 < 0 || x1 >= width || y1 >= height)
+        return 0;
+    for (int y = y0; y <= y1; y++)
+        for (int x = x0; x <= x1; x++) {
+            int p = y * width + x;
+            if (terrain[p] != CORE_TERRAIN_WATER || (roads && roads[p]))
+                return 0;
+        }
+    return 1;
+}

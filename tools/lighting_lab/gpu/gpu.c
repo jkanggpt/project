@@ -174,6 +174,25 @@ Vector2 castle_gpu_world_to_screen(const CastleGpuFrame *frame, Vector2 point) {
                      v.destination.y + (point.y - v.origin.y) * scale};
 }
 unsigned int castle_gpu_live_objects(void) { return objects; }
+void castle_gpu_screen_reset(void) {
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glDrawBuffer(GL_BACK);
+    glReadBuffer(GL_BACK);
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+}
+void castle_gpu_screen_report(void) {
+    GLint draw = 0, read = 0, draw_buffer = 0, read_buffer = 0, viewport[4] = {0};
+    GLboolean mask[4];
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
+    glGetIntegerv(GL_DRAW_BUFFER, &draw_buffer);
+    glGetIntegerv(GL_READ_BUFFER, &read_buffer);
+    glGetIntegerv(GL_VIEWPORT, viewport);
+    glGetBooleanv(GL_COLOR_WRITEMASK, mask);
+    fprintf(stderr, "SCREEN STATE: draw=%d read=%d buffers=%x/%x viewport=%d,%d,%d,%d mask=%d%d%d%d scissor=%d error=%u\n",
+            draw, read, draw_buffer, read_buffer, viewport[0], viewport[1], viewport[2], viewport[3],
+            mask[0], mask[1], mask[2], mask[3], glIsEnabled(GL_SCISSOR_TEST), glGetError());
+}
 CastleGpuDevice castle_gpu_device(void) {
     CastleGpuDevice d = {0};
     snprintf(d.vendor, sizeof(d.vendor), "%s", glGetString(GL_VENDOR));
@@ -1355,6 +1374,7 @@ int castle_gpu_render(CastleGpu *gpu) {
     glGetIntegerv(GL_TEXTURE_BINDING_2D, &old_texture);
     GLboolean old_blend = glIsEnabled(GL_BLEND), old_depth = glIsEnabled(GL_DEPTH_TEST);
     GLboolean old_cull = glIsEnabled(GL_CULL_FACE), old_dither = glIsEnabled(GL_DITHER);
+    GLboolean old_scissor = glIsEnabled(GL_SCISSOR_TEST);
     GLint old_src_rgb, old_dst_rgb, old_src_alpha, old_dst_alpha, old_depth_func;
     GLboolean old_depth_mask;
     glGetIntegerv(GL_BLEND_SRC_RGB, &old_src_rgb);
@@ -1365,6 +1385,7 @@ int castle_gpu_render(CastleGpu *gpu) {
     glGetBooleanv(GL_DEPTH_WRITEMASK, &old_depth_mask);
     glDisable(GL_CULL_FACE);
     glDisable(GL_DITHER);
+    glDisable(GL_SCISSOR_TEST);
     CastleGpuViewport viewport = castle_gpu_viewport(&gpu->frame);
     int okay = targets_resize(gpu, viewport.width, viewport.height) &&
                world_resize(gpu, gpu->frame.map_width * 16, gpu->frame.map_height * 16);
@@ -1744,6 +1765,10 @@ restore:
         glEnable(GL_DITHER);
     else
         glDisable(GL_DITHER);
+    if (old_scissor)
+        glEnable(GL_SCISSOR_TEST);
+    else
+        glDisable(GL_SCISSOR_TEST);
     glBlendFuncSeparate((GLenum)old_src_rgb, (GLenum)old_dst_rgb, (GLenum)old_src_alpha,
                         (GLenum)old_dst_alpha);
     glDepthFunc((GLenum)old_depth_func);
@@ -1751,6 +1776,12 @@ restore:
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, (GLuint)old_texture);
     glActiveTexture((GLenum)old_active);
+    /* 일반 플레이에서도 오류를 감지해야 마지막 출력 텍스처가 계속 남지 않습니다. */
+    GLenum error = glGetError();
+    if (error != GL_NO_ERROR) {
+        fprintf(stderr, u8"GPU 프레임 오류: %u; 클래식 표시로 복구합니다.\n", error);
+        gpu->failed = 1;
+    }
     return !gpu->failed;
 }
 void castle_gpu_present(CastleGpu *gpu, Rectangle destination) {
@@ -1830,6 +1861,11 @@ restore_fog:
     glUseProgram((unsigned int)old_program);
     glActiveTexture((GLenum)old_active);
     glBindTexture(GL_TEXTURE_2D, (unsigned int)old_texture);
+    GLenum error = glGetError();
+    if (error != GL_NO_ERROR) {
+        fprintf(stderr, u8"GPU 시야 합성 오류: %u; 클래식 표시로 복구합니다.\n", error);
+        gpu->failed = 1;
+    }
     return gpu->failed ? (Texture2D){0} : gpu->fog_layer;
 }
 Texture2D castle_gpu_data_texture(const CastleGpu *gpu, int index) {

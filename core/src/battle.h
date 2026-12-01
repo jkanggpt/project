@@ -28,6 +28,7 @@ typedef struct BattleState {
 } BattleState;
 void battle_init(CoreWorld *world);
 void battle_tick(CoreWorld *world);
+int battle_debug_dragon(CoreWorld *world, int direction, int active);
 int battle_suppresses_raids(const CoreWorld *world);
 int battle_suppresses_events(const CoreWorld *world);
 void battle_loot(CoreWorld *world, int origin, int entity_id, int raid_id, int x_milli, int y_milli,

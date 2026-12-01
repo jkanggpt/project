@@ -81,12 +81,14 @@ CORE_API int32_t core_copy_battle_shots(const CoreWorld *w, CoreBattleShotView *
 }
 int battle_suppresses_raids(const CoreWorld *w) {
     const CoreDragonRaidView *d = &w->battle.saved.dragon;
-    return (d->state != CORE_DRAGON_DEFEATED && w->clock.tick >= 225 * 144 + 36) ||
+    return d->state == CORE_DRAGON_ACTIVE ||
+           (d->state != CORE_DRAGON_DEFEATED && w->clock.tick >= 225 * 144 + 36) ||
            w->clock.tick < d->grace_until_tick;
 }
 int battle_suppresses_events(const CoreWorld *w) {
     const CoreDragonRaidView *d = &w->battle.saved.dragon;
-    return (d->state != CORE_DRAGON_DEFEATED && w->clock.tick >= 222 * 144) ||
+    return d->state == CORE_DRAGON_ACTIVE ||
+           (d->state != CORE_DRAGON_DEFEATED && w->clock.tick >= 222 * 144) ||
            w->clock.tick < d->grace_until_tick;
 }
 void battle_damage_building(CoreWorld *w, int id, int damage, int source) {
@@ -181,14 +183,14 @@ void battle_damage_dragon(CoreWorld *w, int damage) {
     if (!d->hp)
         finish(w, 1);
 }
-static void spawn(World *w) {
+static void spawn(World *w, int direction) {
     CoreDragonRaidView *d = &w->battle.saved.dragon;
     expansion_finish_events(w);
     d->state = CORE_DRAGON_ACTIVE;
     d->air_state = CORE_DRAGON_FLY_FAST;
     d->speed_milli = 2400;
-    d->spawn_direction = rng_range(&w->rng, 0, 3);
-    d->spawn_tick = w->clock.tick;
+    d->spawn_direction = direction < 0 ? rng_range(&w->rng, 0, 3) : direction;
+    d->spawn_tick = w->clock.tick > 0 ? w->clock.tick : 1;
     d->max_hp = d->hp = (int[]){2500, 3600, 5000}[w->difficulty];
     d->phase = 1;
     d->wyvern_limit = (int[]){1, 2, 4}[w->difficulty];
@@ -202,6 +204,32 @@ static void spawn(World *w) {
     w->expansion->alarm = 1;
     events_push_raid(&w->events, CORE_EVT_DRAGON_SPAWNED, d->spawn_direction, d->hp, d->x_milli, d->y_milli);
     battle_notify(w, CORE_BATTLE_NOTICE_SPAWN, d->spawn_direction);
+}
+int battle_debug_dragon(World *w, int direction, int active) {
+    BattleSaved *s = &w->battle.saved;
+    CoreDragonRaidView *d = &s->dragon;
+    if (!active) {
+        finish(w, 0); /* 강제 종료는 토벌 보상·승리로 기록하지 않습니다. */
+        for (int i = 0; i < s->notice_count; i++)
+            if (s->notices[i].kind != CORE_BATTLE_NOTICE_DEFEATED)
+                (void)core_acknowledge_battle_notice(w, s->notices[i].sequence);
+        return CORE_OK;
+    }
+    if (d->state == CORE_DRAGON_ACTIVE || d->reward_committed)
+        return CORE_ERR_REJECTED;
+    *d = (CoreDragonRaidView){0};
+    d->struct_size = sizeof(*d);
+    d->difficulty = w->difficulty;
+    d->warning_mask = 63;
+    d->preparation_notified = 1;
+    /* 창작 도구의 반복 출현은 이전 시험의 경보를 새 결전에 섞지 않습니다. */
+    s->notice_count = s->notice_ack_sequence = s->notice_ack_bits = 0;
+    memset(s->dragon_cooldowns, 0, sizeof(s->dragon_cooldowns));
+    memset(s->wyverns, 0, sizeof(s->wyverns));
+    memset(s->shots, 0, sizeof(s->shots));
+    memset(s->air_damage, 0, sizeof(s->air_damage));
+    spawn(w, direction);
+    return CORE_OK;
 }
 static int cooldown(int phase, int action) {
     static const int intervals[3][4] = {{75, 200, 230, 220}, {65, 180, 230, 220}, {55, 160, 230, 220}};
@@ -472,5 +500,5 @@ void battle_tick(CoreWorld *w) {
         }
     if (w->clock.tick >= DRAGON_SPAWN_TICK && d->state < CORE_DRAGON_ACTIVE &&
         w->outcome != CORE_OUTCOME_LOST)
-        spawn(w);
+        spawn(w, -1);
 }

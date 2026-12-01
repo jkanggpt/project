@@ -120,10 +120,33 @@ void test_services_bridge_and_boats(void) {
             int p = grid_index(g, boat->x_milli / 1000, boat->y_milli / 1000);
             CHECK_EQ(g->terrain[p], CORE_TERRAIN_WATER);
             CHECK_EQ(g->road[p], 0);
+            if (boat->fishing_phase) {
+                for (int back = 0; back <= 3; back++)
+                    for (int side = -1; side <= 1; side++) {
+                        int xx = boat->x_milli / 1000 - dx[boat->facing] * back + dy[boat->facing] * side;
+                        int yy = boat->y_milli / 1000 - dy[boat->facing] * back - dx[boat->facing] * side;
+                        int cell = grid_index(g, xx, yy);
+                        CHECK_EQ(g->terrain[cell], CORE_TERRAIN_WATER);
+                        CHECK_EQ(g->road[cell], 0);
+                    }
+            }
         }
     }
     for (int i = 0; i < 4; i++)
         CHECK(w->villagers[i]->boat_port_id == b->id);
+    CoreBoatView *casting = &w->expansion->boats[0];
+    casting->x_milli = 44500;
+    casting->y_milli = 36500;
+    casting->next_x = 44;
+    casting->next_y = 36;
+    casting->facing = CORE_DIR_NORTH;
+    casting->fishing_phase = 3;
+    casting->phase_milli = 1400;
+    int obstruction = grid_index(g, 44, 38);
+    g->road[obstruction] = 3;
+    expansion_boats_tick(w);
+    CHECK_EQ(casting->fishing_phase, 0);
+    g->road[obstruction] = 0;
     w->clock.tick = 108;
     for (int tick = 0; tick < 200; tick++) {
         w->clock.tick++;

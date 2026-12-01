@@ -11,6 +11,16 @@ static int water_ok(const World *w, int x, int y, int water) {
     return w->grid.terrain[p] == CORE_TERRAIN_WATER && w->expansion->tiles[p].water_id == water &&
            !w->grid.road[p] && !w->grid.occupant[p] && w->grid.block[p] != GRID_BLOCK_WALL;
 }
+/* 그물은 선체 바깥으로 약 두 칸 펼쳐집니다. 이웃 한 칸만 확인하면 해안·교량 위로 넘칩니다. */
+static int net_water(const World *w, const CoreBoatView *boat, int facing) {
+    int x = boat->x_milli / 1000, y = boat->y_milli / 1000;
+    for (int back = 0; back <= 3; back++)
+        for (int side = -1; side <= 1; side++)
+            if (!water_ok(w, x - DX[facing] * back + DY[facing] * side,
+                          y - DY[facing] * back - DX[facing] * side, boat->water_id))
+                return 0;
+    return 1;
+}
 static int launch(const World *w, const Building *b, int water, int *x, int *y) {
     for (int yy = b->y - 1; yy <= b->y + b->h; yy++)
         for (int xx = b->x - 1; xx <= b->x + b->w; xx++) {
@@ -249,7 +259,10 @@ void expansion_boats_tick(World *w) {
         }
         if (boat->returning)
             boat->fishing_phase = boat->phase_milli = 0;
-        else if (boat->fishing_phase) {
+        else if (boat->fishing_phase && !net_water(w, boat, boat->facing)) {
+            boat->fishing_phase = boat->phase_milli = 0;
+            boat->cruise_ticks = 1;
+        } else if (boat->fishing_phase) {
             boat->phase_milli += 833;
             if (boat->phase_milli < 2800) {
                 boat->fishing_phase = boat->phase_milli < 400    ? 1
@@ -265,7 +278,7 @@ void expansion_boats_tick(World *w) {
         } else if (--boat->cruise_ticks <= 0) {
             for (int d = 0; d < 4; d++) {
                 int face = (boat->facing + d) % 4;
-                if (water_ok(w, x - DX[face], y - DY[face], boat->water_id)) {
+                if (net_water(w, boat, face)) {
                     boat->facing = face;
                     boat->fishing_phase = 1;
                     boat->phase_milli = 0;

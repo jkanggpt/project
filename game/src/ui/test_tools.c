@@ -48,7 +48,7 @@ void game_test_tools_enter(GameApp *a, int active) {
     t->active = active;
     t->multiplier = 1;
     t->weather = -1;
-    t->raid_type = CORE_THREAT_MONSTERS;
+    t->raid_type = CORE_TEST_RAID_MONSTERS;
     strcpy(t->enemies, "12");
     if (active) {
         /* 지도 전체 시야는 기본으로 끕니다. 탐험·구름 경계를 그대로 보고 필요할 때 켭니다. */
@@ -218,24 +218,30 @@ static void population_combat(GameApp *a, Rectangle b) {
     if (button(a, x + col + 12, y + 78, col, u8"주민 치료·건물 수리·패배 복구"))
         result(a, core_test_restore(a->session.world));
     ui_small(&a->ui, x, y + 132, UI_GOLD, u8"수동 습격 (자연 습격 정지 중에도 가능)");
-    static const char *const factions[] = {u8"도적", u8"마물", u8"적대 영주"};
-    for (int i = 1; i < CORE_THREAT_COUNT; i++)
-        if (ui_button(&a->ui, box(x + (i - 1) * (b.width + 8) / 3, y + 158, (b.width - 16) / 3, 32),
+    static const char *const factions[] = {u8"도적", u8"마물", u8"언데드", u8"숲",
+                                           u8"북방", u8"광신도", u8"드래곤 레이드"};
+    for (int i = 1; i < CORE_TEST_RAID_COUNT; i++)
+        if (ui_button(&a->ui, box(x + (i - 1) % 4 * (b.width + 8) / 4,
+                                   y + 158 + (i - 1) / 4 * 38, (b.width - 24) / 4, 32),
                       factions[i - 1], 1, t->raid_type == i, NULL))
             t->raid_type = i;
     static const char *const directions[] = {u8"북쪽", u8"동쪽", u8"남쪽", u8"서쪽"};
     for (int i = 0; i < CORE_DIR_COUNT; i++)
-        if (ui_button(&a->ui, box(x + i * (b.width + 8) / 4, y + 200, (b.width - 24) / 4, 32), directions[i],
+        if (ui_button(&a->ui, box(x + i * (b.width + 8) / 4, y + 238, (b.width - 24) / 4, 32), directions[i],
                       1, t->direction == i, NULL))
             t->direction = i;
-    ui_textbox(&a->ui, box(x, y + 244, 110, 32), 302, t->enemies, sizeof(t->enemies), 1);
-    if (button(a, x + 122, y + 244, 150, u8"습격 생성 (1~64)")) {
-        int count;
-        result(a, integer(t->enemies, 1, 64, &count)
+    int dragon = t->raid_type == CORE_TEST_RAID_DRAGON;
+    if (dragon)
+        ui_small(&a->ui, x, y + 289, UI_TEXT, u8"고룡 1마리");
+    else
+        ui_textbox(&a->ui, box(x, y + 282, 110, 32), 302, t->enemies, sizeof(t->enemies), 1);
+    if (button(a, x + 122, y + 282, 160, dragon ? u8"드래곤 생성" : u8"습격 생성 (1~64)")) {
+        int count = 1;
+        result(a, (dragon || integer(t->enemies, 1, 64, &count))
                       ? core_test_raid(a->session.world, t->raid_type, t->direction, count)
                       : CORE_ERR_INVALID_ARG);
     }
-    if (button(a, x + col + 12, y + 244, col, u8"현재 습격 종료")) {
+    if (button(a, x + col + 12, y + 282, col, u8"현재 습격 종료")) {
         result(a, core_test_raid(a->session.world, t->raid_type, t->direction, 0));
         a->raid_alert_id = 0;
     }

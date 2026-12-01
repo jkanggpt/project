@@ -2,6 +2,7 @@
 #include "expansion.h"
 #include "castle_test_tools.h"
 #include "mem.h"
+#include "villager_ai.h"
 #include <stdlib.h>
 #include <string.h>
 static const EnemyDef RAIDERS[28] = {
@@ -74,6 +75,43 @@ static int reserve(Raid *r, int needed) {
     r->enemies = p;
     r->enemy_capacity = cap;
     return 1;
+}
+/* 창작 도구도 현재 편성표를 사용합니다. 옛 성능 fixture의 3분류와 섞지 않습니다. */
+int expansion_debug_raid(World *w, int faction, int direction, int count) {
+    Raid *r = &w->threat.raid;
+    if (faction < 0 || faction >= 6 || direction < 0 || direction >= CORE_DIR_COUNT ||
+        count < 1 || count > 64 || r->id || !w->expansion)
+        return CORE_ERR_INVALID_ARG;
+    int choices[28], n = 0;
+    for (int i = 0; i < 28; i++)
+        if (RAIDER_INFO[i].faction == faction && RAIDER_INFO[i].unlock <= exp_day(w))
+            choices[n++] = i;
+    if (!n)
+        return CORE_ERR_NOT_FOUND;
+    if (!reserve(r, count))
+        return CORE_ERR_OUT_OF_MEMORY;
+    r->enemy_count = count;
+    memset(r->initial_types, 0, sizeof(r->initial_types));
+    for (int i = 0; i < count; i++) {
+        int type = choices[rng_range(&w->rng, 0, n - 1)];
+        r->enemies[i] = (Enemy){i + 1, type, CORE_ENEMY_ALIVE, 0, 0, {0}};
+        r->initial_types[type]++;
+    }
+    int x = direction == CORE_DIR_EAST ? w->grid.width - 1
+            : direction == CORE_DIR_WEST ? 0 : w->grid.width / 2;
+    int y = direction == CORE_DIR_SOUTH ? w->grid.height - 1
+            : direction == CORE_DIR_NORTH ? 0 : w->grid.height / 2;
+    vil_edge_tile(w, x, y, &r->spawn_x, &r->spawn_y);
+    r->id = w->threat.next_raid_id++;
+    r->type = faction + 1;
+    r->direction = direction;
+    r->started_tick = w->clock.tick;
+    r->killed = r->escaped = r->stolen = r->fallen = 0;
+    r->phase = CORE_RAID_APPROACH;
+    r->first_discovered = r->assault_end_tick = 0;
+    r->initial_count = count;
+    battle_raid_started(w);
+    return CORE_OK;
 }
 CORE_API int32_t core_expansion_summon(CoreWorld *w, int32_t parent_id, int32_t *id) {
     if (!w || !id)

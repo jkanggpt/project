@@ -194,7 +194,7 @@ static const GuideStepDef GUIDE_STEPS[GUIDE_STEP_COUNT] = {
     [GUIDE_PROMOTE] =
         {u8"촌락으로 승급",
          u8"영구 주민 8명, 평균 행복 40, 연결 도로 10칸, 식량 8일분, 금화 20, 우물을 갖추면 영지 창의 "
-         u8"'승급하기'를 누르세요. 이주민은 5~8일째와 10~13일째에 두 명씩 옵니다. 2·3배속으로 "
+         u8"'승급하기'를 누르세요. 이주민은 4~6일째와 8~10일째에 두 명씩 옵니다. 2·3배속으로 "
          u8"시간을 흘려 보내도 됩니다.",
          CORE_GUIDE_ACTION, 0, CORE_GUIDE_TARGET_UI, CORE_GUIDE_UI_RANK, promoted, permanent_progress,
          u8"영구 주민", NULL, NULL},

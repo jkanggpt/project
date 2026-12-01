@@ -121,6 +121,9 @@ void castle_gpu_terrain(CastleGpu *gpu, const unsigned char *cells, int width, i
 void castle_gpu_terrain_layers(CastleGpu *gpu, const unsigned char *cells, const unsigned char *extra, int width,
                                int height);
 int castle_gpu_render(CastleGpu *gpu);
+/* 창 출력 복구와 진단. 게임 상태나 GPU 세계 캐시는 바꾸지 않습니다. */
+void castle_gpu_screen_reset(void);
+void castle_gpu_screen_report(void);
 Texture2D castle_gpu_clouds(CastleGpu *gpu, const unsigned char *visibility, int width, int height);
 void castle_gpu_present(CastleGpu *gpu, Rectangle destination);
 CastleGpuStats castle_gpu_stats(const CastleGpu *gpu);

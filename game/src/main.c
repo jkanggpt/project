@@ -6,6 +6,7 @@
 #include "sim.h"
 #include "render/gpu_bridge.h"
 #include "review.h"
+#include "rlgl.h"
 #include <errno.h>
 #include <limits.h>
 #include <math.h>
@@ -1269,6 +1270,8 @@ static int run(int argc, char **argv) {
     double samples[600], sim_total = 0, render_total = 0;
     int measured = 0, min_villagers = 100000, min_enemies = 100000, min_wild = 100000;
     int min_livestock = 100000, max_enemies = 0;
+    RenderTexture2D recovery_target = {0};
+    int recovery_frames = 0;
     if (argc > 1 && (!strcmp(argv[1], "--help") || !strcmp(argv[1], "-h"))) {
         help();
         return 0;
@@ -1443,6 +1446,8 @@ static int run(int argc, char **argv) {
     } else if (o.screenshot)
         screenshot_screen(a, &o);
     if(o.render_audit) { (void)game_app_start(a); if(!game_render_audit_start(a,o.render_audit)){game_app_notice(a,u8"세계 표시 검사 시작 실패");status=1;} }
+    if (o.gpu_transitions)
+        recovery_target = LoadRenderTexture(16, 16);
     while (!a->quit) {
         double frame_started = GetTime(), sim_ms = 0, render_started = 0, render_ms = 0;
         float delta = o.probe ? 1.0f / 60 : fminf(GetFrameTime(), 0.1f);
@@ -1526,10 +1531,21 @@ static int run(int argc, char **argv) {
             a->shown_outcome = a->session.summary.outcome;
             game_app_open(a, PANEL_OUTCOME);
         }
+        if (o.gpu_transitions) {
+            /* 입력이 살아 있는데 화면만 멎는 상태를 고의로 만들고 실제 창의 화소로 복구를 확인합니다. */
+            if (frame % 3 == 0)
+                ui_clip_begin(0, 0, 0, 0);
+            else if (frame % 3 == 1)
+                BeginTextureMode(recovery_target);
+            else {
+                rlViewport(0, 0, 1, 1);
+                rlColorMask(false, false, false, false);
+            }
+        }
         ui_begin(&a->ui, &a->assets, a->settings.ui_scale == 2 ? 24.0f : 20.0f, a->settings.sfx_volume);
         if(o.render_audit)game_render_audit_prepare(a);
         render_started = GetTime();
-        BeginDrawing();
+        game_render_frame_begin();
         ClearBackground(UI_BG);
         if (o.screenshot && !strcmp(o.screen, "villagers"))
             game_render_villager_preview(a);
@@ -1553,6 +1569,26 @@ static int run(int argc, char **argv) {
                 game_render_interface(a);
             if (a->review)
                 game_review_draw_help(a);
+        }
+        if (o.gpu_transitions) {
+            Color marker = {(unsigned char)(32 + frame % 180), 193, 71, 255};
+            DrawRectangle(2, 2, 5, 5, marker);
+            rlDrawRenderBatchActive();
+            /* 고배율 Windows의 논리 창에 DPI를 한 번 더 곱하면 버퍼 밖을 읽습니다. */
+            Image screen = {rlReadScreenPixels(GetRenderWidth(), GetRenderHeight()),
+                            GetRenderWidth(), GetRenderHeight(), 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
+            Color pixel = screen.data ? GetImageColor(screen, 3, 3) : BLANK;
+            if (pixel.r != marker.r && screen.data)
+                ExportImage(screen, "frame-recovery-failed.png");
+            if (screen.data)
+                UnloadImage(screen);
+            if (pixel.r != marker.r || pixel.g != marker.g || pixel.b != marker.b) {
+                fprintf(stderr, u8"화면 갱신 복구 실패: %d프레임 (%u,%u,%u)\n", frame,
+                        pixel.r, pixel.g, pixel.b);
+                status = 1;
+                a->quit = 1;
+            } else
+                recovery_frames++;
         }
         EndDrawing();
         if(o.render_audit) {int done=game_render_audit_finish_frame(a);if(done){status=done<0;break;}}
@@ -1677,6 +1713,11 @@ static int run(int argc, char **argv) {
     }
     if (o.gpu_transitions || o.test_tools_checks)
         status |= game_gpu_validate();
+    if (recovery_target.id) {
+        UnloadRenderTexture(recovery_target);
+        printf("FRAME RECOVERY: checked=%d frames=%d errors=%d\n", recovery_frames, frame,
+               recovery_frames != frame);
+    }
     game_render_free(a);
     if (o.gpu_transitions || o.test_tools_checks) {
         unsigned int remaining = game_gpu_live_resources();

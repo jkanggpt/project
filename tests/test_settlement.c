@@ -48,7 +48,7 @@ CHECK_EQ(world_state_hash(w),world_state_hash(copy));core_destroy(copy);core_des
         remove(save);remove(bak);return;
     }
     if(test<14) {
-        const int kinds[8]={32,35,33,36,11,12,34,37},ranks[8]={1,1,2,2,3,3,5,5},hps[8]={90,110,180,250,360,430,700,800};
+        const int kinds[8]={32,35,33,36,11,12,34,37},ranks[8]={1,1,2,2,3,3,4,4},hps[8]={90,110,180,250,360,430,700,800};
         const int costs[8][15]={{0,0,0,0,0,0,1},{2,0,0,0,0,0,3},{1,0,0,0,1,0,1},{4,0,0,0,4,0,2},{1,0,0,1,3},{8,0,0,3,7,0,0,0,0,0,0,1},{3,0,0,0,4,0,0,0,0,0,0,2},{16,0,0,3,10,0,0,0,0,0,0,6}};
         int i=test-6;CoreExpansionBuildingInfo v;core_expansion_building_info(kinds[i],&v);
         CHECK_EQ(v.rank,ranks[i]);CHECK_EQ(v.hp,hps[i]);CHECK_EQ(v.w,1);CHECK_EQ(v.h,1);

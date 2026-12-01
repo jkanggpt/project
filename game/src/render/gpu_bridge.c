@@ -36,8 +36,9 @@ typedef struct Bridge {
     size_t checkpoint_terrain;
     MaterialPair materials[512];
     char assets_directory[GAME_PATH_BYTES];
-    size_t material_bytes, checkpoint_material_bytes;
-    int material_count, checkpoint_material_count;
+    size_t material_bytes;
+    int material_count;
+    unsigned int checkpoint_material_ids[512][3];
     uint64_t baked_sprites, calibrated_sprites, estimated_sprites;
     double begin_time, submit_ms, render_ms, clouds_ms;
     Rectangle cull;
@@ -227,6 +228,18 @@ void game_gpu_new_world(void) {
     bridge.time = 0;
 }
 int game_gpu_failed(void) { return bridge.error; }
+void game_render_frame_begin(void) {
+    /* 텍스처 대상/잘림 상태가 남으면 입력은 되지만 창에는 이전 그림만 남을 수 있습니다. */
+    EndTextureMode();
+    EndShaderMode();
+    EndBlendMode();
+    rlDisableDepthTest();
+    rlEnableColorBlend();
+    rlColorMask(true, true, true, true);
+    rlDisableScissorTest();
+    castle_gpu_screen_reset();
+    BeginDrawing();
+}
 Rectangle game_gpu_cull_rect(void) { return bridge.cull; }
 static int culled(Rectangle r) {
     return r.x + r.width < bridge.cull.x || r.y + r.height < bridge.cull.y ||
@@ -957,6 +970,7 @@ int game_gpu_finish(void) {
     return 1;
 }
 void game_gpu_report(void) {
+    castle_gpu_screen_report();
     if (!bridge.gpu)
         return;
     CastleGpuStats s = castle_gpu_stats(bridge.gpu);
@@ -979,16 +993,40 @@ int game_gpu_transition_checkpoint(int first) {
     int error = !first && (current.live_objects != bridge.checkpoint.live_objects ||
                            current.texture_bytes != bridge.checkpoint.texture_bytes ||
                            current.buffer_bytes != bridge.checkpoint.buffer_bytes ||
-                           bridge.terrain_capacity != bridge.checkpoint_terrain ||
-                           bridge.material_count != bridge.checkpoint_material_count ||
-                           bridge.material_bytes != bridge.checkpoint_material_bytes);
+                           bridge.terrain_capacity != bridge.checkpoint_terrain);
+    /* 무작위 제목 세계는 처음 보는 재료를 캐시에 더합니다. 기존 ID 보존과 실제 총량을 검사해
+       정상적인 새 항목과 중복 할당·누수를 구분합니다. 슬롯은 자산 원장 개수로 제한합니다. */
+    int counted = 0, added = 0;
+    size_t bytes = 0;
+    for (int i = 0; i < 512; i++) {
+        MaterialPair *p = &bridge.materials[i];
+        unsigned int ids[3] = {p->albedo.id, p->normal.id, p->surface.id};
+        for (int j = 0; j < 3; j++) {
+            unsigned int old = bridge.checkpoint_material_ids[i][j];
+            if (!first && old && old != ids[j])
+                error = 1;
+            bridge.checkpoint_material_ids[i][j] = ids[j];
+        }
+        if (!p->albedo.id) {
+            error |= p->normal.id != 0 || p->surface.id != 0;
+            continue;
+        }
+        error |= !bridge.app || i >= bridge.app->assets.material_count;
+        counted++;
+        if (!p->borrowed_albedo)
+            bytes += GetPixelDataSize(p->albedo.width, p->albedo.height, p->albedo.format);
+        if (p->normal.id)
+            bytes += GetPixelDataSize(p->normal.width, p->normal.height, p->normal.format);
+        if (p->surface.id)
+            bytes += GetPixelDataSize(p->surface.width, p->surface.height, p->surface.format);
+    }
+    error |= counted != bridge.material_count || bytes != bridge.material_bytes;
+    added = counted;
     bridge.checkpoint = current;
     bridge.checkpoint_terrain = bridge.terrain_capacity;
-    bridge.checkpoint_material_count = bridge.material_count;
-    bridge.checkpoint_material_bytes = bridge.material_bytes;
     printf("GPU TRANSITION: objects=%u textures=%zu buffers=%zu terrain=%zu pairs=%d material_bytes=%zu "
-           "error=%d\n",
+           "verified_pairs=%d error=%d\n",
            current.live_objects, current.texture_bytes, current.buffer_bytes, bridge.terrain_capacity,
-           bridge.material_count, bridge.material_bytes, error);
+           bridge.material_count, bridge.material_bytes, added, error);
     return error;
 }

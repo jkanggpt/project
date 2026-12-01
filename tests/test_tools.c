@@ -3,6 +3,7 @@
 #include "castle_expansion.h"
 #include "session.h"
 #include "world.h"
+#include "expansion.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -190,6 +191,54 @@ static int round_trip(const char *data) {
     return 0;
 }
 
+static int current_raids(void) {
+    for (int direction = 0; direction < 4; direction++) {
+        CoreWorld *w = make_world();
+        REQUIRE(w);
+        REQUIRE(core_test_configure(w, CORE_TEST_ENABLED | CORE_TEST_NO_RAIDS | CORE_TEST_SUSTAIN, -1) == CORE_OK);
+        REQUIRE(core_test_clock(w, 140, 720) == CORE_OK);
+        for (int faction = 1; faction <= 6; faction++) {
+            REQUIRE(core_test_raid(w, faction, direction, 64) == CORE_OK);
+            REQUIRE(w->threat.raid.type == faction && w->threat.raid.direction == direction);
+            REQUIRE(w->threat.raid.enemy_count == 64);
+            int counts[28] = {0};
+            for (int i = 0; i < 64; i++) {
+                CoreRaiderInfo info;
+                int type = w->threat.raid.enemies[i].type;
+                REQUIRE(core_expansion_raider_info(type, &info) == CORE_OK && info.faction == faction - 1);
+                counts[type]++;
+            }
+            REQUIRE(!memcmp(counts, w->threat.raid.initial_types, sizeof(counts)));
+            REQUIRE(core_validate(w) == 0);
+            REQUIRE(core_test_raid(w, faction, direction, 0) == CORE_OK);
+        }
+        int tick = w->clock.tick;
+        REQUIRE(core_test_raid(w, CORE_TEST_RAID_DRAGON, direction, 1) == CORE_OK);
+        REQUIRE(w->clock.tick == tick && w->battle.saved.dragon.state == CORE_DRAGON_ACTIVE);
+        REQUIRE(w->battle.saved.dragon.spawn_direction == direction);
+        REQUIRE(battle_suppresses_events(w) && battle_suppresses_raids(w));
+        REQUIRE(core_test_raid(w, 1, direction, 1) == CORE_ERR_REJECTED);
+        REQUIRE(core_validate(w) == 0);
+        char path[64];
+        snprintf(path, sizeof(path), "creative-dragon-%d.sav", direction);
+        REQUIRE(core_save(w, path) == CORE_OK);
+        CoreWorld *copy = NULL;
+        int line = 0;
+        REQUIRE(core_load(path, NULL, &copy, &line) == CORE_OK && state(copy) == state(w));
+        core_destroy(copy);
+        remove(path);
+        REQUIRE(core_test_raid(w, CORE_TEST_RAID_DRAGON, direction, 0) == CORE_OK);
+        REQUIRE(!w->expansion->alarm && w->battle.saved.dragon.state == CORE_DRAGON_FAILED);
+        REQUIRE(!w->battle.saved.dragon.reward_committed && core_validate(w) == 0);
+        CoreBattleNoticeView notice;
+        REQUIRE(core_get_battle_notice(w, &notice, sizeof(notice)) == CORE_ERR_NOT_FOUND);
+        REQUIRE(core_test_raid(w, CORE_TEST_RAID_DRAGON, direction, 1) == CORE_OK);
+        REQUIRE(core_tick(w, 2) == CORE_OK && core_validate(w) == 0);
+        core_destroy(w);
+    }
+    return 0;
+}
+
 int main(int argc, char **argv) {
     if (argc != 3)
         return 2;
@@ -201,5 +250,7 @@ int main(int argc, char **argv) {
         return clock_people();
     if (!strcmp(argv[1], "roundtrip"))
         return round_trip(argv[2]);
+    if (!strcmp(argv[1], "raids"))
+        return current_raids();
     return 2;
 }

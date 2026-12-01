@@ -80,6 +80,7 @@ int64_t expansion_harvest_deferred(const Building *building);
 void expansion_harvest_defer(Building *building, int64_t amount);
 int expansion_immigration_wait(World *world);
 int expansion_immigration_count(World *world, int vacant);
+int expansion_debug_raid(World *world, int faction, int direction, int count);
 void expansion_immigration_limits(int rank, int vacant, int winter, int *minimum, int *maximum);
 void expansion_clay_initialize(World *world);
 int expansion_clay_take(World *world, const Building *building, int radius, int requested);
