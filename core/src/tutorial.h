@@ -8,7 +8,7 @@
 #ifndef CASTLE_TUTORIAL_H
 #define CASTLE_TUTORIAL_H
 
-#include <stdint.h>
+#include <stdint.h> /* stdint.h의 선언을 이용함 */
 
 #include "castle_core.h"
 
@@ -17,23 +17,23 @@ typedef struct CoreWorld World;
 /* 단계 번호 (저장되는 값이므로 순서를 바꾸면 세이브 형식도 바꿉니다) */
 enum {
     GUIDE_WELCOME,
-    GUIDE_CAMERA,
+    GUIDE_CAMERA, /* GUIDE_CAMERA 열거 항목을 정의함 */
     GUIDE_TIME,
     GUIDE_GARDEN,
-    GUIDE_SHACK,
+    GUIDE_SHACK, /* GUIDE_SHACK 열거 항목을 정의함 */
     GUIDE_WELL,
     GUIDE_LOGGING,
-    GUIDE_ASSIGN,
+    GUIDE_ASSIGN, /* GUIDE_ASSIGN 열거 항목을 정의함 */
     GUIDE_ROADS,
     GUIDE_RESOURCES,
-    GUIDE_DEFENSE,
+    GUIDE_DEFENSE, /* GUIDE_DEFENSE 열거 항목을 정의함 */
     GUIDE_RANK_PANEL,
     GUIDE_PROMOTE,
-    GUIDE_DONE,
+    GUIDE_DONE, /* GUIDE_DONE 열거 항목을 정의함 */
     GUIDE_STEP_COUNT
 };
 
-typedef struct GuideState {
+typedef struct GuideState { /* GuideState 구조체의 멤버 구성을 정의함 */
     int32_t active; /* 1: 튜토리얼 게임 (저장) */
     int32_t step;   /* 지금 단계, GUIDE_STEP_COUNT 이면 끝 (저장) */
     int32_t flags;  /* 예약 (저장, 지금은 0) */
@@ -42,10 +42,10 @@ typedef struct GuideState {
 } GuideState;
 
 /* 플레이어가 주민을 일터에 직접 배치했음 (core_assign_worker 가 부름, 처음 목표의 기록) */
-void tutorial_note_assign(World *world);
+void tutorial_note_assign(World *world); /* tutorial_note_assign 함수의 인자·반환형을 선언함 */
 /* 매 틱: 해낸 행동 단계를 넘깁니다 (튜토리얼이 아니면 아무것도 안 함) */
-void guide_tick(World *world);
+void guide_tick(World *world); /* guide_tick 함수의 인자·반환형을 선언함 */
 /* 튜토리얼 방어 단계를 마치기 전이면 1 (습격을 미룸) */
-int guide_holds_raids(const World *world);
+int guide_holds_raids(const World *world); /* guide_holds_raids 함수의 인자·반환형을 선언함 */
 
 #endif

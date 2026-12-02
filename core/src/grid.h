@@ -9,12 +9,12 @@
 #ifndef CASTLE_GRID_H
 #define CASTLE_GRID_H
 
-#include <stdint.h>
+#include <stdint.h> /* stdint.h의 선언을 이용함 */
 
 #include "castle_core.h"
 #include "rng.h"
 
-#define GRID_DEFAULT_SIZE 96
+#define GRID_DEFAULT_SIZE 96 /* 격자 default 크기(GRID_DEFAULT_SIZE) 상수를 96로 정의함 */
 #define GRID_MIN_SIZE 32
 #define GRID_MAX_SIZE 256
 
@@ -36,7 +36,7 @@
 
 typedef struct Grid {
     int32_t width;
-    int32_t height;
+    int32_t height; /* 높이(height) 저장 공간을 선언함 */
     uint8_t *terrain;    /* CoreTerrain 값, width*height 개 (저장함) */
     uint8_t *road;       /* 1 = 도로 (저장함) */
     int32_t *occupant;   /* 그 칸을 차지한 건물 id, 0 = 없음 (건물 목록에서 다시 계산) */
@@ -49,40 +49,40 @@ typedef struct Grid {
 } Grid;
 
 /* 격자 메모리를 할당합니다. 실패하면 아무것도 남기지 않고 CORE_ERR_OUT_OF_MEMORY */
-int grid_alloc(Grid *grid, int32_t width, int32_t height);
-void grid_free(Grid *grid);
+int grid_alloc(Grid *grid, int32_t width, int32_t height); /* grid_alloc 함수의 인자·반환형을 선언함 */
+void grid_free(Grid *grid); /* grid_free 함수의 인자·반환형을 선언함 */
 
 /* 아주 자주 불리므로 헤더에 inline 으로 둡니다 (길 검사, 비용 계산의 안쪽 반복문) */
-static inline int grid_in_bounds(const Grid *grid, int32_t x, int32_t y) {
-    return x >= 0 && y >= 0 && x < grid->width && y < grid->height;
+static inline int grid_in_bounds(const Grid *grid, int32_t x, int32_t y) { /* grid_in_bounds: 좌표가 지도 경계 안인지 확인함 */
+    return x >= 0 && y >= 0 && x < grid->width && y < grid->height; /* x >= 0 && y >= 0 && x < grid->width && y < grid->height 반환 */
 }
 
-static inline int32_t grid_index(const Grid *grid, int32_t x, int32_t y) { return y * grid->width + x; }
+static inline int32_t grid_index(const Grid *grid, int32_t x, int32_t y) { return y * grid->width + x; } /* grid_index: y * grid->width + x 반환 */
 
 /* 지도 밖이면 CORE_TERRAIN_WATER (지나갈 수 없는 칸으로 취급) */
-uint8_t grid_terrain_at(const Grid *grid, int32_t x, int32_t y);
+uint8_t grid_terrain_at(const Grid *grid, int32_t x, int32_t y); /* grid_terrain_at 함수의 인자·반환형을 선언함 */
 
 /* 지형 하나의 기본 이동 비용 */
-uint8_t grid_terrain_cost(uint8_t terrain);
+uint8_t grid_terrain_cost(uint8_t terrain); /* grid_terrain_cost 함수의 인자·반환형을 선언함 */
 /* 지형, 도로, 건물(block 층)으로부터 비용 격자를 다시 계산하고 cost_rev 를 올립니다 */
-void grid_rebuild_costs(Grid *grid);
+void grid_rebuild_costs(Grid *grid); /* grid_rebuild_costs 함수의 인자·반환형을 선언함 */
 /* 칸 하나가 가져야 할 비용 (불변 조건 검사용) */
-uint8_t grid_expected_cost(const Grid *grid, int32_t index);
+uint8_t grid_expected_cost(const Grid *grid, int32_t index); /* grid_expected_cost 함수의 인자·반환형을 선언함 */
 
 /* (cx, cy) 에서 유클리드 거리 radius 안에 있는 terrain 칸 수 */
-int32_t grid_count_in_radius(const Grid *grid, int32_t cx, int32_t cy, int32_t radius, uint8_t terrain);
+int32_t grid_count_in_radius(const Grid *grid, int32_t cx, int32_t cy, int32_t radius, uint8_t terrain); /* grid_count_in_radius 함수의 인자·반환형을 선언함 */
 
 /* (sx, sy) 에서 상하좌우로 걸어서 닿는 칸을 out_mark 에 1로 표시합니다.
  * 닿은 칸 수를 돌려주고, 메모리가 부족하면 -1 */
-int32_t grid_flood_reachable(const Grid *grid, int32_t sx, int32_t sy, uint8_t *out_mark);
+int32_t grid_flood_reachable(const Grid *grid, int32_t sx, int32_t sy, uint8_t *out_mark); /* grid_flood_reachable 함수의 인자·반환형을 선언함 */
 
 /* 시드로 지형을 만듭니다. 성채 주변을 비우고, 공정한 시작과 연결성을 보장합니다.
  * CORE_OK 또는 CORE_ERR_OUT_OF_MEMORY */
-int grid_generate(Grid *grid, uint32_t seed, Rng *rng, int32_t keep_x, int32_t keep_y);
+int grid_generate(Grid *grid, uint32_t seed, Rng *rng, int32_t keep_x, int32_t keep_y); /* grid_generate 함수의 인자·반환형을 선언함 */
 
 /* 저장 파일용 지형 글자: . 풀밭  T 숲  ^ 바위  ~ 물  * 마정석 광맥 */
-char grid_terrain_symbol(uint8_t terrain);
+char grid_terrain_symbol(uint8_t terrain); /* grid_terrain_symbol 함수의 인자·반환형을 선언함 */
 /* 모르는 글자면 -1 */
-int grid_terrain_from_symbol(char symbol);
+int grid_terrain_from_symbol(char symbol); /* grid_terrain_from_symbol 함수의 인자·반환형을 선언함 */
 
 #endif

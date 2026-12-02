@@ -6,14 +6,14 @@
 #ifndef CASTLE_TEXT_H
 #define CASTLE_TEXT_H
 
-#include <stddef.h>
+#include <stddef.h> /* stddef.h의 선언을 이용함 */
 #include <stdint.h>
 
 /* 1..max_bytes-1 바이트, 올바른 UTF-8, 제어 문자 없음이면 1 */
-int text_is_valid_name(const char *name, int32_t max_bytes);
+int text_is_valid_name(const char *name, int32_t max_bytes); /* text_is_valid_name 함수의 인자·반환형을 선언함 */
 /* dst(크기 dst_size)에 src 를 복사합니다. 넘치면 0 을 돌려주고 dst 는 빈 문자열 */
-int text_copy(char *dst, size_t dst_size, const char *src);
+int text_copy(char *dst, size_t dst_size, const char *src); /* text_copy 함수의 인자·반환형을 선언함 */
 /* 앞뒤 공백(스페이스, 탭, \r)을 잘라 냅니다. s 를 직접 고치고, 시작 위치를 돌려줍니다 */
-char *text_trim(char *s);
+char *text_trim(char *s); /* text_trim 함수의 인자·반환형을 선언함 */
 
 #endif

@@ -12,12 +12,12 @@
 #ifndef CASTLE_NATURE_H
 #define CASTLE_NATURE_H
 
-#include <stdint.h>
+#include <stdint.h> /* stdint.h의 선언을 이용함 */
 
 #include "castle_core.h"
 
 typedef struct CoreWorld World;
-typedef struct Villager Villager;
+typedef struct Villager Villager; /* Villager 구조체의 멤버 구성을 정의함 */
 typedef struct Building Building;
 
 #define NATURE_GRACE_DAYS 6   /* 처음 며칠은 사건이 없음 */
@@ -36,28 +36,28 @@ typedef struct Nature {
     int32_t cold_houses; /* 지난밤 난방을 못 한 집 수 (저장함: 기분에 영향) */
 } Nature;
 
-void nature_init(Nature *nature);
+void nature_init(Nature *nature); /* nature_init 함수의 인자·반환형을 선언함 */
 
 /* 06:00 결산: 사건 진행/시작 → 날씨 → 난방 → 겨울 경고 → 다음 사건 예보 */
-void nature_daily(World *world);
+void nature_daily(World *world); /* nature_daily 함수의 인자·반환형을 선언함 */
 
 /* 지금 농장 생산 % (계절 × 날씨 × 사건) */
-int32_t nature_farm_percent(const World *world);
+int32_t nature_farm_percent(const World *world); /* nature_farm_percent 함수의 인자·반환형을 선언함 */
 /* 지금 걷기 속도 % (눈·폭풍이면 느림) */
-int32_t nature_walk_percent(const World *world);
+int32_t nature_walk_percent(const World *world); /* nature_walk_percent 함수의 인자·반환형을 선언함 */
 /* 집 한 채가 하룻밤에 쓰는 목재 */
-int32_t nature_heating_per_house(const World *world);
+int32_t nature_heating_per_house(const World *world); /* nature_heating_per_house 함수의 인자·반환형을 선언함 */
 /* 가을·겨울: 봄까지 필요한 식량과 목재 (다른 계절은 0) */
-void nature_winter_needs(const World *world, int32_t *out_food, int32_t *out_wood);
+void nature_winter_needs(const World *world, int32_t *out_food, int32_t *out_wood); /* nature_winter_needs 함수의 인자·반환형을 선언함 */
 
 /* 주민을 앓게 합니다 (이미 아프거나 떠나는 중이면 아무 일 없음). 앓게 했으면 1 */
-int nature_make_sick(World *world, Villager *villager);
+int nature_make_sick(World *world, Villager *villager); /* nature_make_sick 함수의 인자·반환형을 선언함 */
 /* 아픈 주민의 한 틱: 남은 시간을 줄이고, 건강을 깎고, 시간이 다 되면 저절로 낫습니다 */
-void nature_sick_tick(World *world, Villager *villager);
+void nature_sick_tick(World *world, Villager *villager); /* nature_sick_tick 함수의 인자·반환형을 선언함 */
 /* 병을 고칩니다 (by_healer = 1 이면 치료소에서) */
-void nature_cure(World *world, Villager *villager, int by_healer);
+void nature_cure(World *world, Villager *villager, int by_healer); /* nature_cure 함수의 인자·반환형을 선언함 */
 
 /* 다 지었고 일꾼이 지금 일하고 있는 치료소 중 가장 가까운 곳 (약초가 없으면 NULL) */
-Building *nature_open_healer(const World *world, const Villager *villager);
+Building *nature_open_healer(const World *world, const Villager *villager); /* nature_open_healer 함수의 인자·반환형을 선언함 */
 
 #endif

@@ -7,13 +7,13 @@
 #ifndef CASTLE_CLOCK_H
 #define CASTLE_CLOCK_H
 
-#include <stdint.h>
+#include <stdint.h> /* stdint.h의 선언을 이용함 */
 
 #define CLOCK_MINUTES_PER_TICK 10
 #define CLOCK_TICKS_PER_DAY 144 /* 24시간 × 6틱 */
 #define CLOCK_DAYS_PER_SEASON 12
 #define CLOCK_SEASONS_PER_YEAR 4
-#define CLOCK_DAYS_PER_YEAR (CLOCK_DAYS_PER_SEASON * CLOCK_SEASONS_PER_YEAR)
+#define CLOCK_DAYS_PER_YEAR (CLOCK_DAYS_PER_SEASON * CLOCK_SEASONS_PER_YEAR) /* 시계 일수 per 연도(CLOCK_DAYS_PER_YEAR) 상수를 (CLOCK_DAYS_PER_SEASON * CLOCK_SEASONS_PER_YEAR)로 정의함 */
 #define CLOCK_START_TICK (6 * 6)        /* 새 게임은 1일 06:00 에 시작 */
 #define CLOCK_NIGHT_START_MIN (21 * 60) /* 21:00 부터 밤 */
 #define CLOCK_NIGHT_END_MIN (5 * 60)    /* 05:00 에 새벽 */
@@ -31,11 +31,11 @@ typedef struct Clock {
 } Clock;
 
 int32_t clock_day(const Clock *clock);           /* 1부터 */
-int32_t clock_minute_of_day(const Clock *clock); /* 0..1439 */
-int32_t clock_season(const Clock *clock);        /* CoreSeason */
-int32_t clock_day_of_season(const Clock *clock); /* 1..8 */
+int32_t clock_minute_of_day(const Clock *clock); /* 0..1439 */ /* clock_minute_of_day: 하루 안의 틱을 게임분으로 환산함 */
+int32_t clock_season(const Clock *clock);        /* CoreSeason */ /* clock_season: 연도 안의 일자를 계절 길이로 나눠 계절을 구함 */
+int32_t clock_day_of_season(const Clock *clock); /* 1..8 */ /* clock_day_of_season: 계절 안에서 1부터 시작하는 일자를 구함 */
 int32_t clock_year(const Clock *clock);          /* 1부터 */
-int clock_is_night_minute(int32_t minute_of_day);
-int clock_is_night(const Clock *clock);
+int clock_is_night_minute(int32_t minute_of_day); /* clock_is_night_minute: 자정을 사이에 둔 두 밤 시간 구간을 검사함 */
+int clock_is_night(const Clock *clock); /* clock_is_night: 현재 게임 시각이 야간인지 판정함 */
 
-#endif
+#endif /* 전처리 조건·헤더 보호 범위를 마침 */

@@ -7,7 +7,7 @@
 #ifndef CASTLE_DIFFICULTY_H
 #define CASTLE_DIFFICULTY_H
 
-#include <stdint.h>
+#include <stdint.h> /* stdint.h의 선언을 이용함 */
 
 #include "castle_core.h"
 
@@ -20,6 +20,6 @@ typedef struct DifficultyPreset {
 } DifficultyPreset;
 
 /* 난이도의 설정. 범위 밖이면 보통 */
-const DifficultyPreset *difficulty_preset(int32_t difficulty);
+const DifficultyPreset *difficulty_preset(int32_t difficulty); /* difficulty_preset 함수의 인자·반환형을 선언함 */
 
 #endif

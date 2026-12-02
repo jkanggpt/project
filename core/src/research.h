@@ -16,12 +16,12 @@
 #ifndef CASTLE_RESEARCH_H
 #define CASTLE_RESEARCH_H
 
-#include <stdint.h>
+#include <stdint.h> /* stdint.h의 선언을 이용함 */
 
 #include "castle_core.h"
 
 typedef struct CoreWorld World;
-typedef struct Villager Villager;
+typedef struct Villager Villager; /* Villager 구조체의 멤버 구성을 정의함 */
 typedef struct Building Building;
 
 typedef struct ResearchState {
@@ -36,15 +36,15 @@ typedef struct ResearchState {
     int32_t ward_pct;      /* 습격 때 건물이 받는 피해를 이만큼 % 줄임 */
 } ResearchState;
 
-void research_init(ResearchState *state);
+void research_init(ResearchState *state); /* research_init 함수의 인자·반환형을 선언함 */
 
 /* 연구 하나의 상태 (CoreResearchState) */
-int32_t research_state_of(const World *world, int32_t index);
+int32_t research_state_of(const World *world, int32_t index); /* research_state_of 함수의 인자·반환형을 선언함 */
 /* 연구를 시작합니다 (비용을 냄). CORE_OK 또는 CORE_ERR_REJECTED + *out_reason */
 /* 마탑의 마법사 한 명이 일한 한 틱 (jobs.c 의 작업 함수 표가 부름) */
 /* 지금 마탑에서 일하는 마법사 수 */
-int32_t research_mages(const World *world);
+int32_t research_mages(const World *world); /* research_mages 함수의 인자·반환형을 선언함 */
 /* 원래 건물 정의에서 시작해 끝낸 연구의 효과를 번호 순서로 다시 적용합니다 (불러올 때, 연구가 끝날 때) */
-void research_reapply(World *world);
+void research_reapply(World *world); /* research_reapply 함수의 인자·반환형을 선언함 */
 
 #endif

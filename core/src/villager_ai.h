@@ -12,7 +12,7 @@
 #ifndef CASTLE_VILLAGER_AI_H
 #define CASTLE_VILLAGER_AI_H
 
-#include <stdint.h>
+#include <stdint.h> /* stdint.h의 선언을 이용함 */
 
 #include "world.h"
 
@@ -28,16 +28,16 @@
 /* 한 틱: 욕구 → 할 일 고르기 → 상태별 처리. 굶어 죽으면 이 안에서 주민이 지워질 수 있습니다 */
 
 /* C 그래픽 프런트엔드 의 보고. CORE_OK, CORE_IGNORED(오래된 rev) */
-int vil_arrived(World *world, Villager *villager, int32_t intent_rev);
-int vil_unreachable(World *world, Villager *villager, int32_t intent_rev);
+int vil_arrived(World *world, Villager *villager, int32_t intent_rev); /* vil_arrived 함수의 인자·반환형을 선언함 */
+int vil_unreachable(World *world, Villager *villager, int32_t intent_rev); /* vil_unreachable 함수의 인자·반환형을 선언함 */
 
 /* 기분 항목별 값을 terms 에 채우고, 목표 기분(0..100)을 돌려줍니다 */
-int32_t vil_mood_terms(const World *world, const Villager *villager, int32_t terms[CORE_MOOD_TERM_COUNT]);
+int32_t vil_mood_terms(const World *world, const Villager *villager, int32_t terms[CORE_MOOD_TERM_COUNT]); /* vil_mood_terms 함수의 인자·반환형을 선언함 */
 /* 걷는 속도 (보통 풀밭에서 한 틱에 걷는 칸 × 1000) */
-int32_t vil_walk_speed(const World *world, const Villager *villager);
+int32_t vil_walk_speed(const World *world, const Villager *villager); /* vil_walk_speed 함수의 인자·반환형을 선언함 */
 /* 주민의 의도를 정합니다. 바뀐 것이 있을 때만 intent_rev 가 오릅니다 */
-void vil_set_intent(Villager *villager, int32_t state, Building *target, int32_t x, int32_t y, int32_t flags);
+void vil_set_intent(Villager *villager, int32_t state, Building *target, int32_t x, int32_t y, int32_t flags); /* vil_set_intent: 주민의 다음 이동·작업 의도를 설정함 */
 /* (near_x, near_y) 에서 가장 가까운, 걸어서 나갈 수 있는 지도 가장자리 칸 */
-void vil_edge_tile(const World *world, int32_t near_x, int32_t near_y, int32_t *out_x, int32_t *out_y);
+void vil_edge_tile(const World *world, int32_t near_x, int32_t near_y, int32_t *out_x, int32_t *out_y); /* vil_edge_tile 함수의 인자·반환형을 선언함 */
 
 #endif

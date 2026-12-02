@@ -11,28 +11,28 @@
 #ifndef CASTLE_CORE_H
 #define CASTLE_CORE_H
 
-#include <stdint.h>
+#include <stdint.h> /* stdint.h의 선언을 이용함 */
 
 #ifdef __cplusplus
 extern "C" {
-#endif
+#endif /* 전처리 조건·헤더 보호 범위를 마침 */
 
 /* ---- DLL 내보내기 표시 ------------------------------------------------- */
 #if defined(CASTLE_CORE_STATIC)
 #define CORE_API
-#elif defined(_WIN32)
+#elif defined(_WIN32) /* #elif defined(_WIN32) 전처리 조건으로 구현을 선택함 */
 #if defined(CASTLE_CORE_BUILD)
 #define CORE_API __declspec(dllexport)
-#else
+#else /* 전처리 조건이 거짓인 환경의 구현을 선택함 */
 #define CORE_API __declspec(dllimport)
 #endif
-#else
+#else /* 전처리 조건이 거짓인 환경의 구현을 선택함 */
 #if defined(CASTLE_CORE_BUILD)
 #define CORE_API __attribute__((visibility("default")))
-#else
+#else /* 전처리 조건이 거짓인 환경의 구현을 선택함 */
 #define CORE_API
 #endif
-#endif
+#endif /* 전처리 조건·헤더 보호 범위를 마침 */
 
 /* 외부 호출자가 확인하는 API 계약 번호입니다. */
 #define CORE_ABI_VERSION 19
@@ -72,7 +72,7 @@ typedef enum CoreTerrain {
     CORE_TERRAIN_COUNT = 5
 } CoreTerrain;
 
-typedef enum CoreResource {
+typedef enum CoreResource { /* CoreResource 열거형의 멤버 구성을 정의함 */
     CORE_RES_GOLD = 0,  /* 금화 */
     CORE_RES_MANA = 1,  /* 마정석 */
     CORE_RES_FOOD = 2,  /* 식량 */
@@ -81,23 +81,23 @@ typedef enum CoreResource {
     CORE_RES_HERBS = 5, /* 약초 */
     CORE_RES_LOGS = 6,
     CORE_RES_CLAY = 7,
-    CORE_RES_BRICKS = 8,
+    CORE_RES_BRICKS = 8, /* 코어 res bricks(CORE_RES_BRICKS): 8 저장 */
     CORE_RES_IRON_ORE = 9,
     CORE_RES_COAL = 10,
-    CORE_RES_IRON = 11,
+    CORE_RES_IRON = 11, /* 코어 res 철(CORE_RES_IRON): 11 저장 */
     CORE_RES_GOLD_ORE = 12,
     CORE_RES_GOLD_BAR = 13,
-    CORE_RES_LEATHER = 14,
+    CORE_RES_LEATHER = 14, /* 코어 res 가죽(CORE_RES_LEATHER): 14 저장 */
     CORE_RES_COUNT = 15
 } CoreResource;
 
-typedef enum CoreSeason {
+typedef enum CoreSeason { /* CoreSeason 열거형의 멤버 구성을 정의함 */
     CORE_SEASON_SPRING = 0,
     CORE_SEASON_SUMMER = 1,
-    CORE_SEASON_AUTUMN = 2,
+    CORE_SEASON_AUTUMN = 2, /* 코어 계절 autumn(CORE_SEASON_AUTUMN): 2 저장 */
     CORE_SEASON_WINTER = 3,
     CORE_SEASON_COUNT = 4
-} CoreSeason;
+} CoreSeason; /* CORE_SEASON_COUNT의 초기값·계산식을 이어 구성함 */
 
 typedef enum CoreDifficulty {
     CORE_DIFF_PEACEFUL = 0, /* 평화 */
@@ -126,69 +126,69 @@ typedef enum CoreBuildingType {
     CORE_BLD_ROAD = 15,       /* 도로 */
     CORE_BLD_SHACK = 16,
     CORE_BLD_COTTAGE = 17,
-    CORE_BLD_MANSION = 18,
+    CORE_BLD_MANSION = 18, /* 코어 bld 저택(CORE_BLD_MANSION): 18 저장 */
     CORE_BLD_GARDEN = 19,
     CORE_BLD_CROPLAND = 20,
-    CORE_BLD_ORCHARD = 21,
+    CORE_BLD_ORCHARD = 21, /* 코어 bld 과수원(CORE_BLD_ORCHARD): 21 저장 */
     CORE_BLD_GREENHOUSE = 22,
     CORE_BLD_IRRIGATED_FARM = 23,
-    CORE_BLD_WINDMILL = 24,
+    CORE_BLD_WINDMILL = 24, /* 코어 bld 풍차(CORE_BLD_WINDMILL): 24 저장 */
     CORE_BLD_RANCH = 25,
     CORE_BLD_PASTURE = 26,
-    CORE_BLD_LOGGING_SITE = 27,
+    CORE_BLD_LOGGING_SITE = 27, /* 코어 bld logging site(CORE_BLD_LOGGING_SITE): 27 저장 */
     CORE_BLD_FORESTRY = 28,
     CORE_BLD_MINE = 29,
-    CORE_BLD_FISHING_SPOT = 30,
+    CORE_BLD_FISHING_SPOT = 30, /* 코어 bld 어업 spot(CORE_BLD_FISHING_SPOT): 30 저장 */
     CORE_BLD_PORT = 31,
     CORE_BLD_PALISADE = 32,
-    CORE_BLD_BARRIER = 33,
+    CORE_BLD_BARRIER = 33, /* 코어 bld barrier(CORE_BLD_BARRIER): 33 저장 */
     CORE_BLD_IRON_WALL = 34,
     CORE_BLD_PALISADE_GATE = 35,
-    CORE_BLD_STONE_GATE = 36,
+    CORE_BLD_STONE_GATE = 36, /* 코어 bld 돌 성문(CORE_BLD_STONE_GATE): 36 저장 */
     CORE_BLD_IRON_GATE = 37,
     CORE_BLD_OUTPOST = 38,
-    CORE_BLD_WATCHTOWER = 39,
+    CORE_BLD_WATCHTOWER = 39, /* 코어 bld watchtower(CORE_BLD_WATCHTOWER): 39 저장 */
     CORE_BLD_CROSSBOW_TOWER = 40,
     CORE_BLD_CANNON_TOWER = 41,
-    CORE_BLD_ARCANE_TOWER = 42,
+    CORE_BLD_ARCANE_TOWER = 42, /* 코어 bld arcane 탑(CORE_BLD_ARCANE_TOWER): 42 저장 */
     CORE_BLD_STALL = 43,
     CORE_BLD_TRADING_POST = 44,
-    CORE_BLD_GRANARY = 45,
+    CORE_BLD_GRANARY = 45, /* 코어 bld 곡물창고(CORE_BLD_GRANARY): 45 저장 */
     CORE_BLD_LOGISTICS = 46,
     CORE_BLD_SAWMILL = 47,
-    CORE_BLD_KILN = 48,
+    CORE_BLD_KILN = 48, /* 코어 bld kiln(CORE_BLD_KILN): 48 저장 */
     CORE_BLD_SMELTER = 49,
     CORE_BLD_WELL = 50,
-    CORE_BLD_BATHHOUSE = 51,
+    CORE_BLD_BATHHOUSE = 51, /* 코어 bld bathhouse(CORE_BLD_BATHHOUSE): 51 저장 */
     CORE_BLD_HOSPITAL = 52,
     CORE_BLD_TAVERN = 53,
-    CORE_BLD_SCHOOL = 54,
+    CORE_BLD_SCHOOL = 54, /* 코어 bld school(CORE_BLD_SCHOOL): 54 저장 */
     CORE_BLD_LIBRARY = 55,
     CORE_BLD_THEATRE = 56,
-    CORE_BLD_CHURCH = 57,
+    CORE_BLD_CHURCH = 57, /* 코어 bld church(CORE_BLD_CHURCH): 57 저장 */
     CORE_BLD_ACADEMY = 58,
     CORE_BLD_MAGIC_WORKSHOP = 59,
-    CORE_BLD_GRAND_MAGE_TOWER = 60,
+    CORE_BLD_GRAND_MAGE_TOWER = 60, /* 코어 bld grand mage 탑(CORE_BLD_GRAND_MAGE_TOWER): 60 저장 */
     CORE_BLD_HUNTER_CAMP = 61,
     CORE_BLD_HUNTING_LODGE = 62,
-    CORE_BLD_STONE_ROAD = 63,
+    CORE_BLD_STONE_ROAD = 63, /* 코어 bld 돌 도로(CORE_BLD_STONE_ROAD): 63 저장 */
     CORE_BLD_BRIDGE = 64,
     CORE_BLD_GARRISON = 65, /* 군영: 기존 저장 번호 뒤에 추가 */
     CORE_BLD_CLAY_PIT = 66,
     CORE_BLD_WATER_TOWER = 67,
-    CORE_BLD_OBSERVATORY = 68,
+    CORE_BLD_OBSERVATORY = 68, /* 코어 bld observatory(CORE_BLD_OBSERVATORY): 68 저장 */
     CORE_BLD_ART_MUSEUM = 69,
     CORE_BLD_LIGHTHOUSE = 70,
-    CORE_BLD_CLINIC = 71,
+    CORE_BLD_CLINIC = 71, /* 코어 bld clinic(CORE_BLD_CLINIC): 71 저장 */
     CORE_BLD_PAVED_ROAD = 72,
     CORE_BLD_GREAT_MANOR = 73,
-    CORE_BLD_LOGGING_BASE = 74,
+    CORE_BLD_LOGGING_BASE = 74, /* 코어 bld logging 기준값(CORE_BLD_LOGGING_BASE): 74 저장 */
     CORE_BLD_PEST_CONTROL = 75,
     CORE_BLD_HERB_GARDEN = 76,
-    CORE_BLD_BLAST_FURNACE = 77,
+    CORE_BLD_BLAST_FURNACE = 77, /* 코어 bld blast furnace(CORE_BLD_BLAST_FURNACE): 77 저장 */
     CORE_BLD_BREEDING_CENTER = 78,
     CORE_BLD_ULTRADEEP_MINE = 79,
-    CORE_BLD_COUNT = 80
+    CORE_BLD_COUNT = 80 /* 코어 bld 개수(CORE_BLD_COUNT): 80 저장 */
 } CoreBuildingType;
 
 typedef enum CoreBuildingState {
@@ -211,16 +211,16 @@ typedef enum CoreBuildCategory {
     CORE_CAT_ROAD = 6,     /* 도로 */
     CORE_CAT_AGRICULTURE = 7,
     CORE_CAT_LIVESTOCK = 8,
-    CORE_CAT_FORESTRY = 9,
+    CORE_CAT_FORESTRY = 9, /* 코어 cat forestry(CORE_CAT_FORESTRY): 9 저장 */
     CORE_CAT_MINING = 10,
     CORE_CAT_FISHING = 11,
-    CORE_CAT_PROCESSING = 12,
+    CORE_CAT_PROCESSING = 12, /* 코어 cat processing(CORE_CAT_PROCESSING): 12 저장 */
     CORE_CAT_CULTURE = 13,
     CORE_CAT_MAGIC = 14,
-    CORE_CAT_HUNTING = 15,
+    CORE_CAT_HUNTING = 15, /* 코어 cat 수렵(CORE_CAT_HUNTING): 15 저장 */
     CORE_CAT_TOWERS = 16,
     CORE_CAT_MILITARY = 17,
-    CORE_CAT_COUNT = 18
+    CORE_CAT_COUNT = 18 /* 코어 cat 개수(CORE_CAT_COUNT): 18 저장 */
 } CoreBuildCategory;
 
 /* 배치 규칙 (정의 파일의 placement 값) */
@@ -286,13 +286,13 @@ typedef enum CoreVillagerState {
 /* 기분 항목 (기분 툴팁의 줄) */
 typedef enum CoreMoodTerm {
     CORE_MOOD_BASE = 0,
-    CORE_MOOD_HUNGER = 1,
+    CORE_MOOD_HUNGER = 1, /* 코어 기분 배고픔(CORE_MOOD_HUNGER): 1 저장 */
     CORE_MOOD_REST = 2,
     CORE_MOOD_SAFETY = 3,
-    CORE_MOOD_HOUSING = 4,
+    CORE_MOOD_HOUSING = 4, /* 코어 기분 housing(CORE_MOOD_HOUSING): 4 저장 */
     CORE_MOOD_TRAITS = 5,
     CORE_MOOD_WAGES = 6,
-    CORE_MOOD_MOURNING = 7,
+    CORE_MOOD_MOURNING = 7, /* 코어 기분 mourning(CORE_MOOD_MOURNING): 7 저장 */
     CORE_MOOD_COLD = 8,     /* 난방 못 한 집, 겨울에 집 없음 */
     CORE_MOOD_SICKNESS = 9, /* 병 */
     CORE_MOOD_TERM_COUNT = 10
@@ -301,7 +301,7 @@ typedef enum CoreMoodTerm {
 /* 죽음의 원인 */
 typedef enum CoreDeathCause {
     CORE_DEATH_STARVATION = 1,
-    CORE_DEATH_ILLNESS = 2,
+    CORE_DEATH_ILLNESS = 2, /* 코어 사망 illness(CORE_DEATH_ILLNESS): 2 저장 */
     CORE_DEATH_RAID = 3,    /* 습격에 쓰러짐 */
     CORE_DEATH_WILDLIFE = 4 /* 야생동물 공격 */
 } CoreDeathCause;
@@ -378,17 +378,17 @@ typedef enum CoreEventType {
     CORE_EVT_ACHIEVEMENT_COMPLETED = 48, /* a = 안정적 업적 ID */
     CORE_EVT_DRAGON_WARNING = 49,
     CORE_EVT_DRAGON_SPAWNED = 50,
-    CORE_EVT_DRAGON_PHASE = 51,
+    CORE_EVT_DRAGON_PHASE = 51, /* 코어 evt 드래곤 단계(CORE_EVT_DRAGON_PHASE): 51 저장 */
     CORE_EVT_WYVERN_SPAWNED = 52,
     CORE_EVT_DRAGON_DEFEATED = 53,
-    CORE_EVT_LOOT_GRANTED = 54,
+    CORE_EVT_LOOT_GRANTED = 54, /* 코어 evt 전리품 granted(CORE_EVT_LOOT_GRANTED): 54 저장 */
     CORE_EVT_RAID_RESULT_READY = 55,
     CORE_EVT_ACHIEVEMENT_ACTIVE = 56,
-    CORE_EVT_BATTLE_SHOT = 57
+    CORE_EVT_BATTLE_SHOT = 57 /* 코어 evt 전투 발사체(CORE_EVT_BATTLE_SHOT): 57 저장 */
 } CoreEventType;
 
 typedef enum CoreWarning {
-    CORE_WARN_NONE = 0,
+    CORE_WARN_NONE = 0, /* 코어 warn none(CORE_WARN_NONE): 0 저장 */
     CORE_WARN_EVENTS_DROPPED = 1 /* 이벤트 큐가 가득 차서 오래된 이벤트를 버림. b = 버린 개수 */
 } CoreWarning;
 
@@ -411,7 +411,7 @@ typedef enum CoreNatureEvent {
     CORE_NATURE_BUMPER = 5,    /* 풍년: 농장 +50% */
     CORE_NATURE_MINE_COLLAPSE = 6,
     CORE_NATURE_TRADE_BOOM = 7,
-    CORE_NATURE_COUNT = 8
+    CORE_NATURE_COUNT = 8 /* 코어 자연 개수(CORE_NATURE_COUNT): 8 저장 */
 } CoreNatureEvent;
 
 /* 장부 항목: 자원이 어디서 들어오고 어디로 나갔는지 (core_get_ledger) */
@@ -459,7 +459,7 @@ typedef enum CoreDenyReason {
     CORE_DENY_GAME_OVER = 20,       /* 게임이 끝남 (패배) */
     CORE_DENY_ACHIEVEMENT_LOCKED = 21,
     CORE_DENY_ACHIEVEMENT_INCOMPLETE = 22,
-    CORE_DENY_ACHIEVEMENT_CLAIMED = 23,
+    CORE_DENY_ACHIEVEMENT_CLAIMED = 23, /* 코어 deny 업적 claimed(CORE_DENY_ACHIEVEMENT_CLAIMED): 23 저장 */
     CORE_DENY_COUNT = 24
 } CoreDenyReason;
 
@@ -472,13 +472,13 @@ typedef enum CoreThreatType {
     CORE_THREAT_COUNT = 4
 } CoreThreatType;
 
-typedef enum CoreDirection {
+typedef enum CoreDirection { /* CoreDirection 열거형의 멤버 구성을 정의함 */
     CORE_DIR_NORTH = 0,
     CORE_DIR_EAST = 1,
-    CORE_DIR_SOUTH = 2,
+    CORE_DIR_SOUTH = 2, /* 코어 폴더 south(CORE_DIR_SOUTH): 2 저장 */
     CORE_DIR_WEST = 3,
     CORE_DIR_COUNT = 4
-} CoreDirection;
+} CoreDirection; /* CORE_DIR_COUNT의 초기값·계산식을 이어 구성함 */
 
 /* 적의 행동 (C 그래픽 프런트엔드 의 CombatDirector 가 이 값으로 목표를 고름) */
 typedef enum CoreEnemyBehavior {
@@ -491,7 +491,7 @@ typedef enum CoreEnemyBehavior {
 /* 적 상태 (CoreEnemyView.state) */
 typedef enum CoreEnemyState {
     CORE_ENEMY_ALIVE = 0,
-    CORE_ENEMY_KILLED = 1,
+    CORE_ENEMY_KILLED = 1, /* 코어 적 killed(CORE_ENEMY_KILLED): 1 저장 */
     CORE_ENEMY_ESCAPED = 2 /* 훔치고 지도 밖으로 달아났거나 습격이 끝나 물러남 */
 } CoreEnemyState;
 
@@ -548,7 +548,7 @@ typedef enum CoreOutcome {
 } CoreOutcome;
 
 typedef enum CoreLoseReason {
-    CORE_LOSE_NONE = 0,
+    CORE_LOSE_NONE = 0, /* 코어 lose none(CORE_LOSE_NONE): 0 저장 */
     CORE_LOSE_KEEP = 1,      /* 성채가 무너짐 */
     CORE_LOSE_POPULATION = 2 /* 주민이 한 명도 남지 않음 */
 } CoreLoseReason;
@@ -569,7 +569,7 @@ typedef enum CoreTutorialStep {
 #define CORE_GUIDE_TITLE_BYTES 96
 #define CORE_GUIDE_BODY_BYTES 768
 
-typedef enum CoreGuideKind {
+typedef enum CoreGuideKind { /* CoreGuideKind 열거형의 멤버 구성을 정의함 */
     CORE_GUIDE_INFO = 0,  /* 읽고 "다음"을 누르는 단계 (core_guide_next) */
     CORE_GUIDE_ACTION = 1 /* 해내면 저절로 넘어가는 단계 */
 } CoreGuideKind;
@@ -577,7 +577,7 @@ typedef enum CoreGuideKind {
 /* 화면이 강조할 대상 */
 typedef enum CoreGuideTarget {
     CORE_GUIDE_TARGET_NONE = 0,
-    CORE_GUIDE_TARGET_UI = 1, /* target_id = CoreGuideUi */
+    CORE_GUIDE_TARGET_UI = 1, /* target_id = CoreGuideUi */ /* 코어 안내 목표 화면UI(CORE_GUIDE_TARGET_UI): 1 저장 */
     CORE_GUIDE_TARGET_BUILD = 2, /* target_id = 지을 건물 종류, hint = 권하는 왼쪽 위 칸 (-1 이면 없음) */
     CORE_GUIDE_TARGET_BUILDING = 3, /* target_id = 지도 위의 건물 id (눌러 볼 건물), hint = 그 건물의 칸 */
     CORE_GUIDE_TARGET_LINE =
@@ -585,7 +585,7 @@ typedef enum CoreGuideTarget {
 } CoreGuideTarget;
 
 typedef enum CoreGuideUi {
-    CORE_GUIDE_UI_NONE = 0,
+    CORE_GUIDE_UI_NONE = 0, /* 코어 안내 화면UI none(CORE_GUIDE_UI_NONE): 0 저장 */
     CORE_GUIDE_UI_MAP = 1,       /* 지도 (화면 이동·확대) */
     CORE_GUIDE_UI_SPEED = 2,     /* 일시정지·배속 단추 */
     CORE_GUIDE_UI_RESOURCES = 3, /* 위쪽 자원 숫자 */
@@ -594,7 +594,7 @@ typedef enum CoreGuideUi {
     CORE_GUIDE_UI_COUNT = 6
 } CoreGuideUi;
 
-typedef struct CoreGuideView {
+typedef struct CoreGuideView { /* CoreGuideView 구조체의 멤버 구성을 정의함 */
     int32_t active;   /* 1: 튜토리얼 게임 (끝났어도 1), 0: 일반 게임이거나 건너뜀 */
     int32_t finished; /* 1: 모든 단계를 마침 */
     int32_t step;     /* 0 부터. finished 이면 count */
@@ -630,13 +630,13 @@ typedef struct CoreGuideView {
 /* 실제 입출금의 일일 기록. 금액은 1/1000 단위이며 미관측 전일은 valid 비트가 0입니다. */
 typedef struct CoreBuildingProductionView {
     int32_t building_id, day_serial, previous_day, valid_today, valid_yesterday;
-    int32_t output_today[CORE_RES_COUNT], output_yesterday[CORE_RES_COUNT];
+    int32_t output_today[CORE_RES_COUNT], output_yesterday[CORE_RES_COUNT]; /* output_today[CORE_RES_COUNT]·output_yesterday[CORE_RES_COUNT] 저장 공간을 선언함 */
     int32_t input_today[CORE_RES_COUNT], input_yesterday[CORE_RES_COUNT];
     int32_t fuel_today, fuel_yesterday, worked_minutes_today, worked_minutes_yesterday;
-    int32_t operate_minutes_today, operate_minutes_yesterday, blocked_reason, last_output_day;
+    int32_t operate_minutes_today, operate_minutes_yesterday, blocked_reason, last_output_day; /* operate 게임분 today(operate_minutes_today)·operate 게임분 yesterday(operate_minutes_yesterday)·막힘 사유(blocked_reaso… 저장 공간을 선언함 */
     int32_t settled_day, last_work_tick;
 } CoreBuildingProductionView;
-typedef struct CoreNewGameParams {
+typedef struct CoreNewGameParams { /* CoreNewGameParams 구조체의 멤버 구성을 정의함 */
     char castle_name[CORE_NAME_BYTES]; /* UTF-8, '\0'으로 끝남. 1바이트 이상, 제어 문자 없음 */
     int32_t seed;                      /* 0 이상. 같은 시드 → 같은 지도 */
     int32_t difficulty;                /* CoreDifficulty */
@@ -649,7 +649,7 @@ typedef struct CoreConfigView {
     int32_t minutes_per_tick;   /* 한 틱 = 게임 속 10분 */
     int32_t ticks_per_day;      /* 144 */
     int32_t days_per_season;    /* 12 */
-    int32_t seasons_per_year;   /* 4 */
+    int32_t seasons_per_year;   /* 4 */ /* seasons per 연도(seasons_per_year) 저장 공간을 선언함 */
     int32_t real_ms_per_tick;   /* 근삿값833ms. 정확한 시간은 아래 분자/분모 사용 */
     int32_t max_speed;          /* 최고 배속 */
     int32_t max_ticks_per_call; /* core_tick 한 번에 진행할 수 있는 최대 틱 */
@@ -657,18 +657,18 @@ typedef struct CoreConfigView {
     int32_t night_end_minute;   /* 밤이 끝나는 시각 */
     int32_t resource_count;
     int32_t terrain_count;
-    int32_t building_type_count;
+    int32_t building_type_count; /* 건물 종류 개수(building_type_count) 저장 공간을 선언함 */
     int32_t villager_state_count;
     int32_t walk_milli_tiles_per_tick; /* 보통 풀밭(비용 10)에서 주민이 한 틱에 걷는 거리 × 1000 */
     int32_t work_start_minute;         /* 일 시작 시각 */
     int32_t work_end_minute;           /* 일 끝 시각 */
     int32_t real_tick_ms_numerator, real_tick_ms_denominator;
-    int32_t real_ms_per_day, minutes_per_real_second;
+    int32_t real_ms_per_day, minutes_per_real_second; /* real ms per 일(real_ms_per_day)·게임분 per real second(minutes_per_real_second) 저장 공간을 선언함 */
 } CoreConfigView;
 
 /* 호출 버퍼의 크기는 조회 함수에서 검사합니다. */
 typedef struct CoreKeepStatsView {
-    int32_t struct_size, rank, max_hp, attack, range, cooldown_minutes, can_hit_air;
+    int32_t struct_size, rank, max_hp, attack, range, cooldown_minutes, can_hit_air; /* struct 크기(struct_size)·등급(rank)·최대체력(max_hp)·공격력(attack)·사거리(range)·재사용대기 게임분(cooldown_minutes)·can hit 공중(ca… 저장 공간을 선언함 */
 } CoreKeepStatsView;
 
 /* 월드 요약: HUD가 매 틱 읽는 값 */
@@ -677,12 +677,12 @@ typedef struct CoreSummaryView {
     int32_t day;           /* 1일부터 */
     int32_t minute_of_day; /* 0..1439 */
     int32_t season;        /* CoreSeason */
-    int32_t day_of_season; /* 1..days_per_season */
+    int32_t day_of_season; /* 1..days_per_season */ /* 일 of 계절(day_of_season) 저장 공간을 선언함 */
     int32_t year;          /* 1년부터 */
     int32_t is_night;      /* 1이면 밤 */
     int32_t difficulty;    /* CoreDifficulty */
     int32_t seed;
-    int32_t map_width;
+    int32_t map_width; /* 지도 너비(map_width) 저장 공간을 선언함 */
     int32_t map_height;
     int32_t keep_x; /* 성채 중심 타일 */
     int32_t keep_y;
@@ -731,22 +731,22 @@ typedef struct CoreSummaryView {
     int32_t resources[CORE_RES_COUNT];
     int32_t resource_capacity[CORE_RES_COUNT]; /* 자원별 저장 한도. 0 이면 한도 없음 (금화, 마정석) */
     int32_t resource_delta[CORE_RES_COUNT]; /* 어제 하루 동안의 순변화 */
-    char castle_name[CORE_NAME_BYTES];
+    char castle_name[CORE_NAME_BYTES]; /* castle_name[CORE_NAME_BYTES] 저장 공간을 선언함 */
     int32_t ruleset, permanent_population, contractors, tax, valid_roads, protected_area,
         protected_population;
-    int32_t water_served, market_limit, market_used, candidate_count, animal_count;
+    int32_t water_served, market_limit, market_used, candidate_count, animal_count; /* 물 served(water_served)·거래소 한도(market_limit)·거래소 사용량(market_used)·이주후보 개수(candidate_count)·동물수(animal_count) 저장 공간을 선언함 */
     int32_t average_happiness, promotion_state, promotion_target, promotion_remaining;
     int32_t wild_count, wild_biomass, habitat_regions, habitat_overcapacity;
-    int32_t warehouse_hub_visits, manor_hub_visits, saved_travel_ticks;
+    int32_t warehouse_hub_visits, manor_hub_visits, saved_travel_ticks; /* 창고 hub visits(warehouse_hub_visits)·저택 hub visits(manor_hub_visits)·저장됨 travel 틱수(saved_travel_ticks) 저장 공간을 선언함 */
 } CoreSummaryView;
 
 /* 피드백 이벤트 하나 (소리, 알림 문구용). 놓쳐도 상태가 어긋나지 않습니다. */
 typedef struct CoreEventView {
     int32_t type; /* CoreEventType */
-    int32_t a;
+    int32_t a; /* a 저장 공간을 선언함 */
     int32_t b;
     int32_t c;
-    int32_t d;
+    int32_t d; /* d 저장 공간을 선언함 */
     int32_t cause_kind, source_id, event_tick, type_serial, source_type;
     char text[CORE_NAME_BYTES]; /* 관련 주민의 이름 (없으면 빈 문자열) */
 } CoreEventView;
@@ -754,7 +754,7 @@ typedef struct CoreEventView {
 /* 주민 하나 */
 typedef struct CoreVillagerView {
     int32_t id;
-    int32_t state;           /* CoreVillagerState */
+    int32_t state;           /* CoreVillagerState */ /* 상태(state) 저장 공간을 선언함 */
     int32_t intent_rev;      /* 의도가 바뀔 때마다 1 증가. 도착 보고에 그대로 돌려줌 */
     int32_t intent_flags;    /* CORE_INTENT_* */
     int32_t target_building; /* 목표 건물 id (0 = 없음) */
@@ -772,7 +772,7 @@ typedef struct CoreVillagerView {
     int32_t hunger;       /* 0..100 (100 = 배부름) */
     int32_t rest;         /* 0..100 */
     int32_t safety;       /* 0..100 */
-    int32_t housing;      /* 0..100 */
+    int32_t housing;      /* 0..100 */ /* housing 저장 공간을 선언함 */
     int32_t strength;     /* 힘 1..10 */
     int32_t intellect;    /* 지능 */
     int32_t dexterity;    /* 손재주 */
@@ -780,30 +780,30 @@ typedef struct CoreVillagerView {
     int32_t trait_a;      /* 특성 번호 (core_get_trait_def), -1 = 없음 */
     int32_t trait_b;
     int32_t age;
-    int32_t flags;      /* CORE_VF_* */
+    int32_t flags;      /* CORE_VF_* */ /* 표식(flags) 저장 공간을 선언함 */
     int32_t walk_speed; /* 이 주민이 보통 풀밭에서 한 틱에 걷는 거리 × 1000 */
     int32_t agility, initial_stats[5], stat_xp[5], skill_minutes[12];
     int32_t contract_end_tick, personal_id, water, hygiene, inside_building;
-    int32_t happiness, long_hunger, long_rest, long_safety, mood_cause, incoming;
+    int32_t happiness, long_hunger, long_rest, long_safety, mood_cause, incoming; /* 행복도(happiness)·long 배고픔(long_hunger)·long_rest·long 안전(long_safety)·기분 cause(mood_cause)·합류대기(incoming) 저장 공간을 선언함 */
     int32_t current_x_milli, current_y_milli;
-    int32_t sex, appearance, work_efficiency, combat_max_hp;
+    int32_t sex, appearance, work_efficiency, combat_max_hp; /* sex·appearance·근무능률(work_efficiency)·교전 최댓값 체력(combat_max_hp) 저장 공간을 선언함 */
     int32_t mission, mission_target, shift_kind, duty_minutes, mood_event_tick, mood_event_amount,
         leisure_elapsed, leisure_duration;
-    int32_t mood_event_source, mood_source_kind, mood_source_type;
+    int32_t mood_event_source, mood_source_kind, mood_source_type; /* 기분 사건 원본(mood_event_source)·기분 원본 종류(mood_source_kind)·기분 원본 종류(mood_source_type) 저장 공간을 선언함 */
     char name[CORE_NAME_BYTES];
 } CoreVillagerView;
 
 /* 건물 하나 */
 typedef struct CoreBuildingView {
     int32_t id;
-    int32_t type; /* CoreBuildingType */
+    int32_t type; /* CoreBuildingType */ /* 종류(type) 저장 공간을 선언함 */
     int32_t x;    /* 왼쪽 위 칸 */
     int32_t y;
     int32_t w;
-    int32_t h;
+    int32_t h; /* 높이(h) 저장 공간을 선언함 */
     int32_t state; /* CoreBuildingState */
     int32_t hp;
-    int32_t max_hp;
+    int32_t max_hp; /* 최대체력(max_hp) 저장 공간을 선언함 */
     int32_t build_progress; /* 지은 틱 수 */
     int32_t build_total;    /* 다 짓는 데 필요한 틱 수 */
     int32_t workers;        /* 배치된 일꾼 수 */
@@ -818,20 +818,20 @@ typedef struct CoreBuildingView {
     int32_t flags;        /* 예약 */
     int32_t rotation, kind_flags, job_field, completed_day, mode, upkeep, operating, blocked_reason;
     int32_t crop_labor_milli, pending_harvest_milli;
-    int32_t labor_milli, service_credit_milli, breeding_progress[7], feed_milli, actual_work_milli;
+    int32_t labor_milli, service_credit_milli, breeding_progress[7], feed_milli, actual_work_milli; /* labor 천분단위(labor_milli)·service credit 천분단위(service_credit_milli)·breeding_progress[7]·사료 천분단위(feed_milli)·실제… 저장 공간을 선언함 */
     int32_t type_serial, combat_guard_id;
 } CoreBuildingView;
 
 /* 건물 정의 (정의 파일에서 읽은 값 + 이 월드에서 지을 수 있는지) */
 typedef struct CoreBuildingDefView {
     int32_t type;
-    int32_t w;
+    int32_t w; /* 너비(w) 저장 공간을 선언함 */
     int32_t h;
     int32_t cost[CORE_RES_COUNT];
-    int32_t build_ticks;
+    int32_t build_ticks; /* 건설틱수(build_ticks) 저장 공간을 선언함 */
     int32_t max_hp;
     int32_t worker_slots;
-    int32_t resident_slots;
+    int32_t resident_slots; /* 거주정원(resident_slots) 저장 공간을 선언함 */
     int32_t storage;  /* 늘려 주는 저장 한도 */
     int32_t produces; /* 생산 자원, -1 = 없음 */
     int32_t rate; /* 일꾼 한 명이 일하는 한 틱에 만드는 양 × 1000 (생산성 100%, 기분 50) */
@@ -854,7 +854,7 @@ typedef struct CoreBuildingDefView {
                               미리보기 겹쳐 그리기 */
     int32_t kind_flags, job_field, upkeep;
     char name[CORE_NAME_BYTES];
-    char key[CORE_KEY_BYTES];
+    char key[CORE_KEY_BYTES]; /* key[CORE_KEY_BYTES] 저장 공간을 선언함 */
 } CoreBuildingDefView;
 
 /* 적 정의 (data/enemies.def) */
@@ -875,7 +875,7 @@ typedef struct CoreEnemyDefView {
 /* 예고된 위협 하나 */
 typedef struct CoreThreatView {
     int32_t type;      /* CoreThreatType */
-    int32_t direction; /* CoreDirection */
+    int32_t direction; /* CoreDirection */ /* 방향(direction) 저장 공간을 선언함 */
     int32_t eta_tick;  /* 도착하는 틱 */
     int32_t ticks_left;
     int32_t strength; /* 예상 적 수 */
@@ -889,26 +889,26 @@ typedef struct CoreRaidView {
     int32_t spawn_x; /* 적이 나타나는 칸 (지도 가장자리) */
     int32_t spawn_y;
     int32_t enemy_count;
-    int32_t alive;
+    int32_t alive; /* 생존여부(alive) 저장 공간을 선언함 */
     int32_t started_tick;
     int32_t stolen; /* 지금까지 빼앗긴 양 (금화 등 합계) */
     int32_t phase, assault_end_tick, initial_count, first_discovered;
-    int32_t initial_types[28];
+    int32_t initial_types[28]; /* initial_types[28] 저장 공간을 선언함 */
 } CoreRaidView;
 
 /* 습격의 적 한 명 (위치와 체력은 C 그래픽 프런트엔드 이 가짐) */
 typedef struct CoreEnemyRuntime {
     int32_t valid, hp, x_milli, y_milli, entry_x, entry_y, cooldown_milli, special_milli;
-    int32_t attack_elapsed_milli, attack_serial, attack_applied, attack_kind, attack_target;
+    int32_t attack_elapsed_milli, attack_serial, attack_applied, attack_kind, attack_target; /* 공격력 경과량 천분단위(attack_elapsed_milli)·공격력 일련번호(attack_serial)·공격력 applied(attack_applied)·공격력 종류(attack_kind)·공격… 저장 공간을 선언함 */
     int32_t attack_x_milli, attack_y_milli, fleeing, retreat_index, inbound_count, inbound[128];
-    int32_t retarget_milli;
+    int32_t retarget_milli; /* retarget 천분단위(retarget_milli) 저장 공간을 선언함 */
 } CoreEnemyRuntime;
 typedef struct CoreEnemyView {
-    int32_t id;
+    int32_t id; /* 식별자(id) 저장 공간을 선언함 */
     int32_t type;  /* 적 종류 (core_get_enemy_def) */
     int32_t state; /* CoreEnemyState */
     int32_t summoner_id;
-    CoreEnemyRuntime runtime;
+    CoreEnemyRuntime runtime; /* 실행정보(runtime) 저장 공간을 선언함 */
 } CoreEnemyView;
 
 /* 특성 정의 */
@@ -940,10 +940,10 @@ typedef struct CoreMoodTermView {
 } CoreMoodTermView;
 
 /* 장부: 자원 × 항목 (오늘 쌓는 중인 것과 어제 하루) */
-typedef struct CoreLedgerView {
+typedef struct CoreLedgerView { /* CoreLedgerView 구조체의 멤버 구성을 정의함 */
     int32_t today[CORE_RES_COUNT][CORE_LEDGER_COUNT];
     int32_t yesterday[CORE_RES_COUNT][CORE_LEDGER_COUNT];
-} CoreLedgerView;
+} CoreLedgerView; /* CoreLedgerView 식의 인자·연산을 이어 구성함 */
 
 /* 시장 가격 (한 묶음 = CORE_MARKET_LOT 개의 값, 금화) */
 typedef struct CoreMarketView {
@@ -958,7 +958,7 @@ typedef struct CoreMarketView {
 /* 떠돌이 상인의 거래 제안 하나: give 를 내고 get 을 받음 */
 typedef struct CoreDealView {
     int32_t give_resource;
-    int32_t give_amount;
+    int32_t give_amount; /* give 수량(give_amount) 저장 공간을 선언함 */
     int32_t get_resource;
     int32_t get_amount;
     int32_t taken; /* 1 = 이미 함 */
@@ -967,14 +967,14 @@ typedef struct CoreDealView {
 typedef struct CoreMerchantView {
     int32_t days_left; /* 0 = 상인 없음 */
     int32_t deal_count;
-    CoreDealView deals[CORE_MERCHANT_MAX_DEALS];
+    CoreDealView deals[CORE_MERCHANT_MAX_DEALS]; /* deals[CORE_MERCHANT_MAX_DEALS] 저장 공간을 선언함 */
 } CoreMerchantView;
 
 /* 연구 하나 (core_get_research). 효과는 연구가 끝나는 순간 적용되고, 건물 정의(공격·체력·생산률·저장)에
  * 반영됩니다 */
 typedef struct CoreResearchView {
     int32_t index;
-    int32_t branch;        /* CoreResearchBranch */
+    int32_t branch;        /* CoreResearchBranch */ /* branch 저장 공간을 선언함 */
     int32_t requires;      /* 먼저 끝내야 하는 연구 번호 (-1 = 없음) */
     int32_t required_rank; /* 시작하려면 필요한 등급 */
     int32_t cost_gold;     /* 시작할 때 내는 금화 */
@@ -1018,7 +1018,7 @@ typedef struct CoreRunStatsView {
     int32_t buildings_built; /* 다 지은 건물 (도로·성벽 칸 제외) */
     int32_t research_done;
     int32_t rank;
-    int32_t outcome;     /* CoreOutcome */
+    int32_t outcome;     /* CoreOutcome */ /* outcome 저장 공간을 선언함 */
     int32_t lose_reason; /* CoreLoseReason */
     int32_t victory_day; /* 왕성이 된 날 (0 = 아직) */
 } CoreRunStatsView;
@@ -1026,7 +1026,7 @@ typedef struct CoreRunStatsView {
 /* 난이도 하나의 설정 (새 게임 화면의 설명용, core_get_difficulty) */
 typedef struct CoreDifficultyView {
     int32_t difficulty; /* CoreDifficulty */
-    int32_t start_villagers;
+    int32_t start_villagers; /* 시작 주민목록(start_villagers) 저장 공간을 선언함 */
     int32_t start_resources[CORE_RES_COUNT];
     int32_t base_mood;         /* 기분의 기본값 */
     int32_t raid_strength_pct; /* 습격 세기 % */
@@ -1046,247 +1046,247 @@ typedef struct CoreSaveInfoView {
     int32_t tick;       /* 저장한 틱 (저장하지 않은 진행이 있는지 비교용) */
     int32_t day;
     int32_t year;
-    int32_t season; /* CoreSeason */
+    int32_t season; /* CoreSeason */ /* 계절(season) 저장 공간을 선언함 */
     int32_t minute_of_day;
     int32_t rank; /* CoreRank */
-    int32_t population;
+    int32_t population; /* 개체수(population) 저장 공간을 선언함 */
     int32_t outcome; /* CoreOutcome */
-    char castle_name[CORE_NAME_BYTES];
+    char castle_name[CORE_NAME_BYTES]; /* castle_name[CORE_NAME_BYTES] 저장 공간을 선언함 */
 } CoreSaveInfoView;
 
 /* ABI 검사용: C가 아는 구조체 크기. 외부 호출자이 Marshal.SizeOf 와 비교합니다. */
 typedef struct CoreStructSizes {
     int32_t new_game_params;
-    int32_t config_view;
+    int32_t config_view; /* config 조회정보(config_view) 저장 공간을 선언함 */
     int32_t summary_view;
     int32_t event_view;
-    int32_t villager_view;
+    int32_t villager_view; /* 주민 조회정보(villager_view) 저장 공간을 선언함 */
     int32_t building_view;
     int32_t building_def_view;
-    int32_t trait_def_view;
+    int32_t trait_def_view; /* trait def 조회정보(trait_def_view) 저장 공간을 선언함 */
     int32_t placement_view;
     int32_t mood_term_view;
-    int32_t ledger_view;
+    int32_t ledger_view; /* 장부 조회정보(ledger_view) 저장 공간을 선언함 */
     int32_t market_view;
     int32_t merchant_view;
-    int32_t enemy_def_view;
+    int32_t enemy_def_view; /* 적 def 조회정보(enemy_def_view) 저장 공간을 선언함 */
     int32_t threat_view;
     int32_t raid_view;
-    int32_t enemy_view;
+    int32_t enemy_view; /* 적 조회정보(enemy_view) 저장 공간을 선언함 */
     int32_t research_view;
     int32_t rank_view;
-    int32_t run_stats_view;
+    int32_t run_stats_view; /* run 능력치목록 조회정보(run_stats_view) 저장 공간을 선언함 */
     int32_t difficulty_view;
-    int32_t save_info_view;
+    int32_t save_info_view; /* 저장 정보 조회정보(save_info_view) 저장 공간을 선언함 */
 } CoreStructSizes;
 
 /* 불투명 핸들 */
 typedef struct CoreWorld CoreWorld;
-CORE_API int32_t core_get_effective_keep_stats(const CoreWorld *world, CoreKeepStatsView *out,
-                                               int32_t out_size);
+CORE_API int32_t core_get_effective_keep_stats(const CoreWorld *world, CoreKeepStatsView *out, /* 유효값 영주관 능력치목록 처리를 조회함 */
+                                               int32_t out_size); /* core_get_effective_keep_stats 함수의 후속 인자·출력 버퍼 형식을 지정함 */
 typedef struct CoreDefs CoreDefs;
 
 /* ---- 버전, ABI ------------------------------------------------------- */
-CORE_API int32_t core_abi_version(void);
+CORE_API int32_t core_abi_version(void); /* core_abi_version 함수의 인자·반환형을 선언함 */
 /* out_size 는 호출한 쪽이 아는 sizeof(CoreStructSizes). 다르면 CORE_ERR_STRUCT_SIZE */
-CORE_API int32_t core_get_struct_sizes(CoreStructSizes *out, int32_t out_size);
-CORE_API int32_t core_get_config(CoreConfigView *out);
+CORE_API int32_t core_get_struct_sizes(CoreStructSizes *out, int32_t out_size); /* core_get_struct_sizes 함수의 인자·반환형을 선언함 */
+CORE_API int32_t core_get_config(CoreConfigView *out); /* core_get_config 함수의 인자·반환형을 선언함 */
 /* 결과 코드의 영어 이름 (로그용). 정적 문자열이므로 해제하지 않습니다. */
-CORE_API const char *core_result_name(int32_t code);
+CORE_API const char *core_result_name(int32_t code); /* core_result_name 함수의 인자·반환형을 선언함 */
 
 /* ---- 정의 (건물, 특성, 이름) ------------------------------------------ */
 /* 내장 기본값으로 채운 정의 묶음을 만듭니다 */
-CORE_API int32_t core_defs_create(CoreDefs **out_defs);
-CORE_API void core_defs_destroy(CoreDefs *defs);
+CORE_API int32_t core_defs_create(CoreDefs **out_defs); /* core_defs_create 함수의 인자·반환형을 선언함 */
+CORE_API void core_defs_destroy(CoreDefs *defs); /* core_defs_destroy 함수의 인자·반환형을 선언함 */
 /* 정의 파일 내용(UTF-8)을 읽어 덮어씁니다. 잘못된 곳이 있으면 그 파일 전체를 버리고(기본값 유지)
  * CORE_ERR_FORMAT 과 줄 번호를 돌려줍니다. 경고는 새 월드를 만들 때 이벤트로 나옵니다. */
-CORE_API int32_t core_defs_load_text(CoreDefs *defs, int32_t file_id, const char *text, int32_t length,
+CORE_API int32_t core_defs_load_text(CoreDefs *defs, int32_t file_id, const char *text, int32_t length, /* 정의묶음 불러오기 문자열 관련 처리를 수행함 */
                                      int32_t *out_line);
 /* 위와 같지만 파일에서 읽습니다 (CLI 용). 파일이 없으면 CORE_ERR_FILE_OPEN (기본값 유지) */
-CORE_API int32_t core_defs_load_file(CoreDefs *defs, int32_t file_id, const char *path_utf8,
+CORE_API int32_t core_defs_load_file(CoreDefs *defs, int32_t file_id, const char *path_utf8, /* 정의묶음 불러오기 파일 관련 처리를 수행함 */
                                      int32_t *out_line);
 
 /* 정의를 정의 파일 형식으로 저장합니다 (기본값으로 data 파일을 다시 만들 때) */
-CORE_API int32_t core_defs_save_file(const CoreDefs *defs, int32_t file_id, const char *path_utf8);
+CORE_API int32_t core_defs_save_file(const CoreDefs *defs, int32_t file_id, const char *path_utf8); /* core_defs_save_file 함수의 인자·반환형을 선언함 */
 
 /* ---- 생성, 해제 ------------------------------------------------------- */
 /* defs 가 NULL 이면 내장 기본값. 월드는 defs 를 복사해 두므로 바로 해제해도 됩니다. */
-CORE_API int32_t core_create(const CoreNewGameParams *params, const CoreDefs *defs, CoreWorld **out_world);
-CORE_API void core_destroy(CoreWorld *world);
+CORE_API int32_t core_create(const CoreNewGameParams *params, const CoreDefs *defs, CoreWorld **out_world); /* core_create: 새 월드를 생성함 */
+CORE_API void core_destroy(CoreWorld *world); /* core_destroy: 월드와 소유 메모리를 해제함 */
 
 /* ---- 시간 ------------------------------------------------------------ */
 /* ticks: 1..max_ticks_per_call. 패배한 뒤에는 CORE_ERR_REJECTED (시간이 더는 흐르지 않음) */
-CORE_API int32_t core_tick(CoreWorld *world, int32_t ticks);
+CORE_API int32_t core_tick(CoreWorld *world, int32_t ticks); /* core_tick: 고정 틱의 게임 규칙을 진행함 */
 
 /* ---- 읽기 ------------------------------------------------------------ */
-CORE_API int32_t core_get_summary(const CoreWorld *world, CoreSummaryView *out);
-CORE_API int32_t core_get_map_size(const CoreWorld *world, int32_t *out_width, int32_t *out_height);
+CORE_API int32_t core_get_summary(const CoreWorld *world, CoreSummaryView *out); /* core_get_summary: 월드 요약을 출력 구조체로 읽음 */
+CORE_API int32_t core_get_map_size(const CoreWorld *world, int32_t *out_width, int32_t *out_height); /* core_get_map_size 함수의 인자·반환형을 선언함 */
 /* 지형 격자를 행 우선(y*width + x)으로 복사. capacity >= width*height 여야 함 */
-CORE_API int32_t core_copy_terrain(const CoreWorld *world, uint8_t *out, int32_t capacity);
+CORE_API int32_t core_copy_terrain(const CoreWorld *world, uint8_t *out, int32_t capacity); /* core_copy_terrain 함수의 인자·반환형을 선언함 */
 /* 이동 비용 격자 복사. CORE_COST_* 참고. out_rev 는 NULL 가능 */
-CORE_API int32_t core_copy_cost_grid(const CoreWorld *world, uint8_t *out, int32_t capacity,
+CORE_API int32_t core_copy_cost_grid(const CoreWorld *world, uint8_t *out, int32_t capacity, /* 비용 격자 처리를 복사함 */
                                      int32_t *out_rev);
 /* 도로 격자 복사 (1 = 도로) */
-CORE_API int32_t core_copy_roads(const CoreWorld *world, uint8_t *out, int32_t capacity);
+CORE_API int32_t core_copy_roads(const CoreWorld *world, uint8_t *out, int32_t capacity); /* core_copy_roads 함수의 인자·반환형을 선언함 */
 /* 모든 주민/건물 뷰 복사. capacity 가 모자라면 CORE_ERR_BUFFER_TOO_SMALL 과 함께 *out_count 에 필요한 개수 */
-CORE_API int32_t core_get_villager(const CoreWorld *world, int32_t villager_id, CoreVillagerView *out);
-CORE_API int32_t core_copy_villagers(const CoreWorld *world, CoreVillagerView *out, int32_t capacity,
+CORE_API int32_t core_get_villager(const CoreWorld *world, int32_t villager_id, CoreVillagerView *out); /* core_get_villager 함수의 인자·반환형을 선언함 */
+CORE_API int32_t core_copy_villagers(const CoreWorld *world, CoreVillagerView *out, int32_t capacity, /* 주민목록 처리를 복사함 */
+                                     int32_t *out_count); /* core_copy_villagers 함수의 후속 인자·출력 버퍼 형식을 지정함 */
+CORE_API int32_t core_copy_buildings(const CoreWorld *world, CoreBuildingView *out, int32_t capacity, /* 건물목록 처리를 복사함 */
                                      int32_t *out_count);
-CORE_API int32_t core_copy_buildings(const CoreWorld *world, CoreBuildingView *out, int32_t capacity,
-                                     int32_t *out_count);
-CORE_API int32_t core_get_building_def(const CoreWorld *world, int32_t type, CoreBuildingDefView *out);
+CORE_API int32_t core_get_building_def(const CoreWorld *world, int32_t type, CoreBuildingDefView *out); /* core_get_building_def 함수의 인자·반환형을 선언함 */
 /* 특성 정의. index 가 범위 밖이면 CORE_ERR_NOT_FOUND (0 부터 차례로 읽으면 개수를 알 수 있음) */
-CORE_API int32_t core_get_trait_def(const CoreWorld *world, int32_t index, CoreTraitDefView *out);
+CORE_API int32_t core_get_trait_def(const CoreWorld *world, int32_t index, CoreTraitDefView *out); /* core_get_trait_def 함수의 인자·반환형을 선언함 */
 /* 주민 기분의 항목별 값 (툴팁). 항목 수는 CORE_MOOD_TERM_COUNT 이하 */
-CORE_API int32_t core_get_mood_terms(const CoreWorld *world, int32_t villager_id, CoreMoodTermView *out,
+CORE_API int32_t core_get_mood_terms(const CoreWorld *world, int32_t villager_id, CoreMoodTermView *out, /* 기분 terms 처리를 조회함 */
                                      int32_t capacity, int32_t *out_count);
-CORE_API int32_t core_get_ledger(const CoreWorld *world, CoreLedgerView *out);
+CORE_API int32_t core_get_ledger(const CoreWorld *world, CoreLedgerView *out); /* core_get_ledger 함수의 인자·반환형을 선언함 */
 /* 적 정의. type 이 범위 밖이면 CORE_ERR_NOT_FOUND (0 부터 차례로 읽으면 개수를 알 수 있음) */
-CORE_API int32_t core_get_enemy_def(const CoreWorld *world, int32_t type, CoreEnemyDefView *out);
+CORE_API int32_t core_get_enemy_def(const CoreWorld *world, int32_t type, CoreEnemyDefView *out); /* core_get_enemy_def 함수의 인자·반환형을 선언함 */
 /* 예고된 위협들 (도착이 빠른 순) */
-CORE_API int32_t core_copy_threats(const CoreWorld *world, CoreThreatView *out, int32_t capacity,
+CORE_API int32_t core_copy_threats(const CoreWorld *world, CoreThreatView *out, int32_t capacity, /* threats 처리를 복사함 */
                                    int32_t *out_count);
 /* 진행 중인 습격 (없으면 out->id = 0) */
-CORE_API int32_t core_get_raid(const CoreWorld *world, CoreRaidView *out);
+CORE_API int32_t core_get_raid(const CoreWorld *world, CoreRaidView *out); /* core_get_raid 함수의 인자·반환형을 선언함 */
 /* 진행 중인 습격의 적 전체. 버퍼가 작으면 CORE_ERR_BUFFER_TOO_SMALL 과 필요한 개수 */
-CORE_API int32_t core_copy_enemies(const CoreWorld *world, CoreEnemyView *out, int32_t capacity,
+CORE_API int32_t core_copy_enemies(const CoreWorld *world, CoreEnemyView *out, int32_t capacity, /* 적목록 처리를 복사함 */
                                    int32_t *out_count);
-CORE_API int32_t core_get_market(const CoreWorld *world, CoreMarketView *out);
-CORE_API int32_t core_get_merchant(const CoreWorld *world, CoreMerchantView *out);
+CORE_API int32_t core_get_market(const CoreWorld *world, CoreMarketView *out); /* core_get_market 함수의 인자·반환형을 선언함 */
+CORE_API int32_t core_get_merchant(const CoreWorld *world, CoreMerchantView *out); /* core_get_merchant 함수의 인자·반환형을 선언함 */
 /* 건물 수리 비용 (자원 6개). 고칠 곳이 없으면 모두 0 */
 /* 연구 하나. index 가 범위 밖이면 CORE_ERR_NOT_FOUND (0 부터 차례로 읽으면 개수를 알 수 있음) */
-CORE_API int32_t core_get_research(const CoreWorld *world, int32_t index, CoreResearchView *out);
+CORE_API int32_t core_get_research(const CoreWorld *world, int32_t index, CoreResearchView *out); /* core_get_research 함수의 인자·반환형을 선언함 */
 /* 지금 등급과 다음 등급의 조건 */
-CORE_API int32_t core_get_rank(const CoreWorld *world, CoreRankView *out);
+CORE_API int32_t core_get_rank(const CoreWorld *world, CoreRankView *out); /* core_get_rank 함수의 인자·반환형을 선언함 */
 /* 한 판의 기록 (승리·패배 화면) */
-CORE_API int32_t core_get_run_stats(const CoreWorld *world, CoreRunStatsView *out);
+CORE_API int32_t core_get_run_stats(const CoreWorld *world, CoreRunStatsView *out); /* core_get_run_stats 함수의 인자·반환형을 선언함 */
 /* 난이도 설정 (월드가 없어도 읽을 수 있음). 범위 밖이면 CORE_ERR_INVALID_ARG */
-CORE_API int32_t core_get_difficulty(int32_t difficulty, CoreDifficultyView *out);
-CORE_API int32_t core_get_repair_cost(const CoreWorld *world, int32_t building_id, int32_t *out_cost,
-                                      int32_t count);
+CORE_API int32_t core_get_difficulty(int32_t difficulty, CoreDifficultyView *out); /* core_get_difficulty 함수의 인자·반환형을 선언함 */
+CORE_API int32_t core_get_repair_cost(const CoreWorld *world, int32_t building_id, int32_t *out_cost, /* repair 비용 처리를 조회함 */
+                                      int32_t count); /* core_get_repair_cost 함수의 후속 인자·출력 버퍼 형식을 지정함 */
 
 /* ---- 배치와 명령 ------------------------------------------------------ */
 /* (x, y) 는 건물의 왼쪽 위 칸. 함수는 인자가 맞으면 CORE_OK, 결과는 out->result */
-CORE_API int32_t core_can_place(const CoreWorld *world, int32_t type, int32_t x, int32_t y,
+CORE_API int32_t core_can_place(const CoreWorld *world, int32_t type, int32_t x, int32_t y, /* place 처리를 가능 여부를 판정함 */
                                 CorePlacementView *out);
 /* 비용을 내고 짓기 시작합니다. 규칙상 안 되면 CORE_ERR_REJECTED, *out_reason 에 CorePlaceResult */
-CORE_API int32_t core_place_building(CoreWorld *world, int32_t type, int32_t x, int32_t y, int32_t *out_id,
+CORE_API int32_t core_place_building(CoreWorld *world, int32_t type, int32_t x, int32_t y, int32_t *out_id, /* 건물 처리를 배치함 */
                                      int32_t *out_reason);
 /* 도로·성벽을 (x0,y0) 에서 (x1,y1) 까지 가로 → 세로 꺾인 줄로 놓습니다. 놓을 수 있는 칸만 놓고,
  * 자원이 떨어지면 멈춥니다. *out_placed = 놓은 칸 수, *out_reason = 처음 실패한 이유 */
-CORE_API int32_t core_place_line(CoreWorld *world, int32_t type, int32_t x0, int32_t y0, int32_t x1,
+CORE_API int32_t core_place_line(CoreWorld *world, int32_t type, int32_t x0, int32_t y0, int32_t x1, /* 줄 처리를 배치함 */
                                  int32_t y1, int32_t *out_placed, int32_t *out_reason);
 /* 건물을 철거하고 비용의 절반을 돌려받습니다 (성채는 철거 불가) */
-CORE_API int32_t core_demolish(CoreWorld *world, int32_t building_id);
+CORE_API int32_t core_demolish(CoreWorld *world, int32_t building_id); /* core_demolish 함수의 인자·반환형을 선언함 */
 /* (x, y) 의 도로를 없앱니다 */
-CORE_API int32_t core_remove_road(CoreWorld *world, int32_t x, int32_t y);
+CORE_API int32_t core_remove_road(CoreWorld *world, int32_t x, int32_t y); /* core_remove_road 함수의 인자·반환형을 선언함 */
 /* 주민을 건물의 일꾼으로 직접 배치합니다 (자동 배치가 더는 옮기지 않음) */
-CORE_API int32_t core_assign_worker(CoreWorld *world, int32_t villager_id, int32_t building_id);
+CORE_API int32_t core_assign_worker(CoreWorld *world, int32_t villager_id, int32_t building_id); /* core_assign_worker: 주민을 지정 건물의 직원으로 배치함 */
 /* 주민을 일터에서 뺍니다 (직접 배치한 것으로 표시되어 자동 배치도 다시 넣지 않음) */
-CORE_API int32_t core_unassign_worker(CoreWorld *world, int32_t villager_id);
+CORE_API int32_t core_unassign_worker(CoreWorld *world, int32_t villager_id); /* core_unassign_worker 함수의 인자·반환형을 선언함 */
 /* 직접 배치 표시를 지워 자동 배치에 다시 맡깁니다 */
-CORE_API int32_t core_release_worker(CoreWorld *world, int32_t villager_id);
-CORE_API int32_t core_set_auto_assign(CoreWorld *world, int32_t building_id, int32_t enabled);
+CORE_API int32_t core_release_worker(CoreWorld *world, int32_t villager_id); /* core_release_worker 함수의 인자·반환형을 선언함 */
+CORE_API int32_t core_set_auto_assign(CoreWorld *world, int32_t building_id, int32_t enabled); /* core_set_auto_assign 함수의 인자·반환형을 선언함 */
 /* 시장 거래. lots > 0 이면 사고, < 0 이면 팝니다 (한 묶음 = CORE_MARKET_LOT 개, 1..CORE_MARKET_MAX_LOTS
  * 묶음). 전부 할 수 있을 때만 하고, 안 되면 CORE_ERR_REJECTED 와 *out_reason(CoreDenyReason). *out_gold =
  * 금화 변화 (산 경우 음수) */
-CORE_API int32_t core_trade(CoreWorld *world, int32_t resource, int32_t lots, int32_t *out_gold,
+CORE_API int32_t core_trade(CoreWorld *world, int32_t resource, int32_t lots, int32_t *out_gold, /* 거래 관련 처리를 수행함 */
                             int32_t *out_reason);
 /* 떠돌이 상인의 거래 제안 index 를 받아들입니다 */
-CORE_API int32_t core_merchant_accept(CoreWorld *world, int32_t index, int32_t *out_reason);
+CORE_API int32_t core_merchant_accept(CoreWorld *world, int32_t index, int32_t *out_reason); /* core_merchant_accept 함수의 인자·반환형을 선언함 */
 /* 부서지거나 무너진 건물을 고칩니다 (비용: core_get_repair_cost) */
-CORE_API int32_t core_repair(CoreWorld *world, int32_t building_id, int32_t *out_reason);
+CORE_API int32_t core_repair(CoreWorld *world, int32_t building_id, int32_t *out_reason); /* core_repair 함수의 인자·반환형을 선언함 */
 /* 연구를 시작합니다: 비용(금화·마정석)을 내고, 마탑의 마법사가 점수를 모읍니다. 한 번에 하나만.
  * 안 되면 CORE_ERR_REJECTED 와 *out_reason (CORE_DENY_RESEARCH_*, NO_GOLD, NO_MANA) */
-CORE_API int32_t core_start_research(CoreWorld *world, int32_t index, int32_t *out_reason);
+CORE_API int32_t core_start_research(CoreWorld *world, int32_t index, int32_t *out_reason); /* core_start_research 함수의 인자·반환형을 선언함 */
 /* 다음 등급으로 오릅니다: 조건(인구·기분·방어·연구)을 채우고 공물(금화·마정석)을 냅니다.
  * 안 되면 CORE_ERR_REJECTED 와 *out_reason (CORE_DENY_REQUIREMENTS, NO_GOLD, NO_MANA, MAX_RANK, RAID) */
-CORE_API int32_t core_rank_up(CoreWorld *world, int32_t *out_reason);
+CORE_API int32_t core_rank_up(CoreWorld *world, int32_t *out_reason); /* core_rank_up 함수의 인자·반환형을 선언함 */
 
 /* ---- 보고 (C 그래픽 프런트엔드 → C) ------------------------------------------------ */
 /* 주민이 의도의 목표에 도착함. intent_rev 가 지금 것과 다르면 CORE_IGNORED */
-CORE_API int32_t core_villager_arrived(CoreWorld *world, int32_t villager_id, int32_t intent_rev);
+CORE_API int32_t core_villager_arrived(CoreWorld *world, int32_t villager_id, int32_t intent_rev); /* core_villager_arrived: 실제 도착한 주민의 이동·실내 상태를 코어에 반영함 */
 /* 목표까지 길이 없음. C 가 다른 할 일을 고르고 알림을 냅니다 */
-CORE_API int32_t core_villager_unreachable(CoreWorld *world, int32_t villager_id, int32_t intent_rev);
+CORE_API int32_t core_villager_unreachable(CoreWorld *world, int32_t villager_id, int32_t intent_rev); /* core_villager_unreachable 함수의 인자·반환형을 선언함 */
 
 /* 습격 보고 (C 그래픽 프런트엔드 의 전투 결과 → C 가 규칙대로 적용). 습격이 이미 끝났으면 CORE_IGNORED */
 /* 적이 건물에 준 피해 (성채는 체력 1 아래로 내려가지 않음 — 패배는 마일스톤 5) */
-CORE_API int32_t core_report_building_damage(CoreWorld *world, int32_t raid_id, int32_t building_id,
+CORE_API int32_t core_report_building_damage(CoreWorld *world, int32_t raid_id, int32_t building_id, /* 보고서 건물 처리를 피해를 적용함 */
                                              int32_t damage);
 /* 적이 주민(경비병)에게 준 피해. 건강이 0 이 되면 쓰러짐 */
-CORE_API int32_t core_report_villager_damage(CoreWorld *world, int32_t raid_id, int32_t villager_id,
+CORE_API int32_t core_report_villager_damage(CoreWorld *world, int32_t raid_id, int32_t villager_id, /* 보고서 주민 처리를 피해를 적용함 */
                                              int32_t damage);
 /* 적을 쓰러뜨림 (마물이면 마정석을 얻음) */
-CORE_API int32_t core_report_enemy_killed(CoreWorld *world, int32_t raid_id, int32_t enemy_id);
+CORE_API int32_t core_report_enemy_killed(CoreWorld *world, int32_t raid_id, int32_t enemy_id); /* core_report_enemy_killed 함수의 인자·반환형을 선언함 */
 /* 적이 저장소(성채·창고)에 닿아 훔침. *out_amount = 실제로 빼앗긴 양 */
-CORE_API int32_t core_report_loot(CoreWorld *world, int32_t raid_id, int32_t enemy_id, int32_t building_id,
+CORE_API int32_t core_report_loot(CoreWorld *world, int32_t raid_id, int32_t enemy_id, int32_t building_id, /* 보고서 전리품 관련 처리를 수행함 */
                                   int32_t *out_amount);
 /* 적이 지도 밖으로 달아남 */
-CORE_API int32_t core_report_enemy_escaped(CoreWorld *world, int32_t raid_id, int32_t enemy_id);
+CORE_API int32_t core_report_enemy_escaped(CoreWorld *world, int32_t raid_id, int32_t enemy_id); /* core_report_enemy_escaped 함수의 인자·반환형을 선언함 */
 /* 습격이 끝남 (남은 적은 물러난 것으로 봄). C 그래픽 프런트엔드 이 알리지 않으면 하루 뒤 C 가 스스로 끝냄 */
-CORE_API int32_t core_report_raid_ended(CoreWorld *world, int32_t raid_id);
+CORE_API int32_t core_report_raid_ended(CoreWorld *world, int32_t raid_id); /* core_report_raid_ended 함수의 인자·반환형을 선언함 */
 
 /* ---- 피드백 이벤트 ---------------------------------------------------- */
 /* 이벤트가 있으면 out 에 채우고 1, 없으면 0, 오류면 음수 */
-CORE_API int32_t core_poll_event(CoreWorld *world, CoreEventView *out);
+CORE_API int32_t core_poll_event(CoreWorld *world, CoreEventView *out); /* core_poll_event: 대기 중인 코어 알림을 하나 꺼냄 */
 
 /* ---- 저장, 불러오기 ---------------------------------------------------- */
 /* 임시 파일에 쓰고 바꿔치기합니다. 기존 파일은 <path>.bak 으로 남깁니다. 경로는 UTF-8.
  * 습격 중에는 CORE_ERR_REJECTED (습격이 끝난 뒤 저장) */
-CORE_API int32_t core_save(const CoreWorld *world, const char *path_utf8);
+CORE_API int32_t core_save(const CoreWorld *world, const char *path_utf8); /* core_save: 현재 월드를 검사합과 함께 원자적으로 저장함 */
 /* 성공하면 *out_world 에 새 월드. 실패하면 *out_world 는 NULL, out_error_line 에 문제 줄 번호(없으면 0).
  * defs 가 NULL 이면 내장 기본값 */
-CORE_API int32_t core_load(const char *path_utf8, const CoreDefs *defs, CoreWorld **out_world,
+CORE_API int32_t core_load(const char *path_utf8, const CoreDefs *defs, CoreWorld **out_world, /* core_load: 임시 월드로 저장을 검증한 뒤 불러옴 */
                            int32_t *out_error_line);
 /* 세이브 파일을 불러와 검사하고 요약만 남긴 뒤 바로 해제합니다 (슬롯 목록). 지금 월드는 건드리지 않습니다.
  * 돌려주는 값은 core_load 와 같고, out->result 에도 같은 값이 들어갑니다. 파일이 없으면 CORE_ERR_FILE_OPEN */
-CORE_API int32_t core_peek_save(const char *path_utf8, const CoreDefs *defs, CoreSaveInfoView *out);
+CORE_API int32_t core_peek_save(const char *path_utf8, const CoreDefs *defs, CoreSaveInfoView *out); /* core_peek_save: 전체 월드 생성 전에 저장 파일의 기본 정보를 읽음 */
 /* 성채 이름으로 쓸 수 있는지 (새 게임 화면). UTF-8, 1 ~ CORE_NAME_BYTES-1 바이트, 제어 문자·잘린 글자 없음.
  * 쓸 수 있으면 CORE_OK, 아니면 CORE_ERR_INVALID_ARG */
-CORE_API int32_t core_check_castle_name(const char *name_utf8);
+CORE_API int32_t core_check_castle_name(const char *name_utf8); /* core_check_castle_name 함수의 인자·반환형을 선언함 */
 
 /* ---- 튜토리얼 안내 ---------------------------------------------------- */
 /* 이 세계를 튜토리얼 게임으로 만듭니다 (새 게임 직후, 첫날에만). 이미 켜져 있거나 하루가 지났으면
  * CORE_ERR_REJECTED. 튜토리얼 중에는 방어 단계를 마치기 전까지 습격이 오지 않습니다. */
-CORE_API int32_t core_guide_start(CoreWorld *world);
+CORE_API int32_t core_guide_start(CoreWorld *world); /* core_guide_start 함수의 인자·반환형을 선언함 */
 /* 지금 단계를 out 에 채웁니다. 이미 해낸 행동 단계는 먼저 넘기므로 월드를 바꿀 수 있습니다.
  * 튜토리얼이 아니면 out->active = 0 */
-CORE_API int32_t core_guide_view(CoreWorld *world, CoreGuideView *out);
+CORE_API int32_t core_guide_view(CoreWorld *world, CoreGuideView *out); /* core_guide_view 함수의 인자·반환형을 선언함 */
 /* 정보 단계를 넘깁니다. 행동 단계이거나 튜토리얼이 아니면 CORE_ERR_REJECTED */
-CORE_API int32_t core_guide_next(CoreWorld *world);
+CORE_API int32_t core_guide_next(CoreWorld *world); /* core_guide_next: 현재 안내 단계의 조건을 확인하고 다음 단계로 진행함 */
 /* 튜토리얼 안내를 끕니다 (이후 일반 게임과 같음). 튜토리얼이 아니면 CORE_ERR_REJECTED */
-CORE_API int32_t core_guide_skip(CoreWorld *world);
+CORE_API int32_t core_guide_skip(CoreWorld *world); /* core_guide_skip 함수의 인자·반환형을 선언함 */
 
 /* ---- 단일 업적 ------------------------------------------------------- */
 typedef enum CoreAchievementState {
     CORE_ACHIEVEMENT_LOCKED,
-    CORE_ACHIEVEMENT_PROGRESS,
+    CORE_ACHIEVEMENT_PROGRESS, /* CORE_ACHIEVEMENT_PROGRESS 열거 항목을 정의함 */
     CORE_ACHIEVEMENT_READY,
     CORE_ACHIEVEMENT_CLAIMED
-} CoreAchievementState;
+} CoreAchievementState; /* core_guide_skip 함수의 후속 인자·출력 버퍼 형식을 지정함 */
 typedef struct CoreAchievementView {
     int32_t id, unlock_rank, current, target, state, reward_gold, reward_mana;
-    char name[CORE_NAME_BYTES], guide[256];
+    char name[CORE_NAME_BYTES], guide[256]; /* name[CORE_NAME_BYTES]·guide[256] 저장 공간을 선언함 */
 } CoreAchievementView;
 /* ID는1~65이며 목록 조회는 월드나 자원을 바꾸지 않습니다. */
-CORE_API int32_t core_achievement_list(const CoreWorld *world, CoreAchievementView *out, int32_t capacity,
+CORE_API int32_t core_achievement_list(const CoreWorld *world, CoreAchievementView *out, int32_t capacity, /* 업적 목록 관련 처리를 수행함 */
                                        int32_t *count);
 /* 성공할 때만 두 자원과 수령 기록을 함께 바꿉니다. 중복 청구는 CORE_IGNORED입니다. */
-CORE_API int32_t core_achievement_claim(CoreWorld *world, int32_t achievement_id, int32_t *reason);
+CORE_API int32_t core_achievement_claim(CoreWorld *world, int32_t achievement_id, int32_t *reason); /* core_achievement_claim: 공간·중복 여부를 확인하고 업적 보상을 수령함 */
 
 /* ---- 디버그 ---------------------------------------------------------- */
 /* 성능 측정용 (디버그 전용, 일반 플레이에서는 부르지 않음): 성채 둘레에 집·농장을 공짜로 바로 짓고
  * 주민을 villagers 명(최대 300)까지 늘리고 식량·목재를 채움. enemies > 0 이면 그만큼(최대 64)의 마물 습격을
  * 바로 시작. CLI --bench, C 그래픽 프런트엔드 --stress 가 씀. 범위 밖이면 CORE_ERR_INVALID_ARG, 이미 습격
  * 중이면 CORE_ERR_REJECTED */
-CORE_API int32_t core_debug_stress(CoreWorld *world, int32_t villagers, int32_t enemies);
+CORE_API int32_t core_debug_stress(CoreWorld *world, int32_t villagers, int32_t enemies); /* core_debug_stress 함수의 인자·반환형을 선언함 */
 /* 불변 조건 위반 개수 (0이면 정상), 월드가 NULL 이면 음수 */
-CORE_API int32_t core_validate(const CoreWorld *world);
+CORE_API int32_t core_validate(const CoreWorld *world); /* core_validate: 월드의 불변 조건을 검사하고 위반 개수를 반환함 */
 /* 저장되는 상태 전체의 64비트 해시. 저장→불러오기 후 같아야 합니다. */
-CORE_API int32_t core_state_hash(const CoreWorld *world, uint64_t *out_hash);
+CORE_API int32_t core_state_hash(const CoreWorld *world, uint64_t *out_hash); /* core_state_hash: 현재 월드의 의미 상태 해시를 계산함 */
 
-#ifdef __cplusplus
+#ifdef __cplusplus /* __cplusplus 정의 여부로 중복 포함·환경 분기를 제어함 */
 }
 #endif
 
-#endif /* CASTLE_CORE_H */
+#endif /* CASTLE_CORE_H */ /* 전처리 조건·헤더 보호 범위를 마침 */

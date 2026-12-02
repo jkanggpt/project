@@ -8,13 +8,13 @@
 #ifndef CASTLE_VALIDATE_H
 #define CASTLE_VALIDATE_H
 
-#include <stdint.h>
+#include <stdint.h> /* stdint.h의 선언을 이용함 */
 
 #include "world.h"
 
 /* 위반을 발견할 때마다 불리는 함수 (테스트에서 무엇이 틀렸는지 출력하는 데 씀). NULL 이어도 됩니다 */
 typedef void (*ValidateReportFn)(void *context, const char *what);
 
-int32_t validate_world(const World *world, ValidateReportFn report, void *context);
+int32_t validate_world(const World *world, ValidateReportFn report, void *context); /* validate_world 함수의 인자·반환형을 선언함 */
 
-#endif
+#endif /* 전처리 조건·헤더 보호 범위를 마침 */
