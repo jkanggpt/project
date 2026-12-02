@@ -16,7 +16,7 @@ static void return_target(World *w) {
     double dx=(double)d->x_milli-x,dy=(double)d->y_milli-y,len=hypot(dx,dy);
     if(len<1){dx=1;dy=0;len=1;}
     d->landing_from_x_milli=d->x_milli;d->landing_from_y_milli=d->y_milli;
-    d->return_x_milli=x+(int)lround(dx*8999/len);d->return_y_milli=y+(int)lround(dy*8999/len);
+    d->return_x_milli=x+(int)lround(dx*(DRAGON_HOVER_RADIUS_MILLI-1)/len);d->return_y_milli=y+(int)lround(dy*(DRAGON_HOVER_RADIUS_MILLI-1)/len);
 }
 static int air_type(int t){return t==CORE_BLD_KEEP || core_building_can_hit_air(t);}
 CORE_API int32_t core_battle_dragon_targetable(const CoreWorld *w,int32_t kind,int32_t id) {
@@ -194,7 +194,7 @@ static void flight(World *w,int dt) {
     carry+=(uint64_t)numerator;int move=(int)(carry/400000000);carry%=400000000;
     d->movement_credit_lo=(int32_t)(uint32_t)carry;d->movement_credit_hi=(int32_t)(carry>>32);
     int tx,ty;keep_center(w,&tx,&ty);double length=dist(d->x_milli,d->y_milli,tx,ty);
-    int radius=d->raid_balance_revision>=2?9000:3500;
+    int radius=d->raid_balance_revision>=2?DRAGON_HOVER_RADIUS_MILLI:3500;
     if(length-move<=radius) {
         move=length>radius?(int)(length-radius):0;d->arrived=1;
         d->next_landing_milli=(int[]){90000,130000,180000}[d->phase-1];
@@ -203,13 +203,23 @@ static void flight(World *w,int dt) {
     if(length>0){d->x_milli+=(int)lround((tx-d->x_milli)*move/length);d->y_milli+=(int)lround((ty-d->y_milli)*move/length);}
     if(d->arrived && d->raid_balance_revision>=2) {
         double dx=(double)d->x_milli-tx,dy=(double)d->y_milli-ty,n=hypot(dx,dy);
-        if(n>0){d->x_milli=tx+(int)lround(dx*8999/n);d->y_milli=ty+(int)lround(dy*8999/n);}
+        if(n>0){d->x_milli=tx+(int)lround(dx*(DRAGON_HOVER_RADIUS_MILLI-1)/n);d->y_milli=ty+(int)lround(dy*(DRAGON_HOVER_RADIUS_MILLI-1)/n);}
     }
     battle_dragon_observe(w);
 }
 void battle_dragon_motion(CoreWorld *w,int dt) {
     CoreDragonRaidView *d=&w->battle.saved.dragon;
     if(!d->arrived){flight(w,dt);return;}
+    /* 이미9칸에서 체공하던 저장도 갑자기 이동시키지 않고 정상 접근 속도로 안쪽에 복귀합니다. */
+    if(d->raid_balance_revision>=2 && (d->air_state==CORE_DRAGON_FLY_FAST || d->air_state==CORE_DRAGON_FLY_SLOW)) {
+        int x,y;keep_center(w,&x,&y);
+        double dx=(double)d->x_milli-x,dy=(double)d->y_milli-y,len=hypot(dx,dy);
+        double excess=len-(DRAGON_HOVER_RADIUS_MILLI-1);
+        if(excess>1) {
+            double move=fmin(excess,dt*.045);
+            d->x_milli-=(int)lround(dx*move/len);d->y_milli-=(int)lround(dy*move/len);
+        }
+    }
     for(int i=0;i<3;i++)d->ground_attack_cooldowns[i]=remain(d->ground_attack_cooldowns[i],dt);
     d->next_landing_milli=remain(d->next_landing_milli,dt);
     d->hover_elapsed_milli=d->hover_elapsed_milli>INT32_MAX-dt?INT32_MAX:d->hover_elapsed_milli+dt;

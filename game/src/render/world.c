@@ -255,6 +255,21 @@ static void land_blend(GameApp *a,int x,int y,Rectangle dest,Color tint) {
     }
 }
 
+/* 완공된 도로와 배치 미리보기가 같은 연결 마스크·시트·난간을 사용합니다. */
+static void road_sprite(GameApp *a,int x,int y,int quality,Color tint,int front) {
+    GameSession *s=&a->session;Rectangle dest={x*16.0f,y*16.0f,16,16};
+    int variant=(int)(tile_noise(x,y)%4);
+    if(quality==3) {
+        if(!front)sprite(a->assets.bridge_parts,(Rectangle){variant*128.0f,128,128,128},dest,tint);
+        int rails=core_expansion_bridge_preview_mask(s->world,x,y);
+        for(int d=0;d<4;d++)if((rails&(1<<d)) && ((d==1 || d==2)==front))
+            sprite(a->assets.bridge_parts,(Rectangle){d*128.0f,384,128,128},(Rectangle){dest.x,dest.y-5,16,21},tint);
+    } else if(!front) {
+        int mask=game_road_mask(s->roads,s->cost,s->summary.map_width,s->summary.map_height,x,y);
+        int style=quality==4?2:quality-1;
+        sprite(a->assets.road_tiles,(Rectangle){mask%16*64.0f,(style*16+mask/16)*64.0f,64,64},dest,tint);
+    }
+}
 static void terrain(GameApp *a) {
     GameSession *s = &a->session;
     int x, y, w = s->summary.map_width, h = s->summary.map_height;
@@ -280,31 +295,7 @@ static void terrain(GameApp *a) {
                     continue;
                 Rectangle dest = {(float)x * 16, (float)y * 16, 16, 16};
                 if (pass) {
-                    static const int dx[8] = {0, 1, 0, -1, 1, 1, -1, -1}, dy[8] = {-1, 0, 1, 0, -1, 1, 1, -1};
-                    int mask = 0;
-                    for (int k = 0; k < 8; k++) {
-                        int xx = x + dx[k], yy = y + dy[k];
-                        if (xx >= 0 && yy >= 0 && xx < w && yy < h &&
-                            (s->roads[yy * w + xx] || s->cost[yy * w + xx] == CORE_COST_GATE))
-                            mask |= 1 << k;
-                    }
-                    if (s->roads[i] == 3) {
-                        int row = 1; /* 바닥은 항상 이어지는 판자이며 난간은 물 접촉면에만 따로 그립니다. */
-                        sprite(a->assets.bridge_parts, (Rectangle){variant * 128.0f, row * 128.0f, 128, 128},
-                               dest, WHITE);
-                        int rail = core_expansion_bridge_mask(s->world, x, y);
-                        for (int d = 0; d < 4; d++)
-                            if (rail & (1 << d))
-                                if (d == 0 || d == 3)
-                                    sprite(a->assets.bridge_parts, (Rectangle){d * 128.0f, 384, 128, 128},
-                                           (Rectangle){dest.x, dest.y - 5, 16, 21}, WHITE);
-                    } else
-                        sprite(
-                            a->assets.road_tiles,
-                            (Rectangle){(mask % 16) * 64.0f,
-                                        ((s->roads[i] == 4 ? 2 : s->roads[i] - 1) * 16 + mask / 16) * 64.0f,
-                                        64, 64},
-                            dest, WHITE);
+                    road_sprite(a,x,y,s->roads[i],WHITE,0);
                     continue;
                 }
                 if (s->exp_tiles) {
@@ -459,12 +450,8 @@ static Rectangle building_source(const GameApp *a, const CoreBuildingView *b, Te
 }
 static int building_attachment(const GameApp *a, const CoreBuildingView *b, Rectangle base,
                                Texture2D *texture, Rectangle *source, Rectangle *dest) {
-    if (b->state != CORE_BSTATE_ACTIVE ||
-        (b->type != CORE_BLD_WINDMILL && b->type != CORE_BLD_IRRIGATED_FARM))
-        return 0;
-    int running = b->operating && (b->type == CORE_BLD_WINDMILL || b->working_now > 0);
-    /* 기존 프레임 간격으로30°/15°의 세 위상을 재생합니다. */
-    int frame = game_rotor_frame(a->battle.anim_clock, b->type, running);
+    int frame=game_building_rotor_frame(b,a->battle.anim_clock);
+    if(frame<0)return 0;
     *texture = b->type == CORE_BLD_WINDMILL ? a->assets.windmill_blades[b->rotation]
                                             : a->assets.irrigated_wheel[b->rotation];
     GameSpriteBox attach = game_building_attachment(b->type, b->rotation);
@@ -473,6 +460,17 @@ static int building_attachment(const GameApp *a, const CoreBuildingView *b, Rect
     *dest = (Rectangle){base.x + base.width * attach.x, base.y + base.height * attach.y,
                         base.width * attach.w, base.height * attach.h};
     return 1;
+}
+/* 몸체·계절/방향 시트·회전 부품을 완공 건물과 배치 후보가 같이 그립니다. */
+static Rectangle building_body(GameApp *a,const CoreBuildingView *b,Color tint,int record) {
+    Texture2D texture=building_texture(a,b);
+    Rectangle source=building_source(a,b,texture),dest=building_rect(a,b,texture);
+    if(record)game_render_audit_record(a,b,texture,source,dest);
+    sprite(texture,source,dest,tint);
+    Texture2D attachment;Rectangle attachment_source,attachment_dest;
+    if(building_attachment(a,b,dest,&attachment,&attachment_source,&attachment_dest))
+        sprite(attachment,attachment_source,attachment_dest,tint);
+    return dest;
 }
 int game_hover_building(GameApp *a, Vector2 screen) {
     Vector2 p = GetScreenToWorld2D(screen, game_gpu_screen_camera(a));
@@ -525,7 +523,7 @@ Texture2D game_building_preview(const GameApp *a, int type, Rectangle *source) {
     b.completed_day = a->session.summary.day - 24;
     if (info.flags & CORE_EXP_ROAD) {
         if (type == CORE_BLD_BRIDGE) {
-            *source = (Rectangle){0, 0, 128, 128};
+            *source = (Rectangle){0, 128, 128, 128};
             return a->assets.bridge_parts;
         }
         *source = (Rectangle){0,
@@ -633,8 +631,6 @@ static void lighthouse_beam(GameApp *a, uint32_t owner, Vector3 lamp, Vector2 or
 }
 static void building(GameApp *a, int index) {
     CoreBuildingView *b = &a->session.buildings[index];
-    Texture2D t = building_texture(a, b);
-    Rectangle dest = building_rect(a, b, t);
     Color tint = WHITE;
     if (farm_row(b->type) >= 0 && a->session.summary.nature_event == CORE_NATURE_DROUGHT)
         tint = b->type == CORE_BLD_GREENHOUSE ? (Color){240, 225, 190, 255} : (Color){220, 185, 125, 255};
@@ -645,12 +641,7 @@ static void building(GameApp *a, int index) {
         tint = (Color){185, 168, 126, 170};
     /* 빈 집·멈춘 일터의 창과 화덕은 원화에 그려져 있어도 밤에 빛나지 않습니다. */
     game_gpu_emission(game_scene_lit(b) ? 1.0f : 0.0f);
-    game_render_audit_record(a,b,t,building_source(a,b,t),dest);
-    sprite(t, building_source(a, b, t), dest, tint);
-    Texture2D attachment;
-    Rectangle attachment_source, attachment_dest;
-    if (building_attachment(a, b, dest, &attachment, &attachment_source, &attachment_dest))
-        sprite(attachment, attachment_source, attachment_dest, WHITE);
+    Rectangle dest=building_body(a,b,tint,1);
     GameSceneProfile illumination;
     if (a->settings.gfx_enhanced && game_scene_profile(b, dest, a->session.visual_time, &illumination))
         for (int light = 0; light < illumination.light_count; light++) {
@@ -1184,12 +1175,8 @@ static void objects(GameApp *a) {
             break;
         case DRAW_BRIDGE_RAIL: {
             int x = item->index % a->session.summary.map_width,
-                y = item->index / a->session.summary.map_width,
-                mask = core_expansion_bridge_mask(a->session.world, x, y);
-            for (int d = 1; d <= 2; d++)
-                if (mask & (1 << d))
-                    sprite(a->assets.bridge_parts, (Rectangle){d * 128.0f, 384, 128, 128},
-                           (Rectangle){x * 16.0f, y * 16.0f - 5, 16, 21}, WHITE);
+                y = item->index / a->session.summary.map_width;
+            road_sprite(a,x,y,3,WHITE,1);
             break;
         }
         case DRAW_PROP:
@@ -1537,10 +1524,13 @@ static void overlay(GameApp *a) {
 
         DrawRectangle(x * 16, y * 16, bw * 16, bh * 16,
                       Fade(preview.result == CORE_PLACE_OK ? UI_GOOD : UI_BAD, 0.4f));
-        if (a->build_type != CORE_BLD_ROAD) {
-            Texture2D t = a->assets.turns[a->build_type][a->rotation];
+        Color ghost_tint=Fade(preview.result==CORE_PLACE_OK?WHITE:UI_BAD,.65f);
+        if(d->kind_flags&CORE_EXP_ROAD) {
+            int quality=a->build_type==CORE_BLD_BRIDGE?3:a->build_type==CORE_BLD_PAVED_ROAD?4:a->build_type==CORE_BLD_STONE_ROAD?2:1;
+            road_sprite(a,x,y,quality,ghost_tint,0);
+            if(quality==3)road_sprite(a,x,y,quality,ghost_tint,1);
+        } else {
             CoreBuildingView temporary = {0};
-            Rectangle ghost;
             temporary.type = a->build_type;
             temporary.x = x;
             temporary.y = y;
@@ -1550,14 +1540,13 @@ static void overlay(GameApp *a) {
             temporary.worker_slots = d->worker_slots;
             temporary.resident_slots = d->resident_slots;
             temporary.rotation = a->rotation;
-            t = building_texture(a, &temporary);
-            ghost = building_rect(a, &temporary, t);
-            sprite(t, building_source(a, &temporary, t), ghost,
-                   Fade(preview.result == CORE_PLACE_OK ? WHITE : UI_BAD, 0.65f));
+            temporary.state=CORE_BSTATE_ACTIVE;
+            temporary.completed_day=s->summary.day;
+            (void)building_body(a,&temporary,ghost_tint,0);
         }
         DrawRectangleLines(x * 16, y * 16, bw * 16, bh * 16,
                            preview.result == CORE_PLACE_OK ? UI_GOOD : UI_BAD);
-        if (preview.door_x >= 0)
+        if (preview.door_x >= 0 && !(d->kind_flags&(CORE_EXP_ROAD|CORE_EXP_WALL|CORE_EXP_GATE)))
             DrawRectangle(preview.door_x * 16, preview.door_y * 16, 16, 16, Fade(SKYBLUE, 0.6f));
         if (a->dragging)
             DrawLine(a->drag_x * 16 + 8, a->drag_y * 16 + 8, x * 16 + 8, y * 16 + 8, UI_GOLD);

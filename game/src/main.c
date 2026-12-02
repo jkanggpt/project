@@ -237,7 +237,7 @@ static int options(int argc, char **argv, Options *o) {
         strcmp(o->screen, "trade") && strcmp(o->screen, "skills") && strcmp(o->screen, "tools") &&
         strcmp(o->screen, "tools_time") && strcmp(o->screen, "tools_build") &&
         strcmp(o->screen, "tools_people") && strcmp(o->screen, "tools_world") &&
-        strcmp(o->screen, "tools_setup") && strcmp(o->screen,"production"))
+        strcmp(o->screen, "tools_setup") && strcmp(o->screen,"production") && strcmp(o->screen,"placement_materials"))
         return 0;
     return 1;
 }
@@ -986,6 +986,43 @@ static void screenshot_screen(GameApp *a, const Options *o) {
     }
     (void)game_session_new(&a->session, u8"바람언덕", o->seed, o->difficulty);
     enter_game(a);
+    if(!strcmp(o->screen,"placement_materials")) {
+        World *w=a->session.world;int ox=w->keep_x-25,oy=w->keep_y-20;
+        const int kinds[8]={CORE_BLD_STONE_ROAD,CORE_BLD_PAVED_ROAD,CORE_BLD_BRIDGE,CORE_BLD_WINDMILL,CORE_BLD_IRRIGATED_FARM,CORE_BLD_ORCHARD,CORE_BLD_MANSION,CORE_BLD_GREAT_MANOR};
+        int type=kinds[o->review_view%8],rot=o->review_view>=5?o->review_phase%4:0;
+        const ExpansionBuildingSpec *spec=expansion_spec(type);
+        int bw=rot&1?spec->h:spec->w,bh=rot&1?spec->w:spec->h;
+        w->rank=5;world_refresh_keep_definitions(w);
+        for(int y=oy-8;y<oy+14;y++)for(int x=ox-4;x<ox+24;x++) {
+            int p=grid_index(&w->grid,x,y);w->grid.terrain[p]=CORE_TERRAIN_GRASS;w->grid.road[p]=0;
+            w->expansion->tiles[p].biome=CORE_BIOME_GRASS;w->expansion->tiles[p].tree_kind=w->expansion->tiles[p].rock_variant=0;
+        }
+        if(spec->flags&CORE_EXP_ROAD) {
+            int quality=type==CORE_BLD_BRIDGE?3:type==CORE_BLD_PAVED_ROAD?4:2;
+            for(int i=0;i<2;i++) {
+                int x=ox+i*12,p=grid_index(&w->grid,x,oy);w->grid.road[p]=i?0:(uint8_t)quality;
+                w->grid.road[grid_index(&w->grid,x,oy-1)]=(uint8_t)quality;
+                w->grid.road[grid_index(&w->grid,x-1,oy)]=(uint8_t)quality;
+                if(quality==3){w->grid.terrain[p]=CORE_TERRAIN_WATER;w->grid.terrain[grid_index(&w->grid,x+1,oy)]=CORE_TERRAIN_WATER;}
+            }
+        } else {
+            Building *b=screenshot_facility(w,type,ox,oy);
+            if(b){b->rotation=rot;b->w=bw;b->h=bh;b->completed_day=1;
+                b->door_x=rot==1?b->x+bw:rot==3?b->x-1:b->x+bw/2;
+                b->door_y=rot==0?b->y+bh:rot==2?b->y-1:b->y+bh/2;}
+        }
+        expansion_ensure_building_serials(w);expansion_rebuild(w);
+        (void)core_test_configure(w,CORE_TEST_ENABLED|CORE_TEST_FREE_BUILD|CORE_TEST_UNLOCK_BUILD|CORE_TEST_REVEAL,-1);
+        a->session.exp_tick=a->session.grid_revision=-1;game_session_refresh(&a->session);
+        memset(a->session.visibility,2,(size_t)a->session.cells);
+        a->build_type=type;a->category=spec->category;a->rotation=rot;
+        a->speed=o->frames>4 && (type==CORE_BLD_WINDMILL || type==CORE_BLD_IRRIGATED_FARM)?1:0;a->panel=PANEL_NONE;
+        a->camera=(Camera2D){{(GetScreenWidth()-350)*.5f,GetScreenHeight()*.5f},{(ox+8)*16.0f,(oy+1)*16.0f},0,2.5f};
+        a->battle.anim_clock=(float)(o->review_phase*(type==CORE_BLD_IRRIGATED_FARM?2.6:1.8));
+        Vector2 at=GetWorldToScreen2D((Vector2){(ox+12+(bw-1)/2+.5f)*16,(oy+(bh-1)/2+.5f)*16},a->camera);
+        SetMousePosition((int)at.x,(int)at.y);
+        return;
+    }
     if(!strcmp(o->screen,"production")) {
         World *w=a->session.world;int ox=w->keep_x-32,oy=w->keep_y-25,chosen=0;
         const int kinds[6]={CORE_BLD_HERB_GARDEN,CORE_BLD_BLAST_FURNACE,CORE_BLD_BREEDING_CENTER,CORE_BLD_ULTRADEEP_MINE,CORE_BLD_HUNTING_LODGE,CORE_BLD_ARCANE_TOWER};
@@ -1037,7 +1074,10 @@ static void screenshot_screen(GameApp *a, const Options *o) {
         w->rank=4;world_refresh_keep_definitions(w);world_keep(w)->hp=4600;
         w->clock.tick=228*144+72;battle_tick(w);
         CoreDragonRaidView *d=&w->battle.saved.dragon;
-        d->x_milli=(w->keep_x+2)*1000+8999;d->y_milli=(w->keep_y+2)*1000;d->arrived=1;
+        CoreDragonAttackGeometry geometry;core_dragon_attack_geometry(w,&geometry,sizeof(geometry));
+        int radius=geometry.hover_radius_milli-1;
+        static const int vx[4]={1,-1,0,0},vy[4]={0,0,-1,1};int direction=o->review_view%4;
+        d->x_milli=geometry.keep_x_milli+vx[direction]*radius;d->y_milli=geometry.keep_y_milli+vy[direction]*radius;d->arrived=1;
         if(!strcmp(o->screen,"dragon_phase"))battle_damage_dragon(w,d->max_hp*7/10);
         if(!strcmp(o->screen,"dragon_win"))battle_damage_dragon(w,d->max_hp);
         if(!strcmp(o->screen,"dragon_attack")){d->action=CORE_DRAGON_BREATH;d->action_stage=1;d->windup_remaining_milli=18000;}
@@ -1051,6 +1091,10 @@ static void screenshot_screen(GameApp *a, const Options *o) {
         }
         game_session_refresh(&a->session);
         a->camera.target=(Vector2){(w->keep_x+2)*16.0f,(w->keep_y-1)*16.0f};a->camera.zoom=1.5f;
+        if(!strncmp(o->screen,"dragon",6)) {
+            a->camera.target=(Vector2){(geometry.keep_x_milli+d->x_milli)*.008f,(geometry.keep_y_milli+d->y_milli)*.008f-72};
+            a->camera.zoom=1.1f;
+        }
         a->speed=0;
         memset(a->session.visibility,2,(size_t)a->session.cells);
         if(!strcmp(o->screen,"dragon_notice")||!strcmp(o->screen,"dragon_win")) {
@@ -1684,8 +1728,12 @@ static int run(int argc, char **argv) {
             if (bench_count >= o.review_benchmark)
                 break;
         }
-        if (o.screenshot && frame == (o.review && o.frames ? o.frames : 4)) {
+        if (o.screenshot && frame == ((o.review || !strcmp(o.screen,"placement_materials")) && o.frames ? o.frames : 4)) {
             status = game_screenshot(o.screenshot) ? 0 : 1;
+            if(!strcmp(o.screen,"placement_materials"))for(int n=0;n<a->session.building_count;n++) {
+                const CoreBuildingView *b=&a->session.buildings[n];int phase=game_building_rotor_frame(b,a->battle.anim_clock);
+                if(phase>=0)printf("ROTOR: type=%d time=%.3f phase=%d workers=%d operating=%d\n",b->type,a->battle.anim_clock,phase,b->workers,b->operating);
+            }
             printf("WORK SPRITES: drawn=%d graphics=%s\n", a->work_effect_count,
                    a->settings.gfx_enhanced ? "enhanced" : "classic");
             break;

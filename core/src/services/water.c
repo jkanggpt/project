@@ -67,6 +67,10 @@ CORE_API int32_t core_expansion_bridge_mask(const CoreWorld *w, int32_t x, int32
     int p = grid_index(&w->grid, x, y);
     if (w->grid.road[p] != 3)
         return 0;
+    return core_expansion_bridge_preview_mask(w,x,y);
+}
+CORE_API int32_t core_expansion_bridge_preview_mask(const CoreWorld *w,int32_t x,int32_t y) {
+    if(!w || !w->expansion || !grid_in_bounds(&w->grid,x,y))return -1;
     static const int dx[4] = {0, 1, 0, -1}, dy[4] = {-1, 0, 1, 0};
     int rails = 0;
     for (int d = 0; d < 4; d++) {

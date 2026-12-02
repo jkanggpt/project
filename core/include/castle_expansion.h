@@ -322,6 +322,7 @@ CORE_API int32_t core_expansion_ui_color_group(int32_t type);
 CORE_API int32_t core_expansion_adjacent_water(const CoreWorld *world, int32_t type, int32_t x, int32_t y,
                                                int32_t rotation);
 CORE_API int32_t core_expansion_bridge_mask(const CoreWorld *world, int32_t x, int32_t y);
+CORE_API int32_t core_expansion_bridge_preview_mask(const CoreWorld *world, int32_t x, int32_t y);
 CORE_API int32_t core_expansion_merchant_view(const CoreWorld *world, CoreWanderingMerchantView *out);
 CORE_API int32_t core_expansion_barter_recipe(int32_t id, CoreBarterRecipe *out);
 CORE_API int32_t core_expansion_barter_count(void);

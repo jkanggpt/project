@@ -174,10 +174,24 @@ int game_walk_facing(float dx, float dy, int previous) {
         return dx > 0 ? FACE_RIGHT : FACE_LEFT;
     return dy > 0 ? FACE_DOWN : FACE_UP;
 }
+int game_road_mask(const uint8_t *roads,const uint8_t *cost,int width,int height,int x,int y) {
+    static const int dx[8]={0,1,0,-1,1,1,-1,-1},dy[8]={-1,0,1,0,-1,1,1,-1};
+    int mask=0;if(!roads)return 0;
+    for(int k=0;k<8;k++) {
+        int xx=x+dx[k],yy=y+dy[k];if(xx<0 || yy<0 || xx>=width || yy>=height)continue;
+        int p=yy*width+xx;if(roads[p] || (cost && cost[p]==CORE_COST_GATE))mask|=1<<k;
+    }
+    return mask;
+}
 int game_rotor_frame(double seconds, int type, int running) {
     if (!running || !isfinite(seconds) || seconds < 0) return 0;
-    double cycle = type == CORE_BLD_WINDMILL ? 2.4 : 3.6;
+    double cycle = type == CORE_BLD_WINDMILL ? 4.8 : 7.2;
     return (int)fmod(floor(seconds * 3.0 / cycle), 3.0);
+}
+int game_building_rotor_frame(const CoreBuildingView *b,double seconds) {
+    if(!b || b->state!=CORE_BSTATE_ACTIVE || (b->type!=CORE_BLD_WINDMILL && b->type!=CORE_BLD_IRRIGATED_FARM))return -1;
+    /* 바람과 물에 의한 회전은 직원·출근·일당 정산과 분리합니다. 정지 시 시계도 멈춥니다. */
+    return game_rotor_frame(seconds,b->type,1);
 }
 int game_walk_frame(float distance, int moving) {
     if (!moving || !isfinite(distance) || distance < 0)

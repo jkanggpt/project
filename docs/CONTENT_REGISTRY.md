@@ -26,7 +26,7 @@
 |15|road|흙길|1×1|개척지|0|buildings/road_{0..3}.png|
 |16|shack|막사|2×2|개척지|0|buildings/shack_{0..3}.png|
 |17|cottage|오두막|2×3|촌락|0|buildings/cottage_{0..3}.png|
-|18|mansion|저택|5×3|도시|0|buildings/mansion_{0..3}.png|
+|18|mansion|저택|4×3|도시|0|buildings/mansion_{0..3}.png|
 |19|garden|텃밭|2×2|개척지|1|buildings/garden_{0..3}.png|
 |20|cropland|경작지|3×2|촌락|2|buildings/cropland_{0..3}.png|
 |21|orchard|과수원|4×2|마을|2|buildings/orchard_{0..3}.png|
@@ -81,7 +81,7 @@
 |70|lighthouse|등대|2×2|성채|0|buildings/lighthouse_{0..3}.png|
 |71|clinic|의원|3×2|마을|2|buildings/clinic_{0..3}.png|
 |72|paved_road|돌길|1×1|성채|0|buildings/paved_road_{0..3}.png|
-|73|great_manor|대저택|6×4|성채|0|buildings/great_manor_{0..3}.png|
+|73|great_manor|대저택|6×3|성채|0|buildings/great_manor_{0..3}.png|
 |74|logging_base|벌목기지|3×3|성채|4|buildings/logging_base_{0..3}.png|
 |75|pest_control|방역소|2×2|마을|2|buildings/pest_control_{0..3}.png|
 |76|herb_garden|약초 재배원|3×2|마을|3|buildings/herb_garden_{0..3}.png|

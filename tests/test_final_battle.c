@@ -128,7 +128,7 @@ void test_final_dragon_phases_rewards(void) {
     CHECK(d->arrived);
     Building *keep=world_keep(w);
     double dx = d->x_milli - (keep->x * 1000 + keep->w*500), dy = d->y_milli - (keep->y * 1000 + keep->h*500);
-    CHECK(d->landings_total > 0 || fabs(sqrt(dx * dx + dy * dy) - 9000) <= 100);
+    CHECK(d->landings_total > 0 || fabs(sqrt(dx * dx + dy * dy) - 6250) <= 100);
     placement_rebuild_layers(w);
     battle_damage_dragon(w, 2159);
     CHECK_EQ(d->phase, 1);

@@ -41,10 +41,12 @@ GameSpriteBox game_expansion_building_sprite(const CoreBuildingView *building, i
 int game_rock_marker(const CoreExpansionTileView *tiles, const uint8_t *roads, const uint8_t *blocked,
                      int width, int height, int x, int y);
 int game_wall_mask(const uint8_t *cost, int width, int height, int x, int y);
+int game_road_mask(const uint8_t *roads, const uint8_t *cost, int width, int height, int x, int y);
 int game_draw_compare(const void *left, const void *right);
 int game_villager_art(int id);
 int game_walk_facing(float dx, float dy, int previous);
 int game_rotor_frame(double seconds, int type, int running);
+int game_building_rotor_frame(const CoreBuildingView *building, double seconds);
 int game_walk_frame(float distance, int moving);
 GameSpriteFrame game_villager_frame(int id, int facing, float distance, int moving);
 GameSpriteBox game_building_attachment(int type, int rotation);

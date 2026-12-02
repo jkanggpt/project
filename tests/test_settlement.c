@@ -40,7 +40,7 @@ static void settlement_case(int test) {
         b->rotation=test%2;b->w=test%2?info.h:info.w;b->h=test%2?info.w:info.h;
         placement_rebuild_layers(w);expansion_water_bodies(w);CHECK_EQ(core_validate(w),0);
         CoreBuildingView view[8];int n=0;CHECK_EQ(core_copy_buildings(w,view,8,&n),CORE_OK);
-        CHECK_EQ(b->w,kind==73?(test%2?4:6):kind==74?3:2);
+        CHECK_EQ(b->w,kind==73?(test%2?3:6):kind==74?3:2);
         char save[64],bak[80];snprintf(save,sizeof(save),"settlement_build_%d.sav",test);snprintf(bak,sizeof(bak),"%s.bak",save);
         CHECK_EQ(core_save(w,save),CORE_OK);World *copy=NULL;int line=0;
         CHECK_EQ(core_load(save,NULL,&copy,&line),CORE_OK);

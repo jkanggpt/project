@@ -217,6 +217,25 @@ static void sprite_layout(void) {
         EXPECT(game_villager_art(-1) == 0);
     }
     EXPECT(game_walk_facing(0, 0, FACE_UP) == FACE_UP);
+    {
+        CoreBuildingView rotor={0};rotor.type=CORE_BLD_WINDMILL;rotor.state=CORE_BSTATE_ACTIVE;
+        /* 가동비 정산 전·직원0명에도 회전하고, 미완공/폐허에서는 회전 부품이 없습니다. */
+        EXPECT(game_building_rotor_frame(&rotor,0)==0);
+        EXPECT(game_building_rotor_frame(&rotor,1.7)==1 && game_building_rotor_frame(&rotor,3.3)==2);
+        EXPECT(game_building_rotor_frame(&rotor,4.9)==0);
+        rotor.type=CORE_BLD_IRRIGATED_FARM;
+        EXPECT(game_building_rotor_frame(&rotor,2.5)==1 && game_building_rotor_frame(&rotor,5)==2);
+        EXPECT(game_rotor_frame(100,rotor.type,0)==0);
+        rotor.state=CORE_BSTATE_CONSTRUCTING;EXPECT(game_building_rotor_frame(&rotor,5)==-1);
+        rotor.state=CORE_BSTATE_RUINED;EXPECT(game_building_rotor_frame(&rotor,5)==-1);
+        uint8_t roads[25]={0},cost[25]={0};
+        const int neighbor[8]={7,13,17,11,8,18,16,6};
+        for(int mask=0;mask<256;mask++) {
+            memset(roads,0,sizeof(roads));memset(cost,0,sizeof(cost));
+            for(int k=0;k<8;k++)if(mask&(1<<k)){if(k&1)cost[neighbor[k]]=CORE_COST_GATE;else roads[neighbor[k]]=2;}
+            EXPECT(game_road_mask(roads,cost,5,5,2,2)==mask);
+        }
+    }
     unsigned work_kinds = 0;
     for (int type = 0; type < CORE_BLD_COUNT; type++) {
         int kind = game_work_effect_kind(type);

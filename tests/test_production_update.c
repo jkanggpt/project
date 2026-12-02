@@ -4,6 +4,7 @@
 #include "platform.h"
 #include "save.h"
 #include <math.h>
+#include <stdlib.h>
 static void full_day(World *w,Building *b,int factor) {
     int n=expansion_spec(b->type)->workers;
     b->actual_work_milli=n*540000;b->daily_work_milli=n*540*factor;
@@ -11,6 +12,8 @@ static void full_day(World *w,Building *b,int factor) {
 }
 void test_update_catalog(void) {
     CHECK_EQ(CORE_BLD_COUNT,80);CHECK_EQ(CORE_ABI_VERSION,19);CHECK_EQ(CORE_SAVE_VERSION,18);
+    CHECK_EQ(expansion_spec(CORE_BLD_MANSION)->w,4);CHECK_EQ(expansion_spec(CORE_BLD_MANSION)->h,3);CHECK_EQ(expansion_spec(CORE_BLD_MANSION)->residents,8);
+    CHECK_EQ(expansion_spec(CORE_BLD_GREAT_MANOR)->w,6);CHECK_EQ(expansion_spec(CORE_BLD_GREAT_MANOR)->h,3);CHECK_EQ(expansion_spec(CORE_BLD_GREAT_MANOR)->residents,15);
     CHECK_EQ(expansion_spec(CORE_BLD_LOGGING_BASE)->radius,12);
     CHECK_EQ(expansion_spec(CORE_BLD_PEST_CONTROL)->rank,2);
     CHECK_EQ(expansion_spec(CORE_BLD_HUNTING_LODGE)->rank,3);
@@ -83,7 +86,10 @@ void test_update_bridge_refresh(void) {
     }
     for(int d=0;d<4;d++){int q=grid_index(&w->grid,x+dx[d],y+dy[d]);w->grid.terrain[q]=CORE_TERRAIN_GRASS;w->grid.road[q]=0;w->grid.cost[q]=0;}
     CHECK_EQ(core_expansion_bridge_mask(w,x,y),0);
+    w->grid.road[p]=0;
     w->grid.terrain[grid_index(&w->grid,x+1,y)]=CORE_TERRAIN_WATER;
+    CHECK_EQ(core_expansion_bridge_mask(w,x,y),0);CHECK_EQ(core_expansion_bridge_preview_mask(w,x,y),2);
+    w->grid.road[p]=3;
     CHECK_EQ(core_expansion_bridge_mask(w,x,y),2);w->grid.road[grid_index(&w->grid,x+1,y)]=3;
     CHECK_EQ(core_expansion_bridge_mask(w,x,y),0);core_destroy(w);
 }
@@ -93,10 +99,67 @@ void test_update_dragon_geometry(void) {
         CoreDragonRaidView *d=&w->battle.saved.dragon;CHECK_EQ(d->raid_balance_revision,2);CHECK_EQ(d->max_hp,7200);
         for(int i=0;i<3000 && !d->arrived;i++)battle_dragon_motion(w,1000);
         CHECK(d->arrived);CoreDragonAttackGeometry g;CHECK_EQ(core_dragon_attack_geometry(w,&g,sizeof(g)),CORE_OK);
-        CHECK(fabs(hypot((double)d->x_milli-g.keep_x_milli,(double)d->y_milli-g.keep_y_milli)-9000)<100);
+        CHECK_EQ(g.hover_radius_milli,6250);
+        CHECK(fabs(hypot((double)d->x_milli-g.keep_x_milli,(double)d->y_milli-g.keep_y_milli)-6250)<100);
         CHECK_EQ(g.half_width_milli,1750);CHECK_EQ(g.fireball_radius_milli,3000);
         CHECK(fabs(hypot((double)g.start_x_milli-d->x_milli,(double)g.start_y_milli-d->y_milli)-2000)<2);
+        CHECK(fabs(hypot((double)g.end_x_milli-g.keep_x_milli,(double)g.end_y_milli-g.keep_y_milli)-1000)<2);
+        d->x_milli=g.keep_x_milli+9000;d->y_milli=g.keep_y_milli;d->air_state=CORE_DRAGON_FLY_SLOW;d->action_stage=1;
+        battle_dragon_motion(w,1000);CHECK_EQ(d->x_milli,g.keep_x_milli+8955);
+        for(int i=0;i<70;i++)battle_dragon_motion(w,1000);
+        CHECK(abs(d->x_milli-g.keep_x_milli-6250)<3);
         battle_damage_dragon(w,5000);CHECK_EQ(d->phase_mask,3);core_destroy(w);
+    }
+}
+/* 구 점유/만실 저장도 입구·도로와 주민을 보존한 채 새 규격으로 계속할 수 있습니다. */
+void test_housing_resize_load(void) {
+    for(int rotation=0;rotation<4;rotation++) {
+        World *w=fx_town_world(620+rotation);CHECK(w);
+        Building *m=fx_town_building(w,CORE_BLD_MANSION,0),*g=fx_town_building(w,CORE_BLD_GREAT_MANOR,1);CHECK(m && g);
+        w->defs.buildings[CORE_BLD_MANSION].w=5;w->defs.buildings[CORE_BLD_MANSION].resident_slots=10;
+        w->defs.buildings[CORE_BLD_GREAT_MANOR].h=4;
+        Building *houses[2]={m,g};
+        for(int k=0;k<2;k++) {
+            Building *b=houses[k];int ow=k?6:5,oh=k?4:3;b->rotation=rotation;b->w=rotation&1?oh:ow;b->h=rotation&1?ow:oh;
+            b->door_x=rotation==1?b->x+b->w:rotation==3?b->x-1:b->x+b->w/2;
+            b->door_y=rotation==0?b->y+b->h:rotation==2?b->y-1:b->y+b->h/2;
+            for(int y=b->y;y<b->y+b->h;y++)for(int x=b->x;x<b->x+b->w;x++){fx_town_ground(w,x,y);w->grid.road[grid_index(&w->grid,x,y)]=0;}
+            fx_town_connect(w,b->door_x,b->door_y);
+            w->grid.road[grid_index(&w->grid,b->door_x,b->door_y)]=1;
+        }
+        while(w->villager_count<10)CHECK(population_create(w,w->keep_x,w->keep_y+4));
+        for(int i=0;i<10;i++) {
+            Villager *v=w->villagers[i];CHECK_EQ(entity_link_resident(m,v,10),CORE_OK);v->incoming=0;
+            if(i>=8){v->inside_building=m->id;v->target=m;v->at_target=1;v->state=CORE_VS_SLEEP;}
+        }
+        expansion_rebuild(w);expansion_capacity(w);
+        int mx=m->door_x,my=m->door_y,gx=g->door_x,gy=g->door_y,pop=w->villager_count,mid=m->id,gid=g->id;
+        CHECK_EQ(core_save(w,"housing_previous.sav"),CORE_OK);World *copy=NULL;int line=0;
+        if(!rotation) {
+            World *custom=NULL;CHECK_EQ(save_read("housing_previous.sav",&w->defs,&custom,&line),CORE_OK);CHECK(custom);
+            CHECK_EQ(entity_find_building(custom,mid)->resident_count,10);
+            CHECK_EQ(world_state_hash(w),world_state_hash(custom));core_destroy(custom);
+        }
+        CHECK_EQ(core_load("housing_previous.sav",NULL,&copy,&line),CORE_OK);CHECK(copy);
+        Building *cm=entity_find_building(copy,mid),*cg=entity_find_building(copy,gid);
+        CHECK_EQ(cm->w,rotation&1?3:4);CHECK_EQ(cm->h,rotation&1?4:3);
+        CHECK_EQ(cg->w,rotation&1?3:6);CHECK_EQ(cg->h,rotation&1?6:3);
+        CHECK_EQ(cm->door_x,mx);CHECK_EQ(cm->door_y,my);CHECK_EQ(cg->door_x,gx);CHECK_EQ(cg->door_y,gy);
+        CHECK_EQ(copy->villager_count,pop);CHECK_EQ(cm->resident_count,8);CHECK_EQ(cg->resident_count,2);
+        CHECK_EQ(copy->grid.road[grid_index(&copy->grid,mx,my)],1);CHECK_EQ(copy->grid.road[grid_index(&copy->grid,gx,gy)],1);
+        CHECK_EQ(core_validate(copy),0);
+        CHECK_EQ(core_save(copy,"housing_current.sav"),CORE_OK);World *again=NULL;
+        CHECK_EQ(core_load("housing_current.sav",NULL,&again,&line),CORE_OK);CHECK(again);
+        CHECK_EQ(world_state_hash(copy),world_state_hash(again));
+        if(!rotation) {
+            w->defs.buildings[CORE_BLD_MANSION].w=4;m->w=4;
+            expansion_rebuild(w);expansion_capacity(w);
+            CHECK_EQ(core_save(w,"housing_invalid_capacity.sav"),CORE_OK);World *bad=NULL;
+            CHECK_EQ(core_load("housing_invalid_capacity.sav",NULL,&bad,&line),CORE_ERR_FORMAT);CHECK(!bad);
+            remove("housing_invalid_capacity.sav");remove("housing_invalid_capacity.sav.bak");
+        }
+        core_destroy(again);core_destroy(copy);core_destroy(w);
+        remove("housing_previous.sav");remove("housing_previous.sav.bak");remove("housing_current.sav");remove("housing_current.sav.bak");
     }
 }
 void test_update_v17_migration(void) {

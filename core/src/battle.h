@@ -3,6 +3,9 @@
 #define CASTLE_BATTLE_INTERNAL_H
 #include "castle_battle.h"
 #include <stdio.h>
+
+/* 이전 체공3.5칸과 강화 후9칸 사이의 거리입니다. 그림·경고는 공개 기하 조회를 따릅니다. */
+#define DRAGON_HOVER_RADIUS_MILLI 6250
 typedef struct BattleSaved {
     CoreDragonRaidView dragon;
     int32_t dragon_cooldowns[4], advance_credit_milli, next_shot_id;

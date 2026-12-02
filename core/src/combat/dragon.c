@@ -270,7 +270,7 @@ CORE_API int32_t core_dragon_attack_geometry(const CoreWorld *w,CoreDragonAttack
     int ky=modern && k?k->y*1000+k->h*500:w->keep_y*1000+500;
     double dx=(double)kx-d->x_milli,dy=(double)ky-d->y_milli,len=hypot(dx,dy);
     if(len<1)len=1;
-    *g=(CoreDragonAttackGeometry){d->x_milli+(int)lround(dx/len*(modern?2000:0)),d->y_milli+(int)lround(dy/len*(modern?2000:0)),kx+(int)lround(dx/len*1000),ky+(int)lround(dy/len*1000),modern?1750:1000,modern?3000:2500,kx,ky,modern?9000:3500};
+    *g=(CoreDragonAttackGeometry){d->x_milli+(int)lround(dx/len*(modern?2000:0)),d->y_milli+(int)lround(dy/len*(modern?2000:0)),kx+(int)lround(dx/len*1000),ky+(int)lround(dy/len*1000),modern?1750:1000,modern?3000:2500,kx,ky,modern?DRAGON_HOVER_RADIUS_MILLI:3500};
     return CORE_OK;
 }
 static int in_area(const World *w,int action,int x,int y) {

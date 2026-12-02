@@ -706,7 +706,7 @@ attack_cooldown = 0
 defense = 0
 
 [building mansion]
-width = 5
+width = 4
 height = 3
 cost_gold = 100
 cost_mana = 0
@@ -726,7 +726,7 @@ cost_leather = 0
 build_ticks = 144
 max_hp = 460
 workers = 0
-residents = 10
+residents = 8
 storage = 0
 produces = none
 rate = 0
@@ -2852,7 +2852,7 @@ defense = 0
 
 [building great_manor]
 width = 6
-height = 4
+height = 3
 cost_gold = 210
 cost_mana = 0
 cost_food = 0

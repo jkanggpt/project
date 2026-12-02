@@ -1168,6 +1168,53 @@ static const SectionDef SECTIONS[] = {
 };
 #define SECTION_COUNT ((int32_t)(sizeof(SECTIONS) / sizeof(SECTIONS[0])))
 
+/* 균형 수정 전의 주거 점유만 인식합니다. 다른 잘못된 크기는 계속 거절합니다. */
+static int previous_housing_shape(const Building *b) {
+    int w=b->type==CORE_BLD_MANSION?5:b->type==CORE_BLD_GREAT_MANOR?6:0;
+    int h=b->type==CORE_BLD_MANSION?3:4;
+    return w && b->rotation>=0 && b->rotation<4 &&
+           b->w==((b->rotation&1)?h:w) && b->h==((b->rotation&1)?w:h);
+}
+static int resize_loaded_housing(LoadState *state) {
+    World *w=state->world;
+    for(int i=0;i<w->building_count;i++) {
+        Building *b=w->buildings[i];if(!previous_housing_shape(b))continue;
+        if(b->x<1 || b->y<1 || b->x+b->w>=w->grid.width || b->y+b->h>=w->grid.height)
+            return CORE_ERR_FORMAT;
+        for(int j=0;j<w->building_count;j++)if(i!=j) {
+            const Building *other=w->buildings[j];
+            if(b->x<other->x+other->w && b->x+b->w>other->x && b->y<other->y+other->h && b->y+b->h>other->y)
+                return CORE_ERR_FORMAT;
+        }
+        const BuildingDef *def=world_building_def(w,b->type);
+        int nw=(b->rotation&1)?def->h:def->w,nh=(b->rotation&1)?def->w:def->h;
+        if(nw==b->w && nh==b->h)continue; /* 명시적으로 전달된 동일한 사용자 정의는 그대로 읽습니다. */
+        if(nw>b->w || nh>b->h)return CORE_ERR_FORMAT;
+        /* 입구를 고정하고 뒤쪽 칸을 줄여 기존 도로 연결을 보존합니다. */
+        b->x+=b->rotation==1?b->w-nw:b->rotation==3?0:b->w/2-nw/2;
+        b->y+=b->rotation==0?b->h-nh:b->rotation==2?0:b->h/2-nh/2;
+        b->w=nw;b->h=nh;
+        while(b->resident_count>def->resident_slots) {
+            Villager *v=b->residents[b->resident_count-1];entity_unlink_resident(v);
+            if(v->inside_building==b->id) {
+                v->inside_building=0;v->current_x_milli=b->door_x*1000+500;v->current_y_milli=b->door_y*1000+500;
+            }
+            if(v->target==b){v->target=NULL;v->at_target=0;v->state=CORE_VS_IDLE;}
+            Building *best=NULL;int score=-100;
+            for(int j=0;j<w->building_count;j++) {
+                Building *home=w->buildings[j];const BuildingDef *hd=world_building_def(w,home->type);
+                int mood=expansion_spec(home->type)->housing_mood;
+                if(home->state==CORE_BSTATE_ACTIVE && home->resident_count<hd->resident_slots && mood>score){best=home;score=mood;}
+            }
+            if(best) {
+                int rc=entity_link_resident(best,v,world_building_def(w,best->type)->resident_slots);
+                if(rc!=CORE_OK)return rc;
+            }
+        }
+        if(state->cost_revision<INT32_MAX)state->cost_revision++;
+    }
+    return CORE_OK;
+}
 /* 주민의 집·일터·목표 id 를 포인터로 다시 잇습니다 (양쪽 모두) */
 static int relink(LoadState *state) {
     World *world = state->world;
@@ -1177,9 +1224,9 @@ static int relink(LoadState *state) {
         const PendingLinks *links = &state->links[i];
         if (links->home != 0) {
             Building *home = entity_find_building(world, links->home);
-            if (home == NULL ||
-                entity_link_resident(home, villager, world_building_def(world, home->type)->resident_slots) !=
-                    CORE_OK) {
+            int slots=home?world_building_def(world,home->type)->resident_slots:0;
+            if(home && home->type==CORE_BLD_MANSION && previous_housing_shape(home))slots=10;
+            if (home == NULL || entity_link_resident(home, villager, slots) != CORE_OK) {
                 return CORE_ERR_FORMAT;
             }
         }
@@ -1198,7 +1245,7 @@ static int relink(LoadState *state) {
             }
         }
     }
-    return CORE_OK;
+    return resize_loaded_housing(state);
 }
 
 /* [end]: 모든 섹션과 필수 키가 있는지 확인하고 연결을 잇습니다 */
