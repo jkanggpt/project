@@ -49,7 +49,7 @@ static char *shader_text(const char *const *lines) { /* 셰이더 문자열 관�
     for (int i = 0; lines[i]; i++) /* int i = 0부터 lines[i] 동안 반복함 */
         size += strlen(lines[i]);
     char *text = malloc(size);
-    if (!text) /* 문자열(text) 중 누락된 인자가 있는지 확인함 */
+    if (!text) /* 문자열(text) 중 0 또는 널인 값이 있는지 확인함 */
         return NULL;
     text[0] = 0;
     size_t at = 0; /* at: 초기값으로 0 이용 */
@@ -321,7 +321,7 @@ static int lighting_pass(Lab *lab) { /* 조명 pass 관련 처리를 수행함 *
         return 0; /* 0 반환 */
     float az = lab->azimuth * DEG2RAD, elevation = lab->elevation * DEG2RAD;
     Vector3 sun = {cosf(az) * cosf(elevation), sinf(az) * cosf(elevation), sinf(elevation)};
-    Vector3 sun_color = /* Vector3 sun의 초기값·계산식을 이어 구성함 */
+    Vector3 sun_color = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         lab->sun ? (lab->elevation < 25 ? (Vector3){2.3f, 1.1f, .45f} : (Vector3){1.65f, 1.55f, 1.35f})
                  : (Vector3){0};
     Vector3 ambient = {lab->ambient * .68f, lab->ambient * .82f, lab->ambient}; /* 3차원 벡터(ambient): 배열·구조체 초기 항목을 지정함 */

@@ -41,7 +41,7 @@ int expansion_animal_feed(const World *w, const CoreAnimalView *a, const Buildin
     return b->type==CORE_BLD_BREEDING_CENTER?(feed*1200+999)/1000:feed; /* b->type==CORE_BLD_BREEDING_CENTER?(feed*1200+999)/1000:feed 반환 */
 }
 CORE_API int32_t core_expansion_livestock_info(int32_t kind, int32_t type, CoreLivestockInfo *out) { /* 가축 정보 관련 처리를 수행함 */
-    if (!out) /* 출력값(out) 중 누락된 인자가 있는지 확인함 */
+    if (!out) /* 출력값(out) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     int k = livestock(kind);
     if (k < 0 || !core_expansion_livestock_capacity(type)) /* k < 0 || !core_expansion_livestock_capacity(type) 조건에 따라 분기함 */
@@ -254,7 +254,7 @@ void expansion_animal_daily(World *w) { /* 동물 처리를 하루 처리를 수
 } /* 현재 조건·반복 블록의 처리를 마침 */
 CORE_API int32_t core_expansion_damage_animal(CoreWorld *w, int32_t animal_id, int32_t damage) { /* 동물 처리를 피해를 적용함 */
     int i;
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     if (!w->expansion || damage < 1 || damage > 10000)
         return CORE_ERR_INVALID_ARG; /* CORE_ERR_INVALID_ARG 오류를 호출자에게 반환함 */
@@ -275,7 +275,7 @@ CORE_API int32_t core_expansion_damage_animal(CoreWorld *w, int32_t animal_id, i
                              CORE_LEDGER_PRODUCTION, 0); /* CORE_LEDGER_PRODUCTION, 0) 열거 항목을 정의함 */
                 if (expansion_is_phantom(a->kind)) {
                     static const int lo[6] = {35, 24, 35, 45, 50, 30}, hi[6] = {55, 40, 55, 65, 70, 50};
-                    int *timers = /* static const int lo[6]의 초기값·계산식을 이어 구성함 */
+                    int *timers = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                         a->phantom_slot ? w->expansion->phantom_second_day : w->expansion->phantom_next_day;
                     timers[a->kind - 24] =
                         exp_day(w) + rng_range(&w->rng, lo[a->kind - 24], hi[a->kind - 24]); /* 현재 틱에서 1부터 시작하는 일자를 계산함 */
@@ -459,7 +459,7 @@ void expansion_animals_tick(World *w) { /* 동물목록 처리를 틱 처리를 
             int swimming = w->grid.terrain[n] == CORE_TERRAIN_WATER && !w->grid.road[n]; /* swimming: 초기값으로 w->grid.terrain[n] == CORE_TERRAIN_WATER && !w->grid.road[n] 이용 */
             int capacity = region == a->region ||
                            (r->count < r->count_cap && r->biomass + info->biomass <= r->capacity &&
-                            (info->behavior != 2 || expansion_is_phantom(a->kind) || /* CoreHabitatView *r의 초기값·계산식을 이어 구성함 */
+                            (info->behavior != 2 || expansion_is_phantom(a->kind) || /* int capacity의 초기값·계산식을 이어 구성함 */
                              r->aggressive < exp_clamp((r->count_cap + 3) / 4, 2, 100)));
             if (!w->grid.block[n] && (w->grid.cost[n] || (swimming && info->swim_milli)) && capacity &&
                 !(info->behavior == 2 && exp_day(w) <= 10 && exp_dist(xx, yy, w->keep_x, w->keep_y) < 12)) { /* if의 조건식에 !(info->behavior == 2 && exp_day(w) <= 10 && exp_dist(xx, yy, w->keep_x, w… 항목을 결합함 */
@@ -520,7 +520,7 @@ CORE_API int32_t core_expansion_buy_animal(CoreWorld *w, int32_t id, int32_t kin
     Building *b; /* 건물(b) 저장 공간을 선언함 */
     CoreAnimalView *a;
     int k = livestock(kind);
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     if (!w->expansion || k < 0)
         return CORE_ERR_INVALID_ARG; /* CORE_ERR_INVALID_ARG 오류를 호출자에게 반환함 */
@@ -532,7 +532,7 @@ CORE_API int32_t core_expansion_buy_animal(CoreWorld *w, int32_t id, int32_t kin
         !allowed(b->type,k) || expansion_bank_have(w, CORE_RES_GOLD) < PRICE[k] * 1000) /* occupancy 호출의 후속 인자를 지정함: !allowed(b->type,k) || expansion_bank_have(w, CORE_RES_GOLD) < PRICE[… */
         return CORE_ERR_REJECTED;
     a = new_animal(w, kind, id, 0);
-    if (!a) /* 동물(a) 중 누락된 인자가 있는지 확인함 */
+    if (!a) /* 동물(a) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_REJECTED;
     (void)expansion_bank_add(w, CORE_RES_GOLD, -PRICE[k] * 1000, CORE_LEDGER_TRADE);
     a->x_milli = (b->x + b->w / 2) * 1000 + 500; /* a의 가로좌표천분값(x_milli): (b->x + b->w / 2) * 1000 + 500 저장 */

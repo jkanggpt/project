@@ -577,7 +577,7 @@ static void timer_poll(CastleGpu *gpu) { /* timer_poll 함수의 처리 범위�
     for (int i = 0; i < GPU_TIMER_COUNT; i++) { /* int i = 0부터 i < GPU_TIMER_COUNT 동안 반복함 */
         GLint available = 0;
         glGetQueryObjectiv(gpu->timers[gpu->timer_frame][i], GL_QUERY_RESULT_AVAILABLE, &available);
-        if (!available) /* 가용량(available) 중 누락된 인자가 있는지 확인함 */
+        if (!available) /* 가용량(available) 중 0 또는 널인 값이 있는지 확인함 */
             return;
     }
     for (int i = 0; i < GPU_TIMER_COUNT; i++) { /* int i = 0부터 i < GPU_TIMER_COUNT 동안 반복함 */
@@ -595,7 +595,7 @@ CastleGpu *castle_gpu_create(void) { /* castle GPU 처리를 생성함 */
         return NULL; /* 널 포인터 반환 */
     }
     CastleGpu *gpu = calloc(1, sizeof(*gpu));
-    if (!gpu) /* gpu 중 누락된 인자가 있는지 확인함 */
+    if (!gpu) /* gpu 중 0 또는 널인 값이 있는지 확인함 */
         return NULL;
     gpu->stats.software = castle_gpu_device().software;
     gpu->fields = program_compute(GPU_fields_cs, 0); /* gpu의 fields: program_compute 반환값 저장 */
@@ -639,12 +639,12 @@ CastleGpu *castle_gpu_create(void) { /* castle GPU 처리를 생성함 */
             buffer_reserve(gpu, &gpu->grass_buffer, GPU_GRASS_LIMIT * sizeof(CastleGpuSprite)); /* 버퍼 처리를 공간을 확보함 (buffer_reserve) */
     ready = ready && buffer_reserve(gpu, &gpu->command_buffer, 16) &&
             buffer_reserve(gpu, &gpu->particle_buffer, GPU_PARTICLES * 48);
-    if (!ready) { /* ready 중 누락된 인자가 있는지 확인함 */
+    if (!ready) { /* ready 중 0 또는 널인 값이 있는지 확인함 */
         castle_gpu_destroy(gpu);
         return NULL; /* 널 포인터 반환 */
     }
     unsigned char *empty_particles = calloc(GPU_PARTICLES, 48);
-    if (!empty_particles) { /* 빈공간 입자(empty_particles) 중 누락된 인자가 있는지 확인함 */
+    if (!empty_particles) { /* 빈공간 입자(empty_particles) 중 0 또는 널인 값이 있는지 확인함 */
         castle_gpu_destroy(gpu);
         return NULL; /* 널 포인터 반환 */
     }
@@ -829,7 +829,7 @@ int castle_gpu_sprite(CastleGpu *gpu, Texture2D texture, Texture2D normal, Textu
     GpuBatch *batch = gpu->batch_count ? &gpu->batches[gpu->batch_count - 1] : NULL; /* batch: 초기값으로 gpu->batch_count ? &gpu->batches[gpu->batch_count - 1] : NULL 이용 */
     if (!batch || batch->texture.id != texture.id || batch->normal.id != normal.id ||
         batch->surface.id != surface.id || batch->color_only != ((sprite->tags[2]&128u)!=0)) {
-        if (!reserve((void **)&gpu->batches, &gpu->batch_capacity, gpu->batch_count + 1, sizeof(*batch))) { /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+        if (!reserve((void **)&gpu->batches, &gpu->batch_capacity, gpu->batch_count + 1, sizeof(*batch))) { /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
             gpu->failed = 1;
             return 0; /* 0 반환 */
         }
@@ -907,7 +907,7 @@ static int footprint_cells_update(CastleGpu *gpu) { /* footprint 전체칸수 �
                 entry[0]++; /* entry[0]를 1 증가시킴 */
             }
     }
-    if (!buffer_reserve(gpu, &gpu->footprint_cell_buffer, cells * 4 * sizeof(uint32_t))) /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (!buffer_reserve(gpu, &gpu->footprint_cell_buffer, cells * 4 * sizeof(uint32_t))) /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         return 0;
     rlUpdateShaderBuffer(gpu->footprint_cell_buffer.id, gpu->footprint_cells,
                          (unsigned int)(cells * 4 * sizeof(uint32_t)), 0); /* rlUpdateShaderBuffer 호출의 후속 인자를 지정함: (unsigned int)(cells * 4 * sizeof(uint32_t)), 0) */
@@ -953,7 +953,7 @@ void castle_gpu_terrain_layers(CastleGpu *gpu, const unsigned char *cells, const
         memset(gpu->page_dirty, 1, sizeof(gpu->page_dirty)); /* gpu의 페이지 갱신필요(page_dirty) 메모리를 1으로 채움 */
         unsigned char *replacement = malloc(bytes);
         unsigned int *words = calloc(bytes, sizeof(*words));
-        if (!replacement || !words) { /* replacement·words 중 누락된 인자가 있는지 확인함 */
+        if (!replacement || !words) { /* replacement·words 중 0 또는 널인 값이 있는지 확인함 */
             free(replacement);
             free(words);
             gpu->failed = 1; /* gpu의 failed: 1 저장 */
@@ -1094,7 +1094,7 @@ static int contacts_update(CastleGpu *gpu) { /* 접점목록 처리를 갱신함
         capacity *= 2; /* 용량(capacity): 2 곱함 */
     if (capacity > gpu->owner_capacity) {
         GpuOwnerEntry *table = realloc(gpu->owner_table, (size_t)capacity * sizeof(*table));
-        if (!table) /* table 중 누락된 인자가 있는지 확인함 */
+        if (!table) /* table 중 0 또는 널인 값이 있는지 확인함 */
             return 0;
         gpu->owner_table = table;
         gpu->owner_capacity = capacity; /* gpu의 owner 용량(owner_capacity): 용량(capacity) 저장 */
@@ -1123,7 +1123,7 @@ static int contacts_update(CastleGpu *gpu) { /* 접점목록 처리를 갱신함
                 hash_bytes(UINT64_C(1469598103934665603), &batch->texture.id, sizeof(unsigned int)); /* 바이트열을 기존 해시에 누적함 */
             key = hash_bytes(key, source, sizeof(source));
             key = hash_bytes(key, &kind, sizeof(kind));
-            if (!key) /* 키(key) 중 누락된 인자가 있는지 확인함 */
+            if (!key) /* 키(key) 중 0 또는 널인 값이 있는지 확인함 */
                 key = 1;
             int slot = -1, free_slot = -1;
             uint64_t oldest = UINT64_MAX; /* oldest: 초기값으로 uint64 최댓값(UINT64_MAX) 이용 */
@@ -1568,7 +1568,7 @@ int castle_gpu_render(CastleGpu *gpu) { /* castle GPU 처리를 그림 */
         float visible_height = /* fmaxf 호출의 후속 인자를 지정함: float visible_height = */
             fmaxf(0, fminf(bottom, (float)gpu->world_height) - fmaxf(0, gpu->frame.origin[1]));
         float area = visible_width * visible_height / 256.0f;
-        float density = /* float area의 초기값·계산식을 이어 구성함 */
+        float density = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
             gpu->frame.grass_density > 0 ? gpu->frame.grass_density : 12000 / (fmaxf(1, area) * 4);
         uniform_f(gpu->grass, "uDensity", fminf(1, density));
         uniform_i(gpu->grass, "uLimit", GPU_GRASS_LIMIT); /* 정수 uniform 값을 GPU 셰이더에 전달함 */
@@ -1769,7 +1769,7 @@ int castle_gpu_render(CastleGpu *gpu) { /* castle GPU 처리를 그림 */
     gpu->stats.casters = gpu->caster_count; /* gpu->stats.casters: gpu의 차폐체 개수(caster_count) 저장 */
     gpu->stats.lights = gpu->light_count;
     gpu->stats.emitters = gpu->emitter_count;
-    gpu->stats.smoke_particles = /* gpu->stats.emitters의 초기값·계산식을 이어 구성함 */
+    gpu->stats.smoke_particles = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         gpu->frame.smoke ? (gpu->emitter_count * 32 < GPU_PARTICLES ? gpu->emitter_count * 32 : GPU_PARTICLES)
                          : 0;
     gpu->stats.live_objects = objects; /* gpu->stats.live_objects: objects 저장 */
@@ -1855,9 +1855,9 @@ Texture2D castle_gpu_clouds(CastleGpu *gpu, const unsigned char *visibility, int
         gpu->fog_words = replacement; /* gpu의 안개 words(fog_words): replacement 저장 */
         gpu->fog_capacity = count;
     }
-    if (!gpu->fog_layer.id || !buffer_reserve(gpu, &gpu->fog_buffer, count * sizeof(unsigned int))) { /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (!gpu->fog_layer.id || !buffer_reserve(gpu, &gpu->fog_buffer, count * sizeof(unsigned int))) { /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         gpu->failed = 1;
-        goto restore_fog; /* restore_fog 정리·복구 지점으로 이동함 */
+        goto restore_fog; /* restore_fog 지정된 분기 지점으로 이동함 */
     }
     for (size_t i = 0; i < count; i++)
         gpu->fog_words[i] = visibility[i]; /* gpu->fog_words[i]: visibility[i] 저장 */
@@ -1901,7 +1901,7 @@ restore_fog: /* restore_fog 분기 진입 지점을 정의함 */
     return gpu->failed ? (Texture2D){0} : gpu->fog_layer; /* gpu->failed ? (Texture2D){0} : gpu->fog_layer 반환 */
 }
 Texture2D castle_gpu_data_texture(const CastleGpu *gpu, int index) { /* castle GPU 데이터 텍스처 관련 처리를 수행함 */
-    if (!gpu) /* gpu 중 누락된 인자가 있는지 확인함 */
+    if (!gpu) /* gpu 중 0 또는 널인 값이 있는지 확인함 */
         return (Texture2D){0};
     if (index >= 0 && index < 4)
         return gpu->gbuffer[index]; /* gpu->gbuffer[index] 반환 */
@@ -1925,7 +1925,7 @@ size_t castle_gpu_grass_snapshot(CastleGpu *gpu, uint32_t *seeds, size_t capacit
     if (command[1] > GPU_GRASS_LIMIT || command[1] > capacity || !seeds) /* command[1] > GPU_GRASS_LIMIT || command[1] > capacity || !seeds 조건에 따라 분기함 */
         return 0;
     CastleGpuSprite *plants = calloc(command[1] ? command[1] : 1, sizeof(*plants));
-    if (!plants) /* plants 중 누락된 인자가 있는지 확인함 */
+    if (!plants) /* plants 중 0 또는 널인 값이 있는지 확인함 */
         return 0;
     if (command[1])
         rlReadShaderBuffer(gpu->grass_buffer.id, plants, command[1] * sizeof(*plants), 0); /* rlReadShaderBuffer 함수를 호출함 */
@@ -2090,7 +2090,7 @@ int castle_gpu_validate_scenery(CastleGpu *gpu) { /* castle GPU 검증 scenery �
     printf("GPU NATURAL: contact_columns=%d contact_error=%.4f roots=%u root_errors=%d species_mask=%d " /* 콘솔에 서식 문자열을 출력함 */
            "meadow=%.1f..%.1f seam_errors=%d errors=%d\n",
            contact_columns, contact_error, command[1], root_errors, species_mask, meadow_min, meadow_max,
-           seam_errors, errors); /* "meadow의 초기값·계산식을 이어 구성함 */
+           seam_errors, errors); /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
     UnloadImage(contacts);
     UnloadImage(fields);
     return errors != 0; /* errors != 0 반환 */

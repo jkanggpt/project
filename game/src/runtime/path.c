@@ -146,7 +146,7 @@ int game_path_find(GamePathfinder *f, const uint8_t *cost, int w, int h, int sx,
             up(f, f->heap_index[next]); /* up 함수를 호출함 */
         }
     }
-    if (!found) /* 발견여부(found) 중 누락된 인자가 있는지 확인함 */
+    if (!found) /* 발견여부(found) 중 0 또는 널인 값이 있는지 확인함 */
         return 0;
     count = 1;
     for (i = goal; i != start; i = f->parent[i]) /* i = goal부터 i != start 동안 반복함 */

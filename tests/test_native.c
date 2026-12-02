@@ -565,7 +565,7 @@ static void ability_during_attack(const char *data) { /* ability during 공격�
 static void actual_retreat(const char *data) { /* 실제값 퇴각 관련 처리를 수행함 */
     GameSession *s = calloc(1, sizeof(*s));
     EXPECT(s != NULL);
-    if (!s) /* 게임 세션(s) 중 누락된 인자가 있는지 확인함 */
+    if (!s) /* 게임 세션(s) 중 0 또는 널인 값이 있는지 확인함 */
         return;
     EXPECT(game_session_init(s, data) == CORE_OK);
     s->ruleset = 1; /* s의 ruleset: 1 저장 */
@@ -622,7 +622,7 @@ static void actual_retreat(const char *data) { /* 실제값 퇴각 관련 처리
 static void blocked_raid_target(const char *data) { /* 막힘 습격 목표 관련 처리를 수행함 */
     GameSession *s = calloc(1, sizeof(*s));
     EXPECT(s != NULL);
-    if (!s) /* 게임 세션(s) 중 누락된 인자가 있는지 확인함 */
+    if (!s) /* 게임 세션(s) 중 0 또는 널인 값이 있는지 확인함 */
         return;
     EXPECT(game_session_init(s, data) == CORE_OK);
     s->ruleset = 1; /* s의 ruleset: 1 저장 */
@@ -670,7 +670,7 @@ static void blocked_raid_target(const char *data) { /* 막힘 습격 목표 관�
         fprintf(stderr, /* 지정 스트림에 서식 문자열을 기록함 */
                 "blocked attack: hp=%d/%d pos=%.2f,%.2f target=%d/%d path=%d/%d goal=%d,%d cd=%.1f "
                 "retarget=%.1f range=%d pocket_hp=%d raid=%d\n",
-                keep->hp, hp, e->actor.position.x, e->actor.position.y, e->target_kind, e->target_id, /* "retarget의 초기값·계산식을 이어 구성함 */
+                keep->hp, hp, e->actor.position.x, e->actor.position.y, e->target_kind, e->target_id, /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                 e->actor.next, e->actor.path.count, e->actor.target_x, e->actor.target_y, e->actor.cooldown,
                 e->retarget, e->def.range, pocket->hp, s->raid_id);
     EXPECT(keep->hp < hp); /* 검사 조건의 성공·실패를 기록함 */
@@ -691,7 +691,7 @@ static void blocked_raid_target(const char *data) { /* 막힘 습격 목표 관�
 static void enclosed_enemy_keeps_attacking(const char *data) { /* enclosed 적 keeps attacking 관련 처리를 수행함 */
     GameSession *s = calloc(1, sizeof(*s));
     EXPECT(s != NULL);
-    if (!s) /* 게임 세션(s) 중 누락된 인자가 있는지 확인함 */
+    if (!s) /* 게임 세션(s) 중 0 또는 널인 값이 있는지 확인함 */
         return;
     EXPECT(game_session_init(s, data) == CORE_OK);
     s->ruleset = 1; /* s의 ruleset: 1 저장 */
@@ -829,7 +829,7 @@ static void rock_density(void) { /* rock 밀도 관련 처리를 수행함 */
     p.ruleset = 1; /* p의 ruleset: 1 저장 */
     p.seed = 42;
     EXPECT(core_create(&p, NULL, &w) == CORE_OK);
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return;
     int before = 0, after = 0, seen[15] = {0};
     uint64_t a, b; /* a·건물(b) 저장 공간을 선언함 */
@@ -902,7 +902,7 @@ int main(int argc, char **argv) { /* main 함수의 처리 범위를 정의함 *
     blocked_raid_target(argv[1]); /* 막힘 습격 목표 처리에 blocked_raid_target 함수를 이용함 */
     dispersed_raid_and_global_dispatch(argv[1]);
     enclosed_enemy_keeps_attacking(argv[1]);
-    if (!failed) /* failed 중 누락된 인자가 있는지 확인함 */
+    if (!failed) /* failed 중 0 또는 널인 값이 있는지 확인함 */
         puts("C native runtime tests passed");
     return failed ? 1 : 0; /* failed ? 1 : 0 반환 */
 }

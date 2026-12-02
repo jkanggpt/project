@@ -94,7 +94,7 @@ static void keep_material(GameAssets *a, const char *id, Texture2D texture) { /*
             return; /* 현재 함수 처리를 끝냄 */
         }
         a->materials[a->material_count++] =
-            (GameMaterialBinding){texture.id, m->albedo, m->normal, m->surface, m->mode, m->divisor}; /* a->materials[a->material_count++]의 초기값·계산식을 이어 구성함 */
+            (GameMaterialBinding){texture.id, m->albedo, m->normal, m->surface, m->mode, m->divisor}; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         if (texture.id < 4096)
             a->material_by_texture[texture.id] = (unsigned short)a->material_count;
         return; /* 현재 함수 처리를 끝냄 */
@@ -109,7 +109,7 @@ static Texture2D atlas_texture(GameAssets *a, const char *dir, const char *id, R
     unsigned char *bytes; /* 바이트수(bytes) 저장 공간을 선언함 */
     Image image = {0};
     Texture2D result = {0};
-    if (!game_join_path(path, sizeof(path), dir, name)) { /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (!game_join_path(path, sizeof(path), dir, name)) { /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         a->missing++;
         return result; /* 텍스처(result) 반환 */
     }
@@ -260,7 +260,7 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) { /* game_assets
     a->life_icons = texture(a, dir, "ui.life_icons"); /* a의 life_icons: 텍스처 표본값 저장 */
     a->rocks = texture(a, dir, "terrain.rocks");
     a->merchant = texture(a, dir, "units.merchant");
-    a->observatory_motion = /* a->merchant의 초기값·계산식을 이어 구성함 */
+    a->observatory_motion = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         atlas_texture(a, dir, "buildings.observatory_motion", a->observatory_sources, 4, 16);
     a->soil_markers = texture(a, dir, "terrain.soil_markers");
     a->merchant_portrait = texture(a, dir, "ui.merchant_portrait"); /* a의 상인 portrait(merchant_portrait): 텍스처 표본값 저장 */
@@ -287,7 +287,7 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) { /* game_assets
     a->greenhouse_turns = atlas_texture(a, dir, "buildings.greenhouse_turns", a->greenhouse_sources, 4, 4); /* a의 greenhouse_turns: atlas_texture 반환값 저장 */
     a->raider_attack = texture(a, dir, "units.enemies_attack");
     a->animal_babies = texture(a, dir, "animals.young");
-    a->irrigated_previews = /* a->animal_babies의 초기값·계산식을 이어 구성함 */
+    a->irrigated_previews = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         atlas_texture(a, dir, "buildings.irrigated_previews", a->irrigated_preview_sources, 4, 4);
     a->harvest_phases = texture(a, dir, "buildings.field_harvest_phases");
     a->territory_icon = texture(a, dir, "ui.icon_territory"); /* a의 territory_icon: 텍스처 표본값 저장 */

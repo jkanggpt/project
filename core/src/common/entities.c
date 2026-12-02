@@ -108,7 +108,7 @@ static int insert_sorted(Villager ***array, int32_t *count, int32_t *capacity, V
         at--; /* at--를 1 감소시킴 */
     }
     (*array)[at] = villager;
-    (*count)++; /* (*array)[at]의 초기값·계산식을 이어 구성함 */
+    (*count)++; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
     return CORE_OK;
 }
 

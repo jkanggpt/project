@@ -343,7 +343,7 @@ CORE_API int32_t core_guide_start(CoreWorld *w) { /* 안내 처리를 시작함 
 }
 
 CORE_API int32_t core_guide_view(CoreWorld *w, CoreGuideView *out) { /* 안내 조회정보 관련 처리를 수행함 */
-    if (!w || !out) /* 월드(w)·출력값(out) 중 누락된 인자가 있는지 확인함 */
+    if (!w || !out) /* 월드(w)·출력값(out) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     memset(out, 0, sizeof(*out));
     out->count = GUIDE_STEP_COUNT; /* out의 개수(count): 안내 단계 개수(GUIDE_STEP_COUNT) 저장 */
@@ -371,7 +371,7 @@ CORE_API int32_t core_guide_view(CoreWorld *w, CoreGuideView *out) { /* 안내 �
 }
 
 CORE_API int32_t core_guide_next(CoreWorld *w) { /* core_guide_next: 현재 안내 단계의 조건을 확인하고 다음 단계로 진행함 */
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     if (!guide_running(w) || GUIDE_STEPS[w->guide.step].kind != CORE_GUIDE_INFO)
         return CORE_ERR_REJECTED; /* CORE_ERR_REJECTED 오류를 호출자에게 반환함 */

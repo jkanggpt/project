@@ -9,7 +9,7 @@ static int water_ok(const World *w, int x, int y, int water) { /* 물 성공여�
         return 0;
     int p = grid_index(&w->grid, x, y); /* p: 초기값으로 격자 인덱스 이용 */
     return w->grid.terrain[p] == CORE_TERRAIN_WATER && w->expansion->tiles[p].water_id == water &&
-           !w->grid.road[p] && !w->grid.occupant[p] && w->grid.block[p] != GRID_BLOCK_WALL; /* int p의 초기값·계산식을 이어 구성함 */
+           !w->grid.road[p] && !w->grid.occupant[p] && w->grid.block[p] != GRID_BLOCK_WALL; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
 }
 /* 그물은 선체 바깥으로 약 두 칸 펼쳐집니다. 이웃 한 칸만 확인하면 해안·교량 위로 넘칩니다. */
 static int net_water(const World *w, const CoreBoatView *boat, int facing) { /* 그물 물 관련 처리를 수행함 */
@@ -273,7 +273,7 @@ void expansion_boats_tick(World *w) { /* 배목록 처리를 틱 처리를 수�
                 continue; /* 현재 반복 항목의 나머지 처리를 건너뜀 */
             }
             boat->fishing_phase = boat->phase_milli = 0;
-            boat->cruise_ticks = /* boat->fishing_phase의 초기값·계산식을 이어 구성함 */
+            boat->cruise_ticks = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                 3 + (int)(expansion_map_hash(w->seed, w->clock.tick, boat->port_id + boat->slot) % 4);
         } else if (--boat->cruise_ticks <= 0) {
             for (int d = 0; d < 4; d++) { /* int d = 0부터 d < 4 동안 반복함 */

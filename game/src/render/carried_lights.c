@@ -47,7 +47,7 @@ GameCarriedPose game_carried_pose(uint32_t identity, int torch, int facing, int 
         (Rectangle){(float)(frame * GAME_CARRIED_CELL), (float)(row * GAME_CARRIED_CELL), /* 원본·대상 사각형의 좌표와 너비·높이를 지정함 */
                     (float)(mirror ? -GAME_CARRIED_CELL : GAME_CARRIED_CELL), (float)GAME_CARRIED_CELL};
     float flame_x = mirror ? GAME_CARRIED_CELL - spec->flame_x : spec->flame_x;
-    result.flame = /* float flame_x의 초기값·계산식을 이어 구성함 */
+    result.flame = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         (Vector2){result.destination.x + flame_x * scale, result.destination.y + spec->flame_y * scale};
     result.z = fmaxf(1, (foot - result.flame.y) / .9f);
     result.foot = foot; /* result의 foot: foot 저장 */

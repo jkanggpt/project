@@ -67,7 +67,7 @@ int game_session_init(GameSession *s, const char *data_dir) { /* game_session_in
     for (i = 0; i < CORE_DATA_COUNT; i++) { /* i = 0부터 i < CORE_DATA_COUNT 동안 반복함 */
         char path[GAME_PATH_BYTES];
         int32_t line = 0;
-        if (!game_join_path(path, sizeof(path), data_dir, files[i])) { /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+        if (!game_join_path(path, sizeof(path), data_dir, files[i])) { /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
             game_session_free(s);
             return CORE_ERR_INVALID_ARG; /* CORE_ERR_INVALID_ARG 오류를 호출자에게 반환함 */
         }
@@ -80,7 +80,7 @@ int game_session_init(GameSession *s, const char *data_dir) { /* game_session_in
     return CORE_OK; /* 성공 코드를 반환함 */
 }
 int game_session_init_shared(GameSession *s, const CoreDefs *defs) { /* 게임세션 초기화 shared 관련 처리를 수행함 */
-    if (!s || !defs) /* 게임 세션(s)·공개 정의 묶음(defs) 중 누락된 인자가 있는지 확인함 */
+    if (!s || !defs) /* 게임 세션(s)·공개 정의 묶음(defs) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_INVALID_ARG;
     memset(s, 0, sizeof(*s));
     s->grid_revision = -1; /* s의 격자 개정번호(grid_revision): -1 저장 */
@@ -98,7 +98,7 @@ void game_session_free(GameSession *s) { /* game_session_free: 세션 소유 객
 static int adopt(GameSession *s, CoreWorld *world) { /* adopt 함수의 처리 범위를 정의함 */
     GameSession *next = (GameSession *)calloc(1, sizeof(*next));
     int rc;
-    if (!next) { /* 게임 세션(next) 중 누락된 인자가 있는지 확인함 */
+    if (!next) { /* 게임 세션(next) 중 0 또는 널인 값이 있는지 확인함 */
         core_destroy(world);
         return CORE_ERR_OUT_OF_MEMORY; /* CORE_ERR_OUT_OF_MEMORY 오류를 호출자에게 반환함 */
     }
@@ -126,7 +126,7 @@ int game_session_new(GameSession *s, const char *name, int seed, int difficulty)
     CoreNewGameParams p = {0}; /* 새 게임 설정(p): 모든 필드를 0으로 초기화함 */
     CoreWorld *world = NULL;
     int rc;
-    if (strlen(name) >= sizeof(p.castle_name)) /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (strlen(name) >= sizeof(p.castle_name)) /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         return CORE_ERR_INVALID_ARG;
     strcpy(p.castle_name, name);
     p.seed = seed; /* p의 시드(seed): 시드(seed) 저장 */
@@ -228,7 +228,7 @@ static int sync_actors(GameSession *s) { /* 동기화 actors 관련 처리를 �
             if (s->actor_count == s->actor_capacity) { /* s->actor_count == s->actor_capacity 조건에 따라 분기함 */
                 int cap = s->actor_capacity ? s->actor_capacity * 2 : 32;
                 GameActor *p = (GameActor *)realloc(s->actors, (size_t)cap * sizeof(*p));
-                if (!p) /* 주민 조회값(p) 중 누락된 인자가 있는지 확인함 */
+                if (!p) /* 주민 조회값(p) 중 0 또는 널인 값이 있는지 확인함 */
                     return CORE_ERR_OUT_OF_MEMORY;
                 s->actors = p;
                 s->actor_capacity = cap; /* s의 actor 용량(actor_capacity): cap 저장 */
@@ -507,7 +507,7 @@ static void walk_villagers(GameSession *s, float minutes) { /* 걷기 주민목�
                 a->revision = -1; /* a의 개정번호(revision): -1 저장 */
             }
             a->outfit = core_expansion_outfit(s->world, v->id);
-            float before = a->indoor; /* 이동 좌표(before): 초기값으로 a의 indoor 이용 */
+            float before = a->indoor; /* 이전 실내 상태(before): 초기값으로 a의 indoor 이용 */
             if (v->inside_building) {
                 a->indoor_building = v->inside_building;
                 a->indoor = fminf(1, a->indoor + minutes / 5.0f); /* a의 indoor: 1·a->indoor + minutes / 5.0f 중 작은 값 저장 */

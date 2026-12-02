@@ -731,7 +731,7 @@ static int smoke(GameApp *a, const Options *o) { /* 연기 관련 처리를 수�
     for (i = 0; a->session.summary.raid_id && i < 150; i++) /* i = 0부터 a->session.summary.raid_id && i < 150 동안 반복함 */
         if (game_session_step(&a->session, 10) != CORE_OK)
             return 1;
-    if (!game_make_dirs(a->save_dir) || !game_join_path(path, sizeof(path), a->save_dir, "roundtrip.sav")) /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (!game_make_dirs(a->save_dir) || !game_join_path(path, sizeof(path), a->save_dir, "roundtrip.sav")) /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         return 1;
     arrivals = a->session.arrivals;
     shots = a->session.shots; /* 발사체목록(shots): a->session.shots 저장 */
@@ -771,13 +771,13 @@ static int smoke(GameApp *a, const Options *o) { /* 연기 관련 처리를 수�
     printf("SMOKE PASS: days=%d population=%d rank=%d research=%d arrivals=%lu shots=%lu kills=%lu saves=%d " /* 콘솔에 서식 문자열을 출력함 */
            "hash=%llu\n",
            o->days, a->session.summary.population, a->session.summary.rank, a->session.summary.research_done,
-           arrivals, shots, kills, a->save_count, (unsigned long long)after); /* "hash의 초기값·계산식을 이어 구성함 */
+           arrivals, shots, kills, a->save_count, (unsigned long long)after); /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
     return 0;
 }
 static Building *screenshot_facility(World *w, int type, int x, int y) { /* screenshot_facility 함수의 처리 범위를 정의함 */
     const ExpansionBuildingSpec *spec = expansion_spec(type);
     Building *b = entity_add_building(w, type);
-    if (!b) /* 건물(b) 중 누락된 인자가 있는지 확인함 */
+    if (!b) /* 건물(b) 중 0 또는 널인 값이 있는지 확인함 */
         return NULL;
     b->x = x;
     b->y = y; /* b의 세로좌표(y): 세로좌표(y) 저장 */
@@ -899,7 +899,7 @@ static void game_capture_scenario(GameApp *a, const Options *o) { /* game_captur
                             w->expansion->tiles[p].rock_variant = 0; /* w->expansion->tiles[p].rock_variant: 0 저장 */
                             w->expansion->tiles[p].explored = 1;
                             w->grid.road[p] = (dx == 0 || dy == 0 || (dx >= 0 && dy >= 0))
-                                                  ? (uint8_t)(kind == 2 ? 4 : kind + 1) /* w->expansion->tiles[p].explored의 초기값·계산식을 이어 구성함 */
+                                                  ? (uint8_t)(kind == 2 ? 4 : kind + 1) /* w->grid.road[p]의 초기값·계산식을 이어 구성함 */
                                                   : 0;
                         }
                 expansion_rebuild(w); /* 도로 연결·보호구역과 관련 파생 정보를 재구축함 */
@@ -1306,7 +1306,7 @@ static void screenshot_screen(GameApp *a, const Options *o) { /* screenshot 화�
     a->notice_count = 0; /* a의 알림 개수(notice_count): 0 저장 */
     a->message[0] = '\0';
     if (!strcmp(o->screen, "game")) {
-        int b, v; /* 건물(b)·주민(v) 저장 공간을 선언함 */
+        int b, v; /* 건물·주민 조회에 사용할 정수 b·v를 선언함 */
         for (b = 0; b < a->session.building_count; b++)
             if (a->session.buildings[b].type == CORE_BLD_GARDEN) {
                 int id = a->session.buildings[b].id; /* 식별자(id): 초기값으로 a->session.buildings[b].id 이용 */
@@ -1380,7 +1380,7 @@ static int run(int argc, char **argv) { /* run 함수의 처리 범위를 정의
         return 1; /* 1 반환 */
     }
     if (o.save_dir) {
-        if (strlen(o.save_dir) >= sizeof(a->save_dir)) { /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+        if (strlen(o.save_dir) >= sizeof(a->save_dir)) { /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
             free(a);
             return 2; /* 2 반환 */
         }
@@ -1393,7 +1393,7 @@ static int run(int argc, char **argv) { /* run 함수의 처리 범위를 정의
             }
             strcpy(a->save_dir, directory); /* 널 문자를 포함해 문자열을 복사함 */
         }
-    } else if (!game_join_path(a->save_dir, sizeof(a->save_dir), a->automated ? exe : a->user_dir, /* 앞 조건이 아니면 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    } else if (!game_join_path(a->save_dir, sizeof(a->save_dir), a->automated ? exe : a->user_dir, /* 앞 조건이 아니면 버퍼·자료 크기를 sizeof 기준과 비교함 */
                                o.review              ? "lighting_review_saves"
                                : o.test_tools_checks ? "test_tools_check_saves"
                                : o.gpu_transitions   ? "gpu_transition_saves" /* : o.gpu_transitions ? "gpu_transition_saves" 식의 인자·연산을 이어 구성함 */
@@ -1402,7 +1402,7 @@ static int run(int argc, char **argv) { /* run 함수의 처리 범위를 정의
         free(a); /* 게임 앱(a)의 동적 메모리를 해제함 */
         return 1;
     }
-    if (!game_join_path(a->settings_path, sizeof(a->settings_path), a->user_dir, "settings.cfg")) { /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (!game_join_path(a->settings_path, sizeof(a->settings_path), a->user_dir, "settings.cfg")) { /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         free(a);
         return 1; /* 1 반환 */
     }
@@ -1450,7 +1450,7 @@ static int run(int argc, char **argv) { /* run 함수의 처리 범위를 정의
         status = 1; /* 처리상태(status): 1 저장 */
     }
     int window_ready = IsWindowReady();
-    int assets_ready = /* int window_ready의 초기값·계산식을 이어 구성함 */
+    int assets_ready = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         window_ready && game_assets_load(&a->assets, o.assets ? o.assets : assets, !o.no_audio);
     int graphics_ready = assets_ready && game_gpu_initialize(a, o.assets ? o.assets : assets);
     if (!graphics_ready && window_ready && assets_ready) { /* !graphics_ready && window_ready && assets_ready 조건에 따라 분기함 */
@@ -1459,10 +1459,10 @@ static int run(int argc, char **argv) { /* run 함수의 처리 범위를 정의
         graphics_ready=1; /* graphics_ready: 1 저장 */
         fprintf(stderr,u8"GPU 초기화 오류: 기본 밤·날씨가 있는 클래식 표시로 계속합니다.\n");
     }
-    if (!graphics_ready) { /* graphics_ready 중 누락된 인자가 있는지 확인함 */
+    if (!graphics_ready) { /* graphics_ready 중 0 또는 널인 값이 있는지 확인함 */
         if (!window_ready)
             fprintf(stderr, u8"게임 창을 열지 못했습니다. OpenGL 4.3 이상 그래픽 드라이버를 확인하세요.\n");
-        else if (!assets_ready) /* 앞 조건이 아니면 에셋목록 ready(assets_ready) 중 누락된 인자가 있는지 확인함 */
+        else if (!assets_ready) /* 앞 조건이 아니면 에셋목록 ready(assets_ready) 중 0 또는 널인 값이 있는지 확인함 */
             fprintf(stderr, u8"게임 리소스를 읽지 못했습니다. --assets로 assets 폴더를 지정하세요.\n");
         else
             fprintf( /* 지정 스트림에 서식 문자열을 기록함 */
@@ -1785,19 +1785,19 @@ static int run(int argc, char **argv) { /* run 함수의 처리 범위를 정의
                p95 = measured ? samples[(measured - 1) * 95 / 100] : 0, /* p95: measured ? samples[(measured - 1) * 95 / 100] : 0 저장 */
                p99 = measured ? samples[(measured - 1) * 99 / 100] : 0;
         int conditions = measured == 600 && min_villagers >= 150 && min_enemies >= 40 &&
-                         min_wild >= o.wildlife && min_livestock >= 60; /* p99의 초기값·계산식을 이어 구성함 */
+                         min_wild >= o.wildlife && min_livestock >= 60; /* int conditions의 초기값·계산식을 이어 구성함 */
         int passed = conditions && (o.wildlife == 420 || (avg <= 16.67 && p95 <= 20 && p99 <= 33.3));
         (void)game_gpu_validate();
         GameGpuSample g = game_gpu_sample(); /* g: 초기값으로 game_gpu_sample 반환값 이용 */
         printf("STRESS GPU: renderer=%s gpu_ms=%.3f sprites=%d casters=%d lights=%d cpu_submit_ms=%.3f "
                "cpu_gpu_record_ms=%.3f cpu_clouds_ms=%.3f\n",
-               g.renderer, g.gpu_ms, g.sprites, g.casters, g.lights, g.submit_ms, g.render_ms, g.clouds_ms); /* "cpu_gpu_record_ms의 초기값·계산식을 이어 구성함 */
+               g.renderer, g.gpu_ms, g.sprites, g.casters, g.lights, g.submit_ms, g.render_ms, g.clouds_ms); /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         printf("STRESS: warmup=120 frames=%d avg_ms=%.3f p95_ms=%.3f p99_ms=%.3f max_ms=%.3f sim_ms=%.3f "
                "render_ms=%.3f min_villagers=%d min_enemies=%d min_wild=%d min_livestock=%d max_enemies=%d "
                "mode=%s " /* "mode: %s " 저장 */
                "conditions=%d passed=%d\n",
                measured, avg, p95, p99, frame_max, measured ? sim_total / measured : 0,
-               measured ? render_total / measured : 0, min_villagers, min_enemies, min_wild, min_livestock, /* "conditions의 초기값·계산식을 이어 구성함 */
+               measured ? render_total / measured : 0, min_villagers, min_enemies, min_wild, min_livestock, /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                max_enemies, o.wildlife == 420 ? "debug420" : "normal360", conditions, passed);
         if (!passed)
             status = 1; /* 처리상태(status): 1 저장 */

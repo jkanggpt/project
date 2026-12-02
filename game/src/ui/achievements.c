@@ -159,7 +159,7 @@ void game_context_cards(GameApp *a) { /* 문맥 cards 관련 처리를 수행함
                 herbs_needed = required; /* 약초 needed(herbs_needed): required 저장 */
         }
     if (layers.plague_days) {
-        if (!medical) /* 의료(medical) 중 누락된 인자가 있는지 확인함 */
+        if (!medical) /* 의료(medical) 중 0 또는 널인 값이 있는지 확인함 */
             card(cards, &count,
                  s->summary.rank < 1 ? u8"역병 발생 · 치료소 해금에 필요한 승급을 확인하세요."
                                      : u8"역병 발생 · 치료소를 건설하고 의료 일꾼을 배치하세요.", /* card 호출의 후속 인자를 지정함: : u8"역병 발생 · 치료소를 건설하고 의료 일꾼을 배치하세요." */

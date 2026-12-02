@@ -33,7 +33,7 @@ void game_loot_event(GameApp *a, int sequence) { /* 전리품 사건 관련 처�
         if (!f->active) /* f의 활성여부(active) 값이 비어 있는지 확인함 */
             slot = f;
     }
-    if (!slot) { /* 슬롯(slot) 중 누락된 인자가 있는지 확인함 */
+    if (!slot) { /* 슬롯(slot) 중 0 또는 널인 값이 있는지 확인함 */
         slot = &a->loot.bundles[0];
         for (int i = 1; i < 40; i++)
             if (a->loot.bundles[i].age > slot->age) /* a->loot.bundles[i].age > slot->age 조건에 따라 분기함 */

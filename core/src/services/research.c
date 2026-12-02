@@ -36,7 +36,7 @@ int32_t research_mages(const World *world) { /* 연구 mages 관련 처리를 �
         const Villager *villager = world->villagers[i]; /* 주민(villager): 초기값으로 world->villagers[i] 이용 */
         count += villager->state == CORE_VS_WORKING && villager->at_target && villager->workplace != NULL &&
                  villager->workplace->type == CORE_BLD_MAGE_TOWER &&
-                 villager->workplace->state == CORE_BSTATE_ACTIVE; /* const Villager *villager의 초기값·계산식을 이어 구성함 */
+                 villager->workplace->state == CORE_BSTATE_ACTIVE; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
     }
     return count; /* 개수(count) 반환 */
 }

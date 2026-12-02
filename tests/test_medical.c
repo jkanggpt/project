@@ -5,7 +5,7 @@
 
 void test_labor_medical_actual_staff(void) { /* test_labor_medical_actual_staff의 회귀 검증 절차를 정의함 */
     World *w = fx_labor_world121();
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return;
     Building *hospital = fx_labor_building121(w, CORE_BLD_HOSPITAL, 70, 70);
     w->clock.tick = 54; /* w->clock.tick: 54 저장 */

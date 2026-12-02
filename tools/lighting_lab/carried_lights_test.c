@@ -88,11 +88,11 @@ int main(void) { /* main 함수의 처리 범위를 정의함 */
             errors += !back.behind || left.behind || front.behind || left.z <= 0; /* 오류수(errors): !back.behind || left.behind || front.behind || left.z <= 0 더함 */
             rows += torch ? left.row == GAME_CARRIED_ROW_TORCH && back.row == GAME_CARRIED_ROW_TORCH
                           : left.row == GAME_CARRIED_ROW_SIDE && back.row == GAME_CARRIED_ROW_BACK &&
-                                front.row == GAME_CARRIED_ROW_FRONT; /* GameCarriedPose front의 초기값·계산식을 이어 구성함 */
+                                front.row == GAME_CARRIED_ROW_FRONT; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
             /* 손잡이는 인물 그림 안, 불꽃은 발보다 위에 있습니다. */
             errors += left.flame.y >= 124 ||
                       left.destination.y + GAME_CARRIED_ROWS[left.row].grip_y < actor.y ||
-                      left.destination.y + GAME_CARRIED_ROWS[left.row].grip_y > actor.y + actor.height; /* GameCarriedPose front의 초기값·계산식을 이어 구성함 */
+                      left.destination.y + GAME_CARRIED_ROWS[left.row].grip_y > actor.y + actor.height; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         }
     errors += rows != 8;
     a->settings.gfx_enhanced = 0; /* a->settings.gfx_enhanced: 0 저장 */
@@ -101,7 +101,7 @@ int main(void) { /* main 함수의 처리 범위를 정의함 */
     errors += sprites != 501 || lights != 501; /* 오류수(errors): sprites != 501 || lights != 501 더함 */
     printf("CARRIED LIGHTS: crowd=%d sprites=%d lights=%d flame_aligned=%d rows=%d clock=1 mirror=1 indoor=1 "
            "errors=%d\n",
-           stable ? 500 : 0, sprites, lights, placed, rows, errors); /* "errors의 초기값·계산식을 이어 구성함 */
+           stable ? 500 : 0, sprites, lights, placed, rows, errors); /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
     free(a);
     return errors ? 1 : 0; /* errors ? 1 : 0 반환 */
 }

@@ -88,7 +88,7 @@ int art_sprite_materials_gallery(const char *runtime, const char *output) { /* �
         for (int j = 0; j < CASTLE_ASSET_COUNT; j++) /* int j = 0부터 j < CASTLE_ASSET_COUNT 동안 반복함 */
             if (!strcmp(CASTLE_ASSETS[j].id, selection.id))
                 a = &CASTLE_ASSETS[j];
-        if (!a) /* a 중 누락된 인자가 있는지 확인함 */
+        if (!a) /* a 중 0 또는 널인 값이 있는지 확인함 */
             return 1;
         if (i % rows == 0)
             sheet = GenImageColor(cell * 7, cell * rows, (Color){40, 43, 49, 255}); /* 이미지(sheet): 지정 크기·바탕색의 이미지 저장 */
@@ -158,7 +158,7 @@ int art_sprite_materials_gallery(const char *runtime, const char *output) { /* �
             int ok = bytes && game_write_bytes(path, bytes, (size_t)size); /* 성공여부(ok): 초기값으로 bytes && game_write_bytes(path, bytes, (size_t)size) 이용 */
             MemFree(bytes);
             UnloadImage(sheet);
-            if (!ok) /* 성공여부(ok) 중 누락된 인자가 있는지 확인함 */
+            if (!ok) /* 성공여부(ok) 중 0 또는 널인 값이 있는지 확인함 */
                 return 1; /* 1 반환 */
         }
     }

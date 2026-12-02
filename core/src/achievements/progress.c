@@ -12,10 +12,10 @@ int achievement_visible(const CoreWorld *w, const AchievementDefinition *d) { /*
            (!d->story_gate || (w->battle.saved.dragon.warning_mask & 1)); /* achievement_visible 함수의 후속 인자·출력 버퍼 형식을 지정함 */
 }
 CORE_API int32_t core_get_achievement_visibility(const CoreWorld *w, int32_t id, int32_t *visible) { /* 업적 가시도 처리를 조회함 */
-    if (!w || !visible) /* 월드(w)·현재시야(visible) 중 누락된 인자가 있는지 확인함 */
+    if (!w || !visible) /* 월드(w)·현재시야(visible) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     const AchievementDefinition *d = achievement_definition(id - 1);
-    if (!d) /* d 중 누락된 인자가 있는지 확인함 */
+    if (!d) /* d 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_INVALID_ARG;
     *visible = achievement_visible(w, d);
     return CORE_OK; /* 성공 코드를 반환함 */
@@ -37,7 +37,7 @@ int achievement_current(const CoreWorld *w, const AchievementDefinition *d) { /*
             } else if (b->type == d->parameter) { /* 앞 조건이 아니면 b->type == d->parameter 조건에 따라 분기함 */
                 /* 초기 텃밭 목표는 기존 완공 의미 그대로입니다. 그 뒤 운영 목표는 배치 인력을 확인합니다. */
                 count +=
-                    d->rank == 0 || expansion_spec(b->type)->workers == 0 || expansion_qualified(w, b) > 0; /* count +의 초기값·계산식을 이어 구성함 */
+                    d->rank == 0 || expansion_spec(b->type)->workers == 0 || expansion_qualified(w, b) > 0; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
             }
         }
         return count; /* 개수(count) 반환 */
@@ -144,7 +144,7 @@ int achievement_validate(const CoreWorld *w) { /* 업적 처리를 검증함 */
         bad++; /* bad를 1 증가시킴 */
     for (int i = 0; i < CORE_ACHIEVEMENT_COUNT; i++) {
         int completed = w->achievements.completed[i], claimed = w->achievements.claimed[i];
-        bad += /* int completed의 초기값·계산식을 이어 구성함 */
+        bad += /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
             (completed != 0 && completed != 1) || (claimed != 0 && claimed != 1) || (claimed && !completed);
         if (i < CORE_TUTORIAL_COUNT)
             bad += completed != ((w->tutorial_done >> i) & 1); /* bad: completed != ((w->tutorial_done >> i) & 1) 더함 */
@@ -162,7 +162,7 @@ CORE_API int32_t core_achievement_list(const CoreWorld *w, CoreAchievementView *
         return CORE_ERR_INVALID_ARG; /* CORE_ERR_INVALID_ARG 오류를 호출자에게 반환함 */
     if (capacity < CORE_ACHIEVEMENT_COUNT)
         return CORE_ERR_BUFFER_TOO_SMALL;
-    if (!out) /* 출력값(out) 중 누락된 인자가 있는지 확인함 */
+    if (!out) /* 출력값(out) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     for (int i = 0; i < CORE_ACHIEVEMENT_COUNT; i++) {
         const AchievementDefinition *d = achievement_definition(i); /* d: 초기값으로 achievement_definition 반환값 이용 */

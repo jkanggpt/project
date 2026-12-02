@@ -36,7 +36,7 @@ int game_join_path(char *out, size_t size, const char *dir, const char *name) { 
 int game_make_dirs(const char *path) { /* game_make_dirs: 저장·출력 경로에 필요한 폴더를 생성함 */
     char copy[GAME_PATH_BYTES];
     size_t i, length = strlen(path);
-    if (!length || length >= sizeof(copy)) /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (!length || length >= sizeof(copy)) /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         return 0;
     memcpy(copy, path, length + 1);
     for (i = 1; i < length; i++) { /* i = 1부터 i < length 동안 반복함 */
@@ -193,10 +193,10 @@ int game_settings_save(const GameSettings *s, const char *path) { /* settings �
     char tmp[GAME_PATH_BYTES]; /* tmp[GAME_PATH_BYTES] 저장 공간을 선언함 */
     FILE *file;
     int ok;
-    if (snprintf(tmp, sizeof(tmp), "%s.tmp", path) >= (int)sizeof(tmp)) /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (snprintf(tmp, sizeof(tmp), "%s.tmp", path) >= (int)sizeof(tmp)) /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         return 0;
     file = platform_fopen_utf8(tmp, "wb");
-    if (!file) /* 파일 스트림(file) 중 누락된 인자가 있는지 확인함 */
+    if (!file) /* 파일 스트림(file) 중 0 또는 널인 값이 있는지 확인함 */
         return 0;
     ok = fprintf(file, "master=%.3f\nsfx=%.3f\nfullscreen=%d\nedge_scroll=%d\nui_scale=%d\nlow_effects=%d\n",
                  (double)s->master_volume, (double)s->sfx_volume, s->fullscreen, s->edge_scroll, s->ui_scale, /* ok의 초기값·계산식을 이어 구성함 */
@@ -225,7 +225,7 @@ unsigned char *game_read_bytes(const char *path, int *length) {
         return NULL; /* 널 포인터 반환 */
     }
     bytes = (unsigned char *)malloc((size_t)n);
-    if (!bytes) { /* 바이트수(bytes) 중 누락된 인자가 있는지 확인함 */
+    if (!bytes) { /* 바이트수(bytes) 중 0 또는 널인 값이 있는지 확인함 */
         fclose(file);
         return NULL; /* 널 포인터 반환 */
     }
@@ -241,7 +241,7 @@ unsigned char *game_read_bytes(const char *path, int *length) {
 int game_write_bytes(const char *path, const void *data, size_t length) { /* game_write_bytes: 바이트 데이터를 파일에 기록함 */
     FILE *file = platform_fopen_utf8(path, "wb");
     int ok;
-    if (!file) /* 파일 스트림(file) 중 누락된 인자가 있는지 확인함 */
+    if (!file) /* 파일 스트림(file) 중 0 또는 널인 값이 있는지 확인함 */
         return 0;
     ok = fwrite(data, 1, length, file) == length;
     if (fclose(file) != 0) /* fclose(file) != 0 조건에 따라 분기함 */
@@ -279,7 +279,7 @@ int game_arguments(GameArguments *out, int argc, char **argv) { /* game_argument
     { /* fields의 순서에 맞춰 { 초기 데이터를 배치함 */
         wchar_t **wide = CommandLineToArgvW(GetCommandLineW(), &argc);
         (void)argv;
-        if (!wide) /* wide 중 누락된 인자가 있는지 확인함 */
+        if (!wide) /* wide 중 0 또는 널인 값이 있는지 확인함 */
             return 0;
         out->values = (char **)calloc((size_t)argc + 1, sizeof(char *));
         out->count = argc; /* out의 개수(count): 실행인자수(argc) 저장 */

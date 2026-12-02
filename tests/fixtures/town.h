@@ -46,7 +46,7 @@ static inline Building *fx_town_building(World *w, int type, int slot) { /* town
         for (int xx = x; xx <= x + spec->w; xx++) /* int xx = x부터 xx <= x + spec->w 동안 반복함 */
             fx_town_ground(w, xx, yy);
     Building *b = fx_content_content_facility(w, type, x, y);
-    if (!b) /* 건물(b) 중 누락된 인자가 있는지 확인함 */
+    if (!b) /* 건물(b) 중 0 또는 널인 값이 있는지 확인함 */
         return NULL;
     fx_town_connect(w, b->door_x, b->door_y);
     expansion_ensure_building_serials(w); /* 건물 종류별 표시 일련번호를 보장함 */

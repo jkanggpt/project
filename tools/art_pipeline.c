@@ -19,7 +19,7 @@ const char *art_input(const char *relative) { /* 입력 관련 처리를 수행�
     for (int i = 0; i < path_count; i++) /* int i = 0부터 i < path_count 동안 반복함 */
         if (!strcmp(keys[i], relative))
             return paths[i];
-    if (path_count >= 128 || strlen(relative) >= sizeof(keys[0])) /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (path_count >= 128 || strlen(relative) >= sizeof(keys[0])) /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         return "";
     int i = path_count++;
     strcpy(keys[i], relative); /* 널 문자를 포함해 문자열을 복사함 */
@@ -31,7 +31,7 @@ const char *art_stage_output(void) { return settlement; } /* art_stage_output: s
 const char *art_painted_output(void) { return painted; } /* art_painted_output: painted 반환 */
 const char *art_stage_file(const char *relative) { /* stage 파일 관련 처리를 수행함 */
     static char path[GAME_PATH_BYTES];
-    if (!game_join_path(path, sizeof(path), settlement, relative)) /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (!game_join_path(path, sizeof(path), settlement, relative)) /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         return "";
     return path; /* 경로(path) 반환 */
 }
@@ -121,7 +121,7 @@ int main(int argc, char **argv) { /* main 함수의 처리 범위를 정의함 *
             return 2; /* 2 반환 */
         }
     }
-    if (!game_join_path(painted, sizeof(painted), work, "painted") || /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (!game_join_path(painted, sizeof(painted), work, "painted") || /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         !game_join_path(settlement, sizeof(settlement), work, "settlement") || !game_make_dirs(painted) ||
         !game_make_dirs(settlement)) {
         game_arguments_free(&args); /* 해석한 실행 인자용 메모리를 해제함 */
@@ -183,7 +183,7 @@ int main(int argc, char **argv) { /* main 함수의 처리 범위를 정의함 *
         const CastleAssetRecord *record = &CASTLE_ASSETS[i]; /* 기록(record): 초기값으로 &CASTLE_ASSETS[i] 이용 */
         char from[GAME_PATH_BYTES], to[GAME_PATH_BYTES];
         if (!strcmp(record->kind, "texture")) {
-            if (!game_join_path(from, sizeof(from), work, record->stage_file)) { /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+            if (!game_join_path(from, sizeof(from), work, record->stage_file)) { /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
                 failed = 1;
                 break; /* 현재 반복 또는 선택 분기를 종료함 */
             }

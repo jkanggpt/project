@@ -156,7 +156,7 @@ int art_pixel_lighting(const char *source, const char *output) { /* 화소 조�
                     n = (Vector3){n.x, (n.z - n.y) * .70710678f, (n.z + n.y) * .70710678f}; /* 3차원 벡터(n): (Vector3){n.x, (n.z - n.y) * .70710678f, (n.z + n.y) * .70710678f} 저장 */
                 }
                 n = Vector3Normalize(n);
-                ((Color *)normals.data)[index] = /* n의 초기값·계산식을 이어 구성함 */
+                ((Color *)normals.data)[index] = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                     (Color){byte((n.x * .5f + .5f) * 255), byte((n.y * .5f + .5f) * 255),
                             byte((n.z * .5f + .5f) * 255), c.a};
                 float height = kind == 3 || kind == 4 ? 0 : fmaxf(0, (312 - cy) * .72f); /* 높이(height): 초기값으로 kind == 3 || kind == 4 ? 0 : fmaxf(0, (312 - cy) * .72f) 이용 */
@@ -165,7 +165,7 @@ int art_pixel_lighting(const char *source, const char *output) { /* 화소 조�
                 int window = kind == 0 && /* window: 초기값으로 kind == 0 && 이용 */
                              ((hx > 102 && hx < 149 && hy > 74 && hy < 116) ||
                               (hy > 145 && hy < 189 && ((hx > 48 && hx < 100) || (hx > 150 && hx < 202))));
-                int lamp = /* int hx의 초기값·계산식을 이어 구성함 */
+                int lamp = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                     kind == 0 && hy > 190 && hy < 235 && ((hx > 34 && hx < 68) || (hx > 174 && hx < 216));
                 unsigned char emission =
                     (window || lamp) && c.r > 140 && c.g > 90 && c.b < c.g * .85f ? (lamp ? 230 : 145) : 0; /* unsigned char emission의 초기값·계산식을 이어 구성함 */
@@ -231,10 +231,10 @@ int art_pixel_scene(const char *root, const char *output) { /* 화소 장면 관
         !game_join_path(directory, sizeof(directory), root, "game/assets/lighting_lab")) /* if의 조건식에 !game_join_path(directory, sizeof(directory), root, "game/assets/lighting_… 항목을 결합함 */
         return 1;
     Image atlases[4] = {{0}}, buffers[6] = {{0}};
-    if (!game_join_path(directory, sizeof(directory), root, "art/sources/lighting_pixels")) /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (!game_join_path(directory, sizeof(directory), root, "art/sources/lighting_pixels")) /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         return 1;
     atlases[0] = read_image(directory, "originals.png", 0);
-    if (!game_join_path(directory, sizeof(directory), root, "game/assets/lighting_lab")) /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (!game_join_path(directory, sizeof(directory), root, "game/assets/lighting_lab")) /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         return 1;
     atlases[1] = read_image(directory, "pixel_albedo.png", 0);
     atlases[2] = read_image(directory, "pixel_normals.png", 0); /* atlases[2]: read_image 반환값 저장 */
@@ -297,10 +297,10 @@ int art_pixel_scene(const char *root, const char *output) { /* 화소 장면 관
 int art_pixel_check(const char *root) { /* 화소 처리를 검사함 */
     char path[GAME_PATH_BYTES];
     Image images[4] = {{0}};
-    if (!game_join_path(path, sizeof(path), root, "art/sources/lighting_pixels")) /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (!game_join_path(path, sizeof(path), root, "art/sources/lighting_pixels")) /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         return 1;
     images[0] = read_image(path, "originals.png", 0);
-    if (!game_join_path(path, sizeof(path), root, "game/assets/lighting_lab")) /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (!game_join_path(path, sizeof(path), root, "game/assets/lighting_lab")) /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         return 1;
     images[1] = read_image(path, "pixel_albedo.png", 0);
     images[2] = read_image(path, "pixel_normals.png", 0); /* images[2]: read_image 반환값 저장 */

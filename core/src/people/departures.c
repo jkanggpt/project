@@ -76,7 +76,7 @@ CORE_API int32_t core_expansion_can_expel(const CoreWorld *w, int32_t id, CoreEx
 }
 
 CORE_API int32_t core_expansion_expel(CoreWorld *w, int32_t id) { /* core_expansion_expel 함수의 처리 범위를 정의함 */
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     CoreExileView check;
     int rc = core_expansion_can_expel(w, id, &check); /* rc: 초기값으로 core_expansion_can_expel 반환값 이용 */
@@ -107,7 +107,7 @@ CORE_API int32_t core_expansion_expel(CoreWorld *w, int32_t id) { /* core_expans
 }
 
 CORE_API int32_t core_expansion_resident_status(const CoreWorld *w, int32_t id, CoreResidentStatus *out) { /* 거주민 처리상태 관련 처리를 수행함 */
-    if (!w || !out) /* 월드(w)·출력값(out) 중 누락된 인자가 있는지 확인함 */
+    if (!w || !out) /* 월드(w)·출력값(out) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     const Villager *v = entity_find_villager(w, id);
     if (!v || !w->expansion) /* !v || !w->expansion 조건에 따라 분기함 */

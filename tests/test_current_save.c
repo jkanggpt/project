@@ -39,7 +39,7 @@ static char *read_file(const char *path, size_t *size) { /* 파일 처리를 읽
         return NULL; /* 널 포인터 반환 */
     }
     char *text = malloc((size_t)n + 1);
-    if (!text) { /* 문자열(text) 중 누락된 인자가 있는지 확인함 */
+    if (!text) { /* 문자열(text) 중 0 또는 널인 값이 있는지 확인함 */
         fclose(f);
         return NULL; /* 널 포인터 반환 */
     }

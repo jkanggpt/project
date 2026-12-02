@@ -23,7 +23,7 @@ static inline World *fx_settlement_make_world(void) { /* settlement 생성 월�
 static inline void fx_settlement_add_people(World *w, int count) { /* settlement 추가 주민들 관련 처리를 수행함 */
     for (int i = 0; i < count; i++) {
         Villager *v = population_create(w, w->keep_x, w->keep_y + 4);
-        if (!v) /* 주민(v) 중 누락된 인자가 있는지 확인함 */
+        if (!v) /* 주민(v) 중 0 또는 널인 값이 있는지 확인함 */
             test_fail(__FILE__, __LINE__, "settlement population"); /* test_fail 함수를 호출함 */
     }
 }
@@ -31,7 +31,7 @@ static inline void fx_settlement_add_people(World *w, int count) { /* settlement
 static inline Building *fx_settlement_add_building(World *w, int type, int x, int y) { /* settlement 추가 건물 관련 처리를 수행함 */
     Building *b = entity_add_building(w, type);
     const ExpansionBuildingSpec *spec = expansion_spec(type);
-    if (!b) { /* 건물(b) 중 누락된 인자가 있는지 확인함 */
+    if (!b) { /* 건물(b) 중 0 또는 널인 값이 있는지 확인함 */
         test_fail(__FILE__, __LINE__, "settlement building");
         return NULL; /* 널 포인터 반환 */
     }

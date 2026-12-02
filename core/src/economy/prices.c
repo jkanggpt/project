@@ -10,7 +10,7 @@ static int seasonal(const World *w, int r) { /* seasonal 함수의 처리 범위
     return r == CORE_RES_FOOD                           ? food[s] /* r == CORE_RES_FOOD ? food[s] 반환 */
            : r == CORE_RES_HERBS                        ? herbs[s]
            : (r == CORE_RES_LOGS || r == CORE_RES_WOOD) ? timber[s]
-           : r == CORE_RES_COAL                         ? coal[s] /* int s의 초기값·계산식을 이어 구성함 */
+           : r == CORE_RES_COAL                         ? coal[s] /* 삼항 조건식의 조건별 대체값을 이어 선택함 */
                                                         : 0;
 }
 static int event_rate(const World *w, int r) { /* 사건 변화율 관련 처리를 수행함 */
@@ -44,7 +44,7 @@ CORE_API int32_t core_expansion_quote(const CoreWorld *w, int32_t res, int32_t u
     const ExpansionState *e; /* 확장 상태(e) 저장 공간을 선언함 */
     int level, amount, i, pressure, base, mult, slot;
     int64_t value;
-    if (!w || !q) /* 월드(w)·q 중 누락된 인자가 있는지 확인함 */
+    if (!w || !q) /* 월드(w)·q 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     e = w->expansion;
     if (!e || res < 1 || res >= 15 || !units || units < -260 || units > 260) /* !e || res < 1 || res >= 15 || !units || units < -260 || units > 260 조건에 따라 분기함 */

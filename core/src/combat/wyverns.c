@@ -10,7 +10,7 @@ static int walkable(const World *w, int x, int y) { /* walkable 함수의 처리
         return 0;
     int p = grid_index(&w->grid, x, y); /* p: 초기값으로 격자 인덱스 이용 */
     return w->grid.cost[p] && w->grid.block[p] == GRID_BLOCK_NONE &&
-           (w->grid.terrain[p] != CORE_TERRAIN_WATER || w->grid.road[p] == 3); /* int p의 초기값·계산식을 이어 구성함 */
+           (w->grid.terrain[p] != CORE_TERRAIN_WATER || w->grid.road[p] == 3); /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
 }
 static double building_distance(const Building *b, int x, int y) { /* 드래곤과 건물 사이의 거리를 구함 */
     double dx = fmax(fmax(b->x * 1000.0 - x, 0), x - (b->x + b->w) * 1000.0); /* 종료 조건을 뒤에서 검사하는 반복을 시작함 */
@@ -36,7 +36,7 @@ static int target_path(World *w, CoreWyvernView *v) { /* 목표 이동경로 관
     int cells = w->grid.width * w->grid.height; /* 전체칸수(cells): 초기값으로 w->grid.width * w->grid.height 이용 */
     if (w->battle.ground_capacity < cells) {
         int32_t *grown = mem_realloc(w->battle.ground_distances, (size_t)cells * sizeof(*grown));
-        if (!grown) { /* grown 중 누락된 인자가 있는지 확인함 */
+        if (!grown) { /* grown 중 0 또는 널인 값이 있는지 확인함 */
             w->expansion->error = CORE_ERR_OUT_OF_MEMORY;
             return 0; /* 0 반환 */
         }

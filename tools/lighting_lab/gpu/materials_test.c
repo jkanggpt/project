@@ -115,7 +115,7 @@ static int ground_decal_test(CastleGpu *gpu) { /* 지상 decal 검사 관련 처
             if(!image.data){errors++;continue;}ImageFormat(&image,PIXELFORMAT_UNCOMPRESSED_R8G8B8A8); /* image의 데이터(data) 값이 비어 있는지 확인함 */
             Color found=((Color *)image.data)[128*image.width+128];
             if(!mode)reference[attachment]=found;
-            else if(attachment)errors+=memcmp(&found,&reference[attachment],sizeof(Color))!=0; /* 앞 조건이 아니면 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+            else if(attachment)errors+=memcmp(&found,&reference[attachment],sizeof(Color))!=0; /* 앞 조건이 아니면 버퍼·자료 크기를 sizeof 기준과 비교함 */
             else {
                 Color old=reference[0];
                 errors+=abs(found.r-(old.r*127+240*128)/255)>3 || abs(found.g-(old.g*127+30*128)/255)>3; /* 오류수(errors): abs(found.r-(old.r*127+240*128)/255)>3 || abs(found.g-(old.g*127+30*128)/… 더함 */
@@ -186,7 +186,7 @@ int main(void) { /* main 함수의 처리 범위를 정의함 */
             s.shape[1] = 80; /* s.shape[1]: 80 저장 */
             s.tags[0] = 1;
             s.tags[1] = type == 0   ? GPU_MATERIAL_BUILDING
-                        : type == 1 ? GPU_MATERIAL_ROCK /* s.tags[0]의 초기값·계산식을 이어 구성함 */
+                        : type == 1 ? GPU_MATERIAL_ROCK /* s.tags[1]의 초기값·계산식을 이어 구성함 */
                         : type == 2 ? GPU_MATERIAL_ACTOR
                                     : GPU_MATERIAL_ROAD;
             s.tags[2] = mode == 2 ? 12u : type == 3 ? 6u : 4u; /* s.tags[2]: mode == 2 ? 12u : type == 3 ? 6u : 4u 저장 */

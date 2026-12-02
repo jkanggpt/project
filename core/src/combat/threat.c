@@ -351,7 +351,7 @@ CORE_API int32_t core_report_enemy_killed_at(CoreWorld *world, int32_t raid_id, 
     if (!current(world, raid_id)) /* !current(world, raid_id) 조건에 따라 분기함 */
         return CORE_IGNORED;
     Enemy *enemy = find_enemy(world, enemy_id);
-    if (!enemy) /* 적(enemy) 중 누락된 인자가 있는지 확인함 */
+    if (!enemy) /* 적(enemy) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NOT_FOUND;
     if (enemy->state != CORE_ENEMY_ALIVE)
         return CORE_IGNORED; /* 코어 ignored(CORE_IGNORED) 반환 */

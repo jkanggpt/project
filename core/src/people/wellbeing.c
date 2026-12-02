@@ -105,13 +105,13 @@ CORE_API int32_t core_expansion_immigration(const CoreWorld *w, CoreImmigrationV
             out->road_ok = 0; /* out의 도로 성공여부(road_ok): 0 저장 */
     }
     out->happiness = out->permanent ? sum / out->permanent : 0;
-    if (!rank) { /* 등급(rank) 중 누락된 인자가 있는지 확인함 */
+    if (!rank) { /* 등급(rank) 중 0 또는 널인 값이 있는지 확인함 */
         uint32_t schedule = (uint32_t)w->seed * UINT32_C(2654435761);
         out->status = e->pending_arrivals    ? CORE_IMM_ARRIVING
                       : e->starter_waves < 2 ? CORE_IMM_SPECIAL /* out->status의 초기값·계산식을 이어 구성함 */
                                              : CORE_IMM_REFILL;
         out->next_day = e->starter_waves == 0   ? 4 + (int)((schedule >> 8) % 3u)
-                        : e->starter_waves == 1 ? 8 + (int)((schedule >> 14) % 3u) /* out->status의 초기값·계산식을 이어 구성함 */
+                        : e->starter_waves == 1 ? 8 + (int)((schedule >> 14) % 3u) /* out->next_day의 초기값·계산식을 이어 구성함 */
                                                 : e->refill_day;
         out->minimum = out->maximum = e->starter_waves < 2 ? 2 : out->permanent < 8;
         return CORE_OK; /* 성공 코드를 반환함 */

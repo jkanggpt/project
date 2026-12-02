@@ -46,7 +46,7 @@ static unsigned root(uint64_t n) {
             result = (result >> 1) + bit;
         } else /* 앞 조건이 맞지 않는 경우의 처리를 수행함 */
             result >>= 1;
-        bit >>= 2; /* result의 초기값·계산식을 이어 구성함 */
+        bit >>= 2; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
     }
     return (unsigned)result; /* (unsigned)result 반환 */
 }
@@ -168,7 +168,7 @@ static Image image_read(const char *base, const char *relative) { /* 이미지 �
 static int write_image(const char *output, const char *kind, const char *path, Image image) { /* 이미지 처리를 기록함 */
     char relative[GAME_PATH_BYTES], destination[GAME_PATH_BYTES], parent[GAME_PATH_BYTES];
     snprintf(relative, sizeof(relative), "materials/%s/%s", kind, path);
-    if (!game_join_path(destination, sizeof(destination), output, relative)) /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (!game_join_path(destination, sizeof(destination), output, relative)) /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         return 0;
     snprintf(parent, sizeof(parent), "%s", destination);
     char *slash = strrchr(parent, '/'); /* slash: 초기값으로 strrchr 반환값 이용 */
@@ -362,7 +362,7 @@ static int bake_frame(const Color *source, int stride, Color *albedo, unsigned c
     unsigned char *glow = malloc((size_t)w * h); /* glow: 초기값으로 할당한 메모리 포인터 이용 */
     int columns = (w + 15) / 16, rows = (h + 15) / 16;
     Tone *patches = calloc((size_t)columns * rows, sizeof(*patches));
-    if (!distance || !vectors || !patches || !surfaces || !glow) { /* 거리(distance)·vectors·patches·색상(surfaces)·glow 중 누락된 인자가 있는지 확인함 */
+    if (!distance || !vectors || !patches || !surfaces || !glow) { /* 거리(distance)·vectors·patches·색상(surfaces)·glow 중 0 또는 널인 값이 있는지 확인함 */
         free(distance);
         free(vectors);
         free(patches); /* patches의 동적 메모리를 해제함 */
@@ -402,7 +402,7 @@ static int bake_frame(const Color *source, int stride, Color *albedo, unsigned c
                     bottom = y; /* 하단(bottom): 세로좌표(y) 저장 */
             }
         }
-    if (!reference) /* reference 중 누락된 인자가 있는지 확인함 */
+    if (!reference) /* reference 중 0 또는 널인 값이 있는지 확인함 */
         reference = &frame_tone;
     if (bottom < top)
         top = bottom = 0; /* 상단(top): bottom = 0 저장 */
@@ -689,7 +689,7 @@ int art_sprite_materials_check(const char *sources, const char *runtime) { /* �
         Image surface = image_read(runtime, path); /* 이미지(surface): 초기값으로 image_read 반환값 이용 */
         const Guide *g = guide(c, e);
         int ok = p && g && original.data && original.width == e->width && original.height == e->height &&
-                 albedo.data && normal.data && albedo.width == e->width && albedo.height == e->height && /* const Guide *g의 초기값·계산식을 이어 구성함 */
+                 albedo.data && normal.data && albedo.width == e->width && albedo.height == e->height && /* int ok의 초기값·계산식을 이어 구성함 */
                  normal.width == e->width / e->divisor && normal.height == e->height / e->divisor &&
                  surface.data && surface.width == normal.width && surface.height == normal.height;
         int invalid = 0, aligned = aligned_entry(e) && e->divisor == 1; /* invalid: 초기값으로 0, aligned = aligned_entry(e) && e->divisor == 1 이용 */
@@ -723,7 +723,7 @@ int art_sprite_materials_check(const char *sources, const char *runtime) { /* �
                     for (int yy = 0; yy < e->divisor; yy++) /* int yy = 0부터 yy < e->divisor 동안 반복함 */
                         for (int xx = 0; xx < e->divisor; xx++)
                             opaque +=
-                                ((Color *) /* opaque +의 초기값·계산식을 이어 구성함 */
+                                ((Color *) /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                                      original.data)[(y * e->divisor + yy) * e->width + x * e->divisor + xx]
                                     .a >= 32;
                     if(aligned)invalid += m.a != ((Color *)original.data)[y*e->width+x].a; /* aligned 조건에 따라 분기함 */

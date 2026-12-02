@@ -31,7 +31,7 @@ static const int RECIPES[][7] = {
 _Static_assert(sizeof(RECIPES) / sizeof(RECIPES[0]) == CORE_BARTER_RECIPE_COUNT, "barter recipe count"); /* _Static_assert 함수를 호출함 */
 CORE_API int32_t core_expansion_barter_count(void) { return (int)(sizeof(RECIPES) / sizeof(RECIPES[0])); } /* core_expansion_barter_count: (int)(sizeof(RECIPES) / sizeof(RECIPES[0])) 반환 */
 CORE_API int32_t core_expansion_barter_recipe(int32_t id, CoreBarterRecipe *out) { /* 물물교환 recipe 관련 처리를 수행함 */
-    if (!out) /* 출력값(out) 중 누락된 인자가 있는지 확인함 */
+    if (!out) /* 출력값(out) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     if (id < 1 || id > core_expansion_barter_count())
         return CORE_ERR_INVALID_ARG; /* CORE_ERR_INVALID_ARG 오류를 호출자에게 반환함 */
@@ -53,7 +53,7 @@ CORE_API int32_t core_expansion_barter_recipe(int32_t id, CoreBarterRecipe *out)
     return CORE_OK; /* 성공 코드를 반환함 */
 }
 CORE_API int32_t core_expansion_merchant_view(const CoreWorld *w, CoreWanderingMerchantView *out) { /* 상인 조회정보 관련 처리를 수행함 */
-    if (!w || !out) /* 월드(w)·출력값(out) 중 누락된 인자가 있는지 확인함 */
+    if (!w || !out) /* 월드(w)·출력값(out) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     if (!w->expansion)
         return CORE_ERR_INVALID_ARG; /* CORE_ERR_INVALID_ARG 오류를 호출자에게 반환함 */
@@ -212,10 +212,10 @@ void expansion_merchant_tick(World *w) { /* 상인 처리를 틱 처리를 수�
         int edge = rng_range(&r, 0, 3), /* edge: 초기값으로 양끝을 포함한 범위 난수 이용 */
             nearx = edge == 1   ? w->grid.width - 1
                     : edge == 3 ? 0
-                                : keep->x, /* int edge의 초기값·계산식을 이어 구성함 */
+                                : keep->x, /* nearx의 초기값·계산식을 이어 구성함 */
             neary = edge == 0   ? 0
                     : edge == 2 ? w->grid.height - 1
-                                : keep->y; /* int edge의 초기값·계산식을 이어 구성함 */
+                                : keep->y; /* neary의 초기값·계산식을 이어 구성함 */
         if (!expansion_edge(w, nearx, neary, &x, &y))
             return;
         m->entry_x = x; /* m의 entry 가로좌표(entry_x): 가로좌표(x) 저장 */
@@ -262,7 +262,7 @@ void expansion_merchant_tick(World *w) { /* 상인 처리를 틱 처리를 수�
 } /* 현재 조건·반복 블록의 처리를 마침 */
 CORE_API int32_t core_expansion_merchant_trade(CoreWorld *w, int32_t visit, int32_t recipe, int32_t nonce, /* 상인 거래 관련 처리를 수행함 */
                                                int32_t *reason) {
-    if (!w || !reason) /* 월드(w)·사유(reason) 중 누락된 인자가 있는지 확인함 */
+    if (!w || !reason) /* 월드(w)·사유(reason) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     *reason = 0;
     if (!w->expansion) /* w의 확장규칙(expansion) 값이 비어 있는지 확인함 */
@@ -311,7 +311,7 @@ CORE_API int32_t core_expansion_merchant_position(CoreWorld *w, int32_t x, int32
     (void)x; /* 사용하지 않는 x 인자를 명시함 */
     (void)y;
     (void)arrived;
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     return CORE_ERR_REJECTED; /* 코어가 실제 도보 경로를 소유합니다. */
 }

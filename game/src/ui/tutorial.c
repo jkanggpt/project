@@ -33,7 +33,7 @@ int game_tutorial_start(GameApp *a) { /* 튜토리얼 처리를 시작함 */
     a->difficulty = difficulty; /* a의 난이도(difficulty): 난이도(difficulty) 저장 */
     memset(&a->tutorial, 0, sizeof(a->tutorial));
     a->tutorial.last_step = -1;
-    if (!started) /* started 중 누락된 인자가 있는지 확인함 */
+    if (!started) /* started 중 0 또는 널인 값이 있는지 확인함 */
         return 0;
     if (core_guide_start(a->session.world) != CORE_OK) {
         game_app_notice(a, u8"튜토리얼 안내를 시작하지 못했습니다. 일반 게임으로 계속합니다."); /* 화면에 표시할 알림 문구를 등록함 */

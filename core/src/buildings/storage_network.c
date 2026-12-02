@@ -31,7 +31,7 @@ static void route(World *w, int x, int y) { /* 이동경로 관련 처리를 수
             e->route_heap[0] = e->route_heap[size]; /* e->route_heap[0]: e->route_heap[size] 저장 */
             e->route_heap_pos[e->route_heap[0]] = 0;
         }
-        for (;;) { /* 부터  동안 반복함 */
+        for (;;) { /* 종료 조건 없이 반복함 */
             int child = at * 2 + 1;
             if (child >= size)
                 break; /* 현재 반복 또는 선택 분기를 종료함 */

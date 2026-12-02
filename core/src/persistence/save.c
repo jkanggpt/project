@@ -72,7 +72,7 @@ static void write_meta(FILE *file, const World *world) { /* 시드·난이도·�
     fputs("\n", file); /* 문자열을 지정 스트림에 기록함 */
 }
 
-static void write_economy(FILE *file, const World *world) { /* 자원·자연·거래 등 경제 상태를 기록함 */
+static void write_economy(FILE *file, const World *world) { /* 현재 자원 수량·저장 한도와 오늘·어제 장부를 기록함 */
     int32_t i; /* i 저장 공간을 선언함 */
     fputs("[resources]\n", file);
     fprintf(file, "capacity=%d\n", (int)world->bank.capacity);
@@ -88,7 +88,7 @@ static void write_economy(FILE *file, const World *world) { /* 자원·자연·�
     }
 }
 
-static void write_map(FILE *file, const World *world) { /* 지형·점유·이동 비용 등 지도 필드를 기록함 */
+static void write_map(FILE *file, const World *world) { /* 지도 크기·지형과 도로 배열을 기록함 */
     const Grid *grid = &world->grid;
     int32_t x;
     int32_t y; /* 세로좌표(y) 저장 공간을 선언함 */
@@ -317,7 +317,7 @@ static int verify_checksum(FILE *file) { /* 저장 본문의 CRC32와 기록된 
     long cursor = ftell(file), end; /* 커서(cursor): 초기값으로 ftell(file), end 이용 */
     char footer[80], *last;
     uint32_t actual;
-    unsigned long long declared; /* long cursor의 초기값·계산식을 이어 구성함 */
+    unsigned long long declared; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
     unsigned long expected;
     if (cursor < 0 || fseek(file, 0, SEEK_END) != 0 || (end = ftell(file)) < SAVE_CHECKSUM_BYTES ||
         fseek(file, end - SAVE_CHECKSUM_BYTES, SEEK_SET) != 0) /* 파일 읽기·쓰기 위치를 이동함 */
@@ -556,7 +556,7 @@ static int parse_pair(const char *text, int32_t min, int32_t max, int32_t *out_a
         return 0; /* 0 반환 */
     }
     length = (size_t)(comma - text);
-    if (length == 0 || length >= sizeof(first)) { /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (length == 0 || length >= sizeof(first)) { /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         return 0;
     }
     memcpy(first, text, length); /* 문자열(text) 내용을 첫값(first)로 복사함 */
@@ -1355,7 +1355,7 @@ static int read_world(LineReader *reader, LoadState *state) { /* 구역별 파�
             continue; /* 빈 줄, 주석 */
         }
         if (state->ended) {
-            if (!checksum_seen && strncmp(line, SAVE_CHECKSUM_MAGIC, sizeof(SAVE_CHECKSUM_MAGIC) - 1) == 0) { /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+            if (!checksum_seen && strncmp(line, SAVE_CHECKSUM_MAGIC, sizeof(SAVE_CHECKSUM_MAGIC) - 1) == 0) { /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
                 checksum_seen = 1;
                 continue; /* 현재 반복 항목의 나머지 처리를 건너뜀 */
             }

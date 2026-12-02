@@ -12,7 +12,7 @@
 static int errors; /* 오류수(errors) 저장 공간을 선언함 */
 static int seam(Image im, int n, int count, int vertical, int start, int end) { /* seam 함수의 처리 범위를 정의함 */
     int extent = vertical ? im.width : im.height;
-    if (!n) /* n 중 누락된 인자가 있는지 확인함 */
+    if (!n) /* n 중 0 또는 널인 값이 있는지 확인함 */
         return 0;
     if (n == count)
         return extent; /* 범위(extent) 반환 */
@@ -34,7 +34,7 @@ static Image read_image(const char *dir, const char *name) { /* 이미지 처리
     char path[GAME_PATH_BYTES]; /* path[GAME_PATH_BYTES] 저장 공간을 선언함 */
     int size = 0;
     Image im = {0};
-    if (!game_join_path(path, sizeof(path), dir, name)) { /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (!game_join_path(path, sizeof(path), dir, name)) { /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         errors++;
         return im; /* 이미지(im) 반환 */
     }
@@ -55,7 +55,7 @@ static void write_image(const char *dir, const char *name, Image im) { /* 이미
     char path[GAME_PATH_BYTES]; /* path[GAME_PATH_BYTES] 저장 공간을 선언함 */
     int size = 0;
     unsigned char *bytes = ExportImageToMemory(im, ".png", &size);
-    if (!bytes || !game_join_path(path, sizeof(path), dir, name) || /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (!bytes || !game_join_path(path, sizeof(path), dir, name) || /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         !game_write_bytes(path, bytes, (size_t)size))
         errors++;
     MemFree(bytes); /* raylib에서 할당한 메모리를 해제함 */

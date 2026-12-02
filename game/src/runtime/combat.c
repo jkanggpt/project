@@ -68,7 +68,7 @@ int game_combat_sync(GameSession *s) { /* 교전 동기화 관련 처리를 수�
         return CORE_OK; /* 성공 코드를 반환함 */
     count = s->raid.enemy_count;
     views = malloc((size_t)count * sizeof(*views));
-    if (!views) /* 적 정보(views) 중 누락된 인자가 있는지 확인함 */
+    if (!views) /* 적 정보(views) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_OUT_OF_MEMORY;
     if (count > s->enemy_capacity) {
         int capacity = count < 64 ? 64 : count * 2; /* 용량(capacity): 초기값으로 count < 64 ? 64 : count * 2 이용 */
@@ -189,7 +189,7 @@ static void hostile_area(GameSession *s, GamePoint p, float radius, int damage, 
                          int exclude_id, int source_id); /* exclude 식별자(exclude_id)·int source_id) 저장 공간을 선언함 */
 static void hurt_enemy(GameSession *s, int id, int damage, int style, GamePoint from) { /* hurt 적 관련 처리를 수행함 */
     GameEnemy *e = game_enemy(s, id);
-    if (!e) /* e 중 누락된 인자가 있는지 확인함 */
+    if (!e) /* e 중 0 또는 널인 값이 있는지 확인함 */
         return;
     e->hp -= damage;
     game_hit_fx_direction(s, from, e->actor.position, style); /* fx 방향 처리를 타격함 (game_hit_fx_direction) */
@@ -424,7 +424,7 @@ static void towers_step(GameSession *s, float minutes) { /* 방어탑 단계 관
     for (int i = 0; i < s->building_count; i++) { /* int i = 0부터 i < s->building_count 동안 반복함 */
         CoreBuildingView *b = &s->buildings[i];
         CoreBuildingDefView *d = &s->building_defs[b->type];
-        int manor = b->type == CORE_BLD_KEEP; /* 건물 조회값(manor): 초기값으로 b->type == CORE_BLD_KEEP 이용 */
+        int manor = b->type == CORE_BLD_KEEP; /* 영주관 여부(manor): 초기값으로 b->type == CORE_BLD_KEEP 이용 */
         int hunting = (b->type == CORE_BLD_HUNTER_CAMP || b->type == CORE_BLD_HUNTING_LODGE);
         if (b->state != CORE_BSTATE_ACTIVE)
             continue; /* 현재 반복 항목의 나머지 처리를 건너뜀 */
@@ -596,7 +596,7 @@ static int target_valid(GameSession *s, const GameEnemy *e) { /* 목표 유효�
     return 0; /* 0 반환 */
 }
 static void choose_target(GameSession *s, GameEnemy *e) { /* 목표 처리를 선택함 */
-    float best = 8; /* 동물(best): 초기값으로 8 이용 */
+    float best = 8; /* 선택 기준값(best): 초기값으로 8 이용 */
     int i;
     e->target_kind = TARGET_NONE;
     e->target_id = 0; /* e의 목표식별자(target_id): 0 저장 */
@@ -608,7 +608,7 @@ static void choose_target(GameSession *s, GameEnemy *e) { /* 목표 처리를 �
             continue; /* 현재 반복 항목의 나머지 처리를 건너뜀 */
         distance = game_distance(e->actor.position, a->position);
         if (distance <= best) {
-            best = distance; /* 동물(best): 거리(distance) 저장 */
+            best = distance; /* 선택 기준값(best): 거리(distance) 저장 */
             e->target_kind = TARGET_VILLAGER;
             e->target_id = v->id; /* e의 목표식별자(target_id): v의 식별자(id) 저장 */
         }
@@ -690,7 +690,7 @@ static int plan_attack_alternative(GameSession *s, GameEnemy *e, int mode) { /* 
     int previous_id = 0; /* 이전값 식별자(previous_id): 초기값으로 0 이용 */
     for (int attempt = 0; attempt < s->building_count; attempt++) {
         CoreBuildingView *candidate = NULL;
-        float best = 1e9f; /* 이동 좌표(best): 초기값으로 1e9f 이용 */
+        float best = 1e9f; /* 선택 기준값(best): 초기값으로 1e9f 이용 */
         for (int i = 0; i < s->building_count; i++) {
             CoreBuildingView *b = &s->buildings[i];
             if (b->id == previous || b->hp <= 0 || b->state != CORE_BSTATE_ACTIVE || /* b->id == previous || b->hp <= 0 || b->state != CORE_BSTATE_ACTIVE || 조건으로 완공·가동 상태를 구분함 */
@@ -701,10 +701,10 @@ static int plan_attack_alternative(GameSession *s, GameEnemy *e, int mode) { /* 
                 continue;
             if (!candidate || score < best || (score == best && b->id < candidate->id)) { /* !candidate || score < best || (score == best && b->id < candidate->id) 조건에 따라 분기함 */
                 candidate = b;
-                best = score; /* 이동 좌표(best): 점수(score) 저장 */
+                best = score; /* 선택 기준값(best): 점수(score) 저장 */
             }
         }
-        if (!candidate) /* 건물 조회값(candidate) 중 누락된 인자가 있는지 확인함 */
+        if (!candidate) /* 건물 조회값(candidate) 중 0 또는 널인 값이 있는지 확인함 */
             break;
         minimum = best;
         previous_id = candidate->id; /* 이전값 식별자(previous_id): candidate의 식별자(id) 저장 */
@@ -945,7 +945,7 @@ static void enemy_step(GameSession *s, GameEnemy *e, float minutes) { /* 적 단
                     e->entry_y = e->actor.target_y; /* e의 entry 세로좌표(entry_y): e->actor.target_y 저장 */
                     planned = 1;
                 }
-                if (!planned) { /* planned 중 누락된 인자가 있는지 확인함 */
+                if (!planned) { /* planned 중 0 또는 널인 값이 있는지 확인함 */
                     e->retarget = 10;
                     return; /* 현재 함수 처리를 끝냄 */
                 }

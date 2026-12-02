@@ -150,7 +150,7 @@ GameGpuSample game_gpu_sample(void) { /* GPU 표본 관련 처리를 수행함 *
     return out; /* 출력값(out) 반환 */
 }
 void game_gpu_review_input(void) { /* GPU 검토 입력 관련 처리를 수행함 */
-    if (!review_enabled) /* 검토 활성여부(review_enabled) 중 누락된 인자가 있는지 확인함 */
+    if (!review_enabled) /* 검토 활성여부(review_enabled) 중 0 또는 널인 값이 있는지 확인함 */
         return;
     if (IsKeyPressed(KEY_F7))
         review_phase = (review_phase + 1) % 5; /* 검토 단계(review_phase): (review_phase + 1) % 5 저장 */
@@ -462,7 +462,7 @@ int game_gpu_begin(GameApp *app) { /* GPU 처리를 시작함 */
                                                                : 0; /* : 0 식의 인자·연산을 이어 구성함 */
     sky.intensity *= 1 - .72f * overcast;
     sky.ambient *= 1 - .18f * overcast;
-    if (!review_enabled) { /* 검토 활성여부(review_enabled) 중 누락된 인자가 있는지 확인함 */
+    if (!review_enabled) { /* 검토 활성여부(review_enabled) 중 0 또는 널인 값이 있는지 확인함 */
         float base=game_light_multiplier(s->summary.minute_of_day+s->tick_minutes);
         /* 재질 조명은 제곱근 응답과 접촉 차폐를 거칩니다. 비광원 지면의 밤/낮 비0.42에 맞춥니다. */
         float dusk=(1-base)/.58f;
@@ -617,13 +617,13 @@ static int sprite(Texture2D texture, Rectangle source, Rectangle destination, Co
         int x = (int)floorf(destination.x / 16), y = (int)floorf(destination.y / 16), /* 가로좌표(x): 초기값으로 정수 방향으로 내린 값 이용 */
             w = bridge.config.map_width;
         kind = x >= 0 && y >= 0 && x < w && y < bridge.config.map_height && (bridge.terrain[y * w + x] & 2)
-                   ? GPU_MATERIAL_WATER /* w의 초기값·계산식을 이어 구성함 */
+                   ? GPU_MATERIAL_WATER /* kind의 초기값·계산식을 이어 구성함 */
                    : GPU_MATERIAL_GRASS;
     } else if (texture.id == a->road_tiles.id || texture.id == a->roads.id ||
-               texture.id == a->bridge_parts.id) /* w의 초기값·계산식을 이어 구성함 */
+               texture.id == a->bridge_parts.id) /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         kind = GPU_MATERIAL_ROAD;
     else if (texture.id == a->villagers.id || texture.id == a->enemies.id ||
-             texture.id == a->animal_walk.id || texture.id == a->animal_swim.id || /* kind의 초기값·계산식을 이어 구성함 */
+             texture.id == a->animal_walk.id || texture.id == a->animal_swim.id || /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
              texture.id == a->animal_attack.id)
         kind = GPU_MATERIAL_ACTOR;
     if (kind == GPU_MATERIAL_UNLIT) /* kind == GPU_MATERIAL_UNLIT 조건에 따라 분기함 */
@@ -685,7 +685,7 @@ static int sprite(Texture2D texture, Rectangle source, Rectangle destination, Co
         bridge.calibrated_sprites++; /* bridge의 calibrated 스프라이트목록(calibrated_sprites)를 1 증가시킴 */
     } else if (baked) {
         const MaterialPair *pair = material_pair(binding, texture);
-        if (!pair) /* pair 중 누락된 인자가 있는지 확인함 */
+        if (!pair) /* pair 중 0 또는 널인 값이 있는지 확인함 */
             return 1;
         texture = pair->albedo;
         normal = pair->normal; /* 텍스처(normal): pair의 텍스처(normal) 저장 */
@@ -862,7 +862,7 @@ void game_gpu_building(GameApp *app, const CoreBuildingView *b, Rectangle pictur
     /* 원화를 그리는 조건(기준 칸 탐험)과 같을 때만 흙을 그려 그림 없는 흙 자국이 남지 않게 합니다. */
     if (!app->session.visibility || app->session.visibility[b->y * w + b->x])
         (void)castle_gpu_footprint(bridge.gpu, &footprint);
-    if (!profiled) /* profiled 중 누락된 인자가 있는지 확인함 */
+    if (!profiled) /* profiled 중 0 또는 널인 값이 있는지 확인함 */
         return;
     uint32_t owner = 0x10000000u | (uint32_t)b->id;
     for (int i = 0; i < p.volume_count; i++) { /* int i = 0부터 i < p.volume_count 동안 반복함 */
@@ -929,7 +929,7 @@ static void cursor_light(GameApp *app) { /* 커서 광원 관련 처리를 수�
     Vector2 mouse = GetMousePosition(); /* 2차원 벡터(mouse): 초기값으로 화면 마우스 위치 이용 */
     int screen_w = GetScreenWidth(), screen_h = GetScreenHeight();
     int world = IsCursorOnScreen() && !app->automated && mouse.x >= 0 && mouse.y >= 0 && mouse.x < screen_w &&
-                mouse.y < screen_h; /* int screen_w의 초기값·계산식을 이어 구성함 */
+                mouse.y < screen_h; /* int world의 초기값·계산식을 이어 구성함 */
     if (!review_enabled)
         world = world && app->in_game && app->panel == PANEL_NONE && mouse.y >= 132 &&
                 mouse.y < screen_h - 248 && mouse.x < screen_w - 350; /* if의 조건식에 mouse.y < screen_h - 248 && mouse.x < screen_w - 350 항목을 결합함 */
@@ -979,7 +979,7 @@ void game_gpu_report(void) { /* GPU 보고서 관련 처리를 수행함 */
            "logical=%dx%d pixel_scale=%d emitters=%d smoke_particles=%d lights=%d\n", /* "logical: %dx%d pixel_scale=%d emitters=%d smoke_particles=%d lights=%d\n" 저장 */
            s.software, (unsigned long long)s.frames, s.fields_ms, s.geometry_ms, s.shadows_ms, s.lighting_ms,
            s.smoke_ms, s.texture_bytes, s.buffer_bytes, s.live_objects, (unsigned long long)s.static_updates,
-           s.logical_width, s.logical_height, s.pixel_scale, s.emitters, s.smoke_particles, s.lights); /* "logical의 초기값·계산식을 이어 구성함 */
+           s.logical_width, s.logical_height, s.pixel_scale, s.emitters, s.smoke_particles, s.lights); /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
     printf("GAME MATERIALS: pairs=%d bytes=%zu baked=%llu calibrated=%llu estimated=%llu\n",
            bridge.material_count, bridge.material_bytes, (unsigned long long)bridge.baked_sprites,
            (unsigned long long)bridge.calibrated_sprites, (unsigned long long)bridge.estimated_sprites); /* printf 서식에 대응하는 후속 출력 필드를 전달함 */
@@ -991,7 +991,7 @@ int game_gpu_transition_checkpoint(int first) { /* GPU 전환 checkpoint 관련 
         return 1; /* 1 반환 */
     CastleGpuStats current = castle_gpu_stats(bridge.gpu);
     int error = !first && (current.live_objects != bridge.checkpoint.live_objects ||
-                           current.texture_bytes != bridge.checkpoint.texture_bytes || /* CastleGpuStats current의 초기값·계산식을 이어 구성함 */
+                           current.texture_bytes != bridge.checkpoint.texture_bytes || /* int error의 초기값·계산식을 이어 구성함 */
                            bridge.terrain_capacity != bridge.checkpoint_terrain);
     error |= castle_gpu_validate_buffers(bridge.gpu);
     /* 무작위 제목 세계는 처음 보는 재료를 캐시에 더합니다. 기존 ID 보존과 실제 총량을 검사해

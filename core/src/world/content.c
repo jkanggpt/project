@@ -170,7 +170,7 @@ int expansion_new_world(World *w) { /* 월드 처리를 생성함 */
         chance = t->biome == 1   ? 65 /* 확률(chance): t->biome == 1 ? 65 저장 */
                  : t->biome == 2 ? 75
                  : t->biome == 4 ? 20
-                 : t->biome == 5 ? 15 /* w->grid.terrain[i]의 초기값·계산식을 이어 구성함 */
+                 : t->biome == 5 ? 15 /* chance의 초기값·계산식을 이어 구성함 */
                  : t->biome == 0 ? 8
                                  : 0;
         if ((int)(n % 100) < chance) { /* (int)(n % 100) < chance 조건에 따라 분기함 */
@@ -217,7 +217,7 @@ int expansion_new_world(World *w) { /* 월드 처리를 생성함 */
     { /* ores의 순서에 맞춰 { 초기 데이터를 배치함 */
         Building *well = entity_add_building(w, CORE_BLD_WELL);
         const BuildingDef *d = world_building_def(w, CORE_BLD_WELL);
-        if (!well) /* 건물(well) 중 누락된 인자가 있는지 확인함 */
+        if (!well) /* 건물(well) 중 0 또는 널인 값이 있는지 확인함 */
             return CORE_ERR_OUT_OF_MEMORY;
         well->x = w->keep_x + 4;
         well->y = w->keep_y + 2; /* well의 세로좌표(y): w->keep_y + 2 저장 */
@@ -284,7 +284,7 @@ int expansion_fuel(World *w, int requested, int consume) { /* 연료 관련 처�
         int64_t add = (int64_t)w->bank.amount[order[i]] * (i == 0 ? EXPANSION_COAL_FUEL_MILLI : 1000); /* 추가(add): 초기값으로 (int64_t)w->bank.amount[order[i]] * (i == 0 ? EXPANSION_COAL_FUEL_MILLI :… 이용 */
         available = add > INT32_MAX - available ? INT32_MAX : available + (int)add;
     }
-    if (!consume) /* consume 중 누락된 인자가 있는지 확인함 */
+    if (!consume) /* consume 중 0 또는 널인 값이 있는지 확인함 */
         return available;
     if (need > available)
         need = available; /* 필요량(need): 가용량(available) 저장 */

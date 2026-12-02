@@ -360,7 +360,7 @@ static Image test_frame(Lab *lab, float time) { /* test_frame의 회귀 검증 �
     BeginDrawing(); /* 화면 프레임 그리기를 시작함 */
     int okay = castle_gpu_render(lab->gpu);
     EndDrawing();
-    if (!okay) /* okay 중 누락된 인자가 있는지 확인함 */
+    if (!okay) /* okay 중 0 또는 널인 값이 있는지 확인함 */
         return (Image){0};
     Image image = LoadImageFromTexture(castle_gpu_output(lab->gpu));
     ImageFlipVertical(&image); /* ImageFlipVertical 함수를 호출함 */
@@ -461,10 +461,10 @@ static int check_shadow_cut(Lab *lab) { /* 그림자 절단 처리를 검사함 
                 printf("GPU SHADOW CUT: object=%s flip=%d light=%s columns=%d front_leaks=%d cast=%d " /* 콘솔에 서식 문자열을 출력함 */
                        "joined=%d\n",
                        names[object], flip,
-                       light == 0   ? "sun-front" /* "joined의 초기값·계산식을 이어 구성함 */
+                       light == 0   ? "sun-front" /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                        : light == 1 ? "sun-back"
                        : light == 2 ? "point-front"
-                       : light == 3 ? "sun-left-front" /* "joined의 초기값·계산식을 이어 구성함 */
+                       : light == 3 ? "sun-left-front" /* 삼항 조건식의 조건별 대체값을 이어 선택함 */
                                     : "sun-right-front",
                        columns, leaked, cast, joined);
                 UnloadImage(shadow); /* CPU 이미지 메모리를 해제함 */
@@ -491,7 +491,7 @@ static Rectangle occupied_bounds(Image image, int *pixels) { /* occupied 경계 
                 x1 = x; /* x1: 가로좌표(x) 저장 */
             if (y > y1)
                 y1 = y;
-            (*pixels)++; /* y1의 초기값·계산식을 이어 구성함 */
+            (*pixels)++; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         }
     return (Rectangle){(float)x0, (float)y0, (float)(x1 - x0 + 1), (float)(y1 - y0 + 1)}; /* (Rectangle){(float)x0, (float)y0, (float)(x1 - x0 + 1), (float)(y1 - y0 +… 반환 */
 }
@@ -555,7 +555,7 @@ static int check_natural(Lab *lab) { /* natural 처리를 검사함 */
         lab->frame.grass_limit = 512; /* lab->frame.grass_limit: 512 저장 */
         first = test_frame(lab, 11);
         second = test_frame(lab, 11);
-        int repeat = /* second의 초기값·계산식을 이어 구성함 */
+        int repeat = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
             different_pixels(first, second, (Rectangle){0, 0, (float)first.width, (float)first.height});
         size_t selected = castle_gpu_grass_snapshot(lab->gpu, capped_seeds, 512);
         qsort(original_seeds, 512, sizeof(uint32_t), seed_order); /* 비교 함수가 정한 순서로 배열을 정렬함 */
@@ -673,7 +673,7 @@ static int check_natural(Lab *lab) { /* natural 처리를 검사함 */
           height_ratio = large_box.height / fmaxf(1, small_box.height); /* 높이 비율(height_ratio): large_box.height / fmaxf(1, small_box.height) 저장 */
     float area_ratio = (float)large_pixels / fmaxf(1, (float)small_pixels);
     errors += width_ratio < 3.2f || width_ratio > 4.8f || height_ratio < 3.2f || height_ratio > 4.8f ||
-              area_ratio < 11 || area_ratio > 22; /* errors +의 초기값·계산식을 이어 구성함 */
+              area_ratio < 11 || area_ratio > 22; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
     printf("GPU SMOKE SCALE: width=%.3f height=%.3f covered_area=%.3f\n", width_ratio, height_ratio,
            area_ratio);
     UnloadImage(small); /* CPU 이미지 메모리를 해제함 */
@@ -694,7 +694,7 @@ static int check_natural(Lab *lab) { /* natural 처리를 검사함 */
             Color ground = ((Color *)second.data)[at], actual = ((Color *)first.data)[at]; /* 색상(ground): 초기값으로 ((Color *)second.data)[at], actual = ((Color *)first.data)[at] 이용 */
             float r = puff.r * (opacity / (puff.a / 255.0f)) + ground.r * (1 - opacity);
             float g = puff.g * (opacity / (puff.a / 255.0f)) + ground.g * (1 - opacity);
-            float b = puff.b * (opacity / (puff.a / 255.0f)) + ground.b * (1 - opacity); /* 이미지(b): 초기값으로 puff.b * (opacity / (puff.a / 255.0f)) + ground.b * (1 - opacity) 이용 */
+            float b = puff.b * (opacity / (puff.a / 255.0f)) + ground.b * (1 - opacity); /* 파랑 채널(b): 초기값으로 puff.b * (opacity / (puff.a / 255.0f)) + ground.b * (1 - opacity) 이용 */
             cap_errors += fabsf(actual.r - r) > 2 || fabsf(actual.g - g) > 2 || fabsf(actual.b - b) > 2;
             cap_pixels++; /* cap 화소목록(cap_pixels)를 1 증가시킴 */
         }
@@ -940,8 +940,8 @@ static void report(Lab *lab) { /* 보고서 관련 처리를 수행함 */
            "lighting_ms=%.3f smoke_ms=%.3f textures=%zu buffers=%zu objects=%u sprites=%d casters=%d " /* "lighting_ms: %.3f smoke_ms=%.3f textures=%zu buffers=%zu objects=%u sprites=%d casters… 저장 */
            "lights=%d emitters=%d static_updates=%llu\n",
            (unsigned long long)s.frames, s.software, s.fields_ms, s.geometry_ms, s.shadows_ms, s.lighting_ms,
-           s.smoke_ms, s.texture_bytes, s.buffer_bytes, s.live_objects, s.sprites, s.casters, s.lights, /* "lights의 초기값·계산식을 이어 구성함 */
-           s.emitters, (unsigned long long)s.static_updates); /* "lights의 초기값·계산식을 이어 구성함 */
+           s.smoke_ms, s.texture_bytes, s.buffer_bytes, s.live_objects, s.sprites, s.casters, s.lights, /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
+           s.emitters, (unsigned long long)s.static_updates); /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
 }
 static const char *hud_text =
     u8"GPU 픽셀 풍경 실험실  낮 밤 그림자 풀 잎 물 연기 켜짐 꺼짐 " /* 이름목록(names)의 순서에 맞춰 u8"GPU 픽셀 풍경 실험실 낮 밤 그림자 풀 잎 물 연기 켜짐 꺼짐 " 초기 데이터를 배치함 */
@@ -1058,7 +1058,7 @@ static int run(int argc, char **argv) { /* run 함수의 처리 범위를 정의
             else /* 앞 조건이 맞지 않는 경우의 처리를 수행함 */
                 return 2;
         } else if (!strcmp(argv[i], "--check-natural") || !strcmp(argv[i], "--check-pixel-grid") ||
-                   !strcmp(argv[i], "--check-ground-contact") || !strcmp(argv[i], "--check-terrain-seams") || /* lab.probe_kind의 초기값·계산식을 이어 구성함 */
+                   !strcmp(argv[i], "--check-ground-contact") || !strcmp(argv[i], "--check-terrain-seams") || /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                    !strcmp(argv[i], "--check-grass-layout") || !strcmp(argv[i], "--check-smoke-scale"))
             natural_checks = 1;
         else if (!strcmp(argv[i], "--hidden")) /* 앞 조건이 아니면 !strcmp(argv[i], "--hidden") 조건에 따라 분기함 */
@@ -1224,7 +1224,7 @@ static int run(int argc, char **argv) { /* run 함수의 처리 범위를 정의
     }
     if (natural_checks) { /* natural_checks 조건에 따라 분기함 */
         result = check_natural(&lab);
-        goto finish; /* finish 정리·복구 지점으로 이동함 */
+        goto finish; /* finish 지정된 분기 지점으로 이동함 */
     }
     if (effects) {
         result = check_effects(&lab); /* 텍스처(result): check_effects 반환값 저장 */
@@ -1240,7 +1240,7 @@ static int run(int argc, char **argv) { /* run 함수의 처리 범위를 정의
         samples = calloc(lab.seconds > 0 ? 6000 : (size_t)lab.frames, sizeof(*samples));
         if (!samples) {
             result = 1; /* 텍스처(result): 1 저장 */
-            goto finish; /* finish 정리·복구 지점으로 이동함 */
+            goto finish; /* finish 지정된 분기 지점으로 이동함 */
         }
     }
     if (!lab.frames) /* lab의 frames 값이 비어 있는지 확인함 */
@@ -1441,7 +1441,7 @@ int main(int argc, char **argv) { /* main 함수의 처리 범위를 정의함 *
     GameArguments args; /* 실행인자(args) 저장 공간을 선언함 */
     if (!game_arguments(&args, argc, argv))
         return 2;
-    int result = run(args.count, args.values); /* 텍스처(result): 초기값으로 run 반환값 이용 */
+    int result = run(args.count, args.values); /* 결과 코드(result): 초기값으로 run 반환값 이용 */
     game_arguments_free(&args);
-    return result; /* 텍스처(result) 반환 */
+    return result; /* 결과 코드(result) 반환 */
 }

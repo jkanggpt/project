@@ -48,7 +48,7 @@ CORE_API int32_t core_get_struct_sizes(CoreStructSizes *out, int32_t out_size) {
     if (out == NULL) { /* out == NULL 조건에 따라 분기함 */
         return CORE_ERR_NULL_ARG;
     }
-    if (out_size != (int32_t)sizeof(CoreStructSizes)) { /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (out_size != (int32_t)sizeof(CoreStructSizes)) { /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         return CORE_ERR_STRUCT_SIZE;
     }
     out->new_game_params = (int32_t)sizeof(CoreNewGameParams); /* out의 새값 게임 매개변수(new_game_params): (int32_t)sizeof(CoreNewGameParams) 저장 */
@@ -434,7 +434,7 @@ static void villager_to_view(const World *world, const Villager *v, CoreVillager
     out->walk_speed = vil_walk_speed(world, v); /* out의 걷기 속도(walk_speed): vil_walk_speed 반환값 저장 */
     out->sex = v->sex;
     out->appearance = v->appearance;
-    out->work_efficiency = /* out->appearance의 초기값·계산식을 이어 구성함 */
+    out->work_efficiency = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         v->workplace && world->expansion ? expansion_work_percent(world, v, v->workplace->type) : 100;
     out->combat_max_hp = v->workplace && expansion_military(v->workplace->type)
                              ? 100 * exp_clamp(100 + 8 * (v->stats.vitality - 4), 76, 148) / 100 /* out->combat_max_hp의 초기값·계산식을 이어 구성함 */
@@ -446,10 +446,10 @@ static void villager_to_view(const World *world, const Villager *v, CoreVillager
 }
 
 CORE_API int32_t core_get_villager(const CoreWorld *world, int32_t id, CoreVillagerView *out) { /* 주민 처리를 조회함 */
-    if (!world || !out) /* 월드(world)·주민 조회값(out) 중 누락된 인자가 있는지 확인함 */
+    if (!world || !out) /* 월드(world)·주민 조회값(out) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     const Villager *v = entity_find_villager(world, id);
-    if (!v) /* 주민(v) 중 누락된 인자가 있는지 확인함 */
+    if (!v) /* 주민(v) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NOT_FOUND;
     villager_to_view(world, v, out);
     return CORE_OK; /* 성공 코드를 반환함 */
@@ -495,7 +495,7 @@ static void building_to_view(const World *world, const Building *b, CoreBuilding
     for (i = 0; i < b->worker_count; i++) { /* i = 0부터 i < b->worker_count 동안 반복함 */
         const Villager *worker = b->workers[i];
         out->working_now += world->expansion ? expansion_working_present(world, b, worker)
-                                             : worker->state == CORE_VS_WORKING && worker->at_target; /* out->working_now +의 초기값·계산식을 이어 구성함 */
+                                             : worker->state == CORE_VS_WORKING && worker->at_target; /* 삼항 조건식의 조건별 대체값을 이어 선택함 */
     }
     out->auto_assign = b->auto_assign;
     out->door_x = b->door_x; /* out의 door 가로좌표(door_x): b의 door 가로좌표(door_x) 저장 */
@@ -1000,7 +1000,7 @@ CORE_API int32_t core_trade(CoreWorld *world, int32_t resource, int32_t lots, in
         *out_gold = 0; /* 출력값 금화(out_gold): 0 저장 */
     if (out_reason)
         *out_reason = CORE_DENY_NONE;
-    if (!world) /* 월드(world) 중 누락된 인자가 있는지 확인함 */
+    if (!world) /* 월드(world) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     return expansion_trade(world, resource, lots, out_gold ? out_gold : &gold,
                            out_reason ? out_reason : &reason); /* if의 조건식에 out_reason ? out_reason : &reason) 항목을 결합함 */

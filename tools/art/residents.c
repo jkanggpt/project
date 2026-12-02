@@ -262,7 +262,7 @@ static void sprite_manifest(const char *out) { /* 스프라이트 원장 관련 
                         int col = d * (outfit ? 8 : 4) + action * 4 + f; /* 열(col): 초기값으로 d * (outfit ? 8 : 4) + action * 4 + f 이용 */
                         used += (size_t)snprintf(csv + used, capacity - used,
                                                  "%d,%d,%d,%d,%d,%d,%d,96,96,48,94\n", person, outfit, d,
-                                                 action, f, col * 96, person * 96); /* used +의 초기값·계산식을 이어 구성함 */
+                                                 action, f, col * 96, person * 96); /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                     }
     if (!game_join_path(path, sizeof(path), out, "sprites_layout.csv") || !game_write_bytes(path, csv, used))
         art_errors++; /* 아트도구 오류수(art_errors)를 1 증가시킴 */

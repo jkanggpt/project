@@ -13,7 +13,7 @@ int test_create_settlement(const CoreNewGameParams *p, World **out) { /* test_cr
                 int xx = x + dx, yy = y + dy; /* 비교가로좌표(xx): 초기값으로 x + dx, yy = y + dy 이용 */
                 if (grid_in_bounds(&w->grid, xx, yy))
                     w->grid.scratch_mark[grid_index(&w->grid, xx, yy)] =
-                        w->grid.road[grid_index(&w->grid, x, y)]; /* w->grid.scratch_mark[grid_index(&w->grid, xx, yy)]의 초기값·계산식을 이어 구성함 */
+                        w->grid.road[grid_index(&w->grid, x, y)]; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
             }
     memset(w->grid.road, 0, (size_t)w->expansion->cells);
     for (int i = 0; i < w->expansion->cells; i++) /* int i = 0부터 i < w->expansion->cells 동안 반복함 */

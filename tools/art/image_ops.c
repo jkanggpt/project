@@ -82,7 +82,7 @@ void art_save_png(const char *dir, const char *name, Image im) { /* art_save_png
     char path[GAME_PATH_BYTES]; /* path[GAME_PATH_BYTES] 저장 공간을 선언함 */
     int count = 0;
     unsigned char *p = ExportImageToMemory(im, ".png", &count);
-    if (!p || !game_join_path(path, sizeof(path), dir, name) || !game_write_bytes(path, p, (size_t)count)) /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (!p || !game_join_path(path, sizeof(path), dir, name) || !game_write_bytes(path, p, (size_t)count)) /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         art_errors++;
     MemFree(p); /* raylib에서 할당한 메모리를 해제함 */
 }
@@ -104,7 +104,7 @@ int art_seam(Image im, int n, int count, int vertical, int start, int end) { /* 
         if (column_pixels != im.data || column_top != start || column_bottom != end || /* column_pixels != im.data || column_top != start || column_bottom != end || 조건에 따라 분기함 */
             column_count != count) {
             int *scores = calloc((size_t)im.width + 1, sizeof(int));
-            if (!scores) { /* 경계점수(scores) 중 누락된 인자가 있는지 확인함 */
+            if (!scores) { /* 경계점수(scores) 중 0 또는 널인 값이 있는지 확인함 */
                 art_errors++;
                 return n * extent / count; /* n * extent / count 반환 */
             }

@@ -133,7 +133,7 @@ float contactVisibility(vec2 p,float dither){ /* contactVisibility: 지면 접�
         if(c.contactProfile.x>.5){ /* c.contactProfile.x>.5 조건에 따라 분기함 */
             float distance=contactDistance(c,p);
             coverage=distance>=3.99*min(c.contact.z,c.contact.w)?0.0:
-                (1.0-smoothstep(0.0,2.5,distance))*.24; /* float distance의 초기값·계산식을 이어 구성함 */
+                (1.0-smoothstep(0.0,2.5,distance))*.24; /* coverage의 초기값·계산식을 이어 구성함 */
         }else if(c.tags.z==0u){
             /* 받침 접촉 음영: 각진 사각형 대신 둥근 상자와 잡음으로 흩은 좁은 띠입니다. */
             float radius=min(c.extent.x,c.extent.y)*.6;

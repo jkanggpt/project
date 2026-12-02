@@ -119,13 +119,13 @@ int main(int argc, char **argv) { /* main 함수의 처리 범위를 정의함 *
         miss += patches[1] < 2 || largest[1] * 100 > counts[1] * 55; /* miss: patches[1] < 2 || largest[1] * 100 > counts[1] * 55 더함 */
         miss += distinct < 6;
         bad += g->width != 160 || water != 2304 || e->water_count != 20 || small != 8 || medium != 10 ||
-               large != 2; /* miss +의 초기값·계산식을 이어 구성함 */
+               large != 2; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         const int kinds[5] = {CORE_RES_STONE, CORE_RES_COAL, CORE_RES_IRON_ORE, CORE_RES_GOLD_ORE,
                               CORE_RES_MANA};
         for (int k = 0; k < 5; k++) /* int k = 0부터 k < 5 동안 반복함 */
             bad += total[kinds[k]] > e->ore_budget_milli[kinds[k]];
         bad += ore[CORE_RES_GOLD_ORE] * 100 < e->ore_reference_tiles[CORE_RES_GOLD_ORE] * 135 ||
-               ore[CORE_RES_MANA] * 100 < e->ore_reference_tiles[CORE_RES_MANA] * 135; /* bad +의 초기값·계산식을 이어 구성함 */
+               ore[CORE_RES_MANA] * 100 < e->ore_reference_tiles[CORE_RES_MANA] * 135; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         bad += core_validate(w) != 0;
         errors += bad;
         targets += miss; /* 목표목록(targets): miss 더함 */

@@ -114,7 +114,7 @@ int expansion_debug_raid(World *w, int faction, int direction, int count) { /* �
     return CORE_OK; /* 성공 코드를 반환함 */
 }
 CORE_API int32_t core_expansion_summon(CoreWorld *w, int32_t parent_id, int32_t *id) { /* core_expansion_summon 함수의 처리 범위를 정의함 */
-    if (!w || !id) /* 월드(w)·식별자(id) 중 누락된 인자가 있는지 확인함 */
+    if (!w || !id) /* 월드(w)·식별자(id) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     if (!w->expansion || !w->threat.raid.id)
         return CORE_ERR_REJECTED; /* CORE_ERR_REJECTED 오류를 호출자에게 반환함 */
@@ -162,7 +162,7 @@ void expansion_raid_discover(World *w) { /* 습격 discover 관련 처리를 수
         expansion_mood_event(w, w->villagers[i], 15, -3, r->id, 1000000000, 0); /* 주민에게 기간이 있는 기분 변화를 적용함 */
 }
 CORE_API int32_t core_expansion_engaged(CoreWorld *w, int32_t id) { /* core_expansion_engaged 함수의 처리 범위를 정의함 */
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     Raid *r = &w->threat.raid;
     if (!w->expansion || !r->id || id < 1 || id > r->enemy_count || /* !w->expansion || !r->id || id < 1 || id > r->enemy_count || 조건에 따라 분기함 */
@@ -253,7 +253,7 @@ void expansion_raids_tick(World *w) { /* expansion_raids_tick: 습격 진입·�
                 !(w->threat.raids_done < 2 && i < 2 && RAIDER_INFO[t].cost > budget - minimum * (2 - i)) && /* if의 조건식에 !(w->threat.raids_done < 2 && i < 2 && RAIDER_INFO[t].cost > budget - mini… 항목을 결합함 */
                 !(w->threat.raids_done >= 2 && RAIDERS[t].range > 1 && ranged * 5 >= ((i + 1) * 2)))
                 choices[count++] = t;
-        if (!count) /* 개수(count) 중 누락된 인자가 있는지 확인함 */
+        if (!count) /* 개수(count) 중 0 또는 널인 값이 있는지 확인함 */
             break;
         int t = choices[rng_range(&w->rng, 0, count - 1)];
         r->enemies[r->enemy_count++] = (Enemy){i + 1, t, CORE_ENEMY_ALIVE, 0, 0, {0}}; /* r->enemies[r->enemy_count++]: (Enemy){i + 1, t, CORE_ENEMY_ALIVE, 0, 0, {0}} 저장 */

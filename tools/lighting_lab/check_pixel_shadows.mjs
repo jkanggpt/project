@@ -8,7 +8,7 @@ const create=new Function('self','performance',workerSource+'\nreturn {init,rend
 const engine=create({postMessage(){}},performance); /* engine: 초기값으로 create 반환값 이용 */
 const pixel=value=>new Uint8ClampedArray(value).buffer;
 const tiny={width:1,height:1,contacts:[],lamps:[],lampOwners:[],casters:[[1,32,32,16,8,8,16,.94]]};
-engine.init({scene:tiny,maps:[[90,100,70,255],[90,100,70,255],[128,128,255,255],[0,0,0,255],[4,4,4,255],[0,0,0,255]].map(pixel)}); /* const tiny의 초기값·계산식을 이어 구성함 */
+engine.init({scene:tiny,maps:[[90,100,70,255],[90,100,70,255],[128,128,255,255],[0,0,0,255],[4,4,4,255],[0,0,0,255]].map(pixel)}); /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
 const sun=(x,y,z,elevation=45,owner=0,direction=-1)=>{
   const angle=elevation*Math.PI/180;
   return engine.castVisibility(x,y,z,direction*Math.cos(angle)*800,0,Math.sin(angle)*800,owner,0,.5); /* engine.castVisibility(x,y,z,direction*Math.cos(angle)*800,0,Math.sin(angl… 반환 */

@@ -44,7 +44,7 @@ static void plan_day(const World *w, int day, Plan *p, int starts[3], int ends[3
             choices[count++] = CORE_NATURE_COLD_SNAP; /* choices[count++]: 코어 자연 cold snap(CORE_NATURE_COLD_SNAP) 저장 */
         p->event = choices[rng_range(&rng, 0, count - 1)];
         p->days = p->event == CORE_NATURE_STORM     ? rng_range(&rng, 1, 3)
-                  : p->event == CORE_NATURE_DROUGHT ? rng_range(&rng, 3, 6) /* p->event의 초기값·계산식을 이어 구성함 */
+                  : p->event == CORE_NATURE_DROUGHT ? rng_range(&rng, 3, 6) /* p->days의 초기값·계산식을 이어 구성함 */
                                                     : rng_range(&rng, 2, 5);
         starts[0] = p->event; /* starts[0]: p의 사건(event) 저장 */
     }
@@ -234,7 +234,7 @@ void expansion_forecast_refresh(World *w, Building *b) { /* 예보 처리를 갱
                 int type = source; /* 종류(type): 초기값으로 원본(source) 이용 */
                 if (rng_range(&rng, 0, 99) < expansion_forecast_probability(band, 1) && stream != 1)
                     type = forecast_choice(&rng, stream, today + d, source);
-                int center = /* type의 초기값·계산식을 이어 구성함 */
+                int center = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                     exp_clamp(today + d + expansion_forecast_jitter(&rng, band), today + 1, today + horizon);
                 int season = ((center - 1) / 12) % 4;
                 if (((type == CORE_NATURE_DROUGHT || type == CORE_NATURE_BUMPER) && season >= 2) || /* ((type == CORE_NATURE_DROUGHT || type == CORE_NATURE_BUMPER) && season >= 2) || 조건에 따라 분기함 */
@@ -258,7 +258,7 @@ void expansion_forecast_refresh(World *w, Building *b) { /* 예보 처리를 갱
             for (int attempt = 0; attempt < 64; attempt++) { /* int attempt = 0부터 attempt < 64 동안 반복함 */
                 int d = rng_range(&rng, band * 12 + 1, exp_clamp(band * 12 + 12, 1, horizon));
                 int type = forecast_choice(&rng, stream, today + d, 0), spread = band == 0   ? 1
-                                                                                 : band == 3 ? 3 /* int d의 초기값·계산식을 이어 구성함 */
+                                                                                 : band == 3 ? 3 /* int type의 초기값·계산식을 이어 구성함 */
                                                                                              : 2;
                 int start = exp_clamp(d - spread, 1, horizon), end = exp_clamp(d + spread, 1, horizon),
                     valid = 1; /* 유효여부(valid): 1 저장 */
@@ -270,7 +270,7 @@ void expansion_forecast_refresh(World *w, Building *b) { /* 예보 처리를 갱
                     valid = 0; /* 유효여부(valid): 0 저장 */
                 if (type == CORE_NATURE_COLD_SNAP && season != 3)
                     valid = 0;
-                if (!valid) /* 유효여부(valid) 중 누락된 인자가 있는지 확인함 */
+                if (!valid) /* 유효여부(valid) 중 0 또는 널인 값이 있는지 확인함 */
                     continue;
                 int key = forecast_key(w, today * 128 + d, stream + 1000);
                 forecast_add(b, type, today + start, today + end, expansion_forecast_probability(band, 0), /* 예보 처리를 추가함 (forecast_add) */
@@ -294,7 +294,7 @@ void expansion_forecast_daily(World *w) { /* 예보 처리를 하루 처리를 �
         expansion_forecast_refresh(w, w->buildings[i]); /* 예보 처리를 갱신함 (expansion_forecast_refresh) */
 }
 CORE_API int32_t core_expansion_forecast(const CoreWorld *w, int32_t id, CoreForecastView *out) { /* 예보 관련 처리를 수행함 */
-    if (!w || !out) /* 월드(w)·난수 상태(out) 중 누락된 인자가 있는지 확인함 */
+    if (!w || !out) /* 월드(w)·난수 상태(out) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     const Building *b = entity_find_building(w, id);
     if (!w->expansion || !b || b->type != CORE_BLD_OBSERVATORY) /* !w->expansion || !b || b->type != CORE_BLD_OBSERVATORY 조건에 따라 분기함 */

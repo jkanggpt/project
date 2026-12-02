@@ -18,7 +18,7 @@ static Image read_png(const char *dir, const char *name) { /* png 처리를 읽�
     int n = 0; /* n: 초기값으로 0 이용 */
     unsigned char *data;
     Image im = {0};
-    if (!game_join_path(path, sizeof(path), dir, name)) /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (!game_join_path(path, sizeof(path), dir, name)) /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         return im;
     data = game_read_bytes(path, &n);
     if (data) { /* data 조건에 따라 분기함 */
@@ -37,7 +37,7 @@ static void write_png(const char *dir, const char *name, Image im) { /* png 처�
     char path[GAME_PATH_BYTES]; /* path[GAME_PATH_BYTES] 저장 공간을 선언함 */
     int n = 0;
     unsigned char *bytes = ExportImageToMemory(im, ".png", &n);
-    if (!bytes || !game_join_path(path, sizeof(path), dir, name) || /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (!bytes || !game_join_path(path, sizeof(path), dir, name) || /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         !game_write_bytes(path, bytes, (size_t)n)) {
         fprintf(stderr, "Export failed: %s\n", name);
         failures++; /* failures를 1 증가시킴 */
@@ -48,7 +48,7 @@ static void write_png(const char *dir, const char *name, Image im) { /* png 처�
 static Image slice(Image src, int col, int row, int cols, int rows) { /* slice 함수의 처리 범위를 정의함 */
     int x = col * src.width / cols, y = row * src.height / rows; /* 가로좌표(x): 초기값으로 col * src.width / cols, y = row * src.height / rows 이용 */
     return ImageFromImage(src, (Rectangle){(float)x, (float)y, (float)((col + 1) * src.width / cols - x),
-                                           (float)((row + 1) * src.height / rows - y)}); /* int x의 초기값·계산식을 이어 구성함 */
+                                           (float)((row + 1) * src.height / rows - y)}); /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
 }
 static void trim(Image *im) { /* 공백제거 관련 처리를 수행함 */
     Color *pixels = (Color *)im->data; /* 색상(pixels): 초기값으로 (Color *)im->data 이용 */
@@ -62,7 +62,7 @@ static void trim(Image *im) { /* 공백제거 관련 처리를 수행함 */
             solid++; /* solid를 1 증가시킴 */
         }
     }
-    if (!clear || !solid) { /* 초기화(clear)·solid 중 누락된 인자가 있는지 확인함 */
+    if (!clear || !solid) { /* 초기화(clear)·solid 중 0 또는 널인 값이 있는지 확인함 */
         fprintf(stderr, "Source requires real transparent alpha\n");
         failures++; /* failures를 1 증가시킴 */
     }
@@ -74,7 +74,7 @@ static int building_cut(Image src, int column, int row, int rows) { /* 건물 �
     int nominal = column * src.width / 4, radius = src.width / 16, x, y, best = nominal, /* 기준길이(nominal): 초기값으로 column * src.width / 4, radius = src.width / 16, x, y, best = nominal 이용 */
         count_best = INT32_MAX;
     int y0 = row * src.height / rows, y1 = (row + 1) * src.height / rows;
-    if (!column) /* 열(column) 중 누락된 인자가 있는지 확인함 */
+    if (!column) /* 열(column) 중 0 또는 널인 값이 있는지 확인함 */
         return 0;
     if (column == 4)
         return src.width; /* src의 너비(width) 반환 */
@@ -189,7 +189,7 @@ static void check_animation_assets(const char *out) { /* 애니메이션 에셋�
                         fprintf(stderr, "Empty/misaligned animal %d frame %d\n", row, col); /* 지정 스트림에 서식 문자열을 기록함 */
                         failures++;
                     }
-                    if (!col) /* 열(col) 중 누락된 인자가 있는지 확인함 */
+                    if (!col) /* 열(col) 중 0 또는 널인 값이 있는지 확인함 */
                         first = hash;
                     else
                         changed |= hash != first; /* 변경여부(changed): hash != first 비트 표식을 합침 */

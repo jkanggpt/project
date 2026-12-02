@@ -167,7 +167,7 @@ void test_economy_bank_rules(void) { /* test_economy_bank_rules의 회귀 검증
 void test_platform_replace_and_copy(void) { /* test_platform_replace_and_copy의 회귀 검증 절차를 정의함 */
     const char *a = "platform_a.txt";
     const char *b = "platform_b.txt";
-    const char *c = u8"플랫폼_복사본.txt"; /* 난수 상태(c): 초기값으로 u8"플랫폼_복사본.txt" 이용 */
+    const char *c = u8"플랫폼_복사본.txt"; /* 파일 경로(c): 초기값으로 u8"플랫폼_복사본.txt" 이용 */
     FILE *file;
     size_t size = 0;
     char *data; /* 데이터(data) 저장 공간을 선언함 */

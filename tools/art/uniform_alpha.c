@@ -49,7 +49,7 @@ int art_uniform_alpha_review(const char *directory, const char *output) { /* 근
             for (int y = 0; y < contact.height; y++) /* int y = 0부터 y < contact.height 동안 반복함 */
                 for (int x = 0; x < contact.width; x++)
                     pixels[(size_t)y * contact.width + x] =
-                        ((x / 12 + y / 12) & 1) ? (Color){219, 250, 241, 255} : (Color){174, 83, 148, 255}; /* pixels[(size_t)y * contact.width + x]의 초기값·계산식을 이어 구성함 */
+                        ((x / 12 + y / 12) & 1) ? (Color){219, 250, 241, 255} : (Color){174, 83, 148, 255}; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
             ImageDraw(&contact, im, (Rectangle){0, page * 12 * 96.0f, (float)im.width, 12 * 96},
                       (Rectangle){0, 0, (float)im.width, 12 * 96}, WHITE);
             snprintf(path, sizeof(path), "%s/%s_%d.png", output, names[atlas], page); /* 버퍼 한도 안에서 서식 문자열을 만듦 */
@@ -115,7 +115,7 @@ int art_uniform_alpha(const char *directory, int apply) { /* 근무복 투명도
                             preserved++; /* preserved를 1 증가시킴 */
                     }
                 }
-                if (!removed) /* removed 중 누락된 인자가 있는지 확인함 */
+                if (!removed) /* removed 중 0 또는 널인 값이 있는지 확인함 */
                     continue;
                 /* 비교판에서 확인한 여섯 셀만 배경입니다. 그 밖의 밝은 무기/의상 픽셀은 보존합니다. */
                 int approved = a == 0 && row == 4 &&

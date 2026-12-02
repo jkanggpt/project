@@ -6,7 +6,7 @@ enum { PEST_WORKERS = 5000, PEST_CENTERS = 5000, PEST_BUCKETS = 256 };
 typedef struct PestRat { /* PestRat 구조체의 멤버 구성을 정의함 */
     CorePestView view;
     int32_t source_id, target_x, target_y, born_tick, breed_day, movement_credit;
-} PestRat; /* enum { PEST_WORKERS의 초기값·계산식을 이어 구성함 */
+} PestRat; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
 typedef struct PestWorker {
     int32_t id, center_id, target_id, cooldown, kills_today, day, action_tick, patrol_day;
     int32_t last_x_milli, last_y_milli, position_seen, last_capture_tick; /* 마지막값 가로좌표 천분단위(last_x_milli)·마지막값 세로좌표 천분단위(last_y_milli)·위치 seen(position_seen)·마지막값 capture 틱(last_capture_… 저장 공간을 선언함 */

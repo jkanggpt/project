@@ -162,7 +162,7 @@ static Color effect_tint(GameApp *a, int category, int id) { /* 효과 종류와
     GameEffect *fx = game_effect(&a->session, category, id); /* fx: 초기값으로 game_effect 반환값 이용 */
     return fx && fx->hurt_started <= a->session.visual_time && fx->hurt_until > a->session.visual_time
                ? (Color){255, 90, 90, 255}
-               : WHITE; /* GameEffect *fx의 초기값·계산식을 이어 구성함 */
+               : WHITE; /* 삼항 조건식의 조건별 대체값을 이어 선택함 */
 }
 static void life_bar(GameApp *a, int category, int id, int hp, int max, Rectangle dest) { /* 현재 체력 비율을 작은 막대로 표시함 */
     if (max <= 0 || hp <= 0) /* max <= 0 || hp <= 0 조건에 따라 분기함 */
@@ -171,7 +171,7 @@ static void life_bar(GameApp *a, int category, int id, int hp, int max, Rectangl
     Vector2 mouse = GetScreenToWorld2D(GetMousePosition(), game_gpu_screen_camera(a)); /* 2차원 벡터(mouse): 초기값으로 카메라 변환을 되돌린 월드 좌표 이용 */
     int selected = category == 0   ? a->selected_villager == id
                    : category == 1 ? a->selection_kind == 3 && a->selection_id == id
-                                   : a->selection_kind == 4 && a->selection_id == id; /* Vector2 mouse의 초기값·계산식을 이어 구성함 */
+                                   : a->selection_kind == 4 && a->selection_id == id; /* int selected의 초기값·계산식을 이어 구성함 */
     if (!selected && !CheckCollisionPointRec(mouse, dest) &&
         (!fx || fx->bar_until < a->session.visual_time || fx->hurt_started > a->session.visual_time))
         return; /* 현재 함수 처리를 끝냄 */
@@ -245,7 +245,7 @@ static void land_blend(GameApp *a,int x,int y,Rectangle dest,Color tint) { /* �
         if(bits){selected=p;pair_mask=bits;break;} /* bits 조건에 따라 분기함 */
     }
     if(selected>=0 && !corners){land_cell(a,1368+(selected*16+pair_mask)*4+variant,dest,tint);return;}
-    if(!mask)for(int corner=0;corner<4;corner++)if(corners&(1<<corner)){ /* 마스크(mask) 중 누락된 인자가 있는지 확인함 */
+    if(!mask)for(int corner=0;corner<4;corner++)if(corners&(1<<corner)){ /* 마스크(mask) 중 0 또는 널인 값이 있는지 확인함 */
         int index=1152+(((m*4+corner)*3+(int)(n%3))*2+band);
         int right=corner==1 || corner==2,lower=corner>=2;
         Rectangle src={index%56*36+2.0f+right*16,index/56*36+2.0f+lower*16,16,16}; /* 사각형(src): 배열·구조체 초기 항목을 지정함 */
@@ -264,7 +264,7 @@ static void road_sprite(GameApp *a,int x,int y,int quality,Color tint,int front)
         int rails=core_expansion_bridge_preview_mask(s->world,x,y); /* rails: 초기값으로 core_expansion_bridge_preview_mask 반환값 이용 */
         for(int d=0;d<4;d++)if((rails&(1<<d)) && ((d==1 || d==2)==front))
             sprite(a->assets.bridge_parts,(Rectangle){d*128.0f,384,128,128},(Rectangle){dest.x,dest.y-5,16,21},tint);
-    } else if(!front) { /* 앞 조건이 아니면 front 중 누락된 인자가 있는지 확인함 */
+    } else if(!front) { /* 앞 조건이 아니면 front 중 0 또는 널인 값이 있는지 확인함 */
         int mask=game_road_mask(s->roads,s->cost,s->summary.map_width,s->summary.map_height,x,y);
         int style=quality==4?2:quality-1;
         sprite(a->assets.road_tiles,(Rectangle){mask%16*64.0f,(style*16+mask/16)*64.0f,64,64},dest,tint); /* 스프라이트 처리에 sprite 함수를 이용함 */
@@ -350,7 +350,7 @@ static void terrain(GameApp *a) { /* 지형 관련 처리를 수행함 */
                 } else /* 앞 조건이 맞지 않는 경우의 처리를 수행함 */
                     sprite(a->assets.terrain, (Rectangle){variant * 64.0f, s->terrain[i] * 64.0f, 64, 64},
                            dest, tint);
-                if(!pass)land_blend(a,x,y,dest,tint); /* pass 중 누락된 인자가 있는지 확인함 */
+                if(!pass)land_blend(a,x,y,dest,tint); /* pass 중 0 또는 널인 값이 있는지 확인함 */
                 if (s->exp_tiles && s->terrain[i] != CORE_TERRAIN_WATER && tile_noise(x, y) % 43 == 0) {
                     CoreExpansionTileView *soil = &s->exp_tiles[i];
                     if (soil->clay_initial_milli > 0 && soil->clay_milli > 0) { /* soil->clay_initial_milli > 0 && soil->clay_milli > 0 조건에 따라 분기함 */
@@ -455,7 +455,7 @@ static int building_attachment(const GameApp *a, const CoreBuildingView *b, Rect
     *texture = b->type == CORE_BLD_WINDMILL ? a->assets.windmill_blades[b->rotation] /* 텍스처(texture): b->type == CORE_BLD_WINDMILL ? a->assets.windmill_blades[b->rotation] 저장 */
                                             : a->assets.irrigated_wheel[b->rotation];
     GameSpriteBox attach = game_building_attachment(b->type, b->rotation);
-    *source = /* GameSpriteBox attach의 초기값·계산식을 이어 구성함 */
+    *source = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         (Rectangle){frame * (texture->height * 1.0f), 0, (float)texture->height, (float)texture->height};
     *dest = (Rectangle){base.x + base.width * attach.x, base.y + base.height * attach.y,
                         base.width * attach.w, base.height * attach.h}; /* *dest의 초기값·계산식을 이어 구성함 */
@@ -733,7 +733,7 @@ static void villager(GameApp *a, int index) { /* 주민 관련 처리를 수행�
             pose = 3; /* pose: 3 저장 */
         if(unit->outfit==5) {
             CorePestWorkerView worker={0};
-            if(core_get_pest_worker(a->session.world,v->id,&worker,sizeof(worker))==CORE_OK){ /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+            if(core_get_pest_worker(a->session.world,v->id,&worker,sizeof(worker))==CORE_OK){ /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
                 int since=a->session.summary.tick-worker.capture_tick;
                 attacking=worker.working || (worker.capture_tick>0 && since>=0 && since<3);
                 if(attacking)pose=worker.working?0:since+1; /* attacking 조건에 따라 분기함 */
@@ -748,7 +748,7 @@ static void villager(GameApp *a, int index) { /* 주민 관련 처리를 수행�
      * 끕니다. */
     int carry_torch = unit->outfit == 3 || unit->outfit == 4;
     int cx = (int)floorf(unit->position.x), cy = (int)floorf(unit->position.y);
-    float carry_hidden = /* int cx의 초기값·계산식을 이어 구성함 */
+    float carry_hidden = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         a->session.visibility && (cx < 0 || cy < 0 || cx >= a->session.summary.map_width ||
                                   cy >= a->session.summary.map_height ||
                                   !a->session.visibility[cy * a->session.summary.map_width + cx]) /* float carry_hidden의 초기값·계산식을 이어 구성함 */
@@ -1004,7 +1004,7 @@ static int draw_queue(GameApp *a) { /* 발밑 깊이 순으로 모은 그리기 
         for (x = x0; x < x1; x++) /* x = x0부터 x < x1 동안 반복함 */
             if (s->roads[y * w + x] == 3 && (!s->visibility || s->visibility[y * w + x]))
                 a->draw_items[count++] =
-                    (GameDrawItem){(y + 1) * 16.0f + .5f, DRAW_BRIDGE_RAIL, y * w + x, y * w + x}; /* a->draw_items[count++]의 초기값·계산식을 이어 구성함 */
+                    (GameDrawItem){(y + 1) * 16.0f + .5f, DRAW_BRIDGE_RAIL, y * w + x, y * w + x}; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
     for (i = 0; i < 160; i++) {
         GameHitFx *fx = &s->hit_fx[i];
         float elapsed = s->visual_time - fx->started; /* 경과량(elapsed): 초기값으로 s->visual_time - fx->started 이용 */
@@ -1113,16 +1113,16 @@ static void objects(GameApp *a) { /* objects 함수의 처리 범위를 정의�
     for (i = 0; i < count; i++) { /* i = 0부터 i < count 동안 반복함 */
         GameDrawItem *item = &a->draw_items[i];
         int material = item->kind == DRAW_BUILDING ? GPU_MATERIAL_BUILDING
-                       : item->kind == DRAW_PROP   ? (prop_type(a, item->index % a->session.summary.map_width, /* GameDrawItem *item의 초기값·계산식을 이어 구성함 */
+                       : item->kind == DRAW_PROP   ? (prop_type(a, item->index % a->session.summary.map_width, /* int material의 초기값·계산식을 이어 구성함 */
                                                               item->index / a->session.summary.map_width) < 4
                                                           ? GPU_MATERIAL_TREE
-                                                          : GPU_MATERIAL_ROCK) /* GameDrawItem *item의 초기값·계산식을 이어 구성함 */
+                                                          : GPU_MATERIAL_ROCK) /* int material의 초기값·계산식을 이어 구성함 */
                        : item->kind == DRAW_BRIDGE_RAIL ? GPU_MATERIAL_ROAD
                        : item->kind == DRAW_HIT_FX      ? GPU_MATERIAL_UNLIT
-                                                        : GPU_MATERIAL_ACTOR; /* GameDrawItem *item의 초기값·계산식을 이어 구성함 */
+                                                        : GPU_MATERIAL_ACTOR; /* int material의 초기값·계산식을 이어 구성함 */
         uint32_t owner = (item->kind == DRAW_BUILDING ? 0x10000000u
                           : item->kind == DRAW_PROP   ? 0x20000000u
-                                                      : 0x30000000u | ((uint32_t)item->kind << 24)) | /* GameDrawItem *item의 초기값·계산식을 이어 구성함 */
+                                                      : 0x30000000u | ((uint32_t)item->kind << 24)) | /* uint32_t owner의 초기값·계산식을 이어 구성함 */
                          (uint32_t)(item->key + 1);
         if (item->kind == DRAW_BUILDING)
             owner = 0x10000000u | (uint32_t)item->key; /* owner: 0x10000000u | (uint32_t)item->key 저장 */
@@ -1207,7 +1207,7 @@ static void objects(GameApp *a) { /* objects 함수의 처리 범위를 정의�
             int cell = animal->y_milli / 1000 * a->session.summary.map_width + animal->x_milli / 1000; /* 칸(cell): 초기값으로 animal->y_milli / 1000 * a->session.summary.map_width + animal->x_milli /… 이용 */
             Texture2D texture = core_expansion_animal_class(animal->kind) != 1 &&
                                         a->session.terrain[cell] == CORE_TERRAIN_WATER &&
-                                        !a->session.roads[cell] && info.swim_milli /* int cell의 초기값·계산식을 이어 구성함 */
+                                        !a->session.roads[cell] && info.swim_milli /* Texture2D texture의 초기값·계산식을 이어 구성함 */
                                     ? a->assets.animal_swim
                                     : a->assets.animal_walk;
             GameEffect *fx = game_effect(&a->session, 1, animal->id); /* fx: 초기값으로 game_effect 반환값 이용 */
@@ -1251,10 +1251,10 @@ static void objects(GameApp *a) { /* objects 함수의 처리 범위를 정의�
         Color shot = p->source_type == 6    ? (Color){65, 220, 185, 255} /* 색상(shot): 초기값으로 p->source_type == 6 ? (Color){65, 220, 185, 255} 이용 */
                      : p->source_type == 12 ? SKYBLUE
                      : p->source_type == 13 ? PURPLE
-                     : p->source_type == 16 ? GREEN /* float height의 초기값·계산식을 이어 구성함 */
+                     : p->source_type == 16 ? GREEN /* Color shot의 초기값·계산식을 이어 구성함 */
                      : p->source_type == 21 ? SKYBLUE
                      : p->source_type == 25 ? ORANGE
-                     : p->source_type == 27 ? GOLD /* float height의 초기값·계산식을 이어 구성함 */
+                     : p->source_type == 27 ? GOLD /* Color shot의 초기값·계산식을 이어 구성함 */
                                             : WHITE;
         Vector2 trail = {now.x - (to.x - from.x) * .04f, now.y - (to.y - from.y) * .04f};
         DrawLineEx(trail, now, 1, Fade(shot, .65f)); /* 두 점을 잇는 선을 지정 두께로 그림 */
@@ -1601,19 +1601,19 @@ static void status_bubbles(GameApp *a) { /* 주민 욕구와 시설 근무 상�
         if (v->state == CORE_VS_FLEE) /* v->state == CORE_VS_FLEE 조건에 따라 분기함 */
             icon = 19;
         else if (v->hunger < 40)
-            icon = 12; /* 텍스처(icon): 12 저장 */
+            icon = 12; /* 아이콘 번호(icon): 12 저장 */
         else if (v->flags & CORE_VF_SICK)
             icon = 14;
         else if (v->water < 30) /* 앞 조건이 아니면 v->water < 30 조건에 따라 분기함 */
             icon = 15;
         else if (v->state == CORE_VS_SLEEP)
-            icon = 13; /* 텍스처(icon): 13 저장 */
+            icon = 13; /* 아이콘 번호(icon): 13 저장 */
         else if (v->flags & CORE_VF_UNPAID)
             icon = 18;
         else if (v->happiness < 30) /* 앞 조건이 아니면 v->happiness < 30 조건에 따라 분기함 */
             icon = 16;
         else if (!v->home_id)
-            icon = 17; /* 텍스처(icon): 17 저장 */
+            icon = 17; /* 아이콘 번호(icon): 17 저장 */
         else if (v->rest < 25)
             icon = 13;
         if (icon < 0) /* icon < 0 조건에 따라 분기함 */
@@ -1681,7 +1681,7 @@ void game_render_world(GameApp *a) { /* 지형·객체·효과·시야를 현재
             game_app_notice(a,u8"드래곤 전신 원화를 읽지 못했습니다. 에셋 파일을 확인하세요."); /* 화면에 표시할 알림 문구를 등록함 */
     }
     int gpu = game_gpu_begin(a);
-    if (!gpu) /* gpu 중 누락된 인자가 있는지 확인함 */
+    if (!gpu) /* gpu 중 0 또는 널인 값이 있는지 확인함 */
         ClearBackground(BLACK);
     game_gpu_object(GPU_MATERIAL_GRASS, 0, 0);
     BeginMode2D(gpu ? game_gpu_camera(a) : a->camera); /* 카메라의 이동·확대 변환을 적용함 */
@@ -1884,7 +1884,7 @@ void game_world_input(GameApp *a, float delta) { /* 지도 이동·선택·건�
         a->camera.target.x = fmaxf(0, fminf(s->summary.map_width * 16.0f, a->camera.target.x)); /* a->camera.target.x: 0·fminf(s->summary.map_width * 16.… 중 큰 값 저장 */
         a->camera.target.y = fmaxf(0, fminf(s->summary.map_height * 16.0f, a->camera.target.y));
     }
-    if (!inside) { /* inside 중 누락된 인자가 있는지 확인함 */
+    if (!inside) { /* inside 중 0 또는 널인 값이 있는지 확인함 */
         if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT))
             a->dragging = 0;
         return; /* 현재 함수 처리를 끝냄 */

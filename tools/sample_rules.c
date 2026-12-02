@@ -36,7 +36,7 @@ int main(int argc, char **argv) { /* main 함수의 처리 범위를 정의함 *
     FILE *forecast = platform_fopen_utf8(path, "wb"); /* 파일 스트림(forecast): 초기값으로 한글 경로로 연 파일 스트림 이용 */
     snprintf(path, sizeof(path), "%s/merchant_samples.csv", directory);
     FILE *merchant = platform_fopen_utf8(path, "wb");
-    if (!species || !forecast || !merchant) /* 파일 스트림(species)·파일 스트림(forecast)·파일 스트림(merchant) 중 누락된 인자가 있는지 확인함 */
+    if (!species || !forecast || !merchant) /* 파일 스트림(species)·파일 스트림(forecast)·파일 스트림(merchant) 중 0 또는 널인 값이 있는지 확인함 */
         return 2;
     CoreNewGameParams p = {0};
     p.ruleset = 1; /* p의 ruleset: 1 저장 */
@@ -102,12 +102,12 @@ int main(int argc, char **argv) { /* main 함수의 처리 범위를 정의함 *
             core_expansion_barter_recipe(m->recipe_ids[k], &r); /* 물물교환 recipe 처리에 core_expansion_barter_recipe 함수를 이용함 */
             bad += r.rank > w->rank;
             mana += r.get_resource == CORE_RES_MANA;
-            seen[r.id - 1]++; /* bad +의 초기값·계산식을 이어 구성함 */
+            seen[r.id - 1]++; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
             for (int j = k + 1; j < offers; j++)
                 bad += m->recipe_ids[k] == m->recipe_ids[j]; /* bad: m->recipe_ids[k] == m->recipe_ids[j] 더함 */
         }
         bad +=
-            offers != (int[]){0, 3, 4, 5, 5, 6}[w->rank] || mana != (int[]){0, 1, 1, 2, 2, 3}[w->rank] || cyc; /* bad +의 초기값·계산식을 이어 구성함 */
+            offers != (int[]){0, 3, 4, 5, 5, 6}[w->rank] || mana != (int[]){0, 1, 1, 2, 2, 3}[w->rank] || cyc; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         m->x_milli = m->target_x * 1000 + 500;
         m->y_milli = m->target_y * 1000 + 500;
         expansion_merchant_tick(w); /* 상인 처리를 틱 처리를 수행함 (expansion_merchant_tick) */

@@ -1,7 +1,7 @@
 /* GPU가 없는 대화 미리보기에서 같은 표면·차폐·조명 계산을 수행합니다. */
 let scene, maps, cache;
 const clamp = value => Math.min(255, Math.max(0, Math.round(value * 255)));
-function prepare(data) { /* const clamp의 초기값·계산식을 이어 구성함 */
+function prepare(data) { /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
   scene = data.scene;
   maps = data.maps.map(buffer => new Uint8ClampedArray(buffer));
   const count = scene.width * scene.height; /* 개수(count): 초기값으로 scene.width * scene.height 이용 */

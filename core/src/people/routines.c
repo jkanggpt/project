@@ -326,7 +326,7 @@ int expansion_mood(const World *w, const Villager *v) { /* 기분 관련 처리�
     if (v->home && w->expansion->protected_cells[grid_index(&w->grid, v->home->x, v->home->y)]) /* v->home && w->expansion->protected_cells[grid_index(&w->grid, v->home->x, v->home->y)] 조건에 따라 분기함 */
         value += 4;
     value += v->hygiene >= 60   ? (v->hygiene - 60) * 6 / 40
-             : v->hygiene >= 35 ? 0 /* value +의 초기값·계산식을 이어 구성함 */
+             : v->hygiene >= 35 ? 0 /* 삼항 조건식의 조건별 대체값을 이어 선택함 */
                                 : -5 - (35 - v->hygiene) / 5;
     if (v->home && v->workplace)
         commute = exp_dist(v->home->door_x, v->home->door_y, v->workplace->door_x, v->workplace->door_y); /* commute: 맨해튼 거리 저장 */
@@ -354,7 +354,7 @@ static void intent(Villager *v, int state, Building *b, int x, int y) { /* 행�
 static void to_building(const World *w, Villager *v, int state, Building *b, const Building *keep) { /* to 건물 관련 처리를 수행함 */
     if (state != CORE_VS_GUARD_POST && state != CORE_VS_WORKING && v->mission != CORE_MISSION_WALK)
         v->mission = CORE_MISSION_NONE;
-    if (!b) { /* 건물(b) 중 누락된 인자가 있는지 확인함 */
+    if (!b) { /* 건물(b) 중 0 또는 널인 값이 있는지 확인함 */
         int attempt;
         for (attempt = 0; attempt < 15; attempt++) {
             int n = (v->id + attempt) % 15, x = keep->door_x + n % 5 - 2, y = keep->door_y + n / 5; /* n: 초기값으로 (v->id + attempt) % 15, x = keep->door_x + n % 5 - 2, y = keep->door_y + … 이용 */
@@ -524,7 +524,7 @@ void expansion_leisure_reward(World *w, Villager *v, Building *b, int day) { /* 
 void expansion_people_tick(World *w) { /* expansion_people_tick: 주민의 욕구와 이동 의도를 틱마다 갱신함 */
     int i, j, minute = exp_minute(w);
     Building *keep = world_keep(w);
-    if (!keep) /* 건물(keep) 중 누락된 인자가 있는지 확인함 */
+    if (!keep) /* 건물(keep) 중 0 또는 널인 값이 있는지 확인함 */
         return;
     for (i = w->villager_count - 1; i >= 0; i--) {
         Villager *v = w->villagers[i]; /* 주민(v): 초기값으로 w->villagers[i] 이용 */
@@ -692,7 +692,7 @@ void expansion_people_tick(World *w) { /* expansion_people_tick: 주민의 욕�
                         efficiency /= staff; /* 능률(efficiency): 직원(staff) 나눔 */
                     v->healing_progress_milli += efficiency * 10;
                     int duration = clinic->type == CORE_BLD_HEALER   ? 270000
-                                   : clinic->type == CORE_BLD_CLINIC ? (staff >= 2 ? 135000 : 180000) /* v->healing_progress_milli +의 초기값·계산식을 이어 구성함 */
+                                   : clinic->type == CORE_BLD_CLINIC ? (staff >= 2 ? 135000 : 180000) /* int duration의 초기값·계산식을 이어 구성함 */
                                    : staff >= 3                      ? 67500
                                                                      : 108000;
                     if (v->healing_progress_milli > duration) /* v->healing_progress_milli > duration 조건에 따라 분기함 */
@@ -883,7 +883,7 @@ void expansion_people_daily(World *w) { /* 주민들 처리를 하루 처리를 
     for (i = w->villager_count - 1; i >= 0; i--) { /* i = w->villager_count - 1부터 i >= 0 동안 반복함 */
         Villager *v = w->villagers[i];
         const Building *provider = entity_find_building(w, v->water_building);
-        v->hygiene = /* const Building *provider의 초기값·계산식을 이어 구성함 */
+        v->hygiene = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
             exp_clamp(v->hygiene - 5 + pests_hygiene(w, v) + (provider && provider->type == CORE_BLD_WATER_TOWER ? 6 : 0), 0, 100);
         v->water = exp_clamp(v->water - 20, 0, 100);
         if (!v->contract_end_tick) { /* v의 contract 종료 틱(contract_end_tick) 값이 비어 있는지 확인함 */

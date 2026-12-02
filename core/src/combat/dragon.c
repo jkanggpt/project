@@ -40,7 +40,7 @@ CORE_API int32_t core_person_combat(const CoreVillagerView *v, int32_t type, Cor
     return CORE_OK; /* 성공 코드를 반환함 */
 }
 CORE_API int32_t core_get_dragon_raid(const CoreWorld *w, CoreDragonRaidView *out, int32_t size) { /* 드래곤 습격 처리를 조회함 */
-    if (!w || !out) /* 월드(w)·드래곤 상태(out) 중 누락된 인자가 있는지 확인함 */
+    if (!w || !out) /* 월드(w)·드래곤 상태(out) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     if (size < (int32_t)sizeof(*out))
         return CORE_ERR_BUFFER_TOO_SMALL; /* CORE_ERR_BUFFER_TOO_SMALL 오류를 호출자에게 반환함 */
@@ -83,13 +83,13 @@ int battle_suppresses_raids(const CoreWorld *w) { /* suppresses 습격목록 관
     const CoreDragonRaidView *d = &w->battle.saved.dragon; /* 드래곤 상태(d): 초기값으로 &w->battle.saved.dragon 이용 */
     return d->state == CORE_DRAGON_ACTIVE ||
            (d->state != CORE_DRAGON_DEFEATED && w->clock.tick >= 225 * 144 + 36) ||
-           w->clock.tick < d->grace_until_tick; /* const CoreDragonRaidView *d의 초기값·계산식을 이어 구성함 */
+           w->clock.tick < d->grace_until_tick; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
 }
 int battle_suppresses_events(const CoreWorld *w) { /* suppresses 사건목록 관련 처리를 수행함 */
     const CoreDragonRaidView *d = &w->battle.saved.dragon; /* 드래곤 상태(d): 초기값으로 &w->battle.saved.dragon 이용 */
     return d->state == CORE_DRAGON_ACTIVE ||
            (d->state != CORE_DRAGON_DEFEATED && w->clock.tick >= 222 * 144) ||
-           w->clock.tick < d->grace_until_tick; /* const CoreDragonRaidView *d의 초기값·계산식을 이어 구성함 */
+           w->clock.tick < d->grace_until_tick; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
 }
 void battle_damage_building(CoreWorld *w, int id, int damage, int source) { /* 건물 처리를 피해를 적용함 */
     Building *b = entity_find_building(w, id); /* 건물(b): 초기값으로 식별자로 찾은 건물 이용 */
@@ -132,7 +132,7 @@ static void finish(World *w, int defeated) { /* 마무리 관련 처리를 수�
         s->wyverns[i].alive = 0; /* s->wyverns[i].alive: 0 저장 */
     memset(s->shots, 0, sizeof(s->shots));
     w->expansion->alarm = 0;
-    if (!defeated) /* defeated 중 누락된 인자가 있는지 확인함 */
+    if (!defeated) /* defeated 중 0 또는 널인 값이 있는지 확인함 */
         return;
     if (!d->reward_committed) {
         w->stats.enemies_killed++; /* w->stats.enemies_killed를 1 증가시킴 */
@@ -210,7 +210,7 @@ static void spawn(World *w, int direction) { /* spawn 함수의 처리 범위를
 int battle_debug_dragon(World *w, int direction, int active) { /* 디버그 드래곤 관련 처리를 수행함 */
     BattleSaved *s = &w->battle.saved;
     CoreDragonRaidView *d = &s->dragon;
-    if (!active) { /* 활성여부(active) 중 누락된 인자가 있는지 확인함 */
+    if (!active) { /* 활성여부(active) 중 0 또는 널인 값이 있는지 확인함 */
         finish(w, 0); /* 강제 종료는 토벌 보상·승리로 기록하지 않습니다. */
         for (int i = 0; i < s->notice_count; i++)
             if (s->notices[i].kind != CORE_BATTLE_NOTICE_DEFEATED)
@@ -292,7 +292,7 @@ static void impact(World *w) { /* impact 함수의 처리 범위를 정의함 */
     int modern=d->raid_balance_revision>=2; /* modern: 초기값으로 d->raid_balance_revision>=2 이용 */
     int base = action == CORE_DRAGON_SHOCK ? (modern?(int[]){80,95,115}[phase-1]:(int[]){45,55,65}[phase-1])
                : action == CORE_DRAGON_BREATH ? (modern?(int[]){220,265,325}[phase-1]:(int[]){125,150,185}[phase-1])
-               : action == CORE_DRAGON_FIREBALL ? (modern?125:70) : 0; /* int phase의 초기값·계산식을 이어 구성함 */
+               : action == CORE_DRAGON_FIREBALL ? (modern?125:70) : 0; /* int base의 초기값·계산식을 이어 구성함 */
     d->impact_action = action;
     d->impact_serial++;
     d->action_stage = 3; /* d의 action_stage: 3 저장 */
@@ -328,7 +328,7 @@ static void impact(World *w) { /* impact 함수의 처리 범위를 정의함 */
 } /* 현재 조건·반복 블록의 처리를 마침 */
 CORE_API int32_t core_battle_attack(CoreWorld *w, int32_t source_kind, int32_t source_id, /* 공격력 관련 처리를 수행함 */
                                     int32_t target_kind, int32_t target_id) {
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     BattleSaved *s = &w->battle.saved;
     CoreDragonRaidView *d = &s->dragon; /* 드래곤 상태(d): 초기값으로 &s의 드래곤(dragon) 이용 */

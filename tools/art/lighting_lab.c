@@ -281,7 +281,7 @@ int art_lighting_bake(const char *source, const char *output) { /* 조명 bake �
                         found = 1; /* 발견여부(found): 1 저장 */
                     }
                 }
-                if (!found) /* 발견여부(found) 중 누락된 인자가 있는지 확인함 */
+                if (!found) /* 발견여부(found) 중 0 또는 널인 값이 있는지 확인함 */
                     continue;
                 Vector3 n = closest.normal, at = closest.position;
                 if (kind == LAB_WATER) /* kind == LAB_WATER 조건에 따라 분기함 */
@@ -299,7 +299,7 @@ int art_lighting_bake(const char *source, const char *output) { /* 조명 bake �
                 float roughness = closest.material == MAT_WATER   ? .10f /* roughness: 초기값으로 closest.material == MAT_WATER ? .10f 이용 */
                                   : closest.material == MAT_GLASS ? .20f
                                                                   : .85f;
-                ((Color *)surface.data)[index] = /* unsigned height의 초기값·계산식을 이어 구성함 */
+                ((Color *)surface.data)[index] = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                     (Color){(unsigned char)(height >> 8), (unsigned char)(height & 255), channel(emission),
                             channel(roughness)}; /* channel 함수를 호출함 */
             }

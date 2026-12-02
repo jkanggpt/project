@@ -14,7 +14,7 @@ static int priority(const CoreBattleNoticeView *n) { /* priority 함수의 처�
            : n->kind == CORE_BATTLE_NOTICE_PHASE ? 70 : 50; /* priority 함수의 후속 인자·출력 버퍼 형식을 지정함 */
 }
 CORE_API int32_t core_get_battle_notice(const CoreWorld *w, CoreBattleNoticeView *out, int32_t size) { /* 전투 알림 처리를 조회함 */
-    if (!w || !out) /* 월드(w)·출력값(out) 중 누락된 인자가 있는지 확인함 */
+    if (!w || !out) /* 월드(w)·출력값(out) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     if (size < (int32_t)sizeof(*out))
         return CORE_ERR_BUFFER_TOO_SMALL; /* CORE_ERR_BUFFER_TOO_SMALL 오류를 호출자에게 반환함 */
@@ -31,7 +31,7 @@ CORE_API int32_t core_get_battle_notice(const CoreWorld *w, CoreBattleNoticeView
     return CORE_OK; /* 성공 코드를 반환함 */
 }
 CORE_API int32_t core_acknowledge_battle_notice(CoreWorld *w, int32_t sequence) { /* acknowledge 전투 알림 관련 처리를 수행함 */
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     BattleSaved *s = &w->battle.saved;
     if (sequence < 1 || sequence > s->notice_count) /* sequence < 1 || sequence > s->notice_count 조건에 따라 분기함 */

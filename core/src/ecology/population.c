@@ -106,7 +106,7 @@ CORE_API int32_t core_expansion_water(const CoreWorld *w, int32_t id, CoreWaterV
     return CORE_OK; /* 성공 코드를 반환함 */
 }
 CORE_API int32_t core_expansion_habitats(const CoreWorld *w, CoreHabitatView *out, int32_t capacity) { /* core_expansion_habitats 함수의 처리 범위를 정의함 */
-    if (!w || !out) /* 월드(w)·생태 지역(out) 중 누락된 인자가 있는지 확인함 */
+    if (!w || !out) /* 월드(w)·생태 지역(out) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     if (!w->expansion)
         return CORE_ERR_INVALID_ARG; /* CORE_ERR_INVALID_ARG 오류를 호출자에게 반환함 */
@@ -147,7 +147,7 @@ int expansion_wild_kind(World *w, int x, int y) { /* wild 종류 관련 처리�
         weights[k] = WEIGHT[b][k] && expansion_animal_habitat(w, k, x, y) ? WEIGHT[b][k] : 0; /* weights[k]: WEIGHT[b][k] && expansion_animal_habitat(w, k, x, y) ? WEIGHT[b][k] : 0 저장 */
         sum += weights[k];
     }
-    if (!sum) /* 합계(sum) 중 누락된 인자가 있는지 확인함 */
+    if (!sum) /* 합계(sum) 중 0 또는 널인 값이 있는지 확인함 */
         return -1;
     int roll = rng_range(&w->rng, 1, sum);
     for (int k = 0; k < CORE_EXP_ANIMALS; k++) /* int k = 0부터 k < CORE_EXP_ANIMALS 동안 반복함 */
@@ -338,7 +338,7 @@ void expansion_ecology_daily(World *w) { /* 생태 처리를 하루 처리를 �
             if (unlock < 1) /* unlock < 1 조건에 따라 분기함 */
                 unlock = 1;
             int phantom_slot = !occupied[k][0] && day >= e->phantom_next_day[k]     ? 0
-                               : !occupied[k][1] && day >= e->phantom_second_day[k] ? 1 /* unlock의 초기값·계산식을 이어 구성함 */
+                               : !occupied[k][1] && day >= e->phantom_second_day[k] ? 1 /* int phantom_slot의 초기값·계산식을 이어 구성함 */
                                                                                     : -1;
             if (alive[k] >= 2 || day < unlock || (day - unlock) % 4 || phantom_slot < 0 ||
                 rng_range(&w->rng, 0, 99) >= 20) /* 나머지 편향을 제거한 양끝 포함 범위 난수를 구함 */
@@ -347,10 +347,10 @@ void expansion_ecology_daily(World *w) { /* 생태 처리를 하루 처리를 �
                 int p = rng_range(&w->rng, 0, e->cells - 1), biome = e->tiles[p].biome, /* p: 초기값으로 rng_range(&w->rng, 0, e->cells - 1), biome = e->tiles[p].biome 이용 */
                     region = e->region_map[p];
                 int habitat = k == 0   ? biome == 0
-                              : k == 1 ? biome == 1 /* region의 초기값·계산식을 이어 구성함 */
+                              : k == 1 ? biome == 1 /* int habitat의 초기값·계산식을 이어 구성함 */
                               : k == 2 ? biome == 3
                               : k == 3 ? biome == 2 || biome == 5
-                              : k == 4 ? biome == 4 || biome == 8 /* region의 초기값·계산식을 이어 구성함 */
+                              : k == 4 ? biome == 4 || biome == 8 /* int habitat의 초기값·계산식을 이어 구성함 */
                                        : biome == 6 || biome == 9;
                 CoreHabitatView *r = &e->regions[region];
                 int total = 0; /* 합계(total): 초기값으로 0 이용 */

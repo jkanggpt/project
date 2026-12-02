@@ -53,7 +53,7 @@ int game_render_audit_finish_frame(GameApp *a) { /* audit 마무리 프레임 �
     int c=audit.configuration;
     if(c%16==0 || c==191) { /* c%16==0 || c==191 조건에 따라 분기함 */
         char file[80],path[GAME_PATH_BYTES];snprintf(file,sizeof(file),"world_%03d.png",c);
-        if(game_join_path(path,sizeof(path),audit.directory,file))audit.errors+=!game_screenshot(path); /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+        if(game_join_path(path,sizeof(path),audit.directory,file))audit.errors+=!game_screenshot(path); /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
     }
     if(++audit.configuration<192)return 0;
     fclose(audit.csv);audit.csv=NULL;audit.active=0; /* 파일 스트림을 닫음 */

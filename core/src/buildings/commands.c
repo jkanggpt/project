@@ -11,7 +11,7 @@ int expansion_edge(World *w, int near_x, int near_y, int *x, int *y) { /* expans
     Grid *g = &w->grid; /* 격자(g): 초기값으로 &w의 격자(grid) 이용 */
     Building *keep = world_keep(w);
     int head = 0, tail = 0, i, best = INT32_MAX;
-    if (!keep) /* 건물(keep) 중 누락된 인자가 있는지 확인함 */
+    if (!keep) /* 건물(keep) 중 0 또는 널인 값이 있는지 확인함 */
         return 0;
     memset(g->scratch_mark, 0, (size_t)w->expansion->cells);
     i = grid_index(g, keep->door_x, keep->door_y); /* i: 격자 인덱스 저장 */
@@ -689,7 +689,7 @@ CORE_API int32_t core_rotate_building(CoreWorld *w, int32_t id, int32_t rot, int
     return CORE_OK; /* 성공 코드를 반환함 */
 }
 CORE_API int32_t core_expansion_copy_tiles(const CoreWorld *w, CoreExpansionTileView *out, int32_t cap) { /* 타일목록 처리를 복사함 */
-    if (!w || !out) /* 월드(w)·타일 정보(out) 중 누락된 인자가 있는지 확인함 */
+    if (!w || !out) /* 월드(w)·타일 정보(out) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     if (!w->expansion)
         return CORE_ERR_INVALID_ARG; /* CORE_ERR_INVALID_ARG 오류를 호출자에게 반환함 */
@@ -771,7 +771,7 @@ CORE_API int32_t core_place_line_rotated(CoreWorld *w, int32_t type, int32_t x0,
     if (!w->expansion || !s || !(s->flags & (CORE_EXP_ROAD | CORE_EXP_WALL | CORE_EXP_GATE)) || /* !w->expansion || !s || !(s->flags & (CORE_EXP_ROAD | CORE_EXP_WALL | CORE_EXP_GATE)) || 조건에 따라 분기함 */
         rotation < 0 || rotation > 3)
         return CORE_ERR_INVALID_ARG;
-    for (;;) { /* 부터  동안 반복함 */
+    for (;;) { /* 종료 조건 없이 반복함 */
         int id = 0, why = 0, rc = expansion_place(w, type, x, y, rotation, &id, &why);
         if (rc == CORE_ERR_OUT_OF_MEMORY) {
             if (placed) /* placed 조건에 따라 분기함 */

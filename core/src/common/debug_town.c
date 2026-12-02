@@ -42,7 +42,7 @@ static Building *debug_build(World *w, int type) { /* 디버그 build 관련 처
     return NULL; /* 널 포인터 반환 */
 }
 CORE_API int32_t core_expansion_debug_wildlife(CoreWorld *w, int32_t count) { /* 디버그 wildlife 관련 처리를 수행함 */
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     if (!w->expansion || count < 0 || count > 420)
         return CORE_ERR_INVALID_ARG; /* CORE_ERR_INVALID_ARG 오류를 호출자에게 반환함 */

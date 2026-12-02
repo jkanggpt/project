@@ -5,7 +5,7 @@
 
 void test_settlement_long_happiness(void) { /* test_settlement_long_happiness의 회귀 검증 절차를 정의함 */
     World *w = fx_settlement_make_world();
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return;
     Villager *v = w->villagers[0];
     v->long_needs[0] = v->long_needs[1] = v->long_needs[2] = 100000; /* v->long_needs[0]: v->long_needs[1] = v->long_needs[2] = 100000 저장 */
@@ -309,7 +309,7 @@ void test_lifecycle_rules_and_save(void) { /* test_lifecycle_rules_and_save의 �
     p.difficulty = 1; /* p의 난이도(difficulty): 1 저장 */
     p.ruleset = 1;
     CHECK_EQ(test_create_settlement(&p, &w), CORE_OK);
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return;
     CHECK_EQ(CORE_BLD_COUNT, 80);
     CHECK_EQ(CORE_SAVE_VERSION, 18); /* 코어 저장 version(CORE_SAVE_VERSION)의 기대값 18 일치 여부를 검사함 */

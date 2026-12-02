@@ -10,7 +10,7 @@ function roofPlanes([x0,y0,x1,y1,eaves,ridge]){
   const middle=(y0+y1)/2,slope=(ridge-eaves)/((y1-y0)/2),length=Math.hypot(slope,1); /* middle: 초기값으로 (y0+y1)/2,slope=(ridge-eaves)/((y1-y0)/2),length=Math.hypot(slope,1) 이용 */
   return [[-1,0,0,-x0],[1,0,0,x1],[0,-1,0,-y0],[0,1,0,y1],[0,0,-1,-eaves],
     [0,slope/length,1/length,(ridge+slope*middle)/length],
-    [0,-slope/length,1/length,(ridge-slope*middle)/length]]; /* const middle의 초기값·계산식을 이어 구성함 */
+    [0,-slope/length,1/length,(ridge-slope*middle)/length]]; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
 }
 function insideShape(planes,x,y,z){
   return planes.every(([nx,ny,nz,limit])=>nx*x+ny*y+nz*z<=limit); /* planes.every(([nx,ny,nz,limit])=>nx*x+ny*y+nz*z<=limit) 반환 */

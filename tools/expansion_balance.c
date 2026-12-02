@@ -23,7 +23,7 @@ static void print_summary(CoreWorld *world) { /* print 요약 관련 처리를 �
            "outcome=%d next_reason=%d\n", /* "outcome: %d next_reason=%d\n" 저장 */
            s.day, s.population, s.permanent_population, s.average_happiness, s.rank, s.valid_roads,
            s.protected_area, s.protected_population, s.housing_capacity, s.water_served, s.outcome,
-           rank.reason); /* "outcome의 초기값·계산식을 이어 구성함 */
+           rank.reason); /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
     CoreDragonRaidView dragon;
     core_get_dragon_raid(world,&dragon,sizeof(dragon));
     int air=0,claims=0; /* 공중(air): 초기값으로 0,claims=0 이용 */
@@ -50,10 +50,10 @@ static void print_summary(CoreWorld *world) { /* print 요약 관련 처리를 �
         printf( /* 콘솔에 서식 문자열을 출력함 */
             "b=%d type=%d x=%d y=%d worker=%d/%d active=%d labor=%d pending=%d door=%d,%d road=%d "
             "connected=%d\n",
-            buildings[i].id, buildings[i].type, buildings[i].x, buildings[i].y, buildings[i].workers, /* "connected의 초기값·계산식을 이어 구성함 */
+            buildings[i].id, buildings[i].type, buildings[i].x, buildings[i].y, buildings[i].workers, /* for (i의 초기값·계산식을 이어 구성함 */
             buildings[i].worker_slots, buildings[i].state, buildings[i].crop_labor_milli,
             buildings[i].pending_harvest_milli, buildings[i].door_x, buildings[i].door_y,
-            world->grid.road[grid_index(&world->grid, buildings[i].door_x, buildings[i].door_y)], /* "connected의 초기값·계산식을 이어 구성함 */
+            world->grid.road[grid_index(&world->grid, buildings[i].door_x, buildings[i].door_y)], /* for (i의 초기값·계산식을 이어 구성함 */
             world->expansion->connected[grid_index(&world->grid, buildings[i].door_x, buildings[i].door_y)]);
     (void)core_copy_villagers(world, villagers, 512, &n);
     for (i = 0; i < n; i++) /* i = 0부터 i < n 동안 반복함 */
@@ -260,7 +260,7 @@ int main(int argc, char **argv) { /* main 함수의 처리 범위를 정의함 *
                     int hash_result = core_state_hash(s->world, &before); /* 해시 결과(hash_result): 초기값으로 core_state_hash 반환값 이용 */
                     int save_result = hash_result == CORE_OK ? core_save(s->world, save) : hash_result;
                     int load_result = save_result == CORE_OK ? game_session_load(s, save, NULL) : save_result;
-                    int after_result = /* int hash_result의 초기값·계산식을 이어 구성함 */
+                    int after_result = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                         load_result == CORE_OK ? core_state_hash(s->world, &after) : load_result;
                     if (hash_result != CORE_OK || save_result != CORE_OK || load_result != CORE_OK ||
                         after_result != CORE_OK || before != after) { /* if의 조건식에 after_result != CORE_OK || before != after) { 항목을 결합함 */
@@ -284,10 +284,10 @@ int main(int argc, char **argv) { /* main 함수의 처리 범위를 정의함 *
                 printf("difficulty=%d seed=%d day=%d pop=%d rank=%d outcome=%d first_protection=%d " /* 콘솔에 서식 문자열을 출력함 */
                        "peak_area=%d peak_protected=%d qualified=%d errors=%d save_skipped=%d hash_match=%d "
                        "hash=%llu\n",
-                       d, first_seed + i, s->summary.day, s->summary.population, s->summary.rank, /* "hash의 초기값·계산식을 이어 구성함 */
+                       d, first_seed + i, s->summary.day, s->summary.population, s->summary.rank, /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                        s->summary.outcome, first_protection, peak_area, peak_protected,
                        first_protection > 0 &&
-                           (!require_protection_by || first_protection <= require_protection_by), /* "hash의 초기값·계산식을 이어 구성함 */
+                           (!require_protection_by || first_protection <= require_protection_by), /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                        failures, 0, before != 0 && before == after, (unsigned long long)after);
                 fflush(stdout);
                 game_session_free(s); /* 세션 소유 객체와 월드를 해제함 */

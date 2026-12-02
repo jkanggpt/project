@@ -209,8 +209,8 @@ static int cmd_map(CliContext *context) { /* cmd 지도 관련 처리를 수행�
                 /* 짓는 중이면 소문자 */
                 canvas[y * summary.map_width + x] =
                     (b->state == CORE_BSTATE_CONSTRUCTING && symbol >= 'A' && symbol <= 'Z')
-                        ? (char)(symbol + 32) /* canvas[y * summary.map_width + x]의 초기값·계산식을 이어 구성함 */
-                        : symbol; /* canvas[y * summary.map_width + x]의 초기값·계산식을 이어 구성함 */
+                        ? (char)(symbol + 32) /* 삼항 조건식의 조건별 대체값을 이어 선택함 */
+                        : symbol; /* 삼항 조건식의 조건별 대체값을 이어 선택함 */
             }
         }
     } /* 현재 조건·반복 블록의 처리를 마침 */
@@ -282,7 +282,7 @@ static void print_cost(const int32_t cost[CORE_RES_COUNT]) { /* print 비용 관
             printed = 1; /* printed: 1 저장 */
         }
     }
-    if (!printed) { /* printed 중 누락된 인자가 있는지 확인함 */
+    if (!printed) { /* printed 중 0 또는 널인 값이 있는지 확인함 */
         printf(u8"무료"); /* 콘솔에 서식 문자열을 출력함 */
     }
 }
@@ -441,7 +441,7 @@ static int cmd_buildings(CliContext *context) { /* cmd 건물목록 관련 처�
 }
 
 static int cmd_assign(CliContext *context) { /* cmd 처리를 배정함 */
-    int villager = 0; /* 주민(villager): 초기값으로 0 이용 */
+    int villager = 0; /* 주민 식별자(villager): 초기값으로 0 이용 */
     int building = 0;
     if (!read_int(u8"주민 번호", 1, 2147483647, &villager) ||
         !read_int(u8"건물 번호", 1, 2147483647, &building)) { /* if의 조건식에 !read_int(u8"건물 번호", 1, 2147483647, &building)) { 항목을 결합함 */
@@ -453,7 +453,7 @@ static int cmd_assign(CliContext *context) { /* cmd 처리를 배정함 */
 }
 
 static int cmd_unassign(CliContext *context) { /* cmd_unassign 함수의 처리 범위를 정의함 */
-    int villager = 0; /* 주민(villager): 초기값으로 0 이용 */
+    int villager = 0; /* 주민 식별자(villager): 초기값으로 0 이용 */
     if (!read_int(u8"주민 번호", 1, 2147483647, &villager)) {
         return 0; /* 0 반환 */
     }
@@ -660,7 +660,7 @@ static int cmd_rank_up(CliContext *context) { /* cmd 등급 up 관련 처리를 
 static int cmd_save(CliContext *context) { /* cmd 처리를 저장함 */
     char path[CLI_PATH_BYTES];
     int32_t rc;
-    if (!read_text(u8"저장할 파일 이름", context->save_path, path, sizeof(path))) { /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (!read_text(u8"저장할 파일 이름", context->save_path, path, sizeof(path))) { /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         return 0;
     }
     rc = game_session_checkpoint(context->session, 0); /* rc: game_session_checkpoint 반환값 저장 */
@@ -688,7 +688,7 @@ int cli_load_game(CliContext *context, const char *path) { /* 콘솔 불러오�
         return 0; /* 0 반환 */
     }
     context->world = context->session->world;
-    if (strlen(path) < sizeof(context->save_path)) { /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (strlen(path) < sizeof(context->save_path)) { /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         strcpy(context->save_path, path);
     }
     printf(u8"'%s' 에서 불러왔습니다.\n", path); /* 콘솔에 서식 문자열을 출력함 */
@@ -751,7 +751,7 @@ static int cmd_new_game(CliContext *context) { /* cmd 새값 게임 관련 처�
 
     memset(&params, 0, sizeof(params));
     for (;;) {
-        if (!read_text(u8"성채 이름", u8"바람언덕", params.castle_name, sizeof(params.castle_name))) { /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+        if (!read_text(u8"성채 이름", u8"바람언덕", params.castle_name, sizeof(params.castle_name))) { /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
             return 0;
         }
         if (core_check_castle_name(params.castle_name) != CORE_OK) { /* core_check_castle_name(params.castle_name) != CORE_OK 조건에 따라 분기함 */

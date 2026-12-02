@@ -17,10 +17,10 @@ void expansion_choose_identity(World *w, Villager *v) { /* 신원 처리를 선�
         int in_use = 0; /* in_use: 초기값으로 0 이용 */
         for (int i = 0; i < w->villager_count; i++)
             in_use |= w->villagers[i] != v && strcmp(w->villagers[i]->name, name) == 0;
-        if (!in_use) /* in_use 중 누락된 인자가 있는지 확인함 */
+        if (!in_use) /* in_use 중 0 또는 널인 값이 있는지 확인함 */
             break;
     }
-    if (!name) /* 이름(name) 중 누락된 인자가 있는지 확인함 */
+    if (!name) /* 이름(name) 중 0 또는 널인 값이 있는지 확인함 */
         name = u8"주민";
     strcpy(v->name, name);
     v->sex = sex; /* v의 sex: sex 저장 */

@@ -62,7 +62,7 @@ static int row_cut(Image src, int row, int rows) { /* 행 절단 관련 처리�
     return best; /* 최선값(best) 반환 */
 }
 static int column_cut(Image src, int column, int top, int bottom) { /* 열 절단 관련 처리를 수행함 */
-    if (!column) /* 열(column) 중 누락된 인자가 있는지 확인함 */
+    if (!column) /* 열(column) 중 0 또는 널인 값이 있는지 확인함 */
         return 0;
     if (column == 4)
         return src.width; /* src의 너비(width) 반환 */

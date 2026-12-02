@@ -65,7 +65,7 @@ CORE_API int32_t core_get_loot_granted(const CoreWorld *w, int32_t sequence, Cor
                                        int32_t size) { /* core_get_loot_granted 함수의 후속 인자·출력 버퍼 형식을 지정함 */
     if (!w || !out)
         return CORE_ERR_NULL_ARG;
-    if (size < (int32_t)sizeof(*out)) /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (size < (int32_t)sizeof(*out)) /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         return CORE_ERR_BUFFER_TOO_SMALL;
     if (sequence <= 0 || w->battle.loot_events[sequence % 128].sequence != sequence)
         return CORE_ERR_NOT_FOUND; /* CORE_ERR_NOT_FOUND 오류를 호출자에게 반환함 */
@@ -73,7 +73,7 @@ CORE_API int32_t core_get_loot_granted(const CoreWorld *w, int32_t sequence, Cor
     return CORE_OK; /* 성공 코드를 반환함 */
 }
 CORE_API int32_t core_get_loot_storage(const CoreWorld *w, CoreLootStorageView *out, int32_t size) { /* 전리품 저장고 처리를 조회함 */
-    if (!w || !out) /* 월드(w)·출력값(out) 중 누락된 인자가 있는지 확인함 */
+    if (!w || !out) /* 월드(w)·출력값(out) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     if (size < (int32_t)sizeof(*out))
         return CORE_ERR_BUFFER_TOO_SMALL; /* CORE_ERR_BUFFER_TOO_SMALL 오류를 호출자에게 반환함 */
@@ -87,7 +87,7 @@ CORE_API int32_t core_get_loot_storage(const CoreWorld *w, CoreLootStorageView *
     return CORE_OK; /* 성공 코드를 반환함 */
 }
 CORE_API int32_t core_claim_loot_storage(CoreWorld *w) { /* claim 전리품 저장고 관련 처리를 수행함 */
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     if (w->outcome == CORE_OUTCOME_LOST)
         return CORE_ERR_REJECTED; /* CORE_ERR_REJECTED 오류를 호출자에게 반환함 */
@@ -129,7 +129,7 @@ void battle_raid_started(CoreWorld *w) { /* 습격 started 관련 처리를 수�
         v->initial_count++;
         int type = enemy->type; /* 종류(type): 초기값으로 enemy의 종류(type) 이용 */
         v->elite_count += type == 2 || type == 3 || type == 8 || type == 13 || type == 18 || type == 22 ||
-                          type == 27; /* int type의 초기값·계산식을 이어 구성함 */
+                          type == 27; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
     }
 }
 void battle_raid_finished(CoreWorld *w, int reason) { /* 습격 finished 관련 처리를 수행함 */
@@ -191,7 +191,7 @@ CORE_API int32_t core_get_raid_result(const CoreWorld *w, int32_t raid_id, CoreR
                                       int32_t size) { /* core_get_raid_result 함수의 후속 인자·출력 버퍼 형식을 지정함 */
     if (!w || !out)
         return CORE_ERR_NULL_ARG;
-    if (size < (int32_t)sizeof(*out)) /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (size < (int32_t)sizeof(*out)) /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         return CORE_ERR_BUFFER_TOO_SMALL;
     const CoreRaidResultView *found = NULL;
     for (int i = 0; i < CORE_RAID_HISTORY; i++) { /* int i = 0부터 i < CORE_RAID_HISTORY 동안 반복함 */
@@ -205,7 +205,7 @@ CORE_API int32_t core_get_raid_result(const CoreWorld *w, int32_t raid_id, CoreR
     return CORE_OK; /* 성공 코드를 반환함 */
 }
 CORE_API int32_t core_acknowledge_raid_result(CoreWorld *w, int32_t raid_id) { /* acknowledge 습격 결과 관련 처리를 수행함 */
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     for (int i = 0; i < CORE_RAID_HISTORY; i++)
         if (w->battle.saved.history[i].raid_id == raid_id) { /* w->battle.saved.history[i].raid_id == raid_id 조건에 따라 분기함 */

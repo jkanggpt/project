@@ -172,7 +172,7 @@ void test_wildlife_counterattack_timing(void) { /* test_wildlife_counterattack_t
             expansion_animals_tick(w); /* 동물목록 처리를 틱 처리를 수행함 (expansion_animals_tick) */
             if (a->attack_tick != old && a->attack_tick > 0) {
                 old = a->attack_tick;
-                if (!hits) /* hits 중 누락된 인자가 있는지 확인함 */
+                if (!hits) /* hits 중 0 또는 널인 값이 있는지 확인함 */
                     first = tick;
                 last = tick;
                 hits++; /* hits를 1 증가시킴 */

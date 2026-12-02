@@ -171,7 +171,7 @@ static void ground_fire(GameSceneProfile *p, int kind, float x, float ground_y, 
     p->lights[p->light_count++] = (GameSceneLight){.position = {screen.x, ground_y, z}, /* p->lights[p->light_count++]: (GameSceneLight){.position = {screen.x, ground_y, z} 저장 */
                                                    .screen = screen,
                                                    .color = kind == GAME_SCENE_BRAZIER ? (Color){255, 150, 62, 255}
-                                                                                       : (Color){255, 140, 54, 255}, /* .screen의 초기값·계산식을 이어 구성함 */
+                                                                                       : (Color){255, 140, 54, 255}, /* .color의 초기값·계산식을 이어 구성함 */
                                                    .radius = kind == GAME_SCENE_BRAZIER ? 58.0f : 66.0f,
                                                    .strength = .92f * flicker,
                                                    .direction = 0, /* .direction: 0 저장 */
@@ -322,7 +322,7 @@ int game_scene_profile_validate(void) { /* 장면 기준점 처리를 검증함 
             for (int v = 0; v < p.volume_count; v++) {
                 Vector3 e = p.volumes[v].extent; /* 3차원 벡터(e): 초기값으로 p.volumes[v].extent 이용 */
                 errors +=
-                    !isfinite(e.x) || !isfinite(e.y) || !isfinite(e.z) || e.x <= 0 || e.y <= 0 || e.z <= 0; /* errors +의 초기값·계산식을 이어 구성함 */
+                    !isfinite(e.x) || !isfinite(e.y) || !isfinite(e.z) || e.x <= 0 || e.y <= 0 || e.z <= 0; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
             }
             for (int l = 0; l < p.light_count; l++) {
                 GameSceneLight *a = &p.lights[l]; /* a: 초기값으로 &p.lights[l] 이용 */

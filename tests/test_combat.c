@@ -5,7 +5,7 @@
 
 void test_settlement_attack_impact_and_save(void) { /* test_settlement_attack_impact_and_save의 회귀 검증 절차를 정의함 */
     World *w = fx_settlement_make_world(), *loaded = NULL;
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return;
     Villager *v = w->villagers[0];
     CoreAnimalView *a = &w->expansion->animals[0]; /* 동물(a): 초기값으로 &w->expansion->animals[0] 이용 */

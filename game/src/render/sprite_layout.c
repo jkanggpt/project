@@ -294,7 +294,7 @@ GameSpriteBox game_boat_net(GameSpriteBox hull, int facing, float width, float h
     }
     return net; /* 그물(net) 반환 */
 }
-int game_boat_net_on_water(GameSpriteBox net, const unsigned char *terrain, /* 그물 전개 위치가 땅에 걸리지 않게 수면 쪽을 찾음 */
+int game_boat_net_on_water(GameSpriteBox net, const unsigned char *terrain, /* 그물 그림의 전체 영역이 수면 위인지 검사함 */
                            const unsigned char *roads, int width, int height) { /* game_boat_net_on_water 함수의 후속 인자·출력 버퍼 형식을 지정함 */
     if (!terrain || width < 1 || height < 1 || net.w <= 0 || net.h <= 0)
         return 0;

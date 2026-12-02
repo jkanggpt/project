@@ -181,7 +181,7 @@ static int fish_request(const World *w, const Building *b, int *water) { /* fish
         return 0; /* 0 반환 */
     *water = chosen;
     desire = b->type == CORE_BLD_PORT
-                 ? exp_clamp(750 + w->expansion->water_area[chosen - 1] * 1000 / 400, 750, 1400) /* *water의 초기값·계산식을 이어 구성함 */
+                 ? exp_clamp(750 + w->expansion->water_area[chosen - 1] * 1000 / 400, 750, 1400) /* desire의 초기값·계산식을 이어 구성함 */
                  : 1000;
     return (int)((int64_t)3000 * b->daily_work_milli * desire * expansion_lighthouse_bonus(w, b) /
                  (CORE_EXP_WORKDAY_MINUTES * 1000LL * 100000)); /* return 호출의 후속 인자를 지정함: (CORE_EXP_WORKDAY_MINUTES * 1000LL * 100000)) */
@@ -269,7 +269,7 @@ int expansion_recipe_plan(const World *w, const Building *b, int factor, int att
 static void recipe(World *w, Building *b, int factor) { /* recipe 함수의 처리 범위를 정의함 */
     const ExpansionBuildingSpec *s = expansion_spec(b->type);
     int in[CORE_RES_COUNT], out[CORE_RES_COUNT], fuel = 0, r;
-    int attendance = /* int in[CORE_RES_COUNT], out[CORE_RES_COUNT], fuel의 초기값·계산식을 이어 구성함 */
+    int attendance = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         s->workers ? exp_clamp(b->actual_work_milli / (s->workers * CORE_EXP_WORKDAY_MINUTES), 0, 1000) : 0;
     int ratio = expansion_recipe_plan(w, b, factor, attendance, 1, in, out, &fuel);
     if (ratio <= 0) { /* ratio <= 0 조건에 따라 분기함 */

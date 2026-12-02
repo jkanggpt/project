@@ -37,7 +37,7 @@ int expansion_working_present(const World *w, const Building *b, const Villager 
         return 0; /* 0 반환 */
     int x = v->current_x_milli / 1000, y = v->current_y_milli / 1000;
     return v->inside_building == b->id || (x == b->door_x && y == b->door_y) ||
-           (x >= b->x && x < b->x + b->w && y >= b->y && y < b->y + b->h); /* int x의 초기값·계산식을 이어 구성함 */
+           (x >= b->x && x < b->x + b->w && y >= b->y && y < b->y + b->h); /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
 }
 
 int expansion_working_count(const World *w, const Building *b) { /* working 개수 관련 처리를 수행함 */
@@ -51,7 +51,7 @@ int expansion_labor_milli(const World *w, const Building *b) { /* labor 천분�
     int n = w->defs.buildings[b->type].worker_slots; /* n: 초기값으로 w->defs.buildings[b->type].worker_slots 이용 */
     return n ? exp_clamp((int)((int64_t)b->daily_work_milli * 1000 / (n * CORE_EXP_WORKDAY_MINUTES * 1000)),
                          0, 7500)
-           : b->type == CORE_BLD_WINDMILL ? 1000 /* int n의 초기값·계산식을 이어 구성함 */
+           : b->type == CORE_BLD_WINDMILL ? 1000 /* 삼항 조건식의 조건별 대체값을 이어 선택함 */
                                           : 0;
 }
 
@@ -149,7 +149,7 @@ int expansion_begin_work(World *w, Villager *v, Building *b) { /* 작업 처리�
         w->expansion->market_staff_day = exp_day(w); /* w->expansion->market_staff_day: 현재 일자 저장 */
         int cap = (int[]){0, 20, 80, 260}[level];
         int64_t numerator = (int64_t)effective * cap * (2520 / n) + w->expansion->trade_capacity_carry;
-        w->expansion->trade_capacity_milli = /* int64_t numerator의 초기값·계산식을 이어 구성함 */
+        w->expansion->trade_capacity_milli = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
             exp_clamp(w->expansion->trade_capacity_milli + (int)(numerator / 1360800), 0, cap * 1000);
         w->expansion->trade_capacity_carry = (int)(numerator % 1360800); /* w->expansion->trade_capacity_carry: (int)(numerator % 1360800) 저장 */
     }
@@ -157,7 +157,7 @@ int expansion_begin_work(World *w, Villager *v, Building *b) { /* 작업 처리�
 }
 
 CORE_API int32_t core_expansion_efficiency(const CoreWorld *w, int32_t id, int32_t type, int32_t *out) { /* 능률 관련 처리를 수행함 */
-    if (!w || !out) /* 월드(w)·출력값(out) 중 누락된 인자가 있는지 확인함 */
+    if (!w || !out) /* 월드(w)·출력값(out) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     if (!w->expansion || !expansion_spec(type))
         return CORE_ERR_INVALID_ARG; /* CORE_ERR_INVALID_ARG 오류를 호출자에게 반환함 */
@@ -175,7 +175,7 @@ CORE_API int32_t core_expansion_profession_efficiency(const CoreWorld *w, int32_
     if (!w->expansion || field < 0 || field >= 12) /* !w->expansion || field < 0 || field >= 12 조건에 따라 분기함 */
         return CORE_ERR_INVALID_ARG;
     const Villager *v = entity_find_villager(w, id);
-    if (!v) /* 주민(v) 중 누락된 인자가 있는지 확인함 */
+    if (!v) /* 주민(v) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NOT_FOUND;
     static const int types[12] = {CORE_BLD_FARM,    CORE_BLD_LUMBER,   CORE_BLD_MINE,
                                   CORE_BLD_RANCH,   CORE_BLD_PORT,     CORE_BLD_HUNTER_CAMP, /* CORE_BLD_RANCH, CORE_BLD_PORT, CORE_BLD_HUNTER_CAMP 열거 항목을 정의함 */

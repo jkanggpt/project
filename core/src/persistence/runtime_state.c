@@ -51,7 +51,7 @@ CORE_API int32_t core_expansion_report_runtime(CoreWorld *w, int32_t kind, int32
         return CORE_ERR_NULL_ARG; /* CORE_ERR_NULL_ARG 오류를 호출자에게 반환함 */
     int expected = 0;
     int32_t *slot = runtime_slot(w, kind, id, &expected);
-    if (!slot) /* 슬롯(slot) 중 누락된 인자가 있는지 확인함 */
+    if (!slot) /* 슬롯(slot) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NOT_FOUND;
     if (count != expected)
         return CORE_ERR_INVALID_ARG; /* CORE_ERR_INVALID_ARG 오류를 호출자에게 반환함 */
@@ -71,7 +71,7 @@ CORE_API int32_t core_expansion_build_locked(const CoreWorld *w) { /* core_expan
 }
 
 CORE_API int32_t core_expansion_enemy_runtime(CoreWorld *w, int32_t id, const CoreEnemyRuntime *state) { /* 적 실행정보 관련 처리를 수행함 */
-    if (!w || !state) /* 월드(w)·상태(state) 중 누락된 인자가 있는지 확인함 */
+    if (!w || !state) /* 월드(w)·상태(state) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     Raid *r = &w->threat.raid;
     if (!w->expansion || !r->id || id < 1 || id > r->enemy_count) /* !w->expansion || !r->id || id < 1 || id > r->enemy_count 조건에 따라 분기함 */

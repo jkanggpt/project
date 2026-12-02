@@ -10,7 +10,7 @@
 /* 연구가 적용된 공격·체력과 실제 근무 시야를 같은 코어 조회에서 읽습니다. */
 void fmt_building_description(const CoreWorld *world, int type, char *out, size_t size) { /* fmt 건물 설명 관련 처리를 수행함 */
     CoreExpansionBuildingInfo info;
-    if (!out || !size) /* 출력값(out)·크기(size) 중 누락된 인자가 있는지 확인함 */
+    if (!out || !size) /* 출력값(out)·크기(size) 중 0 또는 널인 값이 있는지 확인함 */
         return;
     out[0] = 0;
     if (core_expansion_building_info(type, &info) != CORE_OK) /* core_expansion_building_info(type, &info) != CORE_OK 조건에 따라 분기함 */
@@ -332,10 +332,10 @@ static void format_warning(const CoreEventView *event, char *out, size_t size) {
 static void format_building_event(const CoreEventView *event, char *out, size_t size) { /* 건물 사건 처리를 문자열로 작성함 */
     const char *name = core_expansion_building_name(event->b);
     const char *verb = event->type == CORE_EVT_BUILDING_PLACED      ? u8"착공"
-                       : event->type == CORE_EVT_BUILDING_COMPLETED ? u8"완공" /* const char *name의 초기값·계산식을 이어 구성함 */
+                       : event->type == CORE_EVT_BUILDING_COMPLETED ? u8"완공" /* const char *verb의 초기값·계산식을 이어 구성함 */
                        : event->type == CORE_EVT_BUILDING_DAMAGED   ? u8"피해"
                        : event->type == CORE_EVT_BUILDING_RUINED    ? u8"파괴"
-                       : event->type == CORE_EVT_BUILDING_REPAIRED  ? u8"수리" /* const char *name의 초기값·계산식을 이어 구성함 */
+                       : event->type == CORE_EVT_BUILDING_REPAIRED  ? u8"수리" /* const char *verb의 초기값·계산식을 이어 구성함 */
                                                                     : u8"철거";
     char source[160] = {0};
     if (event->cause_kind == 1) { /* event->cause_kind == 1 조건에 따라 분기함 */
@@ -576,16 +576,16 @@ static void format_def_warning(const CoreEventView *event, char *out, size_t siz
 /* 순서는 CoreEventType 과 같아야 합니다 */
 static const EventFormatter EVENT_FORMATTERS[] = {
     format_unknown,        /* CORE_EVT_NONE */
-    format_day_started,    /* CORE_EVT_DAY_STARTED */ /* static const EventFormatter EVENT_FORMATTERS[]의 초기값·계산식을 이어 구성함 */
+    format_day_started,    /* static const EventFormatter EVENT_FORMATTERS[]의 초기값·계산식을 이어 구성함 */
     format_season_changed, /* CORE_EVT_SEASON_CHANGED */
     format_night_fell,     /* CORE_EVT_NIGHT_FELL */
-    format_dawn,           /* CORE_EVT_DAWN */ /* static const EventFormatter EVENT_FORMATTERS[]의 초기값·계산식을 이어 구성함 */
+    format_dawn,           /* static const EventFormatter EVENT_FORMATTERS[]의 초기값·계산식을 이어 구성함 */
     format_warning,        /* CORE_EVT_WARNING */
     format_building_event, /* CORE_EVT_BUILDING_PLACED */
-    format_building_event, /* CORE_EVT_BUILDING_COMPLETED */ /* static const EventFormatter EVENT_FORMATTERS[]의 초기값·계산식을 이어 구성함 */
+    format_building_event, /* static const EventFormatter EVENT_FORMATTERS[]의 초기값·계산식을 이어 구성함 */
     format_building_event, /* CORE_EVT_BUILDING_REMOVED */
     format_produced,       /* CORE_EVT_PRODUCED */
-    format_villager_event, /* CORE_EVT_IMMIGRANT */ /* static const EventFormatter EVENT_FORMATTERS[]의 초기값·계산식을 이어 구성함 */
+    format_villager_event, /* static const EventFormatter EVENT_FORMATTERS[]의 초기값·계산식을 이어 구성함 */
     format_villager_event, /* CORE_EVT_VILLAGER_LEAVING */
     format_villager_event, /* CORE_EVT_VILLAGER_LEFT */
     format_villager_event, /* CORE_EVT_VILLAGER_DIED */ /* format_villager_event 식의 인자·연산을 이어 구성함 */

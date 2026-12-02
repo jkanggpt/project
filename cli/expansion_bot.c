@@ -54,7 +54,7 @@ static int count_type(const ExpansionBot *bot, int type) { /* 개수 종류 관�
             logging_stock(bot, b) < 4000) /* logging 재고 처리에 logging_stock 함수를 이용함 */
             continue;
         count += trade_level(type)
-                     ? trade_level(bot->buildings[i].type) >= trade_level(type) /* count +의 초기값·계산식을 이어 구성함 */
+                     ? trade_level(bot->buildings[i].type) >= trade_level(type) /* 삼항 조건식의 조건별 대체값을 이어 선택함 */
                      : bot->buildings[i].type == type && bot->buildings[i].state != CORE_BSTATE_RUINED;
     }
     return count; /* 개수(count) 반환 */
@@ -279,7 +279,7 @@ static int fortify(ExpansionBot *bot, int ring) { /* fortify 함수의 처리 �
                 gate = ((x == bounds[0] || x == bounds[2]) && y == bot->summary.keep_y) || /* 성문(gate): ((x == bounds[0] || x == bounds[2]) && y == bot->summary.keep_y) || 저장 */
                        ((y == bounds[1] || y == bounds[3]) && x == bot->summary.keep_x);
                 gate |= bot->roads[y * bot->summary.map_width + x] != 0;
-                if (!gate) { /* 성문(gate) 중 누락된 인자가 있는지 확인함 */
+                if (!gate) { /* 성문(gate) 중 0 또는 널인 값이 있는지 확인함 */
                     (void)core_can_place_rotated(bot->world, CORE_BLD_PALISADE, x, y, 0, &preview);
                     gate = preview.result == CORE_PLACE_BLOCKS_DOOR; /* 성문(gate): preview.result == CORE_PLACE_BLOCKS_DOOR 저장 */
                 }
@@ -349,7 +349,7 @@ static int needs_well(const ExpansionBot *bot) { /* 욕구 well 관련 처리를
                 break; /* 현재 반복 또는 선택 분기를 종료함 */
             }
         }
-        if (!supplied) /* supplied 중 누락된 인자가 있는지 확인함 */
+        if (!supplied) /* supplied 중 0 또는 널인 값이 있는지 확인함 */
             return 1;
     }
     /* 모든 집이 우물 반경 안이면 용량만 봅니다. 우물·급수탑 용량이 영구 주민을 이미 덮는데도 모자라면
@@ -400,7 +400,7 @@ static void staffing(ExpansionBot *bot) { /* staffing 함수의 처리 범위를
     priorities[n++] = CORE_BLD_BARRACKS; /* priorities[n++]: 코어 bld barracks(CORE_BLD_BARRACKS) 저장 */
     int *desired = (int *)calloc((size_t)bot->villagers_count, sizeof(int));
     int *assigned = (int *)calloc((size_t)bot->buildings_count, sizeof(int));
-    if (!desired || !assigned) { /* desired·assigned 중 누락된 인자가 있는지 확인함 */
+    if (!desired || !assigned) { /* desired·assigned 중 0 또는 널인 값이 있는지 확인함 */
         free(desired);
         free(assigned);
         return; /* 현재 함수 처리를 끝냄 */
@@ -587,7 +587,7 @@ int sim_expansion_bot_daily(CoreWorld *world) { /* sim 확장규칙 bot 처리�
     if (core_get_summary(world, &bot.summary) != CORE_OK || !bot.summary.ruleset) /* core_get_summary(world, &bot.summary) != CORE_OK || !bot.summary.ruleset 조건에 따라 분기함 */
         return CORE_ERR_INVALID_ARG;
     bot.cells = bot.summary.map_width * bot.summary.map_height;
-    bot.buildings = /* bot.cells의 초기값·계산식을 이어 구성함 */
+    bot.buildings = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         (CoreBuildingView *)calloc((size_t)bot.summary.building_count + 32, sizeof(*bot.buildings));
     bot.villagers = (CoreVillagerView *)calloc((size_t)bot.summary.population + 8, sizeof(*bot.villagers));
     bot.tiles = (CoreExpansionTileView *)calloc((size_t)bot.cells, sizeof(*bot.tiles)); /* bot의 타일 정보(tiles): 0으로 채워 할당한 메모리 포인터 저장 */
@@ -596,7 +596,7 @@ int sim_expansion_bot_daily(CoreWorld *world) { /* sim 확장규칙 bot 처리�
     bot.roads = (uint8_t *)calloc((size_t)bot.cells, 1); /* bot의 도로목록(roads): 0으로 채워 할당한 메모리 포인터 저장 */
     if (!bot.buildings || !bot.villagers || !bot.tiles || !bot.cost || !bot.terrain || !bot.roads) {
         rc = CORE_ERR_OUT_OF_MEMORY;
-        goto done; /* done 정리·복구 지점으로 이동함 */
+        goto done; /* done 지정된 분기 지점으로 이동함 */
     }
     (void)core_copy_buildings(world, bot.buildings, bot.summary.building_count + 32, &count);
     bot.buildings_count = count; /* bot의 건물목록 개수(buildings_count): 개수(count) 저장 */
@@ -622,7 +622,7 @@ int sim_expansion_bot_daily(CoreWorld *world) { /* sim 확장규칙 bot 처리�
     if (!bot_fortification_plan(bot.terrain, bot.summary.map_width, bot.summary.map_height,
                                 bot.summary.keep_x, bot.summary.keep_y, &bot.fort)) { /* if의 조건식에 bot.summary.keep_x, bot.summary.keep_y, &bot.fort)) { 항목을 결합함 */
         rc = CORE_ERR_OUT_OF_MEMORY;
-        goto done; /* done 정리·복구 지점으로 이동함 */
+        goto done; /* done 지정된 분기 지점으로 이동함 */
     }
     /* 길을 깔 경로는 야외 밭·우물의 점유 칸도 돌아갑니다. 주민의 보행 격자와 구별합니다. */
     for (i = 0; i < bot.buildings_count; i++) {

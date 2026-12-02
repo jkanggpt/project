@@ -63,7 +63,7 @@ int expansion_service_shift(int type) { /* expansion_service_shift 함수의 처
 }
 
 CORE_API int32_t core_expansion_events(const CoreWorld *w, CoreEventLayers *out) { /* 사건목록 관련 처리를 수행함 */
-    if (!w || !out) /* 월드(w)·출력값(out) 중 누락된 인자가 있는지 확인함 */
+    if (!w || !out) /* 월드(w)·출력값(out) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     if (!w->expansion)
         return CORE_ERR_INVALID_ARG; /* CORE_ERR_INVALID_ARG 오류를 호출자에게 반환함 */

@@ -239,7 +239,7 @@ static void report_panel(GameApp *a, Rectangle box) { /* 보고서 패널 관련
         }
         if(ui_button(&a->ui,(Rectangle){box.x+box.width-108,box.y+16,78,28},u8"다음",1,0,NULL)) { /* ui_button(&a->ui,(Rectangle){box.x+box.width-108,box.y+16,78,28},u8"다음",1,0,NULL) 조건에 따라 분기함 */
             for(int id=r->raid_id+1;id<=r->raid_id+CORE_RAID_HISTORY;id++)
-                if(core_get_raid_result(a->session.world,id,&candidate,sizeof(candidate))==CORE_OK){*r=candidate;a->battle.scroll=0;break;} /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+                if(core_get_raid_result(a->session.world,id,&candidate,sizeof(candidate))==CORE_OK){*r=candidate;a->battle.scroll=0;break;} /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         }
     }
     const char *title = r->reason == CORE_RAID_FORCED ? u8"결전 대비 강제 철수" /* 제목(title): 초기값으로 r->reason == CORE_RAID_FORCED ? u8"결전 대비 강제 철수" 이용 */

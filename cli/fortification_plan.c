@@ -44,7 +44,7 @@ int bot_fortification_plan(const uint8_t *terrain, int width, int height, int cx
         return 0; /* 0 반환 */
     memset(out, 0, sizeof(*out));
     p = (int *)calloc((size_t)(width + 1) * (height + 1), sizeof(int));
-    if (!p) /* p 중 누락된 인자가 있는지 확인함 */
+    if (!p) /* p 중 0 또는 널인 값이 있는지 확인함 */
         return 0;
     for (y = 0; y < height; y++)
         for (x = 0; x < width; x++) /* x = 0부터 x < width 동안 반복함 */
@@ -70,7 +70,7 @@ int bot_fortification_boundary(const BotFortificationPlan *p, int x, int y, int 
         return 0;
     b = p->bounds[ring]; /* b: p->bounds[ring] 저장 */
     return x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3] &&
-           (x == b[0] || x == b[2] || y == b[1] || y == b[3]); /* b의 초기값·계산식을 이어 구성함 */
+           (x == b[0] || x == b[2] || y == b[1] || y == b[3]); /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
 }
 int bot_fortification_reserved(const BotFortificationPlan *p, int x, int y, int width, int height) { /* bot 성벽계획 reserved 관련 처리를 수행함 */
     int r, xx, yy; /* r·비교가로좌표(xx)·비교세로좌표(yy) 저장 공간을 선언함 */

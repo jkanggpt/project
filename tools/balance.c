@@ -64,7 +64,7 @@ static int summarize(const char *path, int first[CORE_RANK_COUNT], int *outcome)
                 return 0; /* 0 반환 */
             }
         }
-        if (!day) { /* 일자(day) 중 누락된 인자가 있는지 확인함 */
+        if (!day) { /* 일자(day) 중 0 또는 널인 값이 있는지 확인함 */
             fclose(file);
             return 0; /* 0 반환 */
         }
@@ -107,7 +107,7 @@ static int run(int argc, char **argv) { /* run 함수의 처리 범위를 정의
         else /* 앞 조건이 맞지 않는 경우의 처리를 수행함 */
             return 2;
     }
-    if (!data) { /* 데이터(data) 중 누락된 인자가 있는지 확인함 */
+    if (!data) { /* 데이터(data) 중 0 또는 널인 값이 있는지 확인함 */
         if (!game_executable_directory(exe, sizeof(exe), argv[0]) ||
             !game_join_path(default_data, sizeof(default_data), exe, "data"))
             return 1; /* 1 반환 */
@@ -131,7 +131,7 @@ static int run(int argc, char **argv) { /* run 함수의 처리 범위를 정의
         if (difficulty >= 0 && difficulty != d) /* difficulty >= 0 && difficulty != d 조건에 따라 분기함 */
             continue;
         values = (int *)calloc((size_t)seeds * CORE_RANK_COUNT, sizeof(int));
-        if (!values) { /* 값목록(values) 중 누락된 인자가 있는지 확인함 */
+        if (!values) { /* 값목록(values) 중 0 또는 널인 값이 있는지 확인함 */
             rc = 1;
             break; /* 현재 반복 또는 선택 분기를 종료함 */
         }
@@ -139,7 +139,7 @@ static int run(int argc, char **argv) { /* run 함수의 처리 범위를 정의
             char path[GAME_PATH_BYTES], name[80]; /* path[GAME_PATH_BYTES]·name[80] 저장 공간을 선언함 */
             int first[CORE_RANK_COUNT], outcome;
             (void)snprintf(name, sizeof(name), "d%d_s%d.csv", d, 1 + i * 2);
-            if (!game_join_path(path, sizeof(path), out, name) || /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+            if (!game_join_path(path, sizeof(path), out, name) || /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
                 sim_run_simulation(days, 1 + i * 2, d, "reasonable", path, defs, 0) != 0 ||
                 !summarize(path, first, &outcome)) {
                 rc = 1; /* rc: 1 저장 */

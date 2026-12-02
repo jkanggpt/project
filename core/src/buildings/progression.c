@@ -226,7 +226,7 @@ int expansion_market_level(const World *w) { /* 거래소 level 관련 처리를
     return level; /* level 반환 */
 }
 CORE_API int32_t core_expansion_market_stock(const CoreWorld *w, int32_t resource) { /* 거래소 재고 관련 처리를 수행함 */
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     if (!w->expansion || resource < 1 || resource >= 15)
         return CORE_ERR_INVALID_ARG; /* CORE_ERR_INVALID_ARG 오류를 호출자에게 반환함 */
@@ -384,7 +384,7 @@ CORE_API int32_t core_expansion_hire(CoreWorld *w, int32_t person_id, int32_t *v
     return CORE_OK; /* 성공 코드를 반환함 */
 }
 CORE_API int32_t core_expansion_set_tax(CoreWorld *w, int32_t tax) { /* 세금 처리를 설정함 */
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     if (!w->expansion || tax < 1 || tax > 4)
         return CORE_ERR_INVALID_ARG; /* CORE_ERR_INVALID_ARG 오류를 호출자에게 반환함 */

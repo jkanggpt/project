@@ -176,7 +176,7 @@ static int pack_row(const Image *sheet, int row, const GameFireRow *spec, int ce
                 if (edge)
                     out[(row * cell + y) * atlas->width + c * cell + x] =
                         (Color){(unsigned char)(p.r * 3 / 4), (unsigned char)(p.g * 3 / 4), /* 빨강·초록·파랑·알파 채널로 색상을 지정함 */
-                                (unsigned char)(p.b * 3 / 4), 255}; /* out[(row * cell + y) * atlas->width + c * cell + x]의 초기값·계산식을 이어 구성함 */
+                                (unsigned char)(p.b * 3 / 4), 255}; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
             }
     }
     for (int c = 0; c < SHEET_COLUMNS; c++) /* int c = 0부터 c < SHEET_COLUMNS 동안 반복함 */

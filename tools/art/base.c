@@ -314,7 +314,7 @@ int art_stage_base(int argc, char **argv) { /* stage 기준값 관련 처리를 
     } else /* 앞 조건이 맞지 않는 경우의 처리를 수행함 */
         failures++;
     result = failures ? 1 : 0;
-    if (!result) /* 이미지(result) 중 누락된 인자가 있는지 확인함 */
+    if (!result) /* 결과 코드(result) 중 0 또는 널인 값이 있는지 확인함 */
         puts("ART PASS: 29 PNG assets, atlas dimensions and alpha checked");
-    return result; /* 이미지(result) 반환 */
+    return result; /* 결과 코드(result) 반환 */
 }

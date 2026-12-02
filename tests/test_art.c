@@ -319,7 +319,7 @@ static void settlement_art(const char *dir) { /* settlement 아트도구 관련 
                 if(blank)require(!c.a,"reserved land shore mask0 must be blank");
                 visible+=c.a>0; /* 현재시야(visible): c.a>0 더함 */
             }
-            if(!blank)require(visible>30,"land shore empty active cell"); /* blank 중 누락된 인자가 있는지 확인함 */
+            if(!blank)require(visible>30,"land shore empty active cell"); /* blank 중 0 또는 널인 값이 있는지 확인함 */
         }
         UnloadImage(im); /* CPU 이미지 메모리를 해제함 */
     }
@@ -402,7 +402,7 @@ static int run(int argc, char **argv) { /* run 함수의 처리 범위를 정의
             else /* 앞 조건이 맞지 않는 경우의 처리를 수행함 */
                 require(old == ORIGINAL_PIXELS[k], "original animal pixels changed");
         }
-        if (!record) { /* 기록(record) 중 누락된 인자가 있는지 확인함 */
+        if (!record) { /* 기록(record) 중 0 또는 널인 값이 있는지 확인함 */
             if (k == 0)
                 frames(im, 35, 4);
             if (k == 1) { /* k == 1 조건에 따라 분기함 */
@@ -500,7 +500,7 @@ static int run(int argc, char **argv) { /* run 함수의 처리 범위를 정의
                     Rectangle b = GetImageAlphaBorder(cell, .1f); /* 사각형(b): 초기값으로 유효 알파 화소를 감싼 사각형 이용 */
                     if (!kind && (r & 1)) {
                         require(b.width <= size * .12f + 2, "windmill side is too wide");
-                        if (!f) /* f 중 누락된 인자가 있는지 확인함 */
+                        if (!f) /* f 중 0 또는 널인 값이 있는지 확인함 */
                             first_height = (int)b.height;
                         else if (f == 1)
                             require((int)b.height != first_height, "windmill side height does not move"); /* require 함수를 호출함 */
@@ -517,7 +517,7 @@ int main(int argc, char **argv) { /* main 함수의 처리 범위를 정의함 *
     GameArguments args; /* 실행인자(args) 저장 공간을 선언함 */
     if (!game_arguments(&args, argc, argv))
         return 2;
-    int result = run(args.count, args.values); /* 이미지(result): 초기값으로 run 반환값 이용 */
+    int result = run(args.count, args.values); /* 결과 코드(result): 초기값으로 run 반환값 이용 */
     game_arguments_free(&args);
-    return result; /* 이미지(result) 반환 */
+    return result; /* 결과 코드(result) 반환 */
 }

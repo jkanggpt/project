@@ -12,7 +12,7 @@ float game_production_details(GameApp *a,const CoreBuildingView *b,float x,float
     if(ui_button(&a->ui,(Rectangle){x,y,width,28},a->production_collapsed?u8"+ 생산·운용":u8"− 생산·운용",1,0,u8"실제 입출금 기록 · 저장공간 제한 반영"))a->production_collapsed=!a->production_collapsed; /* ui_button(&a->ui,(Rectangle){x,y,width,28},a->production_collapsed?u8"+ 생산·운용":u8"− 생산·운용",1,0,… 조건에 따라 분기함 */
     y+=34;if(a->production_collapsed)return y;
     CoreBuildingProductionView p;
-    if(core_expansion_building_production(a->session.world,b->id,&p,sizeof(p))!=CORE_OK)return y; /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if(core_expansion_building_production(a->session.world,b->id,&p,sizeof(p))!=CORE_OK)return y; /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
     ui_small(&a->ui,x,y,UI_MUTED,u8"실제 오늘 / 전일 · 단위 자원");y+=24;
     if(!p.valid_today && !p.valid_yesterday){ui_small(&a->ui,x,y,UI_MUTED,u8"기록 없음 · 기록 수집 전");y+=24;}
     int entries=0; /* entries: 초기값으로 0 이용 */

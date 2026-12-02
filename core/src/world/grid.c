@@ -413,7 +413,7 @@ static void carve_corridor(Grid *grid, int32_t keep_x, int32_t keep_y, int32_t s
     int32_t ty = (side == 2) ? grid->height - 1 : (side == 0 ? 0 : keep_y); /* ty: 초기값으로 (side == 2) ? grid->height - 1 : (side == 0 ? 0 : keep_y) 이용 */
     int32_t x = keep_x;
     int32_t y = keep_y;
-    for (;;) { /* 부터  동안 반복함 */
+    for (;;) { /* 종료 조건 없이 반복함 */
         uint8_t *cell = &grid->terrain[grid_index(grid, x, y)];
         if (*cell == CORE_TERRAIN_WATER) {
             *cell = CORE_TERRAIN_GRASS; /* 칸(cell): 코어 지형 grass(CORE_TERRAIN_GRASS) 저장 */

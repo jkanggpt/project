@@ -388,7 +388,7 @@ static void inspector(GameApp *a) { /* inspector 함수의 처리 범위를 정�
                 ui_small(u, x + 8, y, UI_MUTED, u8"지급 사료 %.3f · 실제 효율 %.2f", b->feed_milli / 1000.0, /* 작은 글씨로 안내 문구를 표시함 */
                          b->labor_milli / 1000.0);
                 y += 28;
-                int button = 0; /* 사각형(button): 초기값으로 0 이용 */
+                int button = 0; /* 버튼 순서(button): 초기값으로 0 이용 */
                 for (int k = 0; k < 7; k++) {
                     CoreLivestockInfo data;
                     CoreAnimalInfo species; /* 동물종 정보(species) 저장 공간을 선언함 */
@@ -405,7 +405,7 @@ static void inspector(GameApp *a) { /* inspector 함수의 처리 범위를 정�
                             0,
                             u8"새끼를 구매합니다. 사료를 먼저 지불하며 종별 성숙/번식/노화 규칙을 따릅니다.")) /* counts의 순서에 맞춰 u8"새끼를 구매합니다. 사료를 먼저 지불하며 종별 성숙/번식/노화 규칙을 따릅니다.")) 초기 데이터를 배치함 */
                         command(a, core_expansion_buy_animal(s->world, b->id, kinds[k]), 0);
-                    button++; /* 사각형(button)를 1 증가시킴 */
+                    button++; /* 버튼 순서(button)를 1 증가시킴 */
                 }
                 y += ((button + 1) / 2) * 40 + 8; /* 세로좌표(y): ((button + 1) / 2) * 40 + 8 더함 */
             }
@@ -774,7 +774,7 @@ static void research(GameApp *a) { /* 연구 관련 처리를 수행함 */
 } /* 현재 조건·반복 블록의 처리를 마침 */
 static void rank_panel(GameApp *a) { /* 등급 패널 관련 처리를 수행함 */
     Rectangle b = modal(a, u8"영지 승급 · 세금", 940, 740);
-    CoreExpansionRankView r; /* 사각형(r) 저장 공간을 선언함 */
+    CoreExpansionRankView r; /* 정수 변수(r) 저장 공간을 선언함 */
     CoreSummaryView *s = &a->session.summary;
     GameUi *u = &a->ui;
     float x = b.x + 32, y = b.y + 80; /* 가로좌표(x): 초기값으로 b.x + 32, y = b.y + 80 이용 */
@@ -1213,7 +1213,7 @@ static void ledger(GameApp *a) { /* 장부 관련 처리를 수행함 */
 static void outcome(GameApp *a) { /* outcome 함수의 처리 범위를 정의함 */
     Rectangle b = modal(
         a, a->session.summary.outcome == CORE_OUTCOME_WON ? u8"왕성 달성!" : u8"성채의 마지막 날", 790, 650);
-    CoreRunStatsView r; /* 사각형(r) 저장 공간을 선언함 */
+    CoreRunStatsView r; /* 정수 변수(r) 저장 공간을 선언함 */
     float y = b.y + 82;
     GameUi *u = &a->ui;
     (void)core_get_run_stats(a->session.world, &r); /* run 능력치목록 처리를 조회함 (core_get_run_stats) */

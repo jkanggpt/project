@@ -131,7 +131,7 @@ static void production_rotor(const char *in, const char *out, const char *raw, c
                     int xx = (int)roundf(hx + dx * cs + dy * sn), yy = (int)roundf(hy - dx * sn + dy * cs); /* 비교가로좌표(xx): 초기값으로 roundf 반환값 이용 */
                     if (xx >= 0 && xx < cw && yy >= 0 && yy < ch)
                         dst[(size_t)y * size * GAME_ROTOR_FRAMES + f * size + x] =
-                            pixels[(size_t)yy * cw + xx]; /* dst[(size_t)y * size * GAME_ROTOR_FRAMES + f * size + x]의 초기값·계산식을 이어 구성함 */
+                            pixels[(size_t)yy * cw + xx]; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                 }
         }
         char name[128]; /* name[128] 저장 공간을 선언함 */
@@ -228,7 +228,7 @@ static void production_buildings(const char *in, const char *out) { /* 생산 �
                           (Rectangle){b.x * (float)frame.width, b.y * (float)frame.height, /* 원본·대상 사각형의 좌표와 너비·높이를 지정함 */
                                       b.w * (float)frame.width, b.h * (float)frame.height},
                           WHITE);
-                if (!season) { /* 계절(season) 중 누락된 인자가 있는지 확인함 */
+                if (!season) { /* 계절(season) 중 0 또는 널인 값이 있는지 확인함 */
                     snprintf(name, sizeof(name), "irrigated_farm_%d.png", r);
                     art_save_png(out, name, frame); /* 이미지를 PNG로 저장함 */
                 }
@@ -306,7 +306,7 @@ static void production_animals(const char *in, const char *out) { /* 생산 동�
             UnloadImage(source); /* CPU 이미지 메모리를 해제함 */
         }
         if (kind == 2 || kind == 4 || kind == 15 || kind == 22) {
-            int row = kind == 2 ? 0 : kind == 4 ? 1 : kind == 15 ? 2 : 3; /* 이미지(row): 초기값으로 kind == 2 ? 0 : kind == 4 ? 1 : kind == 15 ? 2 : 3 이용 */
+            int row = kind == 2 ? 0 : kind == 4 ? 1 : kind == 15 ? 2 : 3; /* 시트 행(row): 초기값으로 kind == 2 ? 0 : kind == 4 ? 1 : kind == 15 ? 2 : 3 이용 */
             UnloadImage(attack);
             attack = production_row(added_attack, row, 0, 4, 4, 4, 96); /* 공격력(attack): production_row 반환값 저장 */
         }

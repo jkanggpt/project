@@ -8,7 +8,7 @@
 
 int expansion_lighthouse_bonus(const World *w, const Building *b) { /* expansion_lighthouse_bonus 함수의 처리 범위를 정의함 */
     int water = expansion_adjacent_water_id(w, b);
-    if (!water) /* 물(water) 중 누락된 인자가 있는지 확인함 */
+    if (!water) /* 물(water) 중 0 또는 널인 값이 있는지 확인함 */
         return 100;
     for (int i = 0; i < w->building_count; i++) {
         const Building *light = w->buildings[i]; /* 건물(light): 초기값으로 w->buildings[i] 이용 */

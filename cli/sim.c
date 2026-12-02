@@ -24,7 +24,7 @@ static int refresh_buildings(BotContext *bot) { /* 건물목록 처리를 갱신
     rc = core_copy_buildings(bot->world, bot->buildings, bot->building_capacity, &bot->building_count); /* rc: core_copy_buildings 반환값 저장 */
     if (rc == CORE_ERR_BUFFER_TOO_SMALL) {
         int32_t capacity = bot->building_count + 32;
-        CoreBuildingView *grown = /* int32_t capacity의 초기값·계산식을 이어 구성함 */
+        CoreBuildingView *grown = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
             (CoreBuildingView *)realloc(bot->buildings, (size_t)capacity * sizeof(CoreBuildingView));
         if (grown == NULL) {
             return 0; /* 0 반환 */
@@ -281,7 +281,7 @@ static int soak_one_seed(int days, int32_t seed, const CoreDefs *defs, long *tic
     long done, budget = (long)days * 144; /* long done, budget: (long)days * 144 저장 */
     int failures = 0, restarts = 0, last_day;
     char path[80], backup[88];
-    if (!s) /* 게임 세션(s) 중 누락된 인자가 있는지 확인함 */
+    if (!s) /* 게임 세션(s) 중 0 또는 널인 값이 있는지 확인함 */
         return 1;
     snprintf(path, sizeof(path), "soak_%d.sav", (int)seed);
     snprintf(backup, sizeof(backup), "%s.bak", path); /* 버퍼 한도 안에서 서식 문자열을 만듦 */
@@ -355,7 +355,7 @@ int sim_run_bench(int villagers, int enemies, int32_t seed, const CoreDefs *defs
     GameSession *s = open_session(defs, seed, CORE_DIFF_NORMAL, "Bench"); /* 게임 세션(s): 초기값으로 open_session 반환값 이용 */
     double total = 0, slowest = 0;
     int tick, measured = 0, rc = CORE_OK;
-    if (!s) /* 게임 세션(s) 중 누락된 인자가 있는지 확인함 */
+    if (!s) /* 게임 세션(s) 중 0 또는 널인 값이 있는지 확인함 */
         return 1;
     rc = core_debug_stress(s->world, villagers, enemies);
     if (rc == CORE_OK) /* rc == CORE_OK 조건에 따라 분기함 */

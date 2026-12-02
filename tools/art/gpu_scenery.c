@@ -81,7 +81,7 @@ int art_gpu_scenery(const char *source, const char *output) { /* art_gpu_scenery
                         (Color){(unsigned char)palette[index], (unsigned char)palette[index + 1], /* 빨강·초록·파랑·알파 채널로 색상을 지정함 */
                                 (unsigned char)palette[index + 2], 255};
                 }
-    if (!error) { /* 오류(error) 중 누락된 인자가 있는지 확인함 */
+    if (!error) { /* 오류(error) 중 0 또는 널인 값이 있는지 확인함 */
         char path[GAME_PATH_BYTES];
         int count = 0;
         unsigned char *png = ExportImageToMemory(image, ".png", &count); /* png: 초기값으로 ExportImageToMemory 반환값 이용 */

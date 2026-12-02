@@ -121,10 +121,10 @@ int battle_validate(const CoreWorld *w) { /* 검증 관련 처리를 수행함 *
     int bad = w->battle.loaded_words >= 0 && w->battle.loaded_words != BATTLE_WORDS; /* bad: 초기값으로 w->battle.loaded_words >= 0 && w->battle.loaded_words != BATTLE_WORDS 이용 */
     bad += d->struct_size != sizeof(*d) || d->state < 0 || d->state > CORE_DRAGON_FAILED ||
            d->difficulty != w->difficulty || d->warning_mask < 0 || d->warning_mask > 63 ||
-           d->spawn_direction < -1 || d->spawn_direction > 3 || d->hp < 0 || d->hp > d->max_hp || /* int difficulty의 초기값·계산식을 이어 구성함 */
+           d->spawn_direction < -1 || d->spawn_direction > 3 || d->hp < 0 || d->hp > d->max_hp || /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
            d->phase < 0 || d->phase > 3 || d->phase_mask < 0 || d->phase_mask > 3 ||
            d->action < 0 || d->action > 3 || d->action_stage < 0 || d->action_stage > 3 ||
-           d->windup_remaining_milli < 0 || d->windup_remaining_milli > 40000 || /* int difficulty의 초기값·계산식을 이어 구성함 */
+           d->windup_remaining_milli < 0 || d->windup_remaining_milli > 40000 || /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
            d->roar_remaining_milli < 0 || d->roar_remaining_milli > 30000 ||
            d->win_keep_hp_pct < 0 || d->win_keep_hp_pct > 100;
     if (d->state >= CORE_DRAGON_ACTIVE) { /* d->state >= CORE_DRAGON_ACTIVE 조건에 따라 분기함 */
@@ -145,13 +145,13 @@ int battle_validate(const CoreWorld *w) { /* 검증 관련 처리를 수행함 *
     bad += d->air_state < 0 || d->air_state > CORE_DRAGON_ASCENDING || /* bad: d->air_state < 0 || d->air_state > CORE_DRAGON_ASCENDING || 더함 */
            d->has_been_spotted < 0 || d->has_been_spotted > 1 ||
            d->speed_milli < 450 || d->speed_milli > 2400 ||
-           d->deceleration_elapsed_milli < 0 || d->deceleration_elapsed_milli > 20000 || /* bad +의 초기값·계산식을 이어 구성함 */
+           d->deceleration_elapsed_milli < 0 || d->deceleration_elapsed_milli > 20000 || /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
            d->landing_elapsed_milli < 0 || d->next_landing_milli < 0;
     bad += d->landing_until_milli < 0 || d->landing_until_milli > 80000 ||
-           d->next_landing_milli > 760000 || d->landings_total < 0 || /* bad +의 초기값·계산식을 이어 구성함 */
+           d->next_landing_milli > 760000 || d->landings_total < 0 || /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
            d->landing_gate_preferred < 0 || d->landing_gate_preferred > 1 ||
            d->ground_action < 0 || d->ground_action > 2 || d->ground_action_remaining_milli < 0 ||
-           d->ground_action_remaining_milli > 10000 || d->hover_elapsed_milli < 0 || /* bad +의 초기값·계산식을 이어 구성함 */
+           d->ground_action_remaining_milli > 10000 || d->hover_elapsed_milli < 0 || /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
            d->preparation_notified < 0 || d->preparation_notified > 1;
     for(int i=0;i<3;i++)bad += d->ground_attack_cooldowns[i]<0 || d->ground_attack_cooldowns[i]>45000;
     if(s->notice_count>=0 && s->notice_count<=16) /* s->notice_count>=0 && s->notice_count<=16 조건에 따라 분기함 */
@@ -160,7 +160,7 @@ int battle_validate(const CoreWorld *w) { /* 검증 관련 처리를 수행함 *
     for (int i = 0; i < CORE_MAX_WYVERNS; i++) { /* int i = 0부터 i < CORE_MAX_WYVERNS 동안 반복함 */
         const CoreWyvernView *v = &s->wyverns[i];
         bad += v->alive < 0 || v->alive > 1 || v->hp < 0 || v->hp > v->max_hp ||
-               v->cooldown_milli < 0 || v->sweep_cooldown_milli < 0 || v->attack_remaining_milli < 0; /* bad +의 초기값·계산식을 이어 구성함 */
+               v->cooldown_milli < 0 || v->sweep_cooldown_milli < 0 || v->attack_remaining_milli < 0; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         alive += v->alive;
         if (v->id) {
             bad += v->id != 0x40000001 + i || v->max_hp != (int[]){160, 220, 300}[difficulty] || /* bad: v->id != 0x40000001 + i || v->max_hp != (int[]){160, 220, 300}[difficulty… 더함 */
@@ -181,7 +181,7 @@ int battle_validate(const CoreWorld *w) { /* 검증 관련 처리를 수행함 *
     for (int r = 0; r < CORE_RES_COUNT; r++) /* int r = 0부터 r < CORE_RES_COUNT 동안 반복함 */
         bad += s->storage[r] < 0 || s->storage_production[r]<0 || s->storage_production[r]>s->storage[r];
     bad += s->notice_count < 0 || s->notice_count > 16 || s->notice_ack_sequence < 0 ||
-           s->notice_ack_sequence > s->notice_count; /* bad +의 초기값·계산식을 이어 구성함 */
+           s->notice_ack_sequence > s->notice_count; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
     for (int i = 0; i < s->notice_count && i < 16; i++)
         bad += s->notices[i].struct_size != sizeof(CoreBattleNoticeView) || s->notices[i].sequence != i + 1 ||
                s->notices[i].kind < 1 || s->notices[i].kind > CORE_BATTLE_NOTICE_SPOTTED; /* for의 조건식에 s->notices[i].kind < 1 || s->notices[i].kind > CORE_BATTLE_NOTICE_SPOTTED 항목을 결합함 */

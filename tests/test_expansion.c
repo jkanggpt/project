@@ -46,7 +46,7 @@ void test_expansion_world_and_save(void) { /* test_expansion_world_and_save의 �
     int32_t line = 0; /* 줄(line): 초기값으로 0 이용 */
     int i;
     CHECK(w != NULL);
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return;
     CHECK_EQ(core_get_summary(w, &summary), CORE_OK);
     CHECK_EQ(summary.map_width, 160); /* summary의 지도 너비(map_width)의 기대값 160 일치 여부를 검사함 */

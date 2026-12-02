@@ -71,7 +71,7 @@ void test_workforce_economy_and_vision(void) { /* test_workforce_economy_and_vis
     p.seed = 42; /* p의 시드(seed): 42 저장 */
     p.ruleset = 1;
     CHECK_EQ(test_create_settlement(&p, &w), CORE_OK);
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return;
     CHECK_EQ(w->expansion->market_next_restock_day, 5);
     w->clock.tick = 4 * 144 + 36; /* w->clock.tick: 4 * 144 + 36 저장 */

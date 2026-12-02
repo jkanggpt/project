@@ -164,7 +164,7 @@ static int dump_defs(const CoreDefs *defs, const char *dir) { /* dump 정의묶�
     for (file = 0; file < CORE_DATA_COUNT; file++) { /* file = 0부터 file < CORE_DATA_COUNT 동안 반복함 */
         char path[GAME_PATH_BYTES];
         int32_t rc;
-        if (!game_join_path(path, sizeof(path), dir, DATA_FILES[file])) { /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+        if (!game_join_path(path, sizeof(path), dir, DATA_FILES[file])) { /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
             fprintf(stderr, u8"정의 파일 경로가 너무 깁니다.\n");
             return 1; /* 1 반환 */
         }
@@ -204,7 +204,7 @@ static int cli_main(int argc, char **argv) { /* 콘솔 main 관련 처리를 수
         return status; /* 처리상태(status) 반환 */
     }
     if (!options.data_dir) {
-        if (!game_executable_directory(executable_directory, sizeof(executable_directory), argv[0]) || /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+        if (!game_executable_directory(executable_directory, sizeof(executable_directory), argv[0]) || /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
             !game_join_path(data_directory, sizeof(data_directory), executable_directory, "data")) {
             core_defs_destroy(defs);
             return 1; /* 1 반환 */

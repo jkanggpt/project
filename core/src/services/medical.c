@@ -11,7 +11,7 @@ int expansion_is_medical(int type) { /* 의료 처리를 해당 여부를 판정
 }
 
 CORE_API int32_t core_expansion_medical(const CoreWorld *w, int32_t id, CoreMedicalView *out) { /* 의료 관련 처리를 수행함 */
-    if (!w || !out) /* 월드(w)·출력값(out) 중 누락된 인자가 있는지 확인함 */
+    if (!w || !out) /* 월드(w)·출력값(out) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     const Building *b = entity_find_building(w, id);
     if (!w->expansion || !b || !expansion_is_medical(b->type)) /* !w->expansion || !b || !expansion_is_medical(b->type) 조건에 따라 분기함 */

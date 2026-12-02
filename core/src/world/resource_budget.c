@@ -121,7 +121,7 @@ static void sample_deposits(BudgetSampler *w) { /* 표본 deposits 관련 처리
                         if (kind == 0) /* kind == 0 조건에 따라 분기함 */
                             t->stone_milli += amount;
                         else if (t->biome != CORE_BIOME_LAKE &&
-                                 (t->ore_kind < 0 || t->ore_kind == resources[kind])) { /* t->stone_milli +의 초기값·계산식을 이어 구성함 */
+                                 (t->ore_kind < 0 || t->ore_kind == resources[kind])) { /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                             t->ore_kind = resources[kind];
                             t->ore_milli += amount; /* t의 광석 천분단위(ore_milli): 수량(amount) 더함 */
                         }

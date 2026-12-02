@@ -50,7 +50,7 @@ static int wide_begin(WideText *wide, const char *utf8) { /* wide 처리를 시�
     if (length <= 0) { /* length <= 0 조건에 따라 분기함 */
         return 0;
     }
-    if (length <= (int)(sizeof(wide->local) / sizeof(wide->local[0]))) { /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (length <= (int)(sizeof(wide->local) / sizeof(wide->local[0]))) { /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         wide->text = wide->local;
     } else {
         wide->heap = (wchar_t *)mem_malloc((size_t)length * sizeof(wchar_t)); /* wide의 힙(heap): mem_malloc 반환값 저장 */

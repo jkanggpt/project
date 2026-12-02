@@ -16,7 +16,7 @@ void game_work_effect(GameApp *a, const CoreBuildingView *b, Rectangle dest) { /
             CoreVillagerView *v = &a->session.villagers[i];
             if (v->inside_building == b->id) /* v->inside_building == b->id 조건에 따라 분기함 */
                 present |=
-                    kind == 18 ? ((v->flags & CORE_VF_SICK) || v->health < 85) : v->workplace_id == b->id; /* present |의 초기값·계산식을 이어 구성함 */
+                    kind == 18 ? ((v->flags & CORE_VF_SICK) || v->health < 85) : v->workplace_id == b->id; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         }
         if (!present)
             return; /* 현재 함수 처리를 끝냄 */
@@ -31,7 +31,7 @@ void game_work_effect(GameApp *a, const CoreBuildingView *b, Rectangle dest) { /
                     continue; /* 현재 반복 항목의 나머지 처리를 건너뜀 */
                 CoreExpansionTileView *t = &a->session.exp_tiles[yy * width + xx];
                 int valid = kind == 5 ? t->tree_kind && t->tree_logs_milli > 0 &&
-                                            t->tree_age >= core_expansion_tree_mature_age(t->tree_kind) /* CoreExpansionTileView *t의 초기값·계산식을 이어 구성함 */
+                                            t->tree_age >= core_expansion_tree_mature_age(t->tree_kind) /* int valid의 초기값·계산식을 이어 구성함 */
                                       : t->tree_kind && t->tree_age <= 1000;
                 float tx = (xx + .5f) * 16, ty = (yy + .8f) * 16;
                 float distance = (tx - origin_x) * (tx - origin_x) + (ty - origin_y) * (ty - origin_y); /* 거리(distance): 초기값으로 (tx - origin_x) * (tx - origin_x) + (ty - origin_y) * (ty - origin_y) 이용 */
@@ -43,7 +43,7 @@ void game_work_effect(GameApp *a, const CoreBuildingView *b, Rectangle dest) { /
                     nearest = distance; /* 최근접대상(nearest): 거리(distance) 저장 */
                 }
             }
-        if (!found) /* 발견여부(found) 중 누락된 인자가 있는지 확인함 */
+        if (!found) /* 발견여부(found) 중 0 또는 널인 값이 있는지 확인함 */
             return;
     }
     Vector2 screen = GetWorldToScreen2D((Vector2){x, y}, game_gpu_screen_camera(a)); /* 2차원 벡터(screen): 초기값으로 카메라로 변환한 화면 좌표 이용 */

@@ -8,13 +8,13 @@
 
 int expansion_trade_efficiency(const World *w) { /* 거래 능률 관련 처리를 수행함 */
     int level = expansion_market_level(w), total = 0, count = 0;
-    if (!level) /* level 중 누락된 인자가 있는지 확인함 */
+    if (!level) /* level 중 0 또는 널인 값이 있는지 확인함 */
         return 0;
     for (int i = 0; i < w->building_count; i++) {
         const Building *b = w->buildings[i]; /* 건물(b): 초기값으로 w->buildings[i] 이용 */
         int n = b->type == CORE_BLD_STALL          ? 1
                 : b->type == CORE_BLD_MARKET       ? 2
-                : b->type == CORE_BLD_TRADING_POST ? 3 /* const Building *b의 초기값·계산식을 이어 구성함 */
+                : b->type == CORE_BLD_TRADING_POST ? 3 /* int n의 초기값·계산식을 이어 구성함 */
                                                    : 0;
         if (n != level || b->state != CORE_BSTATE_ACTIVE)
             continue; /* 현재 반복 항목의 나머지 처리를 건너뜀 */
@@ -24,7 +24,7 @@ int expansion_trade_efficiency(const World *w) { /* 거래 능률 관련 처리�
                 count++; /* 개수(count)를 1 증가시킴 */
             }
     }
-    if (!count) /* 개수(count) 중 누락된 인자가 있는지 확인함 */
+    if (!count) /* 개수(count) 중 0 또는 널인 값이 있는지 확인함 */
         return 0;
     return total / count; /* total / count 반환 */
 }
@@ -35,5 +35,5 @@ int expansion_trade_limit(const World *w) { /* 거래 한도 관련 처리를 �
         return 0;
     int base = (int[]){0, 20, 80, 260}[level]; /* 기준값(base): 초기값으로 (int[]){0, 20, 80, 260}[level] 이용 */
     return base + base * exp_clamp(average - 100, 0, 200) / 800 -
-           base * exp_clamp(100 - average, 0, 75) / 750; /* int base의 초기값·계산식을 이어 구성함 */
+           base * exp_clamp(100 - average, 0, 75) / 750; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
 }

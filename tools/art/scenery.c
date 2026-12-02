@@ -100,7 +100,7 @@ static void trees(const char *out) { /* 나무목록 관련 처리를 수행함 
     Color *pixels = src.data; /* 색상(pixels): 초기값으로 src의 데이터(data) 이용 */
     int cells = src.width * src.height;
     int *labels = calloc((size_t)cells, sizeof(int)), *queue = malloc((size_t)cells * sizeof(int));
-    if (!labels || !queue) { /* labels·대기열(queue) 중 누락된 인자가 있는지 확인함 */
+    if (!labels || !queue) { /* labels·대기열(queue) 중 0 또는 널인 값이 있는지 확인함 */
         art_errors++;
         free(labels);
         free(queue); /* 대기열(queue)의 동적 메모리를 해제함 */
@@ -112,7 +112,7 @@ static void trees(const char *out) { /* 나무목록 관련 처리를 수행함 
         int top = art_seam(src, row, 4, 0, 0, src.width), bottom = art_seam(src, row + 1, 4, 0, 0, src.width); /* 상단(top): 초기값으로 art_seam 반환값 이용 */
         struct Part {
             int label, area, x0, y0, x1, y1;
-        } parts[2048]; /* int top의 초기값·계산식을 이어 구성함 */
+        } parts[2048]; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         int count = 0;
         for (int y = top; y < bottom; y++)
             for (int x = 0; x < src.width; x++) { /* int x = 0부터 x < src.width 동안 반복함 */
@@ -278,7 +278,7 @@ static void roads(const char *in, const char *out) { /* 도로 관련 처리를 
                         color.a = on ? 255 : 0; /* color의 a: on ? 255 : 0 저장 */
                         ((Color *)
                              atlas.data)[(type * 1024 + (mask / 16) * 64 + y) * 1024 + (mask % 16) * 64 + x] =
-                            color; /* atlas.data)[(type * 1024 + (mask / 16) * 64 + y) * 1024 + (mask …의 초기값·계산식을 이어 구성함 */
+                            color; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                     }
             UnloadImage(tile); /* CPU 이미지 메모리를 해제함 */
         }

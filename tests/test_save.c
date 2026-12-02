@@ -272,7 +272,7 @@ static uint32_t current_crc(const char *text, size_t size) { /* 현재 CRC 관�
 /* 의미상 손상 검사도 CRC를 통과시켜 실제 필드 파서까지 검사합니다. */
 static void refresh_crc(char *text) { /* CRC 처리를 갱신함 */
     char *footer = strstr(text, "MAGICCASTLE_CHECKSUM ");
-    if (!footer) /* footer 중 누락된 인자가 있는지 확인함 */
+    if (!footer) /* footer 중 0 또는 널인 값이 있는지 확인함 */
         return;
     size_t size = (size_t)(footer - text), available = strlen(footer) + 1;
     uint32_t crc = current_crc(text, size); /* 검사합(crc): 초기값으로 current_crc 반환값 이용 */

@@ -137,7 +137,7 @@ void events_push_villager(EventQueue *queue, CoreEventType type, int32_t id, int
     event.as.villager.value = value; /* event.as.villager.value: 값(value) 저장 */
     if (name != NULL) {
         size_t length = strlen(name);
-        if (length >= sizeof(event.text)) { /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+        if (length >= sizeof(event.text)) { /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
             length = sizeof(event.text) - 1;
         }
         memcpy(event.text, name, length); /* 이름(name) 내용을 event의 문자열(text)로 복사함 */

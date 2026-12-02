@@ -3,7 +3,7 @@ chcp 65001 >nul
 @rem 한글 안내를 위해 콘솔 코드 페이지를 UTF8로 설정함
 cd /d "%~dp0"
 castle_game.exe --gpu-transitions 3 --no-audio --width 800 --height 600 > graphics-check.log 2>&1
-@rem castle_game.exe --gpu-transitions 3 --no-audio --width 800 --height 600 > graphics-check.log 2>&1 실행 명령을 이용함
+@rem 프로그램에 실행 옵션과 인자를 전달함
 if errorlevel 1 (
   echo 그래픽 전환 검사에 실패했습니다. graphics-check.log를 확인하세요.
 @rem 실행·오류 안내 문구를 표시함

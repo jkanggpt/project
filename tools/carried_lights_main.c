@@ -14,7 +14,7 @@ int main(int argc, char **argv) { /* main 함수의 처리 범위를 정의함 *
         result = art_carried_lights_check(args.values[2]); /* 결과(result): art_carried_lights_check 반환값 저장 */
     else if (args.count == 3) {
         char carried[GAME_PATH_BYTES], stationary[GAME_PATH_BYTES];
-        if (game_join_path(carried, sizeof(carried), args.values[1], /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+        if (game_join_path(carried, sizeof(carried), args.values[1], /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
                            "graphics_finish_generated/carried_lights_padded.png") &&
             game_join_path(stationary, sizeof(stationary), args.values[1],
                            "graphics_finish_generated/stationary_fires_padded.png")) { /* 순서에 맞춰 "graphics_finish_generated/stationary_fires_padded.png")) { 초기 데이터를 배치함 */

@@ -41,7 +41,7 @@ void test_tools_maintain(World *w) { /* test_tools_maintain의 회귀 검증 절
 }
 
 CORE_API int32_t core_test_configure(CoreWorld *w, int32_t flags, int32_t weather) { /* 검사 configure 관련 처리를 수행함 */
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     if (!w->expansion || flags < 0 || (flags & ~CORE_TEST_ALL_FLAGS) ||
         (!(flags & CORE_TEST_ENABLED) && flags) || weather < -1 || weather >= CORE_WEATHER_COUNT || /* if의 조건식에 (!(flags & CORE_TEST_ENABLED) && flags) || weather < -1 || weather >= CORE… 항목을 결합함 */
@@ -57,7 +57,7 @@ CORE_API int32_t core_test_configure(CoreWorld *w, int32_t flags, int32_t weathe
 }
 
 CORE_API int32_t core_test_read(const CoreWorld *w, int32_t *flags, int32_t *weather) { /* 검사 처리를 읽음 */
-    if (!w || !flags || !weather) /* 월드(w)·표식(flags)·날씨(weather) 중 누락된 인자가 있는지 확인함 */
+    if (!w || !flags || !weather) /* 월드(w)·표식(flags)·날씨(weather) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     *flags = w->test_flags;
     *weather = (w->test_flags & CORE_TEST_ENABLED) ? w->test_weather : -1; /* 날씨(weather): (w->test_flags & CORE_TEST_ENABLED) ? w->test_weather : -1 저장 */

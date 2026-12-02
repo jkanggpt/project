@@ -491,7 +491,7 @@ static int begin_research(ParseState *state, const char *id) { /* 연구 처리�
         return CORE_ERR_FORMAT; /* 같은 키가 두 번 */
     }
     memset(&fresh, 0, sizeof(fresh));
-    if (!text_copy(fresh.key, sizeof(fresh.key), id)) { /* 출력 버퍼가 요구 구조체 크기보다 작은지 확인함 */
+    if (!text_copy(fresh.key, sizeof(fresh.key), id)) { /* 버퍼·자료 크기를 sizeof 기준과 비교함 */
         return CORE_ERR_FORMAT;
     }
     fresh.requires = -1; /* fresh의 requires: -1 저장 */

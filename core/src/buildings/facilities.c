@@ -21,7 +21,7 @@ CORE_API int32_t core_expansion_facility(const CoreWorld *w, int32_t id, int32_t
     Building candidate = {0}; /* 건물(candidate): 모든 필드를 0으로 초기화함 */
     if (id && !b)
         return CORE_ERR_NOT_FOUND;
-    if (!b) { /* 건물(b) 중 누락된 인자가 있는지 확인함 */
+    if (!b) { /* 건물(b) 중 0 또는 널인 값이 있는지 확인함 */
         const ExpansionBuildingSpec *s = expansion_spec(type);
         if (!s)
             return CORE_ERR_INVALID_ARG; /* CORE_ERR_INVALID_ARG 오류를 호출자에게 반환함 */
@@ -57,7 +57,7 @@ CORE_API int32_t core_expansion_facility(const CoreWorld *w, int32_t id, int32_t
     out->stopped_reason = id ? b->blocked_reason : 0; /* out의 stopped 사유(stopped_reason): id ? b->blocked_reason : 0 저장 */
     out->nominal_milli = b->type == CORE_BLD_CLAY_PIT    ? 8000
                          : b->type == CORE_BLD_QUARRY    ? 8000
-                         : b->type == CORE_BLD_MINE      ? 24000 /* out->stopped_reason의 초기값·계산식을 이어 구성함 */
+                         : b->type == CORE_BLD_MINE      ? 24000 /* out->nominal_milli의 초기값·계산식을 이어 구성함 */
                          : b->type == CORE_BLD_MANA_MINE ? 50000
                                                          : s->output[CORE_RES_LOGS];
     out->annual_yield = s->annual_yield; /* out의 연간생산량(annual_yield): s의 연간생산량(annual_yield) 저장 */
@@ -75,7 +75,7 @@ CORE_API int32_t core_expansion_facility(const CoreWorld *w, int32_t id, int32_t
     out->fuel_milli = out->fuel_milli * ratio / 1000; /* out의 연료 천분단위(fuel_milli): out->fuel_milli * ratio / 1000 저장 */
     int level = b->type == CORE_BLD_STALL          ? 1
                 : b->type == CORE_BLD_MARKET       ? 2
-                : b->type == CORE_BLD_TRADING_POST ? 3 /* out->fuel_milli의 초기값·계산식을 이어 구성함 */
+                : b->type == CORE_BLD_TRADING_POST ? 3 /* int level의 초기값·계산식을 이어 구성함 */
                                                    : 0;
     if (level) {
         out->trade_base = (int[]){0, 20, 80, 260}[level]; /* out의 거래 기준값(trade_base): (int[]){0, 20, 80, 260}[level] 저장 */

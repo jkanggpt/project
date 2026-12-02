@@ -313,7 +313,7 @@ static uint64_t hash_fields(uint64_t hash, const void *object, const Field *fiel
 int expansion_save(FILE *f, const World *w) { /* 저장 관련 처리를 수행함 */
     ExpansionState *e = w->expansion;
     int i;
-    if (!e) /* 확장 상태(e) 중 누락된 인자가 있는지 확인함 */
+    if (!e) /* 확장 상태(e) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_OK;
     fputs("[expansion]\nstate=1", f);
     write_fields(f, e, STATE, COUNT(STATE)); /* fields 처리를 기록함 (write_fields) */
@@ -565,13 +565,13 @@ int expansion_validate(const World *w) { /* 검증 관련 처리를 수행함 */
         w->clock.tick < 0 || !world_keep(w)) /* if의 조건식에 w->clock.tick < 0 || !world_keep(w)) 항목을 결합함 */
         return 1;
     bad += e->boat_count < 0 || e->boat_count > CORE_EXP_MAX_BOATS || e->clay_initialized < 0 ||
-           e->clay_initialized > 1; /* bad +의 초기값·계산식을 이어 구성함 */
+           e->clay_initialized > 1; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
     for (i = 0; i < e->cells; i++) {
         const CoreExpansionTileView *t = &e->tiles[i];
         bad += t->clay_milli < 0 || t->clay_initial_milli < 0 || t->clay_milli > t->clay_initial_milli || /* bad: t->clay_milli < 0 || t->clay_initial_milli < 0 || t->clay_milli > t->clay… 더함 */
                t->clay_initial_milli > 952000 ||
                (e->clay_initialized && t->clay_shore_percent != 100 && t->clay_shore_percent != 120 &&
-                t->clay_shore_percent != 140); /* bad +의 초기값·계산식을 이어 구성함 */
+                t->clay_shore_percent != 140); /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
     }
     const CoreWanderingMerchantView *m = &e->wandering;
     bad += m->state < 0 || m->state > CORE_MERCHANT_REPATH || m->offer_count < 0 || m->offer_count > 6 || /* bad: m->state < 0 || m->state > CORE_MERCHANT_REPATH || m->offer_count < 0 || … 더함 */
@@ -596,7 +596,7 @@ int expansion_validate(const World *w) { /* 검증 관련 처리를 수행함 */
         bad += mana != (int[]){0, 1, 1, 2, 2, 3}[exp_clamp(m->rank, 0, 5)]; /* bad: mana != (int[]){0, 1, 1, 2, 2, 3}[exp_clamp(m->rank, 0, 5)] 더함 */
     }
     bad += m->next_target_tick < 0 || m->arrived_tick < 0 || m->expires_tick < 0 || m->retry_tick < 0 ||
-           m->barter_mana < 0; /* bad +의 초기값·계산식을 이어 구성함 */
+           m->barter_mana < 0; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
     if (m->state != CORE_MERCHANT_DORMANT)
         bad += m->x_milli < 0 || m->y_milli < 0 || m->x_milli >= w->grid.width * 1000 ||
                m->y_milli >= w->grid.height * 1000 || !grid_in_bounds(&w->grid, m->target_x, m->target_y) || /* if의 조건식에 m->y_milli >= w->grid.height * 1000 || !grid_in_bounds(&w->grid, m->target… 항목을 결합함 */
@@ -611,13 +611,13 @@ int expansion_validate(const World *w) { /* 검증 관련 처리를 수행함 */
     for (i = 0; i < w->building_count; i++) { /* i = 0부터 i < w->building_count 동안 반복함 */
         const Building *b = w->buildings[i];
         bad += b->forecast_horizon < 0 || b->forecast_horizon > 48 || b->forecast_count < 0 ||
-               b->forecast_count > CORE_EXP_FORECAST_MAX; /* bad +의 초기값·계산식을 이어 구성함 */
+               b->forecast_count > CORE_EXP_FORECAST_MAX; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
     }
     for (i = 0; i < e->boat_count && i < CORE_EXP_MAX_BOATS; i++) {
         const CoreBoatView *b = &e->boats[i]; /* 어선 정보(b): 초기값으로 &e->boats[i] 이용 */
         bad += b->crew_count < 0 || b->crew_count > 2 || b->slot < 0 || b->slot > 1 || b->state < 0 ||
                b->state > 4 || b->boat_kind < 0 || b->boat_kind > 1 || b->fishing_phase < 0 ||
-               b->fishing_phase > 5 || b->phase_milli < 0 || b->phase_milli >= 2800 || b->cruise_ticks < 0 || /* bad +의 초기값·계산식을 이어 구성함 */
+               b->fishing_phase > 5 || b->phase_milli < 0 || b->phase_milli >= 2800 || b->cruise_ticks < 0 || /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                b->cruise_ticks > 6;
         if (b->crew_count > 0) {
             bad += b->x_milli < 0 || b->y_milli < 0 || b->x_milli >= w->grid.width * 1000 || /* bad: b->x_milli < 0 || b->y_milli < 0 || b->x_milli >= w->grid.width * 1000 || 더함 */
@@ -637,25 +637,25 @@ int expansion_validate(const World *w) { /* 검증 관련 처리를 수행함 */
     } /* 현재 조건·반복 블록의 처리를 마침 */
     bad += e->plague_days < 0 || e->plague_days > 6 || e->plague_cooldown < 0 || e->plague_cooldown > 12 ||
            e->economic_days < 0 || e->economic_days > 6 || e->economic_cooldown < 0 ||
-           e->economic_cooldown > 3 || /* bad +의 초기값·계산식을 이어 구성함 */
+           e->economic_cooldown > 3 || /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
            (e->economic_event != 0 && e->economic_event != CORE_NATURE_MINE_COLLAPSE &&
             e->economic_event != CORE_NATURE_TRADE_BOOM) ||
-           ((e->economic_event == 0) != (e->economic_days == 0)) || e->trade_capacity_milli < 0 || /* bad +의 초기값·계산식을 이어 구성함 */
+           ((e->economic_event == 0) != (e->economic_days == 0)) || e->trade_capacity_milli < 0 || /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
            e->trade_capacity_milli > 260000 || e->trade_capacity_carry < 0 ||
            e->trade_capacity_carry >= 1360800 || e->next_raid_tick < 0;
     bad += e->tax < 1 || e->tax > 4 || e->fuel_milli < 0 || e->fuel_milli >= EXPANSION_COAL_FUEL_MILLI || /* bad: e->tax < 1 || e->tax > 4 || e->fuel_milli < 0 || e->fuel_milli >= EXPANSI… 더함 */
            e->magic_logs_milli < 0 || e->magic_logs_milli > expansion_bank_have(w, CORE_RES_LOGS);
     bad += e->last_arrival_day < 0 || e->refill_day < 0 || e->pending_arrivals < 0 ||
-           e->pending_arrivals > 7 || e->pending_total < 0 || e->pending_total > 7 || e->pending_type < 0 || /* bad +의 초기값·계산식을 이어 구성함 */
+           e->pending_arrivals > 7 || e->pending_total < 0 || e->pending_total > 7 || e->pending_type < 0 || /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
            e->pending_type > 3 || e->promotion_state < 0 || e->promotion_state > 1 ||
            e->promotion_target < 0 || e->promotion_target > 5 || e->promotion_remaining < 0 ||
-           e->promotion_remaining > 144 || /* bad +의 초기값·계산식을 이어 구성함 */
+           e->promotion_remaining > 144 || /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
            (e->promotion_state && (e->promotion_target != w->rank + 1 || e->promotion_remaining == 0));
     for (i = 0; i < 15; i++)
         bad += e->trade_pressure[i] < -500 || e->trade_pressure[i] > 500; /* bad: e->trade_pressure[i] < -500 || e->trade_pressure[i] > 500 더함 */
     for (i = 0; i < 30; i++) {
         bad += e->region_capacity[i] < 8 || e->region_capacity[i] > 95;
-        bad += /* bad +의 초기값·계산식을 이어 구성함 */
+        bad += /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
             e->trade_remainder[i] < 0 || e->trade_remainder[i] >= 1000000 || e->region_pressure_until[i] < 0;
         for (j = 0; j < 12; j++)
             bad += e->region_hunt_days[i][j] < 0 || e->region_hunt_days[i][j] > CORE_EXP_MAX_ANIMALS; /* bad: e->region_hunt_days[i][j] < 0 || e->region_hunt_days[i][j] > CORE_EXP_MAX… 더함 */
@@ -664,7 +664,7 @@ int expansion_validate(const World *w) { /* 검증 관련 처리를 수행함 */
         e->candidate_count > 15 || e->archive_count < 0 || e->archive_count > 64) /* if의 조건식에 e->candidate_count > 15 || e->archive_count < 0 || e->archive_count > 64) 항목을 결합함 */
         return bad + 1;
     bad += e->starter_waves < 0 || e->starter_waves > 2 || e->immigration_day < 0 ||
-           e->immigration_day > CLOCK_MAX_DAYS || e->next_person_id < 1 || e->next_animal_id < 1 || /* bad +의 초기값·계산식을 이어 구성함 */
+           e->immigration_day > CLOCK_MAX_DAYS || e->next_person_id < 1 || e->next_animal_id < 1 || /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
            e->trade_used < 0 || e->trade_used > 325;
     bad += e->market_staff_efficiency < 0 || e->market_staff_efficiency > 750 || e->market_staff_day < 0;
     if (e->frontend_clock[0] < 0 || e->frontend_clock[0] > 10000 || e->frontend_clock[1] < 0 || /* e->frontend_clock[0] < 0 || e->frontend_clock[0] > 10000 || e->frontend_clock[1] < 0 || 조건에 따라 분기함 */
@@ -679,10 +679,10 @@ int expansion_validate(const World *w) { /* 검증 관련 처리를 수행함 */
         const CoreExpansionTileView *t = &e->tiles[i]; /* 타일 정보(t): 초기값으로 &e->tiles[i] 이용 */
         bad += t->stone_milli < 0 || t->rock_variant < 0 || t->rock_variant > 3;
         bad += t->biome < 0 || t->biome > 9 || t->tree_kind < 0 || t->tree_kind > 4 || t->tree_age < 0 ||
-               t->tree_age > 112000 || t->tree_logs_milli < 0 || t->tree_logs_milli > 50000 || /* bad +의 초기값·계산식을 이어 구성함 */
+               t->tree_age > 112000 || t->tree_logs_milli < 0 || t->tree_logs_milli > 50000 || /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                t->regrow_milli < 0 || t->regrow_milli > 60000 || t->tree_used_milli < 0 ||
                t->tree_used_milli > 50000 || t->ore_kind < -1 || t->ore_kind >= 15 || t->ore_milli < 0 ||
-               t->ore_milli > 1800000 || t->explored < 0 || t->explored > 1 || w->grid.road[i] > 4; /* bad +의 초기값·계산식을 이어 구성함 */
+               t->ore_milli > 1800000 || t->explored < 0 || t->explored > 1 || w->grid.road[i] > 4; /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
     }
     for (i = 0; i < w->building_count; i++) {
         const Building *b = w->buildings[i]; /* 건물(b): 초기값으로 w->buildings[i] 이용 */
@@ -707,18 +707,18 @@ int expansion_validate(const World *w) { /* 검증 관련 처리를 수행함 */
             bad += b->breeding_progress[j] < 0 || /* bad: b->breeding_progress[j] < 0 || 더함 */
                    b->breeding_progress[j] > (int[]){24, 12, 16, 8, 16, 20, 12}[j] * 1000;
         bad += b->harvest_deferred_hi < 0 || b->annual_harvest_total < 0 || b->annual_harvest_released < 0 ||
-               b->annual_harvest_released > b->annual_harvest_total || b->annual_harvest_year < 0 || /* bad +의 초기값·계산식을 이어 구성함 */
+               b->annual_harvest_released > b->annual_harvest_total || b->annual_harvest_year < 0 || /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                b->annual_harvest_day < 0;
         for (j = i + 1; j < w->building_count; j++) {
             const Building *a = w->buildings[j]; /* 건물(a): 초기값으로 w->buildings[j] 이용 */
             bad += b->id == a->id ||
-                   (b->x < a->x + a->w && b->x + b->w > a->x && b->y < a->y + a->h && b->y + b->h > a->y); /* const Building *a의 초기값·계산식을 이어 구성함 */
+                   (b->x < a->x + a->w && b->x + b->w > a->x && b->y < a->y + a->h && b->y + b->h > a->y); /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         }
     }
     for (i = 0; i < w->villager_count; i++) { /* i = 0부터 i < w->villager_count 동안 반복함 */
         const Villager *v = w->villagers[i];
         bad += v->shift_kind < 0 || v->shift_kind > 1 || v->shift_adapt_days < 0 || v->shift_adapt_days > 3 ||
-               v->mission < 0 || v->mission > CORE_MISSION_UNEQUIP || v->leisure_elapsed < 0 || /* bad +의 초기값·계산식을 이어 구성함 */
+               v->mission < 0 || v->mission > CORE_MISSION_UNEQUIP || v->leisure_elapsed < 0 || /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                v->leisure_duration < 0 || v->leisure_duration > 180 || v->mood_recent_cursor < 0 ||
                v->mood_recent_cursor >= 32;
         for (int kind = 0; kind < 32; kind++) /* int kind = 0부터 kind < 32 동안 반복함 */
@@ -730,7 +730,7 @@ int expansion_validate(const World *w) { /* 검증 관련 처리를 수행함 */
                         v->stats.intellect}; /* int stats[5]의 초기값·계산식을 이어 구성함 */
         bad += v->id <= 0 || v->personal_id <= 0 || v->health < 1 || v->health > 100 || v->mood < -200 ||
                v->mood > 200 || v->happiness < 0 || v->happiness > 100 || v->current_x_milli < 0 ||
-               v->current_x_milli >= w->grid.width * 1000 || v->current_y_milli < 0 || /* int stats[5]의 초기값·계산식을 이어 구성함 */
+               v->current_x_milli >= w->grid.width * 1000 || v->current_y_milli < 0 || /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                v->current_y_milli >= w->grid.height * 1000 ||
                (v->inside_building && !entity_find_building(w, v->inside_building));
         for (j = 0; j < 5; j++) /* j = 0부터 j < 5 동안 반복함 */
@@ -768,7 +768,7 @@ int expansion_validate(const World *w) { /* 검증 관련 처리를 수행함 */
         if (a->kind >= 0 && a->kind < CORE_EXP_ANIMALS) { /* a->kind >= 0 && a->kind < CORE_EXP_ANIMALS 조건에 따라 분기함 */
             bad += a->hp < 0 || a->hp > EXP_ANIMALS[a->kind].hp || (a->alive && a->hp < 1);
             bad += a->attack_remaining_milli > 0 &&
-                   (!a->alive || a->owner || !EXP_ANIMALS[a->kind].attack || a->target_id == 0 || /* bad +의 초기값·계산식을 이어 구성함 */
+                   (!a->alive || a->owner || !EXP_ANIMALS[a->kind].attack || a->target_id == 0 || /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
                     a->attack_tick < 0 || a->attack_tick > w->clock.tick);
         }
         bad += a->id >= e->next_animal_id || a->age < 0 || a->starve_days < 0 || a->breed_day < 0; /* bad: a->id >= e->next_animal_id || a->age < 0 || a->starve_days < 0 || a->bree… 더함 */
@@ -788,7 +788,7 @@ int expansion_validate(const World *w) { /* 검증 관련 처리를 수행함 */
             i < e->candidate_count ? &e->candidates[i] : &e->archive[i - e->candidate_count]; /* const CoreCandidateView *c의 초기값·계산식을 이어 구성함 */
         bad += c->person_id < 1 || c->person_id >= e->next_person_id || c->fee < 1 || c->fee > 1000000 ||
                c->field < 0 || c->field >= 12 || c->age < 0 || c->age > 120 || c->hired < 0 || c->hired > 1 ||
-               !text_is_valid_name(c->name, CORE_NAME_BYTES); /* const CoreCandidateView *c의 초기값·계산식을 이어 구성함 */
+               !text_is_valid_name(c->name, CORE_NAME_BYTES); /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         bad += c->sex < 0 || c->sex > 1 || c->appearance < 0 || c->appearance > 47 ||
                c->appearance % 2 != c->sex;
         for (j = 0; j < 5; j++) /* j = 0부터 j < 5 동안 반복함 */

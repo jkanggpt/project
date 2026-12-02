@@ -142,7 +142,7 @@ int expansion_leisure(World *w, Villager *v) { /* expansion_leisure 함수의 �
     int weight_sum = 20, choice = -1; /* 가중치 합계(weight_sum): 초기값으로 20, choice = -1 이용 */
     for (int i = 0; i < w->building_count; i++) {
         Building *b = w->buildings[i];
-        int education = /* Building *b의 초기값·계산식을 이어 구성함 */
+        int education = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
             b->type == CORE_BLD_SCHOOL || b->type == CORE_BLD_LIBRARY || b->type == CORE_BLD_ACADEMY;
         if (b->type == CORE_BLD_ART_MUSEUM &&
             !((minute >= 540 && minute < 720) || (minute >= 1080 && minute < 1320))) /* if의 조건식에 !((minute >= 540 && minute < 720) || (minute >= 1080 && minute < 1320))) 항목을 결합함 */
@@ -178,10 +178,10 @@ int expansion_leisure(World *w, Villager *v) { /* expansion_leisure 함수의 �
         v->leisure_elapsed = 0; /* v의 leisure 경과량(leisure_elapsed): 0 저장 */
         v->leisure_duration = b->type == CORE_BLD_TAVERN       ? 60
                               : b->type == CORE_BLD_BATHHOUSE  ? 80
-                              : b->type == CORE_BLD_CHURCH     ? 70 /* v->leisure_elapsed의 초기값·계산식을 이어 구성함 */
+                              : b->type == CORE_BLD_CHURCH     ? 70 /* v->leisure_duration의 초기값·계산식을 이어 구성함 */
                               : b->type == CORE_BLD_ART_MUSEUM ? 30
                               : b->type == CORE_BLD_ACADEMY    ? 110
-                                                               : 100; /* v->leisure_elapsed의 초기값·계산식을 이어 구성함 */
+                                                               : 100; /* v->leisure_duration의 초기값·계산식을 이어 구성함 */
         vil_set_intent(v, CORE_VS_IDLE, b, b->door_x, b->door_y, 0);
         return 1; /* 1 반환 */
     }
@@ -280,7 +280,7 @@ int expansion_schedule(const World *w, const Villager *v, CoreWorkSchedule *out)
 }
 
 CORE_API int32_t core_expansion_schedule(const CoreWorld *w, int32_t id, CoreWorkSchedule *out) { /* 일정 관련 처리를 수행함 */
-    if (!w || !out) /* 월드(w)·출력값(out) 중 누락된 인자가 있는지 확인함 */
+    if (!w || !out) /* 월드(w)·출력값(out) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     const Villager *v = entity_find_villager(w, id);
     if (!w->expansion || !v) /* !w->expansion || !v 조건에 따라 분기함 */
@@ -290,7 +290,7 @@ CORE_API int32_t core_expansion_schedule(const CoreWorld *w, int32_t id, CoreWor
 }
 
 CORE_API int32_t core_expansion_set_shift(CoreWorld *w, int32_t id, int32_t shift) { /* shift 처리를 설정함 */
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     Villager *v = entity_find_villager(w, id);
     if (!w->expansion || !v || !v->workplace || !expansion_tower(v->workplace->type) || shift < 0 || /* !w->expansion || !v || !v->workplace || !expansion_tower(v->workplace->type) || shift < 0 || 조건에 따라 분기함 */
@@ -321,7 +321,7 @@ CORE_API int32_t core_expansion_set_shift(CoreWorld *w, int32_t id, int32_t shif
 }
 
 CORE_API int32_t core_expansion_assign_shift(CoreWorld *w, int32_t id, int32_t building_id, int32_t shift) { /* shift 처리를 배정함 */
-    if (!w) /* 월드(w) 중 누락된 인자가 있는지 확인함 */
+    if (!w) /* 월드(w) 중 0 또는 널인 값이 있는지 확인함 */
         return CORE_ERR_NULL_ARG;
     Villager *v = entity_find_villager(w, id);
     Building *b = entity_find_building(w, building_id); /* 건물(b): 초기값으로 식별자로 찾은 건물 이용 */
@@ -403,7 +403,7 @@ void expansion_people_needs_tick(World *w, Villager *v) { /* 주민들 욕구 �
     int minute = exp_minute(w), h = v->needs.hunger, t = v->water; /* 게임분(minute): 초기값으로 exp_minute(w), h = v->needs.hunger, t = v->water 이용 */
     int asleep = v->state == CORE_VS_SLEEP && v->at_target;
     if (minute % 60 == 0) {
-        if (!asleep) { /* asleep 중 누락된 인자가 있는지 확인함 */
+        if (!asleep) { /* asleep 중 0 또는 널인 값이 있는지 확인함 */
             if (t < 40)
                 expansion_mood_event(w, v, 3, -1, 0, 12, 6);
             if (h < 20) /* h < 20 조건에 따라 분기함 */

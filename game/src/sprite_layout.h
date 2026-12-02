@@ -55,6 +55,6 @@ int game_animal_variant_kind(int row); /* game_animal_variant_kind 함수의 인
 int game_work_effect_kind(int type); /* game_work_effect_kind 함수의 인자·반환형을 선언함 */
 GameSpriteBox game_boat_seat(int boat_kind, int direction, int seat); /* game_boat_seat 함수의 인자·반환형을 선언함 */
 GameSpriteBox game_boat_net(GameSpriteBox hull, int facing, float width, float height); /* game_boat_net 함수의 인자·반환형을 선언함 */
-int game_boat_net_on_water(GameSpriteBox net, const unsigned char *terrain, /* 그물 전개 위치가 땅에 걸리지 않게 수면 쪽을 찾음 */
+int game_boat_net_on_water(GameSpriteBox net, const unsigned char *terrain, /* 그물 그림의 전체 영역이 수면 위인지 검사함 */
                            const unsigned char *roads, int width, int height); /* 도로목록(roads)·int width·int height) 저장 공간을 선언함 */
 #endif
