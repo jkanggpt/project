@@ -238,8 +238,8 @@ attack_cooldown = 0
 defense = 0
 
 [building mana_mine]
-width = 2
-height = 2
+width = 3
+height = 3
 cost_gold = 145
 cost_mana = 0
 cost_food = 0
@@ -1136,7 +1136,7 @@ defense = 0
 
 [building mine]
 width = 2
-height = 2
+height = 3
 cost_gold = 60
 cost_mana = 0
 cost_food = 0
@@ -2714,7 +2714,7 @@ cost_gold_bar = 4
 cost_leather = 12
 build_ticks = 252
 max_hp = 720
-workers = 2
+workers = 4
 residents = 0
 storage = 0
 produces = none

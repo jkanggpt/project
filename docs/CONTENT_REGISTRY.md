@@ -14,7 +14,7 @@
 |3|gatherer|채집장|2×2|개척지|2|buildings/gatherer_{0..3}.png|
 |4|lumber|벌목장|2×2|촌락|3|buildings/lumber_{0..3}.png|
 |5|quarry|채석장|2×2|촌락|3|buildings/quarry_{0..3}.png|
-|6|mana_mine|심층 광산|2×2|도시|4|buildings/mana_mine_{0..3}.png|
+|6|mana_mine|심층 광산|3×3|도시|4|buildings/mana_mine_{0..3}.png|
 |7|warehouse|창고|3×2|마을|0|buildings/warehouse_{0..3}.png|
 |8|market|시장|4×2|마을|2|buildings/market_{0..3}.png|
 |9|barracks|병영|3×2|촌락|3|buildings/barracks_{0..3}.png|
@@ -37,7 +37,7 @@
 |26|pasture|방목장|6×5|성채|5|buildings/pasture_{0..3}.png|
 |27|logging_site|벌목지|2×2|개척지|2|buildings/logging_site_{0..3}.png|
 |28|forestry|조림지|3×3|도시|4|buildings/forestry_{0..3}.png|
-|29|mine|광산|2×2|마을|4|buildings/mine_{0..3}.png|
+|29|mine|광산|2×3|마을|4|buildings/mine_{0..3}.png|
 |30|fishing_spot|낚시터|2×2|개척지|2|buildings/fishing_spot_{0..3}.png|
 |31|port|항구|3×3|도시|4|buildings/port_{0..3}.png|
 |32|palisade|목책|1×1|촌락|0|buildings/palisade_{0..3}.png|
@@ -77,7 +77,7 @@
 |66|clay_pit|채토장|2×2|촌락|2|buildings/clay_pit_{0..3}.png|
 |67|water_tower|급수탑|2×2|도시|0|buildings/water_tower_{0..3}.png|
 |68|observatory|천문대|3×3|왕성|4|buildings/observatory_{0..3}.png|
-|69|art_museum|미술관|4×4|왕성|2|buildings/art_museum_{0..3}.png|
+|69|art_museum|미술관|4×4|왕성|4|buildings/art_museum_{0..3}.png|
 |70|lighthouse|등대|2×2|성채|0|buildings/lighthouse_{0..3}.png|
 |71|clinic|의원|3×2|마을|2|buildings/clinic_{0..3}.png|
 |72|paved_road|돌길|1×1|성채|0|buildings/paved_road_{0..3}.png|

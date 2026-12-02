@@ -1216,6 +1216,39 @@ static int resize_loaded_housing(LoadState *state) { /* 기존 주거의 입구�
     return CORE_OK; /* 성공 코드를 반환함 */
 }
 /* 주민의 집·일터·목표 id 를 포인터로 다시 잇습니다 (양쪽 모두) */
+/* 기존 입구를 고정하고 빈칸이 있는 광산만 새 점유로 확장함 */
+static int resize_loaded_mines(LoadState *state) { /* resize_loaded_mines 함수의 처리 범위를 정의함 */
+    World *w=state->world;
+    for(int i=0;i<w->building_count;i++) { /* int i=0부터 i<w->building_count 동안 반복함 */
+        Building *b=w->buildings[i];const BuildingDef *d=world_building_def(w,b->type);
+        if(!d || !expansion_legacy_mine_shape(b,d))continue; /* 이전 2×2 광산만 이관함 */
+        int nw=(b->rotation&1)?d->h:d->w,nh=(b->rotation&1)?d->w:d->h;
+        int x=b->door_x-nw/2,y=b->door_y-nh;
+        if(b->rotation==1){x=b->door_x-nw;y=b->door_y-nh/2;} /* 동쪽 입구를 고정함 */
+        if(b->rotation==2)y=b->door_y+1;
+        if(b->rotation==3){x=b->door_x+1;y=b->door_y-nh/2;}
+        int clear=x>=1 && y>=1 && x+nw<w->grid.width && y+nh<w->grid.height; /* 지도 경계 검사 */
+        for(int j=0;j<w->building_count && clear;j++)if(i!=j) {
+            const Building *other=w->buildings[j];
+            if((x<other->x+other->w && x+nw>other->x && y<other->y+other->h && y+nh>other->y) || /* (x<other->x+other->w && x+nw>other->x && y<other->y+other->h && y+nh>other->y) || 조건에 따라 분기함 */
+               (other->door_x>=x && other->door_x<x+nw && other->door_y>=y && other->door_y<y+nh))clear=0;
+        }
+        for(int yy=y;yy<y+nh && clear;yy++)for(int xx=x;xx<x+nw && clear;xx++) { /* int yy=y부터 yy<y+nh && clear 동안 반복함 */
+            if(xx>=b->x && xx<b->x+b->w && yy>=b->y && yy<b->y+b->h)continue; /* 기존 점유는 보존함 */
+            int cell=grid_index(&w->grid,xx,yy);
+            if(w->grid.road[cell] || w->grid.terrain[cell]==CORE_TERRAIN_WATER)clear=0;
+            for(int j=0;j<w->villager_count && clear;j++) { /* 확장 칸에 서 있는 주민을 덮지 않음 */
+                const Villager *v=w->villagers[j];
+                if(!v->inside_building && v->current_x_milli/1000==xx && v->current_y_milli/1000==yy)clear=0; /* !v->inside_building && v->current_x_milli/1000==xx && v->current_y_milli/1000==yy 조건에 따라 분기함 */
+            }
+        }
+        if(!clear)continue; /* 도로·이웃·주민을 침범하면 이전 점유를 그대로 유지함 */
+        b->x=x;b->y=y;b->w=nw;b->h=nh;
+        if(state->cost_revision<INT32_MAX)state->cost_revision++; /* 불러온 이동 경로를 재검사하게 함 */
+    }
+    return CORE_OK; /* 성공 코드를 반환함 */
+}
+
 static int relink(LoadState *state) { /* 저장 식별자로 주민의 집·일터 연결을 복원함 */
     World *world = state->world;
     int32_t i; /* i 저장 공간을 선언함 */
@@ -1245,7 +1278,8 @@ static int relink(LoadState *state) { /* 저장 식별자로 주민의 집·일�
             }
         }
     } /* 현재 조건·반복 블록의 처리를 마침 */
-    return resize_loaded_housing(state);
+    int rc=resize_loaded_housing(state); /* 주거 이관을 먼저 마침 */
+    return rc==CORE_OK?resize_loaded_mines(state):rc;
 }
 
 /* [end]: 모든 섹션과 필수 키가 있는지 확인하고 연결을 잇습니다 */

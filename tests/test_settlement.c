@@ -4,6 +4,63 @@
 #include "save.h" /* save.h의 선언을 이용함 */
 #include <math.h>
 #include <string.h>
+
+/* 변경된 건설 규격과 미술관 직원 연결 정원을 함께 확인함 */
+void test_building_size_staff_update(void) { /* test_building_size_staff_update의 회귀 검증 절차를 정의함 */
+    World *w=fx_town_world(814);CHECK(w);
+    while(w->villager_count<5)CHECK(population_create(w,w->keep_x,w->keep_y+5)); /* 검사 직원 수를 확보함 */
+    CHECK_EQ(w->defs.buildings[CORE_BLD_MINE].w,2);
+    CHECK_EQ(w->defs.buildings[CORE_BLD_MINE].h,3); /* 일반 광산은 기본 2×3 이용 */
+    CHECK_EQ(w->defs.buildings[CORE_BLD_MANA_MINE].w,3);
+    CHECK_EQ(w->defs.buildings[CORE_BLD_MANA_MINE].h,3);
+    Building *b=fx_content_content_facility(w,CORE_BLD_ART_MUSEUM,20,20);CHECK(b); /* 건물(b): 초기값으로 fx_content_content_facility 반환값 이용 */
+    CHECK_EQ(w->defs.buildings[b->type].worker_slots,4); /* 미술관은 4명까지 직원 연결을 허용함 */
+    for(int i=0;i<4;i++) { /* 이전 자동 일터를 해제한 뒤 네 명을 연결함 */
+        entity_unlink_worker(w->villagers[i]);
+        CHECK_EQ(entity_link_worker(b,w->villagers[i],4),CORE_OK); /* entity_link_worker(b,w->villagers[i],4)의 기대값 코어 성공여부(CORE_OK) 일치 여부를 검사함 */
+    }
+    CHECK_EQ(b->worker_count,4);
+    CHECK(entity_link_worker(b,w->villagers[4],4)!=CORE_OK); /* 다섯 번째 직원은 거부함 */
+    core_destroy(w);
+}
+
+/* 이전 광산은 네 방향 모두 입구·도로·직원을 보존하며 이관함 */
+void test_mine_footprint_load(void) { /* test_mine_footprint_load의 회귀 검증 절차를 정의함 */
+    for(int type=CORE_BLD_MINE,kind=0;kind<2;kind++,type=CORE_BLD_MANA_MINE)
+        for(int rot=0;rot<4;rot++)for(int blocked=0;blocked<2;blocked++) { /* int rot=0부터 rot<4 동안 반복함 */
+            World *w=fx_town_world(815),*loaded=NULL,*again=NULL;CHECK(w);
+            for(int y=14;y<28;y++)for(int x=14;x<28;x++)fx_town_ground(w,x,y);
+            Building *b=fx_content_content_facility(w,type,20,20);CHECK(b); /* 건물(b): 초기값으로 fx_content_content_facility 반환값 이용 */
+            b->w=b->h=2;b->rotation=rot; /* 저장 당시의 2×2 점유를 재현함 */
+            b->door_x=rot==1?22:rot==3?19:21;
+            b->door_y=rot==0?22:rot==2?19:21;
+            fx_town_road(w,b->door_x,b->door_y); /* town 도로 처리에 fx_town_road 함수를 이용함 */
+            int nw=rot&1?w->defs.buildings[type].h:w->defs.buildings[type].w;
+            int nh=rot&1?w->defs.buildings[type].w:w->defs.buildings[type].h;
+            int nx=b->door_x-nw/2,ny=b->door_y-nh; /* 같은 입구의 새 좌상단을 계산함 */
+            if(rot==1){nx=b->door_x-nw;ny=b->door_y-nh/2;}
+            if(rot==2)ny=b->door_y+1;
+            if(rot==3){nx=b->door_x+1;ny=b->door_y-nh/2;} /* rot==3 조건에 따라 분기함 */
+            int block_x=nx,block_y=ny; /* 확장에 추가되는 한 칸을 찾음 */
+            for(int y=ny;y<ny+nh;y++)for(int x=nx;x<nx+nw;x++)
+                if(x<20 || x>=22 || y<20 || y>=22){block_x=x;block_y=y;}
+            if(blocked)fx_town_road(w,block_x,block_y); /* blocked 조건에 따라 분기함 */
+            expansion_rebuild(w);int id=b->id,dx=b->door_x,dy=b->door_y;
+            char path[128];snprintf(path,sizeof(path),"mine_resize_%d_%d_%d.sav",kind,rot,blocked);
+            CHECK_EQ(core_save(w,path),CORE_OK); /* 정상적인 이전 규격 저장을 생성함 */
+            CHECK_EQ(core_load(path,NULL,&loaded,NULL),CORE_OK);
+            Building *after=entity_find_building(loaded,id);CHECK(after);
+            CHECK_EQ(after->door_x,dx);CHECK_EQ(after->door_y,dy); /* after의 door 가로좌표(door_x)의 기대값 dx);CHECK_EQ(after->door_y 일치 여부를 검사함 */
+            CHECK_EQ(after->w,blocked?2:nw);CHECK_EQ(after->h,blocked?2:nh);
+            CHECK_EQ(loaded->grid.road[grid_index(&loaded->grid,dx,dy)],1); /* 입구 도로 보존 */
+            if(blocked)CHECK_EQ(loaded->grid.road[grid_index(&loaded->grid,block_x,block_y)],1);
+            CHECK_EQ(core_validate(loaded),0);
+            CHECK_EQ(core_save(loaded,path),CORE_OK); /* 재저장·재로딩의 멱등성을 확인함 */
+            CHECK_EQ(core_load(path,NULL,&again,NULL),CORE_OK);
+            CHECK_EQ(world_state_hash(loaded),world_state_hash(again));
+            core_destroy(again);core_destroy(loaded);core_destroy(w);remove(path); /* 월드와 소유 메모리를 해제함 */
+        }
+}
 static World *boss(void) { /* boss 함수의 처리 범위를 정의함 */
     World *w=fx_town_world(13131);if(!w)return NULL;
     w->rank=4;world_keep(w)->hp=4600;w->clock.tick=228*144+72;

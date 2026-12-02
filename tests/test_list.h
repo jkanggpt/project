@@ -221,3 +221,5 @@ TEST_ENTRY(update_bridge_refresh) /* update_bridge_refresh 검사를 실행 목�
 TEST_ENTRY(update_dragon_geometry)
 TEST_ENTRY(update_v17_migration)
 TEST_ENTRY(update_breeding) /* update_breeding 검사를 실행 목록에 등록함 */
+TEST_ENTRY(building_size_staff_update) /* 광산 규격과 미술관 정원을 검증함 */
+TEST_ENTRY(mine_footprint_load) /* 기존 광산 저장의 안전한 점유 확장을 검증함 */

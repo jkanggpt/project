@@ -55,6 +55,13 @@ typedef struct ExpansionState { /* ExpansionState 구조체의 멤버 구성을 
     int32_t boat_count, loaded_boats, loaded_projectiles, loaded_enemies; /* 배 개수(boat_count)·불러옴 배목록(loaded_boats)·불러옴 projectiles(loaded_projectiles)·불러옴 적목록(loaded_enemies) 저장 공간을 선언함 */
 } ExpansionState;
 
+/* 주변과 겹쳐 확장할 수 없는 이전 저장의 2×2 광산만 허용함 */
+static inline int expansion_legacy_mine_shape(const Building *b,const BuildingDef *d) { /* expansion_legacy_mine_shape 함수의 처리 범위를 정의함 */
+    int width=b->type==CORE_BLD_MINE?2:b->type==CORE_BLD_MANA_MINE?3:0;
+    return width && d->w==width && d->h==3 && b->w==2 && b->h==2 && /* width && d->w==width && d->h==3 && b->w==2 && b->h==2 && 반환 */
+           b->rotation>=0 && b->rotation<4; /* 사용자 정의 규격에는 이관 예외를 적용하지 않음 */
+}
+
 static inline int exp_day(const World *w) { return w->clock.tick / 144 + 1; } /* exp_day: w->clock.tick / 144 + 1 반환 */
 static inline int exp_minute(const World *w) { return (w->clock.tick % 144) * 10; } /* exp_minute: (w->clock.tick % 144) * 10 반환 */
 static inline int exp_season(const World *w) { return ((exp_day(w) - 1) / 12) % 4; } /* exp_season: ((exp_day(w) - 1) / 12) % 4 반환 */
