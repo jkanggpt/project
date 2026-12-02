@@ -48,13 +48,14 @@ try { # 실패 가능한 작업을 실행하고 정리 범위를 보장함
         }
     }
     # Git 무시 규칙과 무관하게 소스 영역을 조사하고 재생성 출력·사용자 자료는 구별합니다.
-    $files=@(& rg --files --hidden --no-ignore-vcs -g '!.git/**' -g '!build/**' -g '!artifacts/**' -g '!out/**' -g '!.vs/**' -g '!.vscode/**' -g '!node_modules/**')
+    $files=@(& rg --files --hidden --no-ignore-vcs -g '!.git/**' -g '!build/**' -g '!artifacts/**' -g '!out/**' -g '!.vs/**' -g '!.vscode/**' -g '!node_modules/**' -g '!제출용/**') # 별도 제출 문서·영상은 게임 정본 조사에서 제외함
     if ($LASTEXITCODE -ne 0) { throw 'rg 파일 조사 실패' }
     $files=@($files | ForEach-Object { $_.Replace('\','/') } | Sort-Object -Unique) # files에 @($files | ForEach-Object { $_.Replace('\','/') } | Sort-Object -Unique) 값을 저장함
     $records=[Collections.Generic.List[object]]::new()
     $historical='v[0-9]{3,}|patch[0-9]+|saves_v[0-9]+|legacy'
     foreach($p in $files) { # foreach($p in $files) 항목·조건으로 반복함
-        $item=Get-Item -LiteralPath $p
+        $item=Get-Item -LiteralPath $p -ErrorAction SilentlyContinue
+        if ($null -eq $item) { continue } # 열거 후 사라진 문서 임시 파일은 건너뜀
         if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { $errors.Add('외부 링크 확인 필요: '+$p); continue }
         $kind='maintained'; $producer='사람이 관리하는 정본'; $consumers=@('프로젝트 관리'); $dynamic=$false # 종류(kind)에 'maintained'; $producer='사람이 관리하는 정본'; $consumers=@('프로젝트 관리'); $dynamic=$false 값을 저장함
         if ($p -in @('AGENTS.md','docs.zip','tools.zip','core.zip','game.zip','tests.zip')) { $kind='user_input'; $producer='사용자가 제공한 원본'; $consumers=@('작업 지침·참고 자료: 소스 설치 제외') }
