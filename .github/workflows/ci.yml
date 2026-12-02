@@ -1,36 +1,36 @@
 name: CI
 
 on:
-  push:
+  push: # push CI 설정 묶음을 시작함
   pull_request:
   workflow_dispatch:
 
-concurrency:
+concurrency: # concurrency CI 설정 묶음을 시작함
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-jobs:
+jobs: # jobs CI 설정 묶음을 시작함
   linux:
     name: Linux ${{ matrix.compiler }} + sanitizers
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04 # runs-on: ubuntu-24.04 CI 설정값을 지정함
     strategy:
       fail-fast: false
-      matrix:
+      matrix: # matrix CI 설정 묶음을 시작함
         include:
           - compiler: gcc
-            preset: linux-debug
+            preset: linux-debug # preset: linux-debug CI 설정값을 지정함
           - compiler: clang
             preset: linux-clang-debug
-    steps:
+    steps: # steps CI 설정 묶음을 시작함
       - uses: actions/checkout@v4
       - name: Install tools
-        run: sudo apt-get update && sudo apt-get install -y ninja-build libclang-rt-18-dev
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libclang-rt-18-dev # CI 단계에서 실행할 셸 명령을 지정함
       - name: Configure and build C
         run: |
-          cmake --preset ${{ matrix.preset }} -DCASTLE_WERROR=ON
+          cmake --preset ${{ matrix.preset }} -DCASTLE_WERROR=ON # cmake --preset ${{ matrix.preset }} -DCASTLE_WERROR=ON CI 검사 명령을 실행함
           cmake --build --preset ${{ matrix.preset }}
       - name: CTest
-        run: ctest --preset ${{ matrix.preset }} -j4
+        run: ctest --preset ${{ matrix.preset }} -j4 # CI 단계에서 실행할 셸 명령을 지정함
       - name: Short soak
         run: build/${{ matrix.preset }}/bin/castle_cli --soak 60 --seeds 5 --first-seed 1000
 
@@ -38,60 +38,60 @@ jobs:
   # 긴 소크는 릴리스 빌드로 불변 조건만 보고, 메모리 오류는 위 Linux 작업의 ASan 짧은 소크와 CTest가 봅니다.
   soak:
     name: 400 days x 10 seeds (release)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04 # runs-on: ubuntu-24.04 CI 설정값을 지정함
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4 # CI 공용 액션을 불러옴
       - run: sudo apt-get update && sudo apt-get install -y ninja-build
       - run: |
-          cmake --preset linux-release -DCASTLE_BUILD_GAME=OFF -DCASTLE_BUILD_TESTS=OFF -DCASTLE_BUILD_TOOLS=OFF
+          cmake --preset linux-release -DCASTLE_BUILD_GAME=OFF -DCASTLE_BUILD_TESTS=OFF -DCASTLE_BUILD_TOOLS=OFF # cmake --preset linux-release -DCASTLE_BUILD_GAME=OFF -DCASTLE_BUILD_TESTS=OFF -DCASTLE_BUILD_TOOLS=OFF CI 검사 명령을 실행함
           cmake --build --preset linux-release --target castle_cli
           build/linux-release/bin/castle_cli --soak 400 --seeds 10
 
-  mingw:
+  mingw: # mingw CI 설정 묶음을 시작함
     name: Linux to Windows C cross-compile
     runs-on: ubuntu-24.04
-    steps:
+    steps: # steps CI 설정 묶음을 시작함
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y ninja-build gcc-mingw-w64-x86-64
-      - run: |
+      - run: | # CI 단계에서 실행할 셸 명령을 지정함
           cmake --preset mingw-release -DCASTLE_WERROR=ON
           cmake --build --preset mingw-release
 
-  windows:
+  windows: # windows CI 설정 묶음을 시작함
     name: Windows MSVC C game
     runs-on: windows-latest
-    steps:
+    steps: # steps CI 설정 묶음을 시작함
       - uses: actions/checkout@v4
       - run: cmake --preset windows-msvc -DCASTLE_WERROR=ON
-      - run: cmake --build --preset windows-msvc
+      - run: cmake --build --preset windows-msvc # CI 단계에서 실행할 셸 명령을 지정함
       - run: ctest --preset windows-msvc
       - name: C balance tool
-        run: build/windows-msvc/bin/Release/castle_balance.exe --data game/data --seeds 1 --days 10 --difficulty 1
+        run: build/windows-msvc/bin/Release/castle_balance.exe --data game/data --seeds 1 --days 10 --difficulty 1 # CI 단계에서 실행할 셸 명령을 지정함
       - name: Package
         run: cmake --install build/windows-msvc --config Release --prefix build/release/MagicCastle --component Runtime
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4 # CI 공용 액션을 불러옴
         with:
           name: MagicCastle-C-windows-x64
-          path: build/release/MagicCastle/
+          path: build/release/MagicCastle/ # path: build/release/MagicCastle/ CI 설정값을 지정함
           retention-days: 14
 
   graphics:
-    name: Linux C game and screenshots
+    name: Linux C game and screenshots # CI 작업·단계의 표시 이름을 지정함
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4 # CI 공용 액션을 불러옴
       - name: Install graphics tools
         run: sudo apt-get update && sudo apt-get install -y ninja-build xvfb libgl1-mesa-dev libx11-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev
-      - run: |
+      - run: | # CI 단계에서 실행할 셸 명령을 지정함
           cmake --preset linux-release -DCASTLE_WERROR=ON
           cmake --build --preset linux-release
-          ctest --preset linux-release -j4
+          ctest --preset linux-release -j4 # ctest --preset linux-release -j4 CI 검사 명령을 실행함
       - name: C game screenshot
         run: |
-          mkdir -p build/reports/screenshots
+          mkdir -p build/reports/screenshots # mkdir -p build/reports/screenshots CI 설정값을 지정함
           xvfb-run -a build/linux-release/bin/castle_game --screenshot build/reports/screenshots/native.png --screen game --no-audio
       - uses: actions/upload-artifact@v4
-        with:
+        with: # with CI 설정 묶음을 시작함
           name: MagicCastle-C-linux-screenshot
           path: build/reports/screenshots/

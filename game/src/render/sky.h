@@ -2,7 +2,7 @@
 #ifndef CASTLE_GAME_SKY_H
 #define CASTLE_GAME_SKY_H
 
-typedef struct GameSky {
+typedef struct GameSky { /* GameSky 구조체의 멤버 구성을 정의함 */
     /* 방위는 남쪽 0°, 서쪽 +90°(도). 고도는 지평선 0°. */
     float sun_azimuth, sun_elevation, moon_azimuth, moon_elevation;
     /* 달 위상 0 삭·0.5 보름, 밝은 면 비율 0~1. */
@@ -15,6 +15,6 @@ typedef struct GameSky {
 } GameSky;
 
 /* day_of_year: 봄 첫날 0부터 year_days-1까지, minute: 0~1440(소수 허용), absolute_day: 1일째 0부터. */
-GameSky game_sky(int day_of_year, int year_days, int absolute_day, float minute);
-float game_light_multiplier(float minute);
-#endif
+GameSky game_sky(int day_of_year, int year_days, int absolute_day, float minute); /* game_sky 함수의 인자·반환형을 선언함 */
+float game_light_multiplier(float minute); /* game_light_multiplier 함수의 인자·반환형을 선언함 */
+#endif /* 전처리 조건·헤더 보호 범위를 마침 */
