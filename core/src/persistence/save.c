@@ -1221,7 +1221,7 @@ static int resize_loaded_mines(LoadState *state) { /* resize_loaded_mines 함수
     World *w=state->world;
     for(int i=0;i<w->building_count;i++) { /* int i=0부터 i<w->building_count 동안 반복함 */
         Building *b=w->buildings[i];const BuildingDef *d=world_building_def(w,b->type);
-        if(!d || !expansion_legacy_mine_shape(b,d))continue; /* 이전 2×2 광산만 이관함 */
+        if(!d || !expansion_previous_mine_shape(b,d))continue; /* 이전 2×2 광산만 이관함 */
         int nw=(b->rotation&1)?d->h:d->w,nh=(b->rotation&1)?d->w:d->h;
         int x=b->door_x-nw/2,y=b->door_y-nh;
         if(b->rotation==1){x=b->door_x-nw;y=b->door_y-nh/2;} /* 동쪽 입구를 고정함 */

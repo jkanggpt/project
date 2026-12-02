@@ -692,7 +692,7 @@ int expansion_validate(const World *w) { /* 검증 관련 처리를 수행함 */
             continue;
         }
         int shape_ok=(b->w==((b->rotation&1)?d->h:d->w) && b->h==((b->rotation&1)?d->w:d->h)) /* shape 성공여부(shape_ok): 초기값으로 (b->w==((b->rotation&1)?d->h:d->w) && b->h==((b->rotation&1)?d->w:d->h)) 이용 */
-                     || expansion_legacy_mine_shape(b,d); /* 충돌한 이전 광산의 점유는 보존함 */
+                     || expansion_previous_mine_shape(b,d); /* 충돌한 이전 광산의 점유는 보존함 */
         bad += b->rotation < 0 || b->rotation > 3 || !shape_ok || b->x < 1 || b->y < 1 ||
                b->x + b->w >= w->grid.width || b->y + b->h >= w->grid.height ||
                b->worker_count > d->worker_slots || b->resident_count > d->resident_slots || b->hp < 0 || /* b->worker_count > d->worker_slots || b->resident_count > d->resident_slots || b->hp < 0 || 식의 인자·연산을 이어 구성함 */

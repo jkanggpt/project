@@ -299,9 +299,17 @@ static void inspector(GameApp *a) { /* inspector 함수의 처리 범위를 정�
     } else /* 앞 조건이 맞지 않는 경우의 처리를 수행함 */
         u->input_blocked = 1;
     y -= a->inspector_scroll;
-    int staff_actions=b && b->worker_slots && a->build_type<0; /* 직원 actions(staff_actions): 초기값으로 b && b->worker_slots && a->build_type<0 이용 */
-    ui_clip_begin((int)viewport.x, (int)viewport.y, (int)viewport.width, (int)fmaxf(1,viewport.height-(staff_actions?46:0)));
-    if (a->build_type >= 0 && !a->demolish) {
+    /* 직원 조작은 긴 생산·상세 내용과 분리한 상단 고정 행에 표시함 */
+    int staff_actions=b && s->building_defs[b->type].worker_slots && a->build_type<0;
+    int forecast_action=b && b->type==CORE_BLD_OBSERVATORY && a->build_type<0;
+    float action_height=viewport.height<100?28.0f:34.0f; /* 작은 화면·결전 HUD에서도 조작 행을 보임 */
+    float stride=action_height+8;
+    float controls=(staff_actions?stride:0)+(forecast_action?stride:0);
+    y+=controls; /* 고정 조작 행 아래에서 상세 스크롤을 시작함 */
+    ui_clip_begin((int)viewport.x,(int)(viewport.y+controls),(int)viewport.width,
+                  (int)fmaxf(1,viewport.height-controls));
+
+    if (a->build_type >= 0 && !a->demolish) { /* a->build_type >= 0 && !a->demolish 조건에 따라 분기함 */
         CoreExpansionBuildingInfo info; /* 정보(info) 저장 공간을 선언함 */
         core_expansion_building_info(a->build_type, &info);
         CoreBuildingView candidate = {0};
@@ -325,6 +333,15 @@ static void inspector(GameApp *a) { /* inspector 함수의 처리 범위를 정�
         ui_small(u, x + 8, y, UI_TEXT, u8"체력 %d/%d · 거주 %d/%d", b->hp, b->max_hp, b->residents,
                  b->resident_slots); /* ui_small 호출의 후속 인자를 지정함: b->resident_slots) */
         y += 30;
+        const CoreBuildingDefView *def=&s->building_defs[b->type]; /* 실제 점유와 신규 규격을 구분함 */
+        int expected_w=(b->rotation&1)?def->h:def->w,expected_h=(b->rotation&1)?def->w:def->h;
+        if(b->w!=expected_w || b->h!=expected_h) {
+            ui_wrap(u,rect(x+8,y,width-24,62),UI_MUTED, /* 가용 너비에 맞춰 안내 문구를 줄바꿈해 표시함 */
+                TextFormat(u8"기존 점유 %d×%d · 신규 %d×%d\n공간 확보 후 회전·재건설 시 적용",b->w,b->h,expected_w,expected_h));
+            y+=68; /* 충돌 때문에 보존한 이전 광산의 크기를 안내함 */
+        } else {
+            ui_small(u,x+8,y,UI_MUTED,u8"점유 %d×%d칸",b->w,b->h);y+=26; /* 작은 글씨로 안내 문구를 표시함 */
+        }
         y = game_production_details(a,b,x+8,y,width-24);
         y = game_ui_services_details(a, b, x + 8, y, width - 24); /* 세로좌표(y): game_ui_services_details 반환값 저장 */
         y = game_facility_details(a, b, x + 8, y, width - 24);
@@ -500,18 +517,29 @@ static void inspector(GameApp *a) { /* inspector 함수의 처리 범위를 정�
         if (ui_button(u, rect(x + 8, y, width - 24, 38), u8"업적과 성장 가이드 보기", 1, 0, NULL))
             game_app_open(a, PANEL_ACHIEVEMENTS); /* 앱 열기 처리에 game_app_open 함수를 이용함 */
     }
-    int max_scroll = (int)fmaxf(0, y + a->inspector_scroll - viewport.y - viewport.height + 24+(staff_actions?46:0));
+    int max_scroll = (int)fmaxf(0, y + a->inspector_scroll - viewport.y - viewport.height + 24);
     if (a->inspector_scroll > max_scroll) /* a->inspector_scroll > max_scroll 조건에 따라 분기함 */
         a->inspector_scroll = max_scroll;
     ui_clip_end();
-    if(staff_actions) { /* staff_actions 조건에 따라 분기함 */
-        float footer=viewport.y+viewport.height-42;
-        DrawRectangleRec(rect(viewport.x,footer-3,viewport.width,45),UI_PANEL);
-        if(ui_button(u,rect(x+8,footer,108,34),b->auto_assign?u8"자동: 켜짐":u8"자동: 꺼짐",1,0,NULL)) /* ui_button(u,rect(x+8,footer,108,34),b->auto_assign?u8"자동: 켜짐":u8"자동: 꺼짐",1,0,NULL) 조건에 따라 분기함 */
-            command(a,core_set_auto_assign(s->world,b->id,!b->auto_assign),0);
-        if(ui_button(u,rect(x+122,footer,width-138,34),u8"일꾼 직접 배치",1,0,NULL))game_app_open(a,PANEL_ASSIGN); /* ui_button(u,rect(x+122,footer,width-138,34),u8"일꾼 직접 배치",1,0,NULL) 조건에 따라 분기함 */
+    u->input_blocked = blocked; /* 상세 내용의 임시 입력 차단을 조작 행에 넘기지 않음 */
+    float action_y=viewport.y+4;
+    float action_font=u->font_size;u->font_size=fminf(action_font,20); /* 버튼 문구의 잘림을 방지함 */
+    if(staff_actions) {
+        int ready=b->state==CORE_BSTATE_ACTIVE; /* 공사 중에도 조작 행을 표시하되 배치는 대기함 */
+        DrawRectangleRec(rect(viewport.x,viewport.y,viewport.width,stride),UI_PANEL);
+        if(ui_button(u,rect(x+8,action_y,108,action_height),b->auto_assign?u8"자동: 켜짐":u8"자동: 꺼짐",ready,0,NULL))
+            command(a,core_set_auto_assign(s->world,b->id,!b->auto_assign),0); /* 자동 배정 상태를 변경함 */
+        if(ui_button(u,rect(x+122,action_y,width-138,action_height),u8"일꾼 직접 배치",ready,0,
+                     ready?u8"현재 일터·능률을 비교해 직원을 배치합니다.":u8"공사 완료 후 배치할 수 있습니다."))
+            game_app_open(a,PANEL_ASSIGN); /* 앱 열기 처리에 game_app_open 함수를 이용함 */
+        action_y+=stride; /* 천문대 예보 버튼은 직원 행 바로 아래에 표시함 */
+    }
+    if(forecast_action && ui_button(u,rect(x+8,action_y,width-24,action_height),u8"사건 예보 목록",1,0,NULL)) {
+        a->forecast_scroll=0; /* a의 예보 스크롤(forecast_scroll): 0 저장 */
+        game_app_open(a,PANEL_FORECAST); /* 예보를 독립 스크롤 목록으로 엶 */
     }
     u->input_blocked = blocked; /* u의 입력 막힘(input_blocked): 막힘(blocked) 저장 */
+    u->font_size=action_font; /* 나머지 UI의 글꼴 크기를 복구함 */
 }
 static void notices(GameApp *a) { /* 알림목록 관련 처리를 수행함 */
     float bottom = fminf(GetScreenHeight() - 104.0f, GetScreenHeight() - 248.0f - 12); /* 하단(bottom): 초기값으로 GetScreenHeight() - 104.0f·GetScreenHeight() - 248.0f - 12 중 작은 값 이용 */
@@ -1310,6 +1338,11 @@ void game_render_interface(GameApp *a) { /* interface 처리를 그림 */
     case PANEL_ACHIEVEMENTS: /* PANEL_ACHIEVEMENTS인 경우를 처리함 */
         game_achievements_panel(a);
         break;
+    case PANEL_FORECAST: { /* PANEL_FORECAST인 경우를 처리함 */
+        Rectangle panel=modal(a,u8"천문대 · 사건 예보",980,760);
+        game_forecast_panel(a,panel); /* 주민 목록과 같은 독립 창에 예보를 표시함 */
+        break;
+    }
     case PANEL_PESTS: { /* PANEL_PESTS인 경우를 처리함 */
         Rectangle b=modal(a,u8"위생·쥐·방역 현황",980,680);game_ui_pest_status(a,b);break;
     }

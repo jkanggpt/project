@@ -359,6 +359,19 @@ static void fortification_plan(void) { /* 성벽계획 계획 관련 처리를 �
         box = game_expansion_building_sprite(&b, 512, 256); /* 영역(box): game_expansion_building_sprite 반환값 저장 */
         EXPECT(box.w <= 3 * 16 * 1.10f + 4.01f && box.w >= 3 * 16);
         EXPECT(box.h >= 3 * 16 && box.h <= 3 * 16 + 24 && box.y + box.h == 13 * 16); /* 검사 조건의 성공·실패를 기록함 */
+        b.type=CORE_BLD_WINDMILL; /* 풍차는 몸통 너비가 점유 3칸이 되어야 함 */
+        box=game_expansion_building_sprite(&b,280,380);
+        EXPECT(fabsf(box.w*.66f-48)<.01f && box.h>=72 && box.y+box.h==208);
+        for(int rot=0;rot<4;rot++) { /* 네 방향 부품 좌표의 원본·크롭 변환을 검증함 */
+            GameSpriteBox crop={50,130,280,380},canvas=game_building_canvas(box,crop,384,512);
+            EXPECT(fabsf(canvas.x+crop.x*canvas.w/384-box.x)<.01f);
+            EXPECT(fabsf(canvas.y+crop.y*canvas.h/512-box.y)<.01f); /* 검사 조건의 성공·실패를 기록함 */
+            GameSpriteBox attach=game_building_attachment(CORE_BLD_WINDMILL,rot); /* 부착점의 유한성 확인 */
+            EXPECT(isfinite(canvas.x+canvas.w*attach.x) && canvas.w*attach.w>0);
+        }
+        b.type=CORE_BLD_LOGGING_BASE;b.worker_slots=4; /* 벌목기지 높이와 발밑을 확인함 */
+        box=game_expansion_building_sprite(&b,244,244);
+        EXPECT(box.h>=72 && box.y+box.h==208); /* 검사 조건의 성공·실패를 기록함 */
     }
 }
 static void boat_net_layout(void) { /* 배 그물 layout 관련 처리를 수행함 */

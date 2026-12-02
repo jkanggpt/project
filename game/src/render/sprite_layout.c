@@ -133,8 +133,21 @@ GameSpriteBox game_expansion_building_sprite(const CoreBuildingView *b, int imag
     width = fminf(width, b->w * 16.0f * 1.10f + 4.0f);
     if (image_w > 0 && image_h > 0) /* image_w > 0 && image_h > 0 조건에 따라 분기함 */
         height = fmaxf(b->h * 16.0f, fminf(height, width * image_h / (float)image_w));
+    if (b->type == CORE_BLD_WINDMILL && image_w > 0 && image_h > 0) {
+        width=b->w*16.0f/.66f; /* 받침 소품을 제외한 몸통 너비를 점유 3칸에 맞춤 */
+        height=fmaxf(b->h*16.0f+24,width*image_h/image_w);
+    }
+    if (b->type == CORE_BLD_LOGGING_BASE) /* 기존 평지붕 디자인의 높이를 보강함 */
+        height=fmaxf(height*1.20f,b->h*16.0f+24);
     return (GameSpriteBox){(b->x + b->w * 0.5f) * 16 - width / 2, (b->y + b->h) * 16 - height, width, height}; /* (GameSpriteBox){(b->x + b->w * 0.5f) * 16 - width / 2, (b->y + b->h) * 16… 반환 */
 }
+/* 잘린 그림의 표시 영역을 원본 전체 캔버스 좌표로 되돌림 */
+GameSpriteBox game_building_canvas(GameSpriteBox dest,GameSpriteBox crop,int width,int height) { /* game_building_canvas 함수의 처리 범위를 정의함 */
+    if(crop.w<=0 || crop.h<=0)return dest; /* 빈 이미지의 나눗셈을 방지함 */
+    float sx=dest.w/crop.w,sy=dest.h/crop.h;
+    return (GameSpriteBox){dest.x-crop.x*sx,dest.y-crop.y*sy,width*sx,height*sy}; /* (GameSpriteBox){dest.x-crop.x*sx,dest.y-crop.y*sy,width*sx,height*sy} 반환 */
+}
+
 int game_wall_mask(const uint8_t *cost, int width, int height, int x, int y) { /* game_wall_mask: 이웃 성벽·성문의 연결 비트를 계산함 */
     static const int dx[4] = {0, 1, 0, -1}, dy[4] = {-1, 0, 1, 0}; /* dx[4]: 배열·구조체 초기 항목을 지정함 */
     int i, mask = 0;

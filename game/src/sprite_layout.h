@@ -40,6 +40,8 @@ GameSpriteBox game_actor_sprite(float feet_x, float feet_y, float height); /* ga
 GameSpriteBox game_expansion_building_sprite(const CoreBuildingView *building, int image_w, int image_h); /* game_expansion_building_sprite 함수의 인자·반환형을 선언함 */
 int game_rock_marker(const CoreExpansionTileView *tiles, const uint8_t *roads, const uint8_t *blocked, /* 광상 전체를 덮지 않도록 지상 바위 표시 여부를 정함 */
                      int width, int height, int x, int y);
+/* 부품·광원에 사용할 원본 시트의 표시 영역을 복원함 */
+GameSpriteBox game_building_canvas(GameSpriteBox destination,GameSpriteBox crop,int width,int height); /* game_building_canvas 함수의 인자·반환형을 선언함 */
 int game_wall_mask(const uint8_t *cost, int width, int height, int x, int y); /* game_wall_mask: 이웃 성벽·성문의 연결 비트를 계산함 */
 int game_road_mask(const uint8_t *roads, const uint8_t *cost, int width, int height, int x, int y); /* game_road_mask: 상하좌우와 대각선의 도로 연결 비트를 계산함 */
 int game_draw_compare(const void *left, const void *right); /* game_draw_compare 함수의 인자·반환형을 선언함 */

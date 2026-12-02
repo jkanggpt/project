@@ -96,8 +96,7 @@ void game_battle_sync(GameApp *a) { /* 전투 동기화 관련 처리를 수행�
         a->battle.mode = 1;
         if(a->battle.notice.sequence!=notice.sequence)a->battle.notice_started=GetTime();
         a->battle.notice = notice; /* a->battle.notice: 알림(notice) 저장 */
-        if (notice.kind == CORE_BATTLE_NOTICE_SPAWN)
-            a->camera.target = (Vector2){a->session.dragon.x_milli * .016f, a->session.dragon.y_milli * .016f};
+        /* 드래곤 출현 알림은 현재 카메라 위치를 바꾸지 않음 */
     } else { /* 앞 조건이 맞지 않는 경우의 처리를 수행함 */
         if (a->battle.mode != 2 || a->battle.report.raid_id != report.raid_id)
             a->battle.scroll = 0;

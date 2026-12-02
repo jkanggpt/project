@@ -35,6 +35,10 @@ Color game_stat_color(int value) { /* 능력치 색상 관련 처리를 수행�
 void game_select(GameApp *a, int kind, int id) { /* game_select: 지도에서 대상 건물·주민을 선택함 */
     a->selection_kind = id ? kind : 0; /* a의 선택 종류(selection_kind): id ? kind : 0 저장 */
     a->selection_id = id;
+    if (id) { /* 목록에서 대상을 선택하면 이전 건설·철거 모드를 끝냄 */
+        a->build_type = -1;
+        a->demolish = 0; /* a의 철거(demolish): 0 저장 */
+    }
     a->selected_building = kind == 1 ? id : 0;
     a->selected_villager = kind == 2 ? id : 0; /* a의 선택값 주민(selected_villager): kind == 2 ? id : 0 저장 */
     a->inspector_scroll = 0;

@@ -19,9 +19,9 @@ int art_production_update(const char *in,const char *out) { /* 생산 처리를 
         for(int d=0;d<4;d++) {Image im=fit_cell(src,d%2,d/2,2,2,widths[b],heights[b][d]);snprintf(file,sizeof(file),"%s_%d.png",keys[b],d);art_save_png(out,file,im);UnloadImage(im);} /* int d=0부터 d<4 동안 반복함 */
         UnloadImage(src);
     }
-    const char *ui[3]={"livestock_portraits","dragon_medals","icon_dragon_raid"}; /* *ui[3]: 배열·구조체 초기 항목을 지정함 */
-    const int cols[3]={7,3,1},rows[3]={2,1,1},sizes[3]={64,64,96};
-    for(int k=0;k<3;k++) {
+    const char *ui[4]={"livestock_portraits","dragon_medals","icon_dragon_raid","event_forecast"}; /* 예보 아이콘 시트를 추가함 */ /* *ui[3]: 배열·구조체 초기 항목을 지정함 */
+    const int cols[4]={7,3,1,4},rows[4]={2,1,1,2},sizes[4]={64,64,96,64}; /* 사건 순서대로 4×2셀 패킹 */
+    for(int k=0;k<4;k++) {
         char file[128];snprintf(file,sizeof(file),"%s.png",ui[k]);Image src=art_read_png(in,file);if(!src.data){failed=1;continue;} /* char file[128];snprintf(file,sizeof(file),"%s.png",ui[k]);I…: art_read_png(in,file);if(!src.data){failed=1;continue;} 저장 */
         Image atlas=GenImageColor(cols[k]*sizes[k],rows[k]*sizes[k],BLANK);
         for(int r=0;r<rows[k];r++)for(int c=0;c<cols[k];c++) {Image cell=fit_cell(src,c,r,cols[k],rows[k],sizes[k],sizes[k]);ImageDraw(&atlas,cell,(Rectangle){0,0,(float)sizes[k],(float)sizes[k]},(Rectangle){c*(float)sizes[k],r*(float)sizes[k],(float)sizes[k],(float)sizes[k]},WHITE);UnloadImage(cell);}

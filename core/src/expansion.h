@@ -56,7 +56,7 @@ typedef struct ExpansionState { /* ExpansionState 구조체의 멤버 구성을 
 } ExpansionState;
 
 /* 주변과 겹쳐 확장할 수 없는 이전 저장의 2×2 광산만 허용함 */
-static inline int expansion_legacy_mine_shape(const Building *b,const BuildingDef *d) { /* expansion_legacy_mine_shape 함수의 처리 범위를 정의함 */
+static inline int expansion_previous_mine_shape(const Building *b,const BuildingDef *d) { /* expansion_previous_mine_shape 함수의 처리 범위를 정의함 */
     int width=b->type==CORE_BLD_MINE?2:b->type==CORE_BLD_MANA_MINE?3:0;
     return width && d->w==width && d->h==3 && b->w==2 && b->h==2 && /* width && d->w==width && d->h==3 && b->w==2 && b->h==2 && 반환 */
            b->rotation>=0 && b->rotation<4; /* 사용자 정의 규격에는 이관 예외를 적용하지 않음 */

@@ -397,12 +397,10 @@ static Rectangle building_rect(const GameApp *a, const CoreBuildingView *b, Text
         Rectangle source = a->assets.greenhouse_sources[a->session.summary.season * 4 + b->rotation];
         return box_rect(game_expansion_building_sprite(b, (int)source.width, (int)source.height)); /* box_rect 반환값 반환 */
     }
-    if (b->type >= CORE_BLD_GREAT_MANOR) {
-        Rectangle source=a->assets.settlement_sources[b->type-CORE_BLD_GREAT_MANOR][b->rotation]; /* 사각형(source): 초기값으로 a->assets.settlement_sources[b->type-CORE_BLD_GREAT_MANOR][b->rotation] 이용 */
-        return box_rect(game_expansion_building_sprite(b, (int)source.width, (int)source.height));
-    }
-    return box_rect(game_expansion_building_sprite(b, farm_row(b->type) >= 0 ? 256 : t.width, /* box_rect(game_expansion_building_sprite(b, farm_row(b->type) >= 0 ? 256 :… 반환 */
-                                                   farm_row(b->type) >= 0 ? 256 : t.height));
+    /* 개별 건물은 투명 여백을 뺀 원본 크기로 표시 영역을 계산함 */
+    Rectangle source = b->type == CORE_BLD_KEEP ? (Rectangle){0,0,(float)t.width,(float)t.height}
+                       : a->assets.building_sources[b->type][b->rotation];
+    return box_rect(game_expansion_building_sprite(b, (int)source.width, (int)source.height)); /* box_rect 반환값 반환 */
 }
 static Texture2D building_texture(const GameApp *a, const CoreBuildingView *b) { /* 건물 종류·계절·방향에 맞는 텍스처를 고름 */
     if (observation_frame(a, b) >= 0)
@@ -446,6 +444,8 @@ static Rectangle building_source(const GameApp *a, const CoreBuildingView *b, Te
                                   a->session.summary.map_height, b->x, b->y);
         return (Rectangle){mask * 128.0f, style * 128.0f, 128, 128}; /* (Rectangle){mask * 128.0f, style * 128.0f, 128, 128} 반환 */
     }
+    if (b->type != CORE_BLD_KEEP) /* 피팅과 동일한 알파 영역을 실제로 그림 */
+        return a->assets.building_sources[b->type][b->rotation];
     return (Rectangle){0, 0, (float)t.width, (float)t.height}; /* (Rectangle){0, 0, (float)t.width, (float)t.height} 반환 */
 }
 static int building_attachment(const GameApp *a, const CoreBuildingView *b, Rectangle base, /* 풍차·수차 등 회전 부품을 몸체 기준점에 그림 */
@@ -454,6 +454,12 @@ static int building_attachment(const GameApp *a, const CoreBuildingView *b, Rect
     if(frame<0)return 0;
     *texture = b->type == CORE_BLD_WINDMILL ? a->assets.windmill_blades[b->rotation] /* 텍스처(texture): b->type == CORE_BLD_WINDMILL ? a->assets.windmill_blades[b->rotation] 저장 */
                                             : a->assets.irrigated_wheel[b->rotation];
+    if(b->type==CORE_BLD_WINDMILL) { /* 풍차만 개별 몸체의 투명 여백을 되돌림 */
+        Texture2D body=building_texture(a,b);Rectangle crop=building_source(a,b,body);
+        GameSpriteBox canvas=game_building_canvas((GameSpriteBox){base.x,base.y,base.width,base.height},
+            (GameSpriteBox){crop.x,crop.y,crop.width,crop.height},body.width,body.height); /* GameSpriteBox canvas의 초기값·계산식을 이어 구성함 */
+        base=box_rect(canvas); /* 농장·수차의 셀 기준 좌표는 유지함 */
+    }
     GameSpriteBox attach = game_building_attachment(b->type, b->rotation);
     *source = /* 현재 연산식에 필요한 후속 값·조건을 이어 결합함 */
         (Rectangle){frame * (texture->height * 1.0f), 0, (float)texture->height, (float)texture->height};
@@ -898,7 +904,17 @@ static int draw_queue(GameApp *a) { /* 발밑 깊이 순으로 모은 그리기 
                                         game_gpu_screen_camera(a)); /* GPU 화면 카메라 처리에 game_gpu_screen_camera 함수를 이용함 */
     int x0 = (int)floorf(top.x / 16) - 4, y0 = (int)floorf(top.y / 16) - 2,
         x1 = (int)ceilf(bottom.x / 16) + 4, y1 = (int)ceilf(bottom.y / 16) + 6;
-    for(i=0;i<s->building_count;i++){CoreBuildingView *b=&s->buildings[i];game_gpu_building(a,b,building_rect(a,b,building_texture(a,b)));} /* i=0부터 i<s->building_count 동안 반복함 */
+    for(i=0;i<s->building_count;i++) { /* i=0부터 i<s->building_count 동안 반복함 */
+        CoreBuildingView *b=&s->buildings[i];Texture2D t=building_texture(a,b);
+        Rectangle crop=building_source(a,b,t),dest=building_rect(a,b,t); /* 현재 표시 영역 이용 */
+        if(b->type!=CORE_BLD_KEEP && !(b->kind_flags&(CORE_EXP_PLOT|CORE_EXP_WALL|CORE_EXP_GATE)) &&
+           b->type!=CORE_BLD_GREENHOUSE && observation_frame(a,b)<0) {
+            GameSpriteBox canvas=game_building_canvas((GameSpriteBox){dest.x,dest.y,dest.width,dest.height}, /* canvas: 초기값으로 game_building_canvas((GameSpriteBox){dest.x,dest.y,dest.width,dest.height} 이용 */
+                (GameSpriteBox){crop.x,crop.y,crop.width,crop.height},t.width,t.height);
+            dest=box_rect(canvas); /* 개별 몸체만 원본 캔버스 기준점을 복원함 */
+        }
+        game_gpu_building(a,b,dest);
+    } /* i=0부터 i<s->building_count 동안 반복함 */
     if (game_gpu_active()) {
         /* 지도 전체가 아니라 화면과 그림자 여유 안의 나무·바위만 차폐체로 제출합니다. */
         Rectangle cull = game_gpu_cull_rect();
@@ -937,8 +953,9 @@ static int draw_queue(GameApp *a) { /* 발밑 깊이 순으로 모은 그리기 
         CoreBuildingView *b = &s->buildings[i];
         if (s->visibility && !s->visibility[b->y * w + b->x])
             continue; /* 현재 반복 항목의 나머지 처리를 건너뜀 */
-        if (b->x + b->w < x0 || b->x > x1 || b->y + b->h < y0 || b->y > y1)
-            continue;
+        Rectangle image_box=building_rect(a,b,building_texture(a,b));
+        Rectangle view={top.x-16,top.y-16,bottom.x-top.x+32,bottom.y-top.y+32};
+        if(!CheckCollisionRecs(image_box,view))continue; /* 발밑이 화면 밖인 높은 풍차도 그리도록 검사함 */
         if (b->kind_flags & CORE_EXP_PLOT) { /* b->kind_flags & CORE_EXP_PLOT 조건에 따라 분기함 */
             game_gpu_object(GPU_MATERIAL_BUILDING,0x10000000u|(uint32_t)b->id,(b->y+b->h)*16.0f);
             building(a, i);

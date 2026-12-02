@@ -4261,6 +4261,14 @@
       "consumer": "castle_art_pipeline",
       "verification": "C 패킹·전체 재생성 SHA256",
       "sha256": "47ddadda2b6421e055889077f7a982fe2c891a69438d26356a646ec05fd18e02"
+    },
+    {
+      "path": "art/sources/production_update/event_forecast.png",
+      "producer": "내장 image_gen 원화",
+      "license": "game/assets/licenses/generated-art.txt",
+      "consumer": "castle_art_pipeline",
+      "verification": "C 패킹·전체 재생성 SHA256",
+      "sha256": "b98e12d8dc2ace10ddc436abdf338af7a1de53abe7254df3bdbabb2d781efa5e"
     }
   ],
   "resources": [
@@ -21749,6 +21757,15 @@
       "sha256": "3f1843adb8b0736333c56515fdaa9acb0de38076825e2ebb97829362d25cf155",
       "generation": "castle_art_pipeline:production_update",
       "source_group": "art/sources/production_update"
+    },
+    {
+      "id": "ui.event_forecast",
+      "output": "game/assets/ui/event_forecast.png",
+      "stage_file": "settlement/event_forecast.png",
+      "sha256": "de82ca97f37a3244b3c9f15a65fed50f3824377f602907fa02ebf78ce27d8a6c",
+      "generation": "castle_art_pipeline:production_update",
+      "source_group": "art/sources/production_update",
+      "recipe": "art/recipes/forecast_icons.json"
     }
   ]
 }

@@ -237,7 +237,8 @@ static int options(int argc, char **argv, Options *o) { /* 옵션목록 관련 �
         strcmp(o->screen, "trade") && strcmp(o->screen, "skills") && strcmp(o->screen, "tools") &&
         strcmp(o->screen, "tools_time") && strcmp(o->screen, "tools_build") && /* 두 문자열의 사전순을 비교함 */
         strcmp(o->screen, "tools_people") && strcmp(o->screen, "tools_world") &&
-        strcmp(o->screen, "tools_setup") && strcmp(o->screen,"production") && strcmp(o->screen,"placement_materials"))
+        strcmp(o->screen, "tools_setup") && strcmp(o->screen,"production") && strcmp(o->screen,"placement_materials") &&
+        strcmp(o->screen,"controls_check") && strcmp(o->screen,"staff_panel") && strcmp(o->screen,"forecast")) /* 직원·예보 화면의 검수 경로도 허용함 */
         return 0; /* 0 반환 */
     return 1;
 }
@@ -954,6 +955,64 @@ static void game_capture_scenario(GameApp *a, const Options *o) { /* game_captur
     a->session.wandering_previous = a->session.wandering; /* a->session.wandering_previous: a->session.wandering 저장 */
     a->session.boat_previous_count = 0;
 }
+/* 실제 마우스 누름·해제로 고정 조작 행의 클릭을 검사함 */
+static void inspector_click(GameApp *a,int x,int y) { /* inspector_click 함수의 처리 범위를 정의함 */
+    for(int down=1;down>=0;down--) {
+        PlayAutomationEvent((AutomationEvent){0,7,{x,y,0,0}}); /* raylib 5.5의 마우스 위치 이벤트 이용 */
+        PlayAutomationEvent((AutomationEvent){0,down?6u:5u,{MOUSE_BUTTON_LEFT,0,0,0}});
+        BeginDrawing();ClearBackground(UI_BG);
+        ui_begin(&a->ui,&a->assets,22,0); /* 클릭마다 새로운 UI 프레임을 시작함 */
+        game_render_interface(a);EndDrawing(); /* interface 처리를 그림 (game_render_interface) */
+    }
+}
+static int controls_check_failed; /* controls 검사 failed(controls_check_failed) 저장 공간을 선언함 */
+static int inspector_controls_check(GameApp *a) { /* 창 높이와 상세 스크롤에 무관한 배치를 검증함 */
+    World *w=a->session.world;int count=0;
+    for(int type=1;type<CORE_BLD_COUNT;type++) {
+        if(!expansion_spec(type)->workers)continue; /* 직원이 필요한 모든 건물을 검사함 */
+        Building *b=screenshot_facility(w,type,8+(type%10)*14,8+(type/10)*16);
+        if(!b)return 0; /* 준비 실패는 검사 실패로 보고함 */
+        if(type==CORE_BLD_OBSERVATORY) {
+            b->forecast_count=7;b->forecast_day=1;b->forecast_horizon=8;
+            for(int n=0;n<7;n++) { /* 실제 저장 배열 형태로 예보를 준비함 */
+                b->forecast_entries[n][0]=n+1;b->forecast_entries[n][1]=n+2;
+                b->forecast_entries[n][2]=n+3;b->forecast_entries[n][3]=80;b->forecast_meta[n][0]=n+1; /* b->forecast_entries[n][2]: n+3;b->forecast_entries[n][3]=80;b->forecast_meta[n][0]=n+1 저장 */
+            }
+        }
+        expansion_rebuild(w);game_session_refresh(&a->session); /* 도로 연결·보호구역과 관련 파생 정보를 재구축함 */
+        for(int alert=0;alert<2;alert++) {
+            a->panel=PANEL_NONE;a->ui.transition_out=0;a->inspector_scroll=50000;
+            a->session.dragon.warning_mask=alert; /* 결전 HUD가 차지하는 높이도 함께 검사함 */
+            a->session.dragon.state=CORE_DRAGON_ACTIVE;a->session.dragon.hp=a->session.dragon.max_hp=5000;
+            a->build_type=CORE_BLD_FARM;game_select(a,1,b->id);
+            if(a->build_type!=-1)return 0; /* 선택 후 이전 건설 후보가 직원을 가리지 않아야 함 */
+            float header=game_battle_header_height(a),height=GetScreenHeight()-388-header;
+            float bh=height<100?28.0f:34.0f;
+            inspector_click(a,GetScreenWidth()-150,(int)(135+header+4+bh*.5f)); /* inspector_click 함수를 호출함 */
+            if(a->panel!=PANEL_ASSIGN){fprintf(stderr,"STAFF_FAIL type=%d alert=%d panel=%d\n",type,alert,a->panel);return 0;}
+            count++; /* 모든 대상 건물의 실제 배치 창 열기를 확인함 */
+            if(type==CORE_BLD_OBSERVATORY) {
+                a->panel=PANEL_NONE;a->ui.transition_out=0;
+                inspector_click(a,GetScreenWidth()-150,(int)(135+header+4+bh+8+bh*.5f)); /* inspector_click 함수를 호출함 */
+                if(a->panel!=PANEL_FORECAST)return 0; /* 예보 버튼도 실제 목록 창을 열어야 함 */
+                count++; /* 개수(count)를 1 증가시킴 */
+            }
+        }
+    } /* 현재 조건·반복 블록의 처리를 마침 */
+    a->panel=PANEL_NONE;a->session.dragon.warning_mask=0;a->session.dragon.state=0;
+    a->inspector_scroll=a->forecast_scroll=0; /* 검수 화면의 초기 위치를 복구함 */
+    int automated=a->automated,review=a->review; /* 알림의 실제 사용자 경로를 검사함 */
+    a->automated=a->review=0;a->dragon_profile_loaded=1;a->dragon_profile_dirty=0;
+    a->camera.target=(Vector2){42,84};a->camera.zoom=1.75f;
+    battle_notify(w,CORE_BATTLE_NOTICE_SPAWN,0);game_battle_sync(a); /* battle_notify 함수를 호출함 */
+    int stable=a->camera.target.x==42 && a->camera.target.y==84 && a->camera.zoom==1.75f;
+    if(a->panel!=PANEL_BATTLE || !stable)return 0; /* 출현 알림은 카메라를 움직이지 않아야 함 */
+    a->automated=automated;a->review=review;
+    game_battle_dismiss(a);a->panel=PANEL_NONE;
+    fprintf(stderr,"STAFF_CONTROLS: %d clicks and dragon camera passed\n",count); /* 지정 스트림에 서식 문자열을 기록함 */
+    return 1;
+}
+
 static void screenshot_screen(GameApp *a, const Options *o) { /* screenshot 화면 관련 처리를 수행함 */
     if (strcmp(o->screen, "demolition"))
         SetMousePosition(GetScreenWidth() - 3, GetScreenHeight() - 3);
@@ -986,7 +1045,39 @@ static void screenshot_screen(GameApp *a, const Options *o) { /* screenshot 화�
     }
     (void)game_session_new(&a->session, u8"바람언덕", o->seed, o->difficulty);
     enter_game(a); /* 진입시점 게임 처리에 enter_game 함수를 이용함 */
-    if(!strcmp(o->screen,"placement_materials")) {
+    if(!strcmp(o->screen,"controls_check")) { /* 실제 버튼을 누르는 GPU 회귀 검사를 실행함 */
+        a->speed=0;controls_check_failed=!inspector_controls_check(a);
+        return; /* 현재 함수 처리를 끝냄 */
+    }
+    if(!strcmp(o->screen,"staff_panel") || !strcmp(o->screen,"forecast")) {
+        static const int types[8]={CORE_BLD_FARM,CORE_BLD_MINE,CORE_BLD_MANA_MINE,CORE_BLD_ART_MUSEUM, /* types[8]: 배열·구조체 초기 항목을 지정함 */
+            CORE_BLD_LOGGING_BASE,CORE_BLD_HERB_GARDEN,CORE_BLD_ULTRADEEP_MINE,CORE_BLD_WINDMILL};
+        World *w=a->session.world;int type=!strcmp(o->screen,"forecast")?CORE_BLD_OBSERVATORY:types[o->review_view];
+        if(type<=0 || type>=CORE_BLD_COUNT)type=CORE_BLD_ART_MUSEUM; /* 검수 인자의 종류 범위 검사 */
+        Building *b=screenshot_facility(w,type,w->keep_x-8,w->keep_y-3);
+        if(!b)return;
+        b->rotation=o->review_phase&3;const ExpansionBuildingSpec *sp=expansion_spec(type); /* b의 회전방향(rotation): o->review_phase&3;const ExpansionBuildingSpec *sp=expansion_spec(type) 저장 */
+        b->w=(b->rotation&1)?sp->h:sp->w;b->h=(b->rotation&1)?sp->w:sp->h;
+        if(type==CORE_BLD_OBSERVATORY) {
+            b->forecast_count=7;b->forecast_day=1;b->forecast_horizon=8; /* 일곱 사건의 목록·아이콘을 검수함 */
+            for(int i=0;i<7;i++) { /* 예보 결과·수정 상태도 함께 검수함 */
+                b->forecast_entries[i][0]=i+1;b->forecast_entries[i][1]=2+i;
+                b->forecast_entries[i][2]=3+i;b->forecast_entries[i][3]=80;
+                b->forecast_meta[i][0]=i+1;b->forecast_meta[i][3]=i%4; /* b->forecast_meta[i][0]: i+1;b->forecast_meta[i][3]=i%4 저장 */
+            }
+        }
+        expansion_ensure_building_serials(w);expansion_rebuild(w); /* 건물 종류별 표시 일련번호를 보장함 */
+        a->session.exp_tick=-1;game_session_refresh(&a->session); /* 같은 틱에 만든 검수 건물의 타일도 갱신함 */
+        for(int yy=b->y-8;yy<b->y+b->h+4;yy++)for(int xx=b->x-4;xx<b->x+b->w+4;xx++) {
+            int cell=grid_index(&w->grid,xx,yy); /* 검수 건물 주변의 미발견 가림만 해제함 */
+            a->session.visibility[cell]=2;a->session.exp_tiles[cell].explored=1;
+        }
+        game_select(a,1,b->id);a->speed=0; /* 선택과 논리 점유를 실제 화면에 반영함 */
+        a->camera.target=(Vector2){(b->x+b->w*.5f)*16,(b->y+b->h*.5f-1)*16};a->camera.zoom=2;
+        if(!strcmp(o->screen,"forecast"))a->panel=PANEL_FORECAST;
+        return; /* 현재 함수 처리를 끝냄 */
+    }
+    if(!strcmp(o->screen,"placement_materials")) { /* 완공·건설 후보의 재질 일치를 검수함 */
         World *w=a->session.world;int ox=w->keep_x-25,oy=w->keep_y-20;
         const int kinds[8]={CORE_BLD_STONE_ROAD,CORE_BLD_PAVED_ROAD,CORE_BLD_BRIDGE,CORE_BLD_WINDMILL,CORE_BLD_IRRIGATED_FARM,CORE_BLD_ORCHARD,CORE_BLD_MANSION,CORE_BLD_GREAT_MANOR}; /* kinds[8]: 배열·구조체 초기 항목을 지정함 */
         int type=kinds[o->review_view%8],rot=o->review_view>=5?o->review_phase%4:0;
@@ -1524,6 +1615,7 @@ static int run(int argc, char **argv) { /* run 함수의 처리 범위를 정의
             SetMousePosition(GetScreenWidth() - 3, GetScreenHeight() - 3);
     } else if (o.screenshot) /* 앞 조건이 아니면 o.screenshot 조건에 따라 분기함 */
         screenshot_screen(a, &o);
+    if(controls_check_failed){status=1;a->quit=1;} /* 자동 클릭 검사의 실패를 종료 코드로 전달함 */
     if(o.render_audit) { (void)game_app_start(a); if(!game_render_audit_start(a,o.render_audit)){game_app_notice(a,u8"세계 표시 검사 시작 실패");status=1;} }
     if (o.gpu_transitions) /* o.gpu_transitions 조건에 따라 분기함 */
         recovery_target = LoadRenderTexture(16, 16);

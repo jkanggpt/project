@@ -241,6 +241,7 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) { /* game_assets
     a->livestock_portraits=texture(a,dir,"ui.livestock_portraits");
     a->dragon_medals=texture(a,dir,"ui.dragon_medals");
     a->dragon_raid_icon=texture(a,dir,"ui.icon_dragon_raid"); /* a의 드래곤 습격 icon(dragon_raid_icon): 텍스처 표본값 저장 */
+    a->event_forecast=texture(a,dir,"ui.event_forecast"); /* 예보 목록의 새 아이콘을 불러옴 */ /* a의 드래곤 습격 icon(dragon_raid_icon): 텍스처 표본값 저장 */
     a->wyvern = texture(a, dir, "boss.wyvern");
     a->boss_fx = texture(a, dir, "boss.effects");
     a->boss_tokens = texture(a, dir, "boss.tokens"); /* a의 boss_tokens: 텍스처 표본값 저장 */
@@ -329,9 +330,10 @@ int game_assets_load(GameAssets *a, const char *dir, int audio) { /* game_assets
         (void)core_expansion_building_info(i, &info);
         for (rot = 0; rot < 4; rot++) { /* rot = 0부터 rot < 4 동안 반복함 */
             (void)snprintf(name, sizeof(name), "buildings.%s.%d", info.key, rot);
-            a->turns[i][rot] = i >= CORE_BLD_GREAT_MANOR
-                ? atlas_texture(a, dir, name, &a->settlement_sources[i-CORE_BLD_GREAT_MANOR][rot], 1, 1) /* snprintf 서식에 대응하는 후속 출력 필드를 전달함 */
-                : texture(a, dir, name);
+            /* 네 방향 모두 실제 알파 영역을 저장해 그림과 피팅의 기준을 맞춤 */
+            int trim=i!=CORE_BLD_KEEP && !(info.flags&(CORE_EXP_ROAD|CORE_EXP_WALL|CORE_EXP_GATE|CORE_EXP_PLOT));
+            a->turns[i][rot]=atlas_texture(a,dir,name,trim?&a->building_sources[i][rot]:NULL,1,1);
+            if(!trim)a->building_sources[i][rot]=(Rectangle){0,0,(float)a->turns[i][rot].width,(float)a->turns[i][rot].height}; /* 별도 시트 건물은 원래 셀 좌표를 유지함 */
         }
         a->buildings[i] = a->turns[i][0]; /* a->buildings[i]: a->turns[i][0] 저장 */
     }
@@ -376,6 +378,7 @@ void game_assets_free(GameAssets *a) { /* game_assets_free: 불러온 텍스처�
     for(int k=0;k<3;k++)UnloadTexture(a->dragon_ground_fx[k]);
     for(int k=0;k<5;k++)UnloadTexture(a->pest_icons[k]); /* int k=0부터 k<5 동안 반복함 */
     UnloadTexture(a->livestock_portraits);UnloadTexture(a->dragon_medals);UnloadTexture(a->dragon_raid_icon);
+    UnloadTexture(a->event_forecast); /* 예보 시트의 GPU 메모리를 해제함 */
     if(a->wyvern.id) UnloadTexture(a->wyvern);
     if(a->boss_fx.id) UnloadTexture(a->boss_fx); /* a->boss_fx.id 조건에 따라 분기함 */
     if(a->boss_tokens.id) UnloadTexture(a->boss_tokens);

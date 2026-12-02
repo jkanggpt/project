@@ -35,7 +35,8 @@ typedef enum GamePanel { /* GamePanel 열거형의 멤버 구성을 정의함 */
     PANEL_TEST_TOOLS,
     PANEL_GRAPHICS,
     PANEL_BATTLE, /* PANEL_BATTLE 열거 항목을 정의함 */
-    PANEL_PESTS
+    PANEL_PESTS,
+    PANEL_FORECAST /* 천문대의 사건 예보를 독립 목록으로 표시함 */
 } GamePanel;
 float game_production_details(struct GameApp *app,const CoreBuildingView *building,float x,float y,float width); /* game_production_details 함수의 인자·반환형을 선언함 */
 typedef struct GameNotice {
@@ -63,6 +64,7 @@ typedef struct GameApp { /* GameApp 구조체의 멤버 구성을 정의함 */
     double simulation_debt;
     int inspector_scroll, build_scroll, profile_home, confirm_entity; /* inspector 스크롤(inspector_scroll)·build 스크롤(build_scroll)·기준점 집(profile_home)·confirm 엔티티(confirm_entity) 저장 공간을 선언함 */
     int assign_shift, raid_scroll, status_height, notice_bottom, notice_top;
+    int forecast_scroll; /* 예보 목록의 스크롤 위치를 보관함 */
     int build_preview_x, build_preview_y;
     int selection_kind, selection_id, skill_tab, raid_alert_id, raid_alert_speed; /* 선택 종류(selection_kind)·선택 식별자(selection_id)·숙련도 탭(skill_tab)·습격 alert 식별자(raid_alert_id)·습격 alert 속도(raid_aler… 저장 공간을 선언함 */
     /* 같은 포식자에게 처음 쓰러졌을 때만 대응 안내를 한 번 보여 줍니다. */
@@ -127,6 +129,7 @@ void game_raid_alert(GameApp *app); /* game_raid_alert 함수의 인자·반환�
 int game_ui_merchant_details(GameApp *app, float x, float *y, float width); /* game_ui_merchant_details 함수의 인자·반환형을 선언함 */
 float game_ui_services_details(GameApp *app, const CoreBuildingView *building, float x, float y, float width); /* game_ui_services_details 함수의 인자·반환형을 선언함 */
 void game_ui_pest_status(GameApp *app, Rectangle panel); /* game_ui_pest_status 함수의 인자·반환형을 선언함 */
+void game_forecast_panel(GameApp *app, Rectangle panel); /* 아이콘·날짜가 있는 예보 목록을 그림 */
 void game_portrait(GameApp *app, int appearance, Rectangle box); /* game_portrait 함수의 인자·반환형을 선언함 */
 void game_stat_numbers(GameApp *app, const int *values, float x, float y, float gap); /* game_stat_numbers 함수의 인자·반환형을 선언함 */
 void game_achievements_panel(GameApp *app); /* game_achievements_panel 함수의 인자·반환형을 선언함 */

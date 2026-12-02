@@ -107,20 +107,8 @@ float game_ui_services_details(GameApp *a, const CoreBuildingView *b, float x, f
             ui_small(u, x, y, UI_MUTED, u8"%d일 갱신%s · 습격 제외", f.last_day, /* 작은 글씨로 안내 문구를 표시함 */
                      f.stale ? u8" (과거 기록)" : "");
             y += 26;
-            for (int i = 0; i < f.count; i++) { /* int i = 0부터 i < f.count 동안 반복함 */
-                CoreForecastEntry *e = &f.entries[i];
-                ui_wrap(u, box(x, y, width, 60), UI_TEXT,
-                        TextFormat(u8"%s · 예상 %d~%d일 · 탐지율 %d%%", fmt_nature_name(e->type), /* TextFormat 함수를 호출함 */
-                                   e->start_day, e->end_day, e->confidence));
-                y += 52;
-                ui_small(u, x, y, e->status == 2 || e->status == 3 ? UI_BAD : UI_MUTED, u8"%s%s", /* 작은 글씨로 안내 문구를 표시함 */
-                         e->status == 1   ? u8"발생"
-                         : e->status == 2 ? u8"기간 내 미발생(오보)"
-                         : e->status == 3 ? u8"다른 사건 발생" /* ui_small 호출의 후속 인자를 지정함: : e->status == 3 ? u8"다른 사건 발생" */
-                                          : u8"불확실한 예보",
-                         e->revised ? u8" · 수정됨" : "");
-                y += 26; /* 세로좌표(y): 26 더함 */
-            }
+            ui_small(u,x,y,UI_TEXT,u8"관측 예보 %d건 · 상단 ‘사건 예보 목록’에서 확인",f.count); /* 작은 글씨로 안내 문구를 표시함 */
+            y+=28; /* 긴 예보 본문은 독립 목록에 표시함 */
             if (!f.count) {
                 ui_small(u, x, y, UI_MUTED, u8"관측된 예정 사건 없음"); /* 작은 글씨로 안내 문구를 표시함 */
                 y += 28; /* 세로좌표(y): 28 더함 */
@@ -186,4 +174,50 @@ void game_ui_pest_status(GameApp *a,Rectangle panel) { /* 화면UI pest 처리�
     }
     if(!rows)ui_wrap(u,box(x,y,width,80),UI_MUTED,u8"배치된 방역원이 없습니다. 방역소에 직원을 배치하면 근무 시간에 순찰하고 쥐를 제거합니다.");
     ui_clip_end(); /* 패널의 그리기 자르기를 해제함 */
+}
+
+/* 누적 일자를 읽기 쉬운 게임 달력 날짜로 바꿈 */
+static void forecast_date(int day,char *out,size_t size) { /* forecast_date 함수의 처리 범위를 정의함 */
+    static const char *const seasons[4]={u8"봄",u8"여름",u8"가을",u8"겨울"};
+    int n=day>0?day-1:0; /* 저장된 과거 기록의 날짜도 안전하게 표시함 */
+    snprintf(out,size,u8"%d년 %s %d일",n/48+1,seasons[n/12%4],n%12+1);
+}
+void game_forecast_panel(GameApp *a,Rectangle panel) { /* 사건별 아이콘과 예상 날짜를 목록으로 그림 */
+    GameUi *u=&a->ui;CoreForecastView f={0};
+    const CoreBuildingView *b=game_building(&a->session,a->selected_building);
+    if(!b || b->type!=CORE_BLD_OBSERVATORY) { /* 철거된 천문대의 이전 선택을 처리함 */
+        ui_small(u,panel.x+28,panel.y+72,UI_MUTED,u8"천문대를 선택해 주세요.");return;
+    }
+    core_expansion_forecast(a->session.world,b->id,&f); /* 예보 처리에 core_expansion_forecast 함수를 이용함 */
+    ui_small(u,panel.x+28,panel.y+64,UI_GOLD,u8"%d건 · 관측 범위 최대 %d일 · 습격 제외",f.count,f.horizon);
+    ui_small(u,panel.x+28,panel.y+94,f.stale||f.reason?UI_BAD:UI_MUTED,
+             u8"%d일 갱신%s%s",f.last_day,f.stale?u8" · 과거 관측 기록":"",f.reason?u8" · 관측 근무 대기":""); /* 마지막 관측일과 갱신 지연 사유를 표시함 */
+    Rectangle list={panel.x+24,panel.y+130,panel.width-48,panel.height-194}; /* 주민 목록처럼 창 안에서 스크롤함 */
+    if(CheckCollisionPointRec(GetMousePosition(),list))a->forecast_scroll-=(int)(GetMouseWheelMove()*70);
+    int maximum=(int)fmaxf(0,f.count*100.0f-list.height);
+    a->forecast_scroll=a->forecast_scroll<0?0:a->forecast_scroll>maximum?maximum:a->forecast_scroll; /* a의 예보 스크롤(forecast_scroll): a->forecast_scroll<0?0:a->forecast_scroll>maximum?maximum:a->forecast_scr… 저장 */
+    int order[CORE_EXP_FORECAST_MAX]; /* 날짜순으로 정렬하되 저장된 예보 배열은 보존함 */
+    for(int i=0;i<f.count;i++) {
+        int j=i;while(j && f.entries[order[j-1]].start_day>f.entries[i].start_day){order[j]=order[j-1];j--;}
+        order[j]=i; /* order[j]: i 저장 */
+    }
+    ui_clip_begin((int)list.x,(int)list.y,(int)list.width,(int)list.height); /* 목록 바깥의 행을 잘라냄 */
+    for(int i=0;i<f.count;i++) {
+        const CoreForecastEntry *e=&f.entries[order[i]];
+        Rectangle row={list.x,list.y+i*100-a->forecast_scroll,list.width,92}; /* 사각형(row): 배열·구조체 초기 항목을 지정함 */
+        if(row.y+row.height<list.y || row.y>list.y+list.height)continue; /* 화면 밖 행은 생략함 */
+        ui_box(row,UI_BG);
+        int icon=e->type>0 && e->type<CORE_NATURE_COUNT?e->type-1:7;
+        DrawTexturePro(a->assets.event_forecast,(Rectangle){(icon%4)*64.0f,(icon/4)*64.0f,64,64}, /* 원본 영역을 위치·크기·회전·색조에 맞춰 그림 */
+                       (Rectangle){row.x+8,row.y+13,64,64},(Vector2){0,0},0,WHITE); /* 사건별 새 아이콘 이용 */
+        float x=row.x+84;
+        ui_small(u,x,row.y+6,UI_GOLD,u8"%s · 탐지율 %d%%",fmt_nature_name(e->type),e->confidence);
+        char start[64],end[64];forecast_date(e->start_day,start,sizeof(start));forecast_date(e->end_day,end,sizeof(end)); /* 예상 시작일·종료일을 달력 문자열로 변환함 */
+        ui_small(u,x,row.y+34,UI_TEXT,u8"예상 %s ~ %s",start,end); /* 단순 누적 일수 대신 달력 날짜를 표시함 */
+        const char *status=e->status==1?u8"발생":e->status==2?u8"기간 내 미발생":e->status==3?u8"다른 사건 발생":u8"발생 여부 미확정";
+        ui_small(u,x,row.y+62,e->status==2||e->status==3?UI_BAD:UI_MUTED,u8"%s%s",status,e->revised?u8" · 수정됨":""); /* 작은 글씨로 안내 문구를 표시함 */
+    }
+    if(!f.count)ui_small(u,list.x+16,list.y+24,UI_MUTED,u8"관측된 예정 사건이 없습니다."); /* 빈 목록도 명시함 */
+    ui_clip_end();
+    ui_small(u,panel.x+28,panel.y+panel.height-48,UI_MUTED,u8"직원이 실제 근무할 때 예보가 갱신됩니다. 예보는 확정 발생이 아닙니다."); /* 작은 글씨로 안내 문구를 표시함 */
 }

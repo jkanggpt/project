@@ -1,0 +1,16 @@
+{
+  "tool": "내장 image_gen",
+  "source": "art/sources/production_update/event_forecast.png",
+  "layout": "4×2, 64×64 셀",
+  "events": [
+    "가뭄",
+    "역병",
+    "폭풍",
+    "한파",
+    "풍년",
+    "광산 붕괴",
+    "교역 호황",
+    "관측 대기"
+  ],
+  "prompt": "Create one production-ready pixel-art game UI icon atlas, transparent background. A single sheet with exactly 8 separate square cells arranged in a rigid 4 columns by 2 rows grid, equal cells, wide transparent margins and no cross-cell overlap. Match a detailed grounded medieval fantasy settlement-building game's tiny pixel art: dark brown outlines, muted warm ochre/stone colors, crisp hand-placed pixel clusters, readable at 48px. NO text, NO letters, NO digits, NO cell borders, NO glow outside silhouette, NO baby/cartoon/cute faces, NO photorealism. Each icon centered and fills about 75% of its own square. Row 1 left to right: 1 drought: hot sun over cracked dry earth and withered wheat; 2 plague: a dark green medicine bottle and ominous green sickly droplets, no skull; 3 storm: charcoal thundercloud with golden lightning and blue rain; 4 cold snap: icy pale blue snowflake over frozen branch. Row 2 left to right: 5 bumper harvest: abundant golden wheat bundle and full harvest basket; 6 mine collapse: broken mine timbers and fallen dark rocks; 7 trade boom: open pouch of bright gold coins with two small richly colored trade cloth rolls; 8 unconfirmed observation: small brass medieval telescope angled to a star, muted blue lens. All eight use consistent lighting, outline thickness, scale, and pixel density. Absolutely transparent canvas everywhere outside the eight individual icon silhouettes. Landscape sheet ratio 2:1."
+}

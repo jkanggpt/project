@@ -46939,6 +46939,43 @@
         "divisor": 1,
         "recipe": "art/recipes/sprite_materials.json"
       }
+    },
+    {
+      "id": "ui.event_forecast",
+      "path": "ui/event_forecast.png",
+      "kind": "texture",
+      "required": true,
+      "width": 256,
+      "height": 128,
+      "columns": 4,
+      "rows": 2,
+      "frames": 8,
+      "content_keys": [
+        "drought",
+        "plague",
+        "storm",
+        "cold_snap",
+        "bumper_harvest",
+        "mine_collapse",
+        "trade_boom",
+        "observation"
+      ],
+      "source": "art/art_manifest.json#ui.event_forecast",
+      "generated_by": "castle_art_pipeline",
+      "license": "licenses/generated-art.txt",
+      "runtime_owner": "GameAssets / game_assets_free",
+      "validation": "exact-size;point-filter;alpha-cells",
+      "sha256": "de82ca97f37a3244b3c9f15a65fed50f3824377f602907fa02ebf78ce27d8a6c",
+      "stage_file": "settlement/event_forecast.png",
+      "crc32": 1245394518,
+      "lighting": {
+        "mode": "unlit",
+        "albedo": "",
+        "normal": "",
+        "surface": "",
+        "divisor": 1,
+        "recipe": "art/recipes/sprite_materials.json"
+      }
     }
   ]
 }
